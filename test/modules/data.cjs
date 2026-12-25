@@ -13,9 +13,10 @@ page = JSON.parse(File.read(ARGV[0] + "/catalog/data.json")).flat_map { |name, e
     %(<section data-demo="#{name}:#{title}"><h2>#{name}: #{title}</h2><form>#{Timbre.render(node, scope: "d#{index}")}</form></section>) } }.join
 css = ENV["BUNDLE"] ? Timbre.asset("css") : %w[assets/timbre.css assets/patterns.css assets/modules/data.css].map { |f| File.read(File.join(ARGV[0], f)) }.join("\n")
 puts %(<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Data</title><style>#{css} body{margin:0}main{padding:16px;background:var(--canvas);display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}section{background:var(--paper);padding:18px;border-radius:16px;min-width:0}h2{font-size:12px;margin:0 0 14px}</style><body class="tmb"><main>#{page}</main></body></html>)`;
-const html = execFileSync('ruby', ['-e', ruby, root], {encoding: 'utf8', maxBuffer: 1e8});
+const render = script => execFileSync('bundle', ['exec', 'ruby', '-e', script, root], {cwd: root, encoding: 'utf8', maxBuffer: 1e8});
+const html = render(ruby);
 const script = process.env.BUNDLE
-  ? {content: execFileSync('ruby', ['-e', 'require ARGV[0] + "/lib/timbre_ui"; puts Timbre.asset("js")', root], {encoding: 'utf8', maxBuffer: 1e8})}
+  ? {content: render('require ARGV[0] + "/lib/timbre_ui"; puts Timbre.asset("js")')}
   : {path: path.join(root, 'assets/modules/data.js')};
 
 (async () => {
