@@ -290,7 +290,7 @@
   ],
   "components": {
     "dialog": {
-      "kind": "group",
+      "kind": "action",
       "required": {
         "title": "text",
         "trigger": {
