@@ -1,0 +1,6425 @@
+{
+  "version": "1.0.0",
+  "theme": {
+    "version": "1.0.0",
+    "layer": "timbre.tokens",
+    "defaults": {
+      "accent": "#ff5526",
+      "radius": 16,
+      "density": "standard",
+      "surface": "neutral",
+      "font": "inter",
+      "shadow": "soft"
+    },
+    "tokens": {
+      "accent": {
+        "type": "hex",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#ff5526"
+      },
+      "radius": {
+        "type": "integer",
+        "min": 0,
+        "max": 30,
+        "unit": "px",
+        "default": 16
+      },
+      "density": {
+        "type": "enum",
+        "values": [
+          "compact",
+          "standard",
+          "comfortable"
+        ],
+        "default": "standard"
+      },
+      "surface": {
+        "type": "enum",
+        "values": [
+          "neutral",
+          "cool",
+          "warm"
+        ],
+        "default": "neutral"
+      },
+      "font": {
+        "type": "enum",
+        "values": [
+          "inter",
+          "system",
+          "mono"
+        ],
+        "default": "inter"
+      },
+      "shadow": {
+        "type": "enum",
+        "values": [
+          "none",
+          "soft",
+          "raised"
+        ],
+        "default": "soft"
+      }
+    }
+  },
+  "discriminator": "ui",
+  "reserved": {
+    "data": [
+      "ui",
+      "ratio",
+      "variant",
+      "size",
+      "square",
+      "full",
+      "tone",
+      "error",
+      "kind",
+      "role",
+      "gap",
+      "align",
+      "justify",
+      "columns",
+      "density",
+      "theme",
+      "state",
+      "tmb"
+    ],
+    "aria": [
+      "busy",
+      "invalid",
+      "describedby",
+      "label",
+      "hidden",
+      "pressed"
+    ]
+  },
+  "icons": [
+    "activity",
+    "arrow-down",
+    "arrow-down-left",
+    "arrow-down-right",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up",
+    "arrow-up-down",
+    "arrow-up-right",
+    "audio-lines",
+    "barcode",
+    "bell",
+    "bell-off",
+    "bookmark",
+    "bookmark-check",
+    "box",
+    "boxes",
+    "braces",
+    "calendar",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "chart-no-axes-column",
+    "chart-spline",
+    "check",
+    "check-check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevron-up",
+    "chevrons-down-up",
+    "chevrons-left",
+    "chevrons-right",
+    "chevrons-up-down",
+    "circle-check",
+    "circle-dashed",
+    "circle-dot",
+    "circle-exclamation-point",
+    "circle-minus",
+    "circle-plus",
+    "circle-question-mark",
+    "circle-x",
+    "clock",
+    "cloud",
+    "cloud-check",
+    "cloud-download",
+    "cloud-upload",
+    "code-xml",
+    "command",
+    "component",
+    "copy",
+    "credit-card",
+    "disc-3",
+    "download",
+    "ellipsis",
+    "ellipsis-vertical",
+    "external-link",
+    "eye",
+    "eye-off",
+    "fast-forward",
+    "file",
+    "file-archive",
+    "file-braces",
+    "file-music",
+    "file-text",
+    "folder",
+    "folder-open",
+    "folder-plus",
+    "git-branch",
+    "git-commit-horizontal",
+    "globe",
+    "grid-2x2",
+    "grip",
+    "grip-horizontal",
+    "grip-vertical",
+    "hard-drive",
+    "headphones",
+    "heart",
+    "highlighter",
+    "image",
+    "inbox",
+    "info",
+    "italic",
+    "laptop",
+    "layers",
+    "layers-2",
+    "layout-grid",
+    "library",
+    "link",
+    "list",
+    "list-checks",
+    "list-filter",
+    "list-music",
+    "list-ordered",
+    "list-restart",
+    "loader",
+    "loader-circle",
+    "lock",
+    "lock-keyhole",
+    "log-in",
+    "log-out",
+    "mail",
+    "maximize",
+    "maximize-2",
+    "menu",
+    "message-circle",
+    "message-square",
+    "messages-square",
+    "minimize",
+    "minimize-2",
+    "minus",
+    "monitor",
+    "moon",
+    "move-horizontal",
+    "move-vertical",
+    "package",
+    "palette",
+    "panel-bottom",
+    "panel-left",
+    "panel-left-close",
+    "panel-left-open",
+    "panel-right",
+    "panel-top",
+    "panels-top-left",
+    "paperclip",
+    "pause",
+    "pen-line",
+    "pencil",
+    "pin",
+    "play",
+    "plus",
+    "qr-code",
+    "radio",
+    "redo",
+    "redo-2",
+    "refresh-ccw",
+    "refresh-cw",
+    "repeat-2",
+    "rewind",
+    "rotate-ccw",
+    "rows-3",
+    "save",
+    "scan",
+    "scissors",
+    "search",
+    "send",
+    "send-horizontal",
+    "settings-2",
+    "share-2",
+    "shield",
+    "shuffle",
+    "skip-back",
+    "skip-forward",
+    "slash",
+    "sliders-horizontal",
+    "smartphone",
+    "sparkles",
+    "square-check",
+    "square-mouse-pointer",
+    "star",
+    "star-off",
+    "strikethrough",
+    "sun",
+    "sun-moon",
+    "table",
+    "table-2",
+    "terminal",
+    "text-align-center",
+    "text-align-end",
+    "text-align-start",
+    "text-cursor-input",
+    "toggle-left",
+    "trash",
+    "trending-down",
+    "trending-up",
+    "triangle-exclamation-point",
+    "underline",
+    "undo",
+    "undo-2",
+    "upload",
+    "user",
+    "user-plus",
+    "users",
+    "users-round",
+    "volume-2",
+    "volume-x",
+    "wallet",
+    "wand-sparkles",
+    "x",
+    "zoom-in",
+    "zoom-out"
+  ],
+  "components": {
+    "button": {
+      "kind": "action",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "variant": [
+          "primary",
+          "solid",
+          "outline",
+          "ghost",
+          "danger"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "icon": "icon",
+        "icon_only": "bool",
+        "trailing": "icon",
+        "loading": "bool",
+        "type": [
+          "button",
+          "submit",
+          "reset"
+        ],
+        "value": "string",
+        "form": "id",
+        "full": "bool",
+        "close": "bool",
+        "pressed": "bool"
+      },
+      "rules": [
+        {
+          "when": {
+            "icon_only": true
+          },
+          "require": "icon",
+          "exclude": "trailing"
+        },
+        {
+          "when": {
+            "close": true,
+            "type": "submit"
+          },
+          "exclude": "close"
+        },
+        {
+          "when": {
+            "close": true,
+            "type": "reset"
+          },
+          "exclude": "close"
+        }
+      ],
+      "enhanced": false,
+      "description": "Trigger an action, submit a form, or dismiss a dialog.",
+      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form.",
+      "example": {
+        "ui": "button",
+        "label": "Publish track",
+        "variant": "primary",
+        "icon": "upload"
+      },
+      "defaults": {
+        "type": "button",
+        "variant": "outline",
+        "size": "md"
+      }
+    },
+    "badge": {
+      "kind": "content",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "icon": "icon",
+        "dot": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Show a concise status without making it look actionable.",
+      "notes": "Use text as well as color to distinguish states.",
+      "example": {
+        "ui": "badge",
+        "label": "Published",
+        "tone": "positive",
+        "dot": true
+      },
+      "defaults": {
+        "tone": "neutral"
+      }
+    },
+    "avatar": {
+      "kind": "content",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "src": "src",
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Identify a person with a photo or their initials.",
+      "notes": "Set label to the full name. Omit src for initials.",
+      "example": {
+        "ui": "avatar",
+        "label": "Maya Chen",
+        "src": "/people/maya.jpg",
+        "size": "lg"
+      },
+      "defaults": {
+        "size": "md",
+        "tone": "neutral"
+      }
+    },
+    "field": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "type": [
+          "text",
+          "search",
+          "email",
+          "password",
+          "number",
+          "url",
+          "tel"
+        ],
+        "placeholder": "string",
+        "autocomplete": "text",
+        "icon": "icon",
+        "value": "string",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Pair a native input with its label, hint and validation feedback.",
+      "notes": "The error replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
+      "example": {
+        "ui": "field",
+        "label": "Email address",
+        "name": "user[email]",
+        "icon": "mail",
+        "type": "email",
+        "placeholder": "you@studio.fm",
+        "hint": "Use your work email."
+      },
+      "defaults": {
+        "type": "text"
+      }
+    },
+    "select": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "options": "choices"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "value": "string",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool"
+      },
+      "rules": [
+        {
+          "choice": "value"
+        }
+      ],
+      "enhanced": false,
+      "description": "Pick one value using the platform’s own selection UI.",
+      "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning.",
+      "example": {
+        "ui": "select",
+        "label": "Track quality",
+        "name": "quality",
+        "options": {
+          "low": "Standard",
+          "high": "High",
+          "max": "Lossless"
+        },
+        "value": "high"
+      },
+      "defaults": {}
+    },
+    "switch": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "checked": "bool",
+        "hint": "text",
+        "value": "string",
+        "required": "bool",
+        "unchecked": "string",
+        "include_hidden": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Turn one setting on or off with a native checkbox.",
+      "notes": "Space toggles the setting. The value is persisted only when your app saves it.",
+      "example": {
+        "ui": "switch",
+        "label": "Autoplay",
+        "checked": true,
+        "hint": "Continue with the next track.",
+        "name": "player[autoplay]"
+      },
+      "defaults": {
+        "checked": false,
+        "value": "1",
+        "unchecked": "0"
+      }
+    },
+    "checkbox": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "checked": "bool",
+        "hint": "text",
+        "value": "string",
+        "required": "bool",
+        "unchecked": "string",
+        "include_hidden": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Opt into a choice or select a member of a set.",
+      "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box.",
+      "example": {
+        "ui": "checkbox",
+        "label": "Allow downloads",
+        "name": "track[downloads]",
+        "hint": "Applies to everyone with access."
+      },
+      "defaults": {
+        "checked": false,
+        "value": "1",
+        "unchecked": "0"
+      }
+    },
+    "text": {
+      "kind": "content",
+      "required": {
+        "text": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "role": [
+          "title",
+          "heading",
+          "body",
+          "muted",
+          "caption",
+          "number"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Render a short heading, label, paragraph or tabular number.",
+      "notes": "Use typography for editorial content. Pass plain strings rather than markup.",
+      "example": {
+        "ui": "text",
+        "text": "Track details",
+        "role": "title"
+      },
+      "defaults": {
+        "role": "body"
+      }
+    },
+    "stack": {
+      "kind": "layout",
+      "required": {
+        "children": "children"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "align": [
+          "start",
+          "center",
+          "end",
+          "stretch"
+        ],
+        "justify": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Arrange children vertically with a tokenized gap.",
+      "notes": "Use stacks for one-dimensional flow. Compose with cluster for rows of controls.",
+      "example": {
+        "ui": "stack",
+        "gap": "sm",
+        "children": [
+          {
+            "ui": "text",
+            "text": "Now playing",
+            "role": "muted"
+          },
+          {
+            "ui": "text",
+            "text": "Blue Meridian",
+            "role": "title"
+          },
+          {
+            "ui": "text",
+            "text": "Kaito Sato · 4:12",
+            "role": "body"
+          }
+        ]
+      },
+      "defaults": {
+        "gap": "md"
+      }
+    },
+    "cluster": {
+      "kind": "layout",
+      "required": {
+        "children": "children"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "align": [
+          "start",
+          "center",
+          "end",
+          "stretch"
+        ],
+        "justify": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Wrap related controls on a shared baseline.",
+      "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
+      "example": {
+        "ui": "cluster",
+        "children": [
+          {
+            "ui": "button",
+            "label": "Add",
+            "icon": "plus",
+            "variant": "solid"
+          },
+          {
+            "ui": "button",
+            "label": "Share",
+            "icon": "share-2",
+            "variant": "outline"
+          },
+          {
+            "ui": "button",
+            "label": "Edit",
+            "icon": "pencil",
+            "variant": "outline"
+          }
+        ]
+      },
+      "defaults": {
+        "gap": "md"
+      }
+    },
+    "split": {
+      "kind": "layout",
+      "required": {
+        "children": "children"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "align": [
+          "start",
+          "center",
+          "end",
+          "stretch"
+        ],
+        "justify": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Push two groups apart while keeping them aligned.",
+      "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing.",
+      "example": {
+        "ui": "split",
+        "children": [
+          {
+            "ui": "person",
+            "label": "Maya Chen",
+            "detail": "Audio engineer",
+            "src": "/people/maya.jpg"
+          },
+          {
+            "ui": "badge",
+            "label": "Online",
+            "tone": "positive",
+            "dot": true
+          }
+        ]
+      },
+      "defaults": {
+        "gap": "md"
+      }
+    },
+    "grid": {
+      "kind": "layout",
+      "required": {
+        "children": "children"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "align": [
+          "start",
+          "center",
+          "end",
+          "stretch"
+        ],
+        "justify": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ],
+        "columns": [
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Arrange equal-width panels and collapse columns when space runs out.",
+      "notes": "The intrinsic grid reduces the number of columns to keep cells usable. Choose two to four columns.",
+      "example": {
+        "ui": "grid",
+        "columns": "2",
+        "children": [
+          {
+            "ui": "card",
+            "title": "Studio A",
+            "children": [
+              {
+                "ui": "badge",
+                "label": "Available",
+                "tone": "positive",
+                "dot": true
+              }
+            ]
+          },
+          {
+            "ui": "card",
+            "title": "Studio B",
+            "children": [
+              {
+                "ui": "badge",
+                "label": "In use",
+                "tone": "accent",
+                "dot": true
+              }
+            ]
+          }
+        ]
+      },
+      "defaults": {
+        "columns": "2",
+        "gap": "md"
+      }
+    },
+    "card": {
+      "kind": "group",
+      "required": {
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "title": "text",
+        "description": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "footer": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "footer_align": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ],
+        "media": {
+          "node": [
+            "media"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Group related information, media and actions in a single panel.",
+      "notes": "Use children for the main content, actions beside the title, and footer for the next step.",
+      "example": {
+        "ui": "card",
+        "title": "Listening party",
+        "description": "Friday · Studio A",
+        "children": [
+          {
+            "ui": "person",
+            "label": "Maya Chen",
+            "detail": "Audio engineer",
+            "src": "/people/maya.jpg"
+          }
+        ],
+        "footer": [
+          {
+            "ui": "button",
+            "label": "Invite",
+            "icon": "user-plus",
+            "variant": "solid"
+          }
+        ]
+      },
+      "defaults": {}
+    },
+    "toolbar": {
+      "kind": "group",
+      "required": {
+        "title": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Give a work area a title and a small set of primary actions.",
+      "notes": "Its actions slot accepts controls and buttons. Use a card when the heading belongs to a surface.",
+      "example": {
+        "ui": "toolbar",
+        "title": "Library",
+        "actions": [
+          {
+            "ui": "button",
+            "label": "Upload",
+            "icon": "upload",
+            "variant": "solid"
+          }
+        ]
+      },
+      "defaults": {}
+    },
+    "person": {
+      "kind": "content",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "src": "src",
+        "detail": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Present an avatar, an identity and an optional row action.",
+      "notes": "For rows with actions, keep labels short enough for small screens.",
+      "example": {
+        "ui": "person",
+        "label": "Maya Chen",
+        "detail": "Audio engineer",
+        "src": "/people/maya.jpg"
+      },
+      "defaults": {}
+    },
+    "settings": {
+      "kind": "screen",
+      "required": {
+        "title": "text",
+        "groups": {
+          "slot": [
+            "group"
+          ]
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Compose a page of grouped preferences with native form fields.",
+      "notes": "Wrap this screen with timbre_form for Rails persistence. Each group owns its labels and controls.",
+      "example": {
+        "ui": "settings",
+        "title": "Playback settings",
+        "groups": [
+          {
+            "ui": "card",
+            "title": "Queue",
+            "children": [
+              {
+                "ui": "switch",
+                "label": "Autoplay",
+                "checked": true
+              },
+              {
+                "ui": "switch",
+                "label": "Shuffle"
+              }
+            ]
+          }
+        ]
+      },
+      "defaults": {}
+    },
+    "index": {
+      "kind": "screen",
+      "required": {
+        "title": "text",
+        "headers": "labels"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "footer": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "state": [
+          "ready",
+          "loading",
+          "empty",
+          "error"
+        ],
+        "message": "text",
+        "rows": {
+          "list": {
+            "list": {
+              "node": [
+                "content",
+                "action",
+                "layout",
+                "control"
+              ]
+            }
+          }
+        }
+      },
+      "rules": [
+        {
+          "columns": "rows"
+        },
+        {
+          "when": {
+            "state": "ready"
+          },
+          "require": "rows"
+        },
+        {
+          "when": {
+            "state": "error"
+          },
+          "require": "message"
+        }
+      ],
+      "enhanced": false,
+      "description": "Build a record list with actions, typed cells and explicit data states.",
+      "notes": "Rows must contain a node for every header. Use data table for client-side sorting.",
+      "example": {
+        "ui": "index",
+        "title": "Tracks",
+        "headers": [
+          "Name",
+          "State"
+        ],
+        "rows": [
+          [
+            {
+              "ui": "text",
+              "text": "Afterimage",
+              "role": "body"
+            },
+            {
+              "ui": "badge",
+              "label": "Draft",
+              "tone": "neutral",
+              "dot": true
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Golden Hour",
+              "role": "body"
+            },
+            {
+              "ui": "badge",
+              "label": "Published",
+              "tone": "positive",
+              "dot": true
+            }
+          ]
+        ]
+      },
+      "defaults": {}
+    },
+    "dialog": {
+      "kind": "group",
+      "required": {
+        "title": "text",
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "footer": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Open a focused task in a native modal dialog.",
+      "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal.",
+      "example": {
+        "ui": "dialog",
+        "title": "Invite a collaborator",
+        "trigger": {
+          "ui": "button",
+          "label": "Invite",
+          "icon": "user-plus",
+          "variant": "solid"
+        },
+        "children": [
+          {
+            "ui": "field",
+            "label": "Email address",
+            "name": "user[email]",
+            "icon": "mail",
+            "type": "email",
+            "placeholder": "you@studio.fm",
+            "hint": "Use your work email."
+          }
+        ],
+        "footer": [
+          {
+            "ui": "button",
+            "label": "Cancel",
+            "close": true
+          },
+          {
+            "ui": "button",
+            "label": "Done",
+            "variant": "primary",
+            "close": true
+          }
+        ]
+      },
+      "defaults": {}
+    },
+    "segments": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "name": "text",
+        "options": "choices",
+        "value": "string"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "hidden_label": "bool",
+        "disabled": "bool"
+      },
+      "rules": [
+        {
+          "choice": "value"
+        }
+      ],
+      "enhanced": false,
+      "description": "Choose a value from a short row of mutually exclusive options.",
+      "notes": "Uses a native radio group. Move between options with arrow keys. Give each group its own name.",
+      "example": {
+        "ui": "segments",
+        "label": "Track quality",
+        "name": "quality",
+        "options": {
+          "low": "Standard",
+          "high": "High",
+          "max": "Lossless"
+        },
+        "value": "high"
+      },
+      "defaults": {}
+    },
+    "metric": {
+      "kind": "group",
+      "required": {
+        "title": "text",
+        "value": "text",
+        "points": {
+          "list": "number"
+        },
+        "labels": "labels"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "delta": "text",
+        "direction": [
+          "up",
+          "down"
+        ],
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Show a headline number with a trend and a compact sparkline.",
+      "notes": "Points are scaled to the visible range, not a zero baseline. Use chart to compare categories.",
+      "example": {
+        "ui": "metric",
+        "title": "Total streams",
+        "value": "128,430",
+        "delta": "18.6%",
+        "points": [
+          21,
+          26,
+          22,
+          34,
+          32,
+          49,
+          56,
+          48,
+          53,
+          39,
+          42,
+          38,
+          51,
+          62,
+          70,
+          67,
+          81,
+          76,
+          80,
+          61,
+          57,
+          65,
+          66,
+          79,
+          91,
+          86,
+          99
+        ],
+        "labels": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ]
+      },
+      "defaults": {}
+    },
+    "artwork": {
+      "kind": "media",
+      "required": {
+        "src": "src",
+        "alt": "string"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "ratio": [
+          "wide",
+          "square",
+          "landscape"
+        ],
+        "label": "text",
+        "icon": "icon"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Display cover art with a fixed aspect ratio and optional caption.",
+      "notes": "Provide descriptive alt text, or an empty string when the adjacent title already conveys the content.",
+      "example": {
+        "ui": "artwork",
+        "src": "/art/sunset.webp",
+        "alt": "A coral sun above the hills",
+        "label": "Golden Hour",
+        "icon": "audio-lines"
+      },
+      "defaults": {
+        "ratio": "wide"
+      }
+    },
+    "media_row": {
+      "kind": "action",
+      "required": {
+        "src": "src",
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "detail": "text",
+        "meta": "text",
+        "disabled": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Make a compact, actionable row for a track or another media item.",
+      "notes": "Bind playback or navigation in your app through data-action. This is a button, not an audio engine.",
+      "example": {
+        "ui": "media_row",
+        "src": "/art/violet.webp",
+        "label": "Afterimage",
+        "detail": "Nova Lane",
+        "meta": "3:28"
+      },
+      "defaults": {}
+    },
+    "table": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "headers": {
+          "list": {
+            "record": {
+              "label": "text"
+            },
+            "optional": {
+              "align": [
+                "start",
+                "center",
+                "end"
+              ],
+              "hidden_label": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "rows": {
+          "min": 0,
+          "list": {
+            "list": {
+              "node": [
+                "content",
+                "action",
+                "control",
+                "layout"
+              ]
+            }
+          }
+        },
+        "summary": {
+          "list": {
+            "list": {
+              "node": [
+                "content",
+                "action",
+                "control",
+                "layout"
+              ]
+            }
+          }
+        },
+        "hidden_label": "bool",
+        "note": "text",
+        "message": "text",
+        "striped": "bool",
+        "height": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "row_headers": "bool"
+      },
+      "rules": [
+        {
+          "columns": "rows"
+        },
+        {
+          "columns": "summary"
+        }
+      ],
+      "enhanced": false,
+      "description": "Use table for a short, readable set of records whose cells may hold any Timbre node.",
+      "notes": "Native table with caption, scoped headers and a row header in the first column (row_headers:false opts out). Every row and summary row must match headers. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view. Omit rows for the empty state. It sits directly in a card, stack or grid. For sorting and filtering use data_table.",
+      "example": {
+        "ui": "table",
+        "label": "Studio sessions",
+        "headers": [
+          {
+            "label": "Collaborator"
+          },
+          {
+            "label": "Track"
+          },
+          {
+            "label": "Hours",
+            "align": "end"
+          },
+          {
+            "label": "Fee",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "ui": "person",
+              "label": "Maya Chen",
+              "detail": "Vocals",
+              "src": "/people/maya.jpg"
+            },
+            {
+              "ui": "text",
+              "text": "Blue Meridian"
+            },
+            {
+              "ui": "text",
+              "text": "6.5"
+            },
+            {
+              "ui": "text",
+              "text": "$520"
+            }
+          ],
+          [
+            {
+              "ui": "person",
+              "label": "Leo Kim",
+              "detail": "Mix engineer",
+              "src": "/people/leo.jpg"
+            },
+            {
+              "ui": "text",
+              "text": "Night Swim"
+            },
+            {
+              "ui": "text",
+              "text": "9"
+            },
+            {
+              "ui": "text",
+              "text": "$810"
+            }
+          ],
+          [
+            {
+              "ui": "person",
+              "label": "June Park",
+              "detail": "Strings",
+              "src": "/people/june.jpg"
+            },
+            {
+              "ui": "text",
+              "text": "Paper Suns"
+            },
+            {
+              "ui": "text",
+              "text": "4"
+            },
+            {
+              "ui": "text",
+              "text": "$360"
+            }
+          ]
+        ],
+        "summary": [
+          [
+            {
+              "ui": "text",
+              "text": "Total"
+            },
+            {
+              "ui": "text",
+              "text": "3 tracks",
+              "role": "muted"
+            },
+            {
+              "ui": "text",
+              "text": "19.5"
+            },
+            {
+              "ui": "text",
+              "text": "$1,690"
+            }
+          ]
+        ]
+      }
+    },
+    "data_table": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "columns": {
+          "list": {
+            "record": {
+              "key": "text",
+              "label": "text"
+            },
+            "optional": {
+              "type": [
+                "text",
+                "number",
+                "date"
+              ],
+              "align": [
+                "start",
+                "center",
+                "end"
+              ],
+              "sortable": "bool",
+              "filter": "bool",
+              "hidden": "bool",
+              "hidden_label": "bool"
+            }
+          }
+        },
+        "rows": {
+          "min": 0,
+          "list": {
+            "list": {
+              "record": {
+                "value": "string"
+              },
+              "optional": {
+                "content": {
+                  "node": [
+                    "content",
+                    "action",
+                    "control",
+                    "layout"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "page_size": {
+          "integer": [
+            1,
+            200
+          ]
+        },
+        "page_sizes": {
+          "list": {
+            "integer": [
+              1,
+              200
+            ]
+          }
+        },
+        "search": "bool",
+        "placeholder": "text",
+        "sort": "text",
+        "direction": [
+          "asc",
+          "desc"
+        ],
+        "column_menu": "bool",
+        "select_name": "text",
+        "row_key": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "bulk_actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "message": "text"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use data_table when people need to search, filter, sort, select and page through records in the browser.",
+      "notes": "Rows are arrays of {value, content?} cells. value is the plain key used to search, sort, filter and select; content optionally draws any node. Number and date columns validate and format value. Sorting cycles ascending, descending, served order, with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically; filter choices are fixed at render.",
+      "example": {
+        "ui": "data_table",
+        "label": "Tracks",
+        "placeholder": "Search tracks or artists",
+        "columns": [
+          {
+            "key": "track",
+            "label": "Track"
+          },
+          {
+            "key": "artist",
+            "label": "Artist",
+            "filter": true
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "filter": true
+          },
+          {
+            "key": "streams",
+            "label": "Streams",
+            "type": "number"
+          },
+          {
+            "key": "updated",
+            "label": "Released",
+            "type": "date"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "value": "Blue Meridian"
+            },
+            {
+              "value": "Maya Chen"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "128430"
+            },
+            {
+              "value": "2026-12-18"
+            }
+          ],
+          [
+            {
+              "value": "Night Swim"
+            },
+            {
+              "value": "Leo Kim"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "94210"
+            },
+            {
+              "value": "2026-12-11"
+            }
+          ],
+          [
+            {
+              "value": "Paper Suns"
+            },
+            {
+              "value": "June Park"
+            },
+            {
+              "value": "In review",
+              "content": {
+                "ui": "badge",
+                "label": "In review",
+                "tone": "warning",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-22"
+            }
+          ],
+          [
+            {
+              "value": "Afterglow"
+            },
+            {
+              "value": "Maya Chen"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "212904"
+            },
+            {
+              "value": "2026-11-27"
+            }
+          ],
+          [
+            {
+              "value": "Low Tide"
+            },
+            {
+              "value": "Felix Moreau"
+            },
+            {
+              "value": "Mastering",
+              "content": {
+                "ui": "badge",
+                "label": "Mastering",
+                "tone": "accent",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-23"
+            }
+          ],
+          [
+            {
+              "value": "Glass Hours"
+            },
+            {
+              "value": "Leo Kim"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "48210"
+            },
+            {
+              "value": "2026-10-30"
+            }
+          ],
+          [
+            {
+              "value": "Second Sun"
+            },
+            {
+              "value": "June Park"
+            },
+            {
+              "value": "Draft",
+              "content": {
+                "ui": "badge",
+                "label": "Draft",
+                "tone": "neutral",
+                "dot": true
+              }
+            },
+            {
+              "value": ""
+            },
+            {
+              "value": ""
+            }
+          ],
+          [
+            {
+              "value": "Copper Rain"
+            },
+            {
+              "value": "Felix Moreau"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "61875"
+            },
+            {
+              "value": "2026-11-06"
+            }
+          ],
+          [
+            {
+              "value": "Halcyon"
+            },
+            {
+              "value": "Maya Chen"
+            },
+            {
+              "value": "In review",
+              "content": {
+                "ui": "badge",
+                "label": "In review",
+                "tone": "warning",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-24"
+            }
+          ],
+          [
+            {
+              "value": "Static Bloom"
+            },
+            {
+              "value": "Leo Kim"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "30118"
+            },
+            {
+              "value": "2026-09-18"
+            }
+          ],
+          [
+            {
+              "value": "Northbound"
+            },
+            {
+              "value": "June Park"
+            },
+            {
+              "value": "Mastering",
+              "content": {
+                "ui": "badge",
+                "label": "Mastering",
+                "tone": "accent",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-20"
+            }
+          ],
+          [
+            {
+              "value": "Velvet Drift"
+            },
+            {
+              "value": "Felix Moreau"
+            },
+            {
+              "value": "Draft",
+              "content": {
+                "ui": "badge",
+                "label": "Draft",
+                "tone": "neutral",
+                "dot": true
+              }
+            },
+            {
+              "value": ""
+            },
+            {
+              "value": ""
+            }
+          ]
+        ],
+        "page_size": 5,
+        "sort": "streams",
+        "direction": "desc",
+        "column_menu": true,
+        "select_name": "track_ids[]",
+        "row_key": "track",
+        "bulk_actions": [
+          {
+            "ui": "button",
+            "label": "Add to release",
+            "size": "sm",
+            "icon": "folder-plus"
+          }
+        ]
+      }
+    },
+    "chart": {
+      "kind": "content",
+      "required": {
+        "label": "text",
+        "labels": "labels",
+        "series": {
+          "list": {
+            "record": {
+              "name": "text",
+              "values": {
+                "list": "number"
+              }
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "type": [
+          "bar",
+          "stacked",
+          "line",
+          "area",
+          "horizontal",
+          "donut"
+        ],
+        "description": "text",
+        "hidden_label": "bool",
+        "axis": "text",
+        "prefix": "string",
+        "suffix": "string",
+        "height": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "center": "text",
+        "zero": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use chart to compare values, show change over time or break a total into parts.",
+      "notes": "Types: bar, stacked, line, area, horizontal and donut. Server-rendered SVG that needs no charting library. Hover a category, or focus the plot and use Left, Right, Home and End, to read values; Escape hides the readout. View data gives the same numbers as a table. Every series needs one value per label, with five series at most. Horizontal and donut take one series; stacked, horizontal and donut reject negatives. Lines start at zero unless zero:false. Themes may set --chart-1 to --chart-5. Use metric for one headline number with a trend.",
+      "example": {
+        "ui": "chart",
+        "label": "Plays this week",
+        "description": "Streams and saves across the catalog",
+        "type": "bar",
+        "axis": "Day",
+        "labels": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "series": [
+          {
+            "name": "Streams",
+            "values": [
+              4200,
+              5100,
+              4800,
+              6900,
+              8400,
+              9600,
+              7300
+            ]
+          },
+          {
+            "name": "Saves",
+            "values": [
+              1100,
+              1400,
+              1250,
+              2100,
+              2600,
+              3300,
+              2400
+            ]
+          }
+        ]
+      }
+    },
+    "calendar": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "min": "date",
+        "max": "date",
+        "month": "date",
+        "mode": [
+          "single",
+          "range"
+        ],
+        "week_start": [
+          "sunday",
+          "monday"
+        ],
+        "disabled_dates": {
+          "list": "date"
+        },
+        "disabled_weekdays": {
+          "list": {
+            "integer": [
+              0,
+              6
+            ]
+          }
+        },
+        "dropdowns": "bool",
+        "clearable": "bool",
+        "disabled": "bool",
+        "name": "text",
+        "name_end": "text",
+        "value": "date",
+        "value_end": "date",
+        "presets": {
+          "list": {
+            "record": {
+              "label": "text",
+              "value": "date"
+            },
+            "optional": {
+              "end": "date"
+            }
+          }
+        },
+        "events": {
+          "list": {
+            "record": {
+              "date": "date",
+              "label": "text"
+            },
+            "optional": {
+              "detail": "text",
+              "tone": [
+                "neutral",
+                "accent",
+                "positive",
+                "warning",
+                "danger"
+              ]
+            }
+          }
+        }
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use calendar to keep dates in view while choosing a day or range, or to show a schedule.",
+      "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling timbre:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
+      "example": {
+        "ui": "calendar",
+        "label": "Studio schedule",
+        "name": "session_on",
+        "value": "2026-12-18",
+        "min": "2026-12-01",
+        "max": "2027-03-31",
+        "disabled_weekdays": [
+          0
+        ],
+        "events": [
+          {
+            "date": "2026-12-18",
+            "label": "Vocal session",
+            "detail": "Room A, 14:00 with Maya",
+            "tone": "accent"
+          },
+          {
+            "date": "2026-12-18",
+            "label": "Mix review",
+            "detail": "17:30 with Leo",
+            "tone": "positive"
+          },
+          {
+            "date": "2026-12-22",
+            "label": "String overdubs",
+            "detail": "Room B, 10:00",
+            "tone": "accent"
+          },
+          {
+            "date": "2026-12-29",
+            "label": "Master due",
+            "detail": "Paper Suns",
+            "tone": "warning"
+          }
+        ]
+      }
+    },
+    "date_picker": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "min": "date",
+        "max": "date",
+        "month": "date",
+        "mode": [
+          "single",
+          "range"
+        ],
+        "week_start": [
+          "sunday",
+          "monday"
+        ],
+        "disabled_dates": {
+          "list": "date"
+        },
+        "disabled_weekdays": {
+          "list": {
+            "integer": [
+              0,
+              6
+            ]
+          }
+        },
+        "dropdowns": "bool",
+        "clearable": "bool",
+        "disabled": "bool",
+        "name": "text",
+        "name_end": "text",
+        "value": "date",
+        "value_end": "date",
+        "presets": {
+          "list": {
+            "record": {
+              "label": "text",
+              "value": "date"
+            },
+            "optional": {
+              "end": "date"
+            }
+          }
+        },
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use date_picker to enter a date or range in a form by typing or from a calendar.",
+      "notes": "The value lives in a native date input, so typing, locale order, mobile pickers, required, min and max work without JavaScript. The calendar opens from its button or Alt+Down, closes on selection, Escape or an outside click, and returns focus. Disabled dates typed by hand are blocked through native validation. Date inputs display in the browser's locale. data and aria go to the wrapper, where input, change and timbre:change bubble. Firefox may also offer its own picker.",
+      "example": {
+        "ui": "date_picker",
+        "label": "Release date",
+        "name": "release_on",
+        "value": "2027-01-15",
+        "min": "2026-12-28",
+        "hint": "Allow two weeks for stores to process the release.",
+        "disabled_weekdays": [
+          0,
+          6
+        ],
+        "clearable": true
+      }
+    },
+    "alert": {
+      "kind": "content",
+      "required": {
+        "title": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "icon": "icon",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "dismissible": "bool",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Displays inline status, confirmation, warning, or error feedback with optional recovery actions and dismissal.",
+      "notes": "Maps danger and warning tones to role=alert and neutral, accent, and positive tones to role=status. Server owns initial visibility; dismissible hides the banner client-side and dispatches a bubbling timbre:dismiss event for Stimulus or Turbo persistence.",
+      "example": {
+        "ui": "alert",
+        "tone": "positive",
+        "title": "Master bounced to 24-bit WAV",
+        "description": "Golden Hour (v4) passed loudness checks at -13.8 LUFS and is ready for distribution.",
+        "dismissible": true,
+        "actions": [
+          {
+            "ui": "button",
+            "label": "Download WAV",
+            "icon": "download",
+            "size": "sm"
+          }
+        ]
+      }
+    },
+    "empty": {
+      "kind": "content",
+      "required": {
+        "title": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "icon": "icon",
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "media": {
+          "node": [
+            "media"
+          ]
+        },
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "variant": [
+          "panel",
+          "plain"
+        ],
+        "size": [
+          "sm",
+          "md"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Communicates an empty collection, zero search matches, or uninitialized view with clear next actions.",
+      "notes": "Server-owned state container rendered as a semantic section. Use variant=plain inside cards or dialogs to avoid nested borders, and pair with tone=danger for recoverable fetch failures.",
+      "example": {
+        "ui": "empty",
+        "icon": "list-music",
+        "title": "No stems uploaded yet",
+        "description": "Drop 24-bit WAV or FLAC stems to start a collaborative mix review with your studio team.",
+        "actions": [
+          {
+            "ui": "button",
+            "label": "Upload stems",
+            "icon": "upload",
+            "variant": "primary"
+          },
+          {
+            "ui": "button",
+            "label": "Import from library",
+            "variant": "ghost"
+          }
+        ]
+      }
+    },
+    "item": {
+      "kind": "content",
+      "required": {
+        "title": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "meta": "text",
+        "icon": "icon",
+        "src": "src",
+        "badge": {
+          "node": [
+            "content"
+          ]
+        },
+        "leading": {
+          "node": [
+            "content",
+            "media"
+          ]
+        },
+        "trailing": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "href": "href",
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "variant": [
+          "default",
+          "outline",
+          "subtle"
+        ],
+        "size": [
+          "sm",
+          "md"
+        ],
+        "selected": "bool",
+        "disabled": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Presents a structured row for tracks, settings, files, or navigation entries with leading media, metadata, badges, and trailing actions.",
+      "notes": "Renders as a native anchor when href is set without trailing actions, or scopes the anchor to the title when trailing actions exist so interactive controls never nest. Selected and disabled states are server-owned.",
+      "example": {
+        "ui": "item",
+        "variant": "outline",
+        "src": "/art/sunset.webp",
+        "title": "Golden Hour — Final Master",
+        "description": "24-bit / 96 kHz · Mixed by Maya Lin",
+        "meta": "3:44",
+        "badge": {
+          "ui": "badge",
+          "label": "Approved",
+          "tone": "positive",
+          "dot": true
+        },
+        "href": "#preview"
+      }
+    },
+    "kbd": {
+      "kind": "content",
+      "required": {
+        "keys": "labels"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "separator": "string",
+        "size": [
+          "sm",
+          "md"
+        ],
+        "label": "text"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Displays keyboard shortcuts and multi-key chords using semantic native kbd elements.",
+      "notes": "Purely presentational inline primitive. Provide label whenever glyph symbols like ⌘ or ⇧ are used so screen readers announce the shortcut clearly while hiding redundant symbols.",
+      "example": {
+        "ui": "kbd",
+        "keys": [
+          "⌘",
+          "K"
+        ],
+        "label": "Command K"
+      }
+    },
+    "progress": {
+      "kind": "content",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "value": {
+          "number": [
+            0,
+            1000000000
+          ]
+        },
+        "max": {
+          "number": [
+            0.001,
+            1000000000
+          ]
+        },
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "show_value": "bool",
+        "value_text": "text",
+        "hint": "text"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Visualizes determinate completion or indeterminate background activity with a native progress element.",
+      "notes": "Uses native HTML progress associated with a visible label and aria-valuetext with zero inline styles. Omit value to render an indeterminate bar; progress state is owned by the server or host controller.",
+      "example": {
+        "ui": "progress",
+        "label": "Exporting Golden Hour stems",
+        "value": 68,
+        "max": 100,
+        "show_value": true,
+        "tone": "accent",
+        "hint": "6 of 9 tracks rendered · ~18s remaining"
+      }
+    },
+    "spinner": {
+      "kind": "content",
+      "required": {},
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "label": "text",
+        "show_label": "bool",
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Indicates active background loading with an accessible status announcement.",
+      "notes": "Renders role=status with aria-live=polite; when show_label is false, label remains available to assistive technology via visually hidden text. Animation disables automatically under prefers-reduced-motion.",
+      "example": {
+        "ui": "spinner",
+        "label": "Syncing project stems",
+        "show_label": true,
+        "tone": "accent"
+      }
+    },
+    "skeleton": {
+      "kind": "content",
+      "required": {},
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "variant": [
+          "text",
+          "heading",
+          "circle",
+          "rect",
+          "row",
+          "card"
+        ],
+        "lines": {
+          "integer": [
+            1,
+            8
+          ]
+        },
+        "width": [
+          "full",
+          "lg",
+          "md",
+          "sm"
+        ],
+        "height": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "label": "text"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Reserves layout geometry while asynchronous content loads using reduced-motion-safe shimmer placeholders.",
+      "notes": "Marks the container with role=status and aria-busy=true while hiding decorative shimmer bars from screen readers. Preset variants avoid inline styles and match Timbre spacing tokens.",
+      "example": {
+        "ui": "skeleton",
+        "variant": "row",
+        "label": "Loading track row"
+      }
+    },
+    "separator": {
+      "kind": "content",
+      "required": {},
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "label": "text",
+        "decorative": "bool"
+      },
+      "rules": [
+        {
+          "when": {
+            "orientation": "vertical"
+          },
+          "exclude": "label"
+        }
+      ],
+      "enhanced": false,
+      "description": "Divides adjacent sections or controls horizontally or vertically with optional inline labeling.",
+      "notes": "Uses native hr when unlabeled and role=separator with aria-orientation for vertical dividers. Set decorative=true when the divider is purely visual and should not enter the accessibility tree.",
+      "example": {
+        "ui": "separator",
+        "label": "Mastering chain"
+      }
+    },
+    "typography": {
+      "kind": "content",
+      "required": {
+        "variant": [
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "lead",
+          "body",
+          "muted",
+          "small",
+          "blockquote",
+          "code",
+          "ul",
+          "ol"
+        ]
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "text": "text",
+        "cite": "text",
+        "items": "labels",
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ]
+      },
+      "rules": [
+        {
+          "when": {
+            "variant": "h1"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "h2"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "h3"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "h4"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "lead"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "body"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "muted"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "small"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "code"
+          },
+          "require": "text",
+          "exclude": [
+            "items",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "blockquote"
+          },
+          "require": "text",
+          "exclude": "items"
+        },
+        {
+          "when": {
+            "variant": "ul"
+          },
+          "require": "items",
+          "exclude": [
+            "text",
+            "cite"
+          ]
+        },
+        {
+          "when": {
+            "variant": "ol"
+          },
+          "require": "items",
+          "exclude": [
+            "text",
+            "cite"
+          ]
+        }
+      ],
+      "enhanced": false,
+      "description": "Renders editorial headings, lead copy, blockquotes, inline code, and structured lists with strict variant validation.",
+      "notes": "Enforces variant-specific fields at validation time: ul and ol require items while text variants require text, and cite is allowed only on blockquote. Pure semantic HTML with no JS.",
+      "example": {
+        "ui": "typography",
+        "variant": "blockquote",
+        "text": "Leave two decibels of headroom on the drum bus before printing the final stereo stem.",
+        "cite": "Maya Lin, Mastering Notes — Room B"
+      }
+    },
+    "code_block": {
+      "kind": "content",
+      "required": {
+        "code": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "language": "text",
+        "filename": "text",
+        "copyable": "bool",
+        "line_numbers": "bool",
+        "highlight_lines": {
+          "list": {
+            "integer": [
+              1,
+              10000
+            ]
+          }
+        },
+        "caption": "text"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Displays monospace code or command snippets with optional line numbers, line highlights, and clipboard copy.",
+      "notes": "Scrollable pre/code region is keyboard-focusable (tabindex=0, role=region). Copy extracts raw lines without line numbers, announces status via an aria-live region, emits timbre:copy, and resets before Turbo cache.",
+      "example": {
+        "ui": "code_block",
+        "filename": "scripts/master_check.sh",
+        "language": "bash",
+        "line_numbers": true,
+        "highlight_lines": [
+          2
+        ],
+        "code": "ffmpeg -i golden_hour_v4.wav \\\n  -af loudnorm=I=-14:TP=-1.0:print_format=json \\\n  -f null -",
+        "caption": "Measures integrated loudness and true peak without re-encoding."
+      }
+    },
+    "attachment": {
+      "kind": "content",
+      "required": {
+        "name": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "meta": "text",
+        "file_type": [
+          "file",
+          "audio",
+          "image",
+          "archive",
+          "code",
+          "document"
+        ],
+        "src": "src",
+        "href": "href",
+        "download": "bool",
+        "status": [
+          "ready",
+          "uploading",
+          "error"
+        ],
+        "progress": {
+          "number": [
+            0,
+            100
+          ]
+        },
+        "error": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "status": "error"
+          },
+          "require": "error"
+        }
+      ],
+      "enhanced": false,
+      "description": "Represents an attached audio stem, image, archive, or document with preview thumbnail, upload progress, error state, and actions.",
+      "notes": "Server owns attachment status (ready, uploading, error). Uploading renders a native progress element; error requires an error message announced with role=alert and disables the download anchor.",
+      "example": {
+        "ui": "attachment",
+        "name": "Golden_Hour_Master_v4.wav",
+        "meta": "WAV · 64.2 MB · 24-bit / 96 kHz",
+        "file_type": "audio",
+        "href": "#preview",
+        "download": true
+      }
+    },
+    "marker": {
+      "kind": "content",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "detail": "text",
+        "icon": "icon",
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "variant": [
+          "pill",
+          "line"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Marks chronological boundaries, unread thresholds, or workflow milestones inside timelines and message streams.",
+      "notes": "Rendered with role=separator and a descriptive aria-label combining label and detail. Use variant=line for low-contrast date dividers and tone=accent for unread boundaries.",
+      "example": {
+        "ui": "marker",
+        "label": "Today",
+        "detail": "3 new notes",
+        "icon": "sparkles",
+        "tone": "accent"
+      }
+    },
+    "bubble": {
+      "kind": "content",
+      "required": {},
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "text": "text",
+        "children": {
+          "slot": [
+            "content",
+            "layout",
+            "action",
+            "control"
+          ],
+          "min": 1
+        },
+        "align": [
+          "start",
+          "end",
+          "center"
+        ],
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "variant": [
+          "subtle",
+          "solid",
+          "outline"
+        ],
+        "status": [
+          "sent",
+          "pending",
+          "streaming",
+          "error"
+        ],
+        "timestamp": "text",
+        "meta": "text"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Frames conversational text or rich nested content with directional alignment, semantic tone, and delivery status.",
+      "notes": "Supports plain text, rich child nodes, or both. When status=streaming with no content, renders an accessible typing indicator; delivery state (sent, pending, streaming, error) is server-owned.",
+      "example": {
+        "ui": "bubble",
+        "text": "Pulled the vocal bus up 0.8 dB in the final chorus and tightened the low-mid shelf at 240 Hz.",
+        "align": "start",
+        "variant": "subtle",
+        "timestamp": "14:18",
+        "meta": "Room B"
+      }
+    },
+    "message": {
+      "kind": "content",
+      "required": {
+        "author": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "role": [
+          "user",
+          "assistant",
+          "system"
+        ],
+        "avatar_src": "src",
+        "avatar_tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "badge": "text",
+        "timestamp": "text",
+        "text": "text",
+        "children": {
+          "slot": [
+            "content",
+            "layout",
+            "action",
+            "control",
+            "group"
+          ],
+          "min": 1
+        },
+        "attachments": {
+          "slot": [
+            "content"
+          ],
+          "min": 1
+        },
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "status": [
+          "sent",
+          "pending",
+          "streaming",
+          "error"
+        ],
+        "grouped": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Combines speaker avatar, identity header, bubble content, attachments, and turn actions into a complete conversation turn.",
+      "notes": "Reuses Timbre avatar, badge, and bubble renderers inside a semantic article. Set grouped=true on consecutive turns from the same speaker to suppress repeated avatar and author headers.",
+      "example": {
+        "ui": "message",
+        "role": "assistant",
+        "author": "Maya Lin",
+        "avatar_src": "/people/maya.jpg",
+        "badge": "Mastering",
+        "timestamp": "14:18",
+        "text": "Uploaded the v4 stereo master for Golden Hour. Low end sits cleanly around 60 Hz now.",
+        "attachments": [
+          {
+            "ui": "attachment",
+            "name": "Golden_Hour_Master_v4.wav",
+            "meta": "WAV · 64.2 MB",
+            "file_type": "audio",
+            "href": "#preview",
+            "download": true
+          }
+        ],
+        "actions": [
+          {
+            "ui": "button",
+            "label": "Approve",
+            "icon": "check",
+            "size": "sm"
+          },
+          {
+            "ui": "button",
+            "label": "Leave note",
+            "icon": "message-square",
+            "size": "sm",
+            "variant": "ghost"
+          }
+        ]
+      }
+    },
+    "message_scroller": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "children": {
+          "slot": [
+            "content",
+            "group",
+            "layout"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "height": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "stick_to_bottom": "bool",
+        "unread_count": {
+          "integer": [
+            0,
+            999
+          ]
+        },
+        "footer": {
+          "slot": [
+            "action",
+            "control",
+            "layout",
+            "group",
+            "content"
+          ],
+          "min": 1
+        }
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Provides a keyboard-accessible scrollable conversation viewport with sticky-bottom tracking and a jump-to-latest control.",
+      "notes": "Uses role=log with aria-live=polite and tabindex=0; Home and End keys scroll to top or bottom. Messages and initial unread_count are server-owned; scroll position and jump button visibility are client-owned and reset cleanly across Turbo visits.",
+      "example": {
+        "ui": "message_scroller",
+        "label": "Golden Hour mix review thread",
+        "height": "sm",
+        "unread_count": 2,
+        "children": [
+          {
+            "ui": "marker",
+            "label": "Today",
+            "variant": "line"
+          },
+          {
+            "ui": "message",
+            "role": "assistant",
+            "author": "Maya Lin",
+            "avatar_src": "/people/maya.jpg",
+            "timestamp": "14:12",
+            "text": "Checked the synth pad against the vocal reverb tail — carved 1.5 dB at 1.2 kHz."
+          },
+          {
+            "ui": "message",
+            "role": "user",
+            "author": "Leo Kim",
+            "avatar_src": "/people/leo.jpg",
+            "timestamp": "14:15",
+            "text": "Can we keep the intro tape hiss intact for the first four bars?"
+          },
+          {
+            "ui": "marker",
+            "label": "New messages",
+            "detail": "2 unread",
+            "tone": "accent",
+            "icon": "sparkles"
+          },
+          {
+            "ui": "message",
+            "role": "assistant",
+            "author": "Maya Lin",
+            "avatar_src": "/people/maya.jpg",
+            "timestamp": "14:18",
+            "text": "Kept the intro hiss untouched and automated the de-esser to engage at bar 5."
+          },
+          {
+            "ui": "message",
+            "role": "assistant",
+            "author": "Maya Lin",
+            "avatar_src": "/people/maya.jpg",
+            "grouped": true,
+            "text": "Ready for final sign-off whenever you are."
+          }
+        ],
+        "footer": [
+          {
+            "ui": "text",
+            "text": "Connected to Room B notes",
+            "role": "muted"
+          },
+          {
+            "ui": "button",
+            "label": "Add note",
+            "icon": "send-horizontal",
+            "size": "sm",
+            "variant": "primary"
+          }
+        ]
+      }
+    },
+    "questionnaire": {
+      "kind": "group",
+      "required": {
+        "title": "text",
+        "questions": {
+          "list": {
+            "record": {
+              "id": "id",
+              "prompt": "text",
+              "options": "choices"
+            },
+            "optional": {
+              "description": "text",
+              "multiple": "bool",
+              "required": "bool",
+              "selected": "labels",
+              "value": "text",
+              "allow_other": "bool",
+              "other_placeholder": "string"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "name": "text",
+        "mode": [
+          "list",
+          "stepped"
+        ],
+        "submit_label": "text",
+        "submit_type": [
+          "submit",
+          "button"
+        ],
+        "disabled": "bool",
+        "error": "text",
+        "status": [
+          "open",
+          "submitted"
+        ]
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Collects structured single-choice, multi-choice, and optional freeform responses using native form inputs in list or stepped layouts.",
+      "notes": "Built on native fieldset, legend, radio, and checkbox inputs so Rails timbre_form submits real params without JS. Stepped mode progressively enhances Next/Back navigation and moves focus to each step; preselected values are validated against options.",
+      "example": {
+        "ui": "questionnaire",
+        "title": "Mastering delivery brief",
+        "description": "Confirm target formats before Maya begins the final bounce.",
+        "name": "brief",
+        "mode": "stepped",
+        "submit_type": "button",
+        "submit_label": "Save brief",
+        "questions": [
+          {
+            "id": "target",
+            "prompt": "Primary distribution target",
+            "description": "Sets integrated loudness and true-peak ceiling.",
+            "required": true,
+            "value": "streaming",
+            "options": {
+              "streaming": "Streaming (-14 LUFS / -1.0 dBTP)",
+              "vinyl": "Vinyl pre-master (de-essed, mono bass < 120 Hz)",
+              "club": "Club master (-9 LUFS / tight transient clip)"
+            }
+          },
+          {
+            "id": "deliverables",
+            "prompt": "Included deliverables",
+            "multiple": true,
+            "selected": [
+              "wav24",
+              "instrumental"
+            ],
+            "allow_other": true,
+            "other_placeholder": "e.g. TV mix or radio edit",
+            "options": {
+              "wav24": "24-bit / 96 kHz WAV master",
+              "instrumental": "Instrumental pass",
+              "acapella": "Vocal-only stem"
+            }
+          }
+        ]
+      }
+    },
+    "trace": {
+      "kind": "group",
+      "required": {
+        "steps": {
+          "list": {
+            "record": {
+              "label": "text",
+              "status": [
+                "pending",
+                "running",
+                "done",
+                "warning",
+                "error"
+              ]
+            },
+            "optional": {
+              "detail": "text",
+              "duration": "text",
+              "meta": "text",
+              "code": "text",
+              "open": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "title": "text",
+        "summary": "text",
+        "status": [
+          "running",
+          "done",
+          "warning",
+          "error"
+        ],
+        "duration": "text",
+        "collapsible": "bool",
+        "open": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Visualizes multi-step pipelines, tool calls, or agent execution logs with native expandable details per step.",
+      "notes": "Uses native details and summary elements for zero-JS keyboard disclosure (Tab, Enter, Space). Overall status is inferred from step statuses unless explicitly provided; step statuses and open defaults are server-owned.",
+      "example": {
+        "ui": "trace",
+        "title": "Audio render pipeline",
+        "summary": "Golden Hour v4 · 3 of 4 steps complete",
+        "duration": "4.8s",
+        "collapsible": true,
+        "open": true,
+        "steps": [
+          {
+            "label": "Validate 24-bit stem headers",
+            "status": "done",
+            "meta": "9 files",
+            "duration": "0.4s",
+            "detail": "All stems matched 96 kHz sample rate with zero clipped samples."
+          },
+          {
+            "label": "Run loudness normalization pass",
+            "status": "done",
+            "meta": "loudnorm",
+            "duration": "2.9s",
+            "open": true,
+            "detail": "Measured integrated loudness before limiting.",
+            "code": "input_i: -14.2 LUFS\ninput_tp: -1.3 dBTP\ntarget_offset: +0.4 dB"
+          },
+          {
+            "label": "Encode lossless FLAC archive",
+            "status": "running",
+            "meta": "flac -8",
+            "duration": "1.5s"
+          },
+          {
+            "label": "Publish distribution checksums",
+            "status": "pending",
+            "meta": "sha256"
+          }
+        ]
+      }
+    },
+    "label": {
+      "kind": "content",
+      "required": {
+        "text": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "for": "id",
+        "required": "bool",
+        "detail": "text",
+        "icon": "icon"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Name a control or a group of nodes that does not carry its own visible label.",
+      "notes": "With for it renders a label element, so clicking it focuses the control with that id; give that control hidden_label so the name is not shown twice. Without for it renders a span that another node can reference through aria labelledby when it has an id. required adds a visual marker only; set required on the control itself. Form controls in this library already render their own label, so reach for this only when the label must sit apart from its control.",
+      "example": {
+        "ui": "label",
+        "text": "Master output",
+        "icon": "volume-2",
+        "required": true,
+        "detail": "Used for every export",
+        "id": "master-output-caption"
+      }
+    },
+    "input": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool",
+        "type": [
+          "text",
+          "search",
+          "email",
+          "password",
+          "number",
+          "url",
+          "tel",
+          "date",
+          "time",
+          "datetime-local",
+          "month",
+          "week",
+          "color",
+          "file"
+        ],
+        "value": "string",
+        "placeholder": "string",
+        "autocomplete": "text",
+        "inputmode": [
+          "text",
+          "decimal",
+          "numeric",
+          "tel",
+          "search",
+          "email",
+          "url"
+        ],
+        "icon": "icon",
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "readonly": "bool",
+        "min": "text",
+        "max": "text",
+        "step": "text",
+        "minlength": {
+          "integer": [
+            0,
+            10000
+          ]
+        },
+        "maxlength": {
+          "integer": [
+            1,
+            10000
+          ]
+        },
+        "pattern": "text",
+        "suggestions": "labels",
+        "count": "bool",
+        "accept": "text",
+        "multiple": "bool"
+      },
+      "rules": [
+        {
+          "when": {
+            "count": true
+          },
+          "require": "maxlength"
+        },
+        {
+          "when": {
+            "type": "file"
+          },
+          "exclude": [
+            "value",
+            "placeholder",
+            "suggestions",
+            "count",
+            "icon"
+          ]
+        },
+        {
+          "when": {
+            "type": "color"
+          },
+          "exclude": [
+            "placeholder",
+            "suggestions",
+            "count",
+            "icon"
+          ]
+        }
+      ],
+      "enhanced": false,
+      "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
+      "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list.",
+      "example": {
+        "ui": "input",
+        "label": "Track title",
+        "name": "track[title]",
+        "value": "Sunset Drive",
+        "placeholder": "Untitled track",
+        "icon": "file-music",
+        "hint": "Shown on the release page and in exports.",
+        "required": true,
+        "maxlength": 60,
+        "count": true
+      },
+      "defaults": {
+        "type": "text",
+        "size": "md"
+      }
+    },
+    "textarea": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool",
+        "value": "string",
+        "placeholder": "string",
+        "rows": {
+          "integer": [
+            2,
+            24
+          ]
+        },
+        "readonly": "bool",
+        "minlength": {
+          "integer": [
+            0,
+            100000
+          ]
+        },
+        "maxlength": {
+          "integer": [
+            1,
+            100000
+          ]
+        },
+        "count": "bool",
+        "resize": [
+          "none",
+          "vertical",
+          "auto"
+        ],
+        "autocomplete": "text"
+      },
+      "rules": [
+        {
+          "when": {
+            "count": true
+          },
+          "require": "maxlength"
+        }
+      ],
+      "enhanced": true,
+      "description": "Collect several lines of text such as liner notes, feedback or a release description.",
+      "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid.",
+      "example": {
+        "ui": "textarea",
+        "label": "Liner notes",
+        "name": "release[notes]",
+        "value": "Recorded live to tape over two nights at Halcyon Room.",
+        "placeholder": "Tell listeners how this record came together.",
+        "maxlength": 280,
+        "count": true,
+        "hint": "Appears under the track list."
+      },
+      "defaults": {
+        "rows": 4,
+        "resize": "vertical"
+      }
+    },
+    "native_select": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "options": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text"
+            },
+            "optional": {
+              "group": "text",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool",
+        "value": "text",
+        "placeholder": "text",
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "autocomplete": "text"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Choose one value from a short or grouped list with the platform's own picker.",
+      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices.",
+      "example": {
+        "ui": "native_select",
+        "label": "Sample rate",
+        "name": "session[sample_rate]",
+        "value": "48000",
+        "hint": "Applies to new recordings.",
+        "options": [
+          {
+            "value": "44100",
+            "label": "44.1 kHz",
+            "group": "Standard"
+          },
+          {
+            "value": "48000",
+            "label": "48 kHz",
+            "group": "Standard"
+          },
+          {
+            "value": "88200",
+            "label": "88.2 kHz",
+            "group": "High resolution"
+          },
+          {
+            "value": "96000",
+            "label": "96 kHz",
+            "group": "High resolution"
+          },
+          {
+            "value": "192000",
+            "label": "192 kHz",
+            "group": "High resolution",
+            "disabled": true
+          }
+        ]
+      },
+      "defaults": {
+        "size": "md"
+      }
+    },
+    "input_group": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool",
+        "type": [
+          "text",
+          "search",
+          "email",
+          "password",
+          "number",
+          "url",
+          "tel"
+        ],
+        "value": "string",
+        "placeholder": "string",
+        "autocomplete": "text",
+        "inputmode": [
+          "text",
+          "decimal",
+          "numeric",
+          "tel",
+          "search",
+          "email",
+          "url"
+        ],
+        "icon": "icon",
+        "prefix": "text",
+        "suffix": "text",
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "readonly": "bool",
+        "min": "text",
+        "max": "text",
+        "step": "text",
+        "maxlength": {
+          "integer": [
+            1,
+            10000
+          ]
+        },
+        "reveal": "bool",
+        "leading": {
+          "slot": [
+            "action"
+          ]
+        },
+        "trailing": {
+          "slot": [
+            "action"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "reveal": true
+          },
+          "require": "type"
+        }
+      ],
+      "enhanced": true,
+      "description": "Attach a unit, a fixed prefix, an icon or inline actions to a single text input.",
+      "notes": "One native input inside a shared frame; prefix and suffix are text, leading and trailing take action nodes such as ghost icon buttons or a submit button. At least one addon is required, otherwise use input. reveal works only with type password: it renders a built-in toggle button with aria-pressed that timbre.js uses to switch the input between masked and plain text, and the field is masked again before Turbo caches the page. Buttons you place in leading or trailing have no behavior of their own beyond their type: bind them with data action.",
+      "example": {
+        "ui": "input_group",
+        "label": "Artist page",
+        "name": "artist[slug]",
+        "prefix": "timbre.fm/",
+        "value": "maya-okafor",
+        "suffix": "/music",
+        "hint": "Lowercase letters, digits and dashes."
+      },
+      "defaults": {
+        "type": "text",
+        "size": "md"
+      }
+    },
+    "input_otp": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool",
+        "length": {
+          "integer": [
+            4,
+            8
+          ]
+        },
+        "value": "text",
+        "mode": [
+          "numeric",
+          "alphanumeric"
+        ],
+        "group": {
+          "integer": [
+            2,
+            4
+          ]
+        },
+        "autosubmit": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Enter a short one-time code, such as a sign-in or device pairing code, one character per slot.",
+      "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling tmb:otp-complete event with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
+      "example": {
+        "ui": "input_otp",
+        "label": "Verification code",
+        "name": "session[code]",
+        "length": 6,
+        "group": 3,
+        "hint": "Sent to maya@timbre.fm. Expires in 10 minutes.",
+        "required": true
+      },
+      "defaults": {
+        "length": 6,
+        "mode": "numeric"
+      }
+    },
+    "radio_group": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "name": "text",
+        "options": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text"
+            },
+            "optional": {
+              "hint": "text",
+              "icon": "icon",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "value": "text",
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ],
+        "variant": [
+          "plain",
+          "card"
+        ],
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "disabled": "bool",
+        "hidden_label": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Choose exactly one of a few options that should all stay visible, optionally with a description each.",
+      "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group and hint and error are linked to it. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
+      "example": {
+        "ui": "radio_group",
+        "label": "Export format",
+        "name": "export[format]",
+        "value": "wav",
+        "variant": "card",
+        "options": [
+          {
+            "value": "wav",
+            "label": "WAV",
+            "hint": "Lossless, 24-bit. Best for mastering."
+          },
+          {
+            "value": "flac",
+            "label": "FLAC",
+            "hint": "Lossless and about half the size."
+          },
+          {
+            "value": "mp3",
+            "label": "MP3",
+            "hint": "320 kbps for quick previews."
+          }
+        ]
+      },
+      "defaults": {
+        "orientation": "vertical",
+        "variant": "plain"
+      }
+    },
+    "slider": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "min": "number",
+        "max": "number",
+        "step": "number",
+        "value": "number",
+        "unit": "text",
+        "marks": "labels",
+        "hint": "text",
+        "hidden_label": "bool",
+        "hide_value": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Set a number within a range when the relative position matters more than the exact value, such as gain or pan.",
+      "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. timbre.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
+      "example": {
+        "ui": "slider",
+        "label": "Vocal level",
+        "name": "channel[gain]",
+        "min": -60,
+        "max": 6,
+        "step": 0.5,
+        "value": -8.5,
+        "unit": "dB",
+        "marks": [
+          "-60",
+          "-27",
+          "+6"
+        ]
+      },
+      "defaults": {
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    },
+    "toggle": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "pressed": "bool",
+        "value": "string",
+        "unchecked": "string",
+        "include_hidden": "bool",
+        "icon": "icon",
+        "icon_only": "bool",
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "variant": [
+          "outline",
+          "ghost"
+        ]
+      },
+      "rules": [
+        {
+          "when": {
+            "icon_only": true
+          },
+          "require": "icon"
+        }
+      ],
+      "enhanced": false,
+      "description": "Switch a single view or editing option on and off with a button-shaped control, such as mute, solo or snap.",
+      "notes": "The browser owns the state: it is a native checkbox wearing the button face, so Space toggles it, it submits under name with value (default 1) and fires change. A hidden field sends unchecked (default 0) first, as Rails expects, unless name ends in [] or include_hidden is false. pressed is the initial state. Assistive technology announces a checkbox. Use button with pressed instead when the server owns the state and re-renders it, and switch for settings that read as a sentence.",
+      "example": {
+        "ui": "toggle",
+        "label": "Solo",
+        "icon": "headphones",
+        "name": "channel[solo]",
+        "pressed": true
+      },
+      "defaults": {
+        "variant": "outline",
+        "size": "md"
+      }
+    },
+    "toggle_group": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "name": "text",
+        "options": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text"
+            },
+            "optional": {
+              "hint": "text",
+              "icon": "icon",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "type": [
+          "single",
+          "multiple"
+        ],
+        "value": "text",
+        "values": {
+          "list": "text"
+        },
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "variant": [
+          "outline",
+          "ghost"
+        ],
+        "icon_only": "bool",
+        "disabled": "bool",
+        "hidden_label": "bool",
+        "required": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.",
+      "notes": "A fieldset of native inputs wearing the button face. type single uses radios: arrow keys move and select, exactly one value submits under name, and a chosen option cannot be cleared again. type multiple uses checkboxes: Space toggles, timbre.js adds arrow, Home and End movement, and each checked value submits under name, so give it a name ending in []. Set value for single and values for multiple; both are checked against the options when the node renders. icon_only needs an icon on every option and keeps the labels for assistive technology. Use segments for a text-only tray switcher.",
+      "example": {
+        "ui": "toggle_group",
+        "label": "Library view",
+        "name": "library[view]",
+        "value": "grid",
+        "icon_only": true,
+        "options": [
+          {
+            "value": "grid",
+            "label": "Grid",
+            "icon": "layout-grid"
+          },
+          {
+            "value": "list",
+            "label": "List",
+            "icon": "list"
+          },
+          {
+            "value": "table",
+            "label": "Table",
+            "icon": "table"
+          }
+        ]
+      },
+      "defaults": {
+        "type": "single",
+        "variant": "outline",
+        "size": "md"
+      }
+    },
+    "button_group": {
+      "kind": "action",
+      "required": {
+        "label": "text",
+        "children": {
+          "slot": [
+            "action"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "full": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.",
+      "notes": "Renders a group with label as its accessible name and joins the borders and corners of its action children. It adds no behavior: each child keeps its own type, value and data action wiring, and stays a separate Tab stop. It is an action node, so it fits footers, toolbars and other action slots. Children that wrap a button, such as overlay triggers, are joined too. Use toggle_group when the buttons hold a choice.",
+      "example": {
+        "ui": "button_group",
+        "label": "Transport",
+        "children": [
+          {
+            "ui": "button",
+            "label": "Previous",
+            "icon": "skip-back",
+            "icon_only": true
+          },
+          {
+            "ui": "button",
+            "label": "Play",
+            "icon": "play"
+          },
+          {
+            "ui": "button",
+            "label": "Next",
+            "icon": "skip-forward",
+            "icon_only": true
+          }
+        ]
+      },
+      "defaults": {
+        "orientation": "horizontal"
+      }
+    },
+    "combobox": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "options": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text"
+            },
+            "optional": {
+              "hint": "text",
+              "group": "text",
+              "icon": "icon",
+              "src": "src",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool",
+        "value": "text",
+        "placeholder": "string",
+        "empty": "text",
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Search a longer list and choose one of its options, such as a collaborator, an instrument or a key.",
+      "notes": "Requires timbre.js and the Popover API. A text input with the ARIA combobox role filters a listbox shown in the top layer, so cards and scroll areas never clip it. Typing filters on label and hint, ignoring case and accents. Arrow keys open the list and move through it, Home and End jump, Enter chooses, Escape closes and restores the current choice; clicking an option chooses it. Only listed options can be chosen: leaving with unfinished text restores the choice, leaving with empty text clears it. The browser owns the state in a hidden input that submits under name and fires a bubbling change event, the only change event the node emits; value is the initial choice and is checked against the options when the node renders. All options are rendered up front, so keep lists to a few hundred items and filter larger sets on the server.",
+      "example": {
+        "ui": "combobox",
+        "label": "Mixing engineer",
+        "name": "session[engineer_id]",
+        "value": "maya",
+        "placeholder": "Search people",
+        "hint": "They are notified when the session is ready.",
+        "options": [
+          {
+            "value": "maya",
+            "label": "Maya Okafor",
+            "hint": "Mixing, mastering",
+            "src": "/people/maya.jpg",
+            "group": "Studio"
+          },
+          {
+            "value": "leo",
+            "label": "Leo Brandt",
+            "hint": "Tracking",
+            "src": "/people/leo.jpg",
+            "group": "Studio"
+          },
+          {
+            "value": "june",
+            "label": "June Park",
+            "hint": "Mixing",
+            "src": "/people/june.jpg",
+            "group": "Freelance"
+          },
+          {
+            "value": "felix",
+            "label": "Felix Amara",
+            "hint": "On leave until March",
+            "src": "/people/felix.jpg",
+            "group": "Freelance",
+            "disabled": true
+          }
+        ]
+      },
+      "defaults": {
+        "empty": "No matches",
+        "size": "md"
+      }
+    },
+    "accordion": {
+      "kind": "group",
+      "required": {
+        "items": {
+          "list": {
+            "record": {
+              "title": "text",
+              "children": {
+                "slot": [
+                  "layout",
+                  "action",
+                  "control",
+                  "content",
+                  "group",
+                  "media"
+                ],
+                "min": 1
+              }
+            },
+            "optional": {
+              "detail": "text",
+              "icon": "icon",
+              "open": "bool",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "multiple": "bool",
+        "level": [
+          "2",
+          "3",
+          "4"
+        ],
+        "variant": [
+          "panel",
+          "plain"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Use for a short set of titled sections where readers usually need one answer at a time.",
+      "notes": "Built on native details elements, so it works without JavaScript and browser find-in-page can open closed sections. Items share a generated name, which keeps one open at a time; set multiple to true to release that. Tab moves between headers and Enter or Space toggles. Disabled items render as plain text with their body omitted. The browser owns open state after render, and Turbo morphs preserve it.",
+      "example": {
+        "ui": "accordion",
+        "items": [
+          {
+            "title": "Audio masters",
+            "detail": "WAV or AIFF, 24-bit",
+            "icon": "audio-lines",
+            "open": true,
+            "children": [
+              {
+                "ui": "text",
+                "text": "Upload one stereo master per track. Leave at least 1 dB of true-peak headroom, and name each file with its track number."
+              },
+              {
+                "ui": "cluster",
+                "gap": "sm",
+                "children": [
+                  {
+                    "ui": "badge",
+                    "label": "48 kHz",
+                    "tone": "neutral"
+                  },
+                  {
+                    "ui": "badge",
+                    "label": "24-bit",
+                    "tone": "neutral"
+                  },
+                  {
+                    "ui": "badge",
+                    "label": "-1 dBTP",
+                    "tone": "accent"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Cover artwork",
+            "detail": "Square, 3000 px",
+            "icon": "image",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Use an RGB JPEG or PNG. Stores reject covers with web addresses, prices or social handles."
+              }
+            ]
+          },
+          {
+            "title": "Credits and splits",
+            "detail": "Every contributor needs a share",
+            "icon": "users",
+            "children": [
+              {
+                "ui": "person",
+                "src": "/people/maya.jpg",
+                "label": "Maya Chen",
+                "detail": "Writer and producer · 60%"
+              },
+              {
+                "ui": "person",
+                "src": "/people/leo.jpg",
+                "label": "Leo Martins",
+                "detail": "Writer · 40%"
+              }
+            ]
+          },
+          {
+            "title": "Dolby Atmos",
+            "detail": "Included in the Label plan",
+            "icon": "headphones",
+            "disabled": true,
+            "children": [
+              {
+                "ui": "text",
+                "text": "Upload an ADM BWF file."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "collapsible": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "open_label": "text",
+        "detail": "text",
+        "icon": "icon",
+        "open": "bool",
+        "disabled": "bool",
+        "preview": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Use for one optional region, such as extra tracks or advanced settings, that should stay out of the way.",
+      "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
+      "example": {
+        "ui": "collapsible",
+        "label": "Show 2 more tracks",
+        "open_label": "Show fewer tracks",
+        "icon": "list-music",
+        "preview": [
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Golden Hour",
+            "detail": "Maya Chen",
+            "meta": "3:42"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/ocean.webp",
+            "label": "Blue Meridian",
+            "detail": "Leo Martins",
+            "meta": "4:08"
+          }
+        ],
+        "children": [
+          {
+            "ui": "media_row",
+            "src": "/art/violet.webp",
+            "label": "Night Signal",
+            "detail": "June Park",
+            "meta": "2:56"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Afterglow",
+            "detail": "Maya Chen",
+            "meta": "3:15"
+          }
+        ]
+      }
+    },
+    "breadcrumb": {
+      "kind": "content",
+      "required": {
+        "items": {
+          "list": {
+            "record": {
+              "label": "text"
+            },
+            "optional": {
+              "href": "href",
+              "icon": "icon"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "label": "text",
+        "max": {
+          "integer": [
+            2,
+            12
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Use above a page title to show where a record sits and offer a way back up.",
+      "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href render as text.",
+      "example": {
+        "ui": "breadcrumb",
+        "max": 4,
+        "items": [
+          {
+            "label": "Studio",
+            "href": "#preview",
+            "icon": "disc-3"
+          },
+          {
+            "label": "Artists",
+            "href": "#preview"
+          },
+          {
+            "label": "Maya Chen",
+            "href": "#preview"
+          },
+          {
+            "label": "Albums",
+            "href": "#preview"
+          },
+          {
+            "label": "Golden Hour",
+            "href": "#preview"
+          },
+          {
+            "label": "Mixes",
+            "href": "#preview"
+          },
+          {
+            "label": "Mix 07"
+          }
+        ]
+      }
+    },
+    "navigation_menu": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "items": {
+          "list": {
+            "record": {
+              "label": "text"
+            },
+            "optional": {
+              "href": "href",
+              "icon": "icon",
+              "current": "bool",
+              "intro": "text",
+              "links": {
+                "list": {
+                  "record": {
+                    "label": "text",
+                    "href": "href"
+                  },
+                  "optional": {
+                    "detail": "text",
+                    "icon": "icon",
+                    "current": "bool"
+                  }
+                }
+              },
+              "feature": {
+                "record": {
+                  "title": "text",
+                  "href": "href",
+                  "src": "src"
+                },
+                "optional": {
+                  "detail": "text"
+                }
+              }
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use for a product or site header whose top-level areas need described destinations.",
+      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href or links. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport.",
+      "example": {
+        "ui": "navigation_menu",
+        "label": "Main navigation",
+        "items": [
+          {
+            "label": "Create",
+            "intro": "From first take to final master",
+            "feature": {
+              "title": "Session 12",
+              "detail": "Record with your whole band, anywhere.",
+              "href": "#preview",
+              "src": "/art/violet.webp"
+            },
+            "links": [
+              {
+                "label": "Recorder",
+                "detail": "Capture takes in the browser",
+                "href": "#preview",
+                "icon": "audio-lines"
+              },
+              {
+                "label": "Mixer",
+                "detail": "Balance stems and automate levels",
+                "href": "#preview",
+                "icon": "sliders-horizontal"
+              },
+              {
+                "label": "Sample library",
+                "detail": "12,400 cleared sounds",
+                "href": "#preview",
+                "icon": "library"
+              }
+            ]
+          },
+          {
+            "label": "Release",
+            "links": [
+              {
+                "label": "Distribution",
+                "detail": "Deliver to 40 stores",
+                "href": "#preview",
+                "icon": "globe"
+              },
+              {
+                "label": "Royalties",
+                "detail": "Split payments automatically",
+                "href": "#preview",
+                "icon": "wallet"
+              }
+            ]
+          },
+          {
+            "label": "Pricing",
+            "href": "#preview",
+            "current": true
+          },
+          {
+            "label": "Journal",
+            "href": "#preview"
+          }
+        ]
+      }
+    },
+    "pagination": {
+      "kind": "control",
+      "required": {
+        "mode": [
+          "pages",
+          "cursor"
+        ]
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "label": "text",
+        "page": {
+          "integer": [
+            1,
+            1000000
+          ]
+        },
+        "pages": {
+          "integer": [
+            1,
+            1000000
+          ]
+        },
+        "href": "href",
+        "previous": "href",
+        "next": "href",
+        "siblings": {
+          "integer": [
+            0,
+            2
+          ]
+        },
+        "summary": "text"
+      },
+      "rules": [
+        {
+          "when": {
+            "mode": "pages"
+          },
+          "require": [
+            "page",
+            "pages",
+            "href"
+          ],
+          "exclude": [
+            "previous",
+            "next"
+          ]
+        },
+        {
+          "when": {
+            "mode": "cursor"
+          },
+          "exclude": [
+            "page",
+            "pages",
+            "href",
+            "siblings"
+          ]
+        }
+      ],
+      "enhanced": false,
+      "description": "Use below an index that is split into pages by the server.",
+      "notes": "Real links, so pages can be bookmarked, opened in new tabs and driven by Turbo Frames. In pages mode, href must contain {page}, for example /tracks?page={page}. Cursor mode takes previous and next URLs; omit one at the end of the set. Numbers give way to a page count in narrow containers. page must fall between 1 and pages.",
+      "example": {
+        "ui": "pagination",
+        "mode": "pages",
+        "label": "Track pages",
+        "page": 6,
+        "pages": 24,
+        "href": "#preview-{page}",
+        "summary": "Tracks 126–150 of 594"
+      }
+    },
+    "sidebar": {
+      "kind": "screen",
+      "required": {
+        "label": "text",
+        "brand": {
+          "record": {
+            "title": "text"
+          },
+          "optional": {
+            "detail": "text",
+            "href": "href",
+            "icon": "icon",
+            "src": "src"
+          }
+        },
+        "groups": {
+          "list": {
+            "record": {
+              "links": {
+                "list": {
+                  "record": {
+                    "label": "text"
+                  },
+                  "optional": {
+                    "href": "href",
+                    "icon": "icon",
+                    "badge": "text",
+                    "current": "bool",
+                    "open": "bool",
+                    "links": {
+                      "list": {
+                        "record": {
+                          "label": "text",
+                          "href": "href"
+                        },
+                        "optional": {
+                          "badge": "text",
+                          "current": "bool"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "optional": {
+              "label": "text"
+            }
+          }
+        },
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media",
+            "screen"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "mode": [
+          "page",
+          "embedded"
+        ],
+        "collapsed": "bool",
+        "header": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        },
+        "footer": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use as the application shell when a product has more destinations than a header can hold.",
+      "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href or links.",
+      "example": {
+        "ui": "sidebar",
+        "mode": "embedded",
+        "label": "Studio navigation",
+        "brand": {
+          "title": "North Room",
+          "detail": "Recording studio",
+          "icon": "audio-lines",
+          "href": "#preview"
+        },
+        "groups": [
+          {
+            "label": "Studio",
+            "links": [
+              {
+                "label": "Overview",
+                "href": "#preview",
+                "icon": "layout-grid"
+              },
+              {
+                "label": "Sessions",
+                "href": "#preview",
+                "icon": "audio-lines",
+                "badge": "4",
+                "current": true
+              },
+              {
+                "label": "Library",
+                "icon": "library",
+                "links": [
+                  {
+                    "label": "Masters",
+                    "href": "#preview"
+                  },
+                  {
+                    "label": "Stems",
+                    "href": "#preview",
+                    "badge": "128"
+                  },
+                  {
+                    "label": "Samples",
+                    "href": "#preview"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Release",
+            "links": [
+              {
+                "label": "Catalog",
+                "href": "#preview",
+                "icon": "disc-3"
+              },
+              {
+                "label": "Calendar",
+                "href": "#preview",
+                "icon": "calendar-days"
+              },
+              {
+                "label": "Audience",
+                "href": "#preview",
+                "icon": "chart-spline"
+              }
+            ]
+          }
+        ],
+        "footer": [
+          {
+            "ui": "person",
+            "src": "/people/maya.jpg",
+            "label": "Maya Chen",
+            "detail": "Studio owner"
+          }
+        ],
+        "header": [
+          {
+            "ui": "breadcrumb",
+            "items": [
+              {
+                "label": "Studio",
+                "href": "#preview"
+              },
+              {
+                "label": "Sessions"
+              }
+            ]
+          },
+          {
+            "ui": "button",
+            "label": "New session",
+            "icon": "plus",
+            "variant": "primary",
+            "size": "sm"
+          }
+        ],
+        "children": [
+          {
+            "ui": "split",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Sessions",
+                "role": "title"
+              },
+              {
+                "ui": "badge",
+                "label": "2 recording",
+                "tone": "positive",
+                "dot": true
+              }
+            ]
+          },
+          {
+            "ui": "grid",
+            "columns": 2,
+            "children": [
+              {
+                "ui": "card",
+                "title": "Golden Hour",
+                "description": "Room A · Maya Chen",
+                "children": [
+                  {
+                    "ui": "media_row",
+                    "src": "/art/sunset.webp",
+                    "label": "Vocal take 14",
+                    "detail": "24-bit WAV",
+                    "meta": "3:42"
+                  }
+                ]
+              },
+              {
+                "ui": "card",
+                "title": "Blue Meridian",
+                "description": "Room B · Leo Martins",
+                "children": [
+                  {
+                    "ui": "media_row",
+                    "src": "/art/ocean.webp",
+                    "label": "Bass overdub",
+                    "detail": "24-bit WAV",
+                    "meta": "4:08"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tabs": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "items": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text",
+              "children": {
+                "slot": [
+                  "layout",
+                  "action",
+                  "control",
+                  "content",
+                  "group",
+                  "media"
+                ],
+                "min": 1
+              }
+            },
+            "optional": {
+              "icon": "icon",
+              "badge": "text",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "value": "text",
+        "variant": [
+          "line",
+          "pill"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "activation": [
+          "automatic",
+          "manual"
+        ]
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use to switch between peer views of the same record without leaving the page.",
+      "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. If scripting is off, all panels are shown.",
+      "example": {
+        "ui": "tabs",
+        "label": "Golden Hour",
+        "value": "tracks",
+        "items": [
+          {
+            "value": "tracks",
+            "label": "Tracks",
+            "icon": "list-music",
+            "badge": "3",
+            "children": [
+              {
+                "ui": "media_row",
+                "src": "/art/sunset.webp",
+                "label": "Golden Hour",
+                "detail": "Maya Chen",
+                "meta": "3:42"
+              },
+              {
+                "ui": "media_row",
+                "src": "/art/ocean.webp",
+                "label": "Blue Meridian",
+                "detail": "Leo Martins",
+                "meta": "4:08"
+              },
+              {
+                "ui": "media_row",
+                "src": "/art/violet.webp",
+                "label": "Night Signal",
+                "detail": "June Park",
+                "meta": "2:56"
+              }
+            ]
+          },
+          {
+            "value": "credits",
+            "label": "Credits",
+            "icon": "users",
+            "children": [
+              {
+                "ui": "person",
+                "src": "/people/maya.jpg",
+                "label": "Maya Chen",
+                "detail": "Vocals, production"
+              },
+              {
+                "ui": "person",
+                "src": "/people/leo.jpg",
+                "label": "Leo Martins",
+                "detail": "Bass"
+              },
+              {
+                "ui": "person",
+                "src": "/people/june.jpg",
+                "label": "June Park",
+                "detail": "Mix engineer"
+              }
+            ]
+          },
+          {
+            "value": "notes",
+            "label": "Session notes",
+            "icon": "file-text",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro."
+              },
+              {
+                "ui": "button",
+                "label": "Copy notes",
+                "icon": "copy",
+                "size": "sm",
+                "data": {
+                  "cmd": "copy-notes"
+                }
+              }
+            ]
+          },
+          {
+            "value": "video",
+            "label": "Video",
+            "icon": "play",
+            "disabled": true,
+            "children": [
+              {
+                "ui": "text",
+                "text": "No video yet."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "carousel": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "slides": {
+          "list": {
+            "record": {
+              "children": {
+                "slot": [
+                  "layout",
+                  "action",
+                  "control",
+                  "content",
+                  "group",
+                  "media"
+                ],
+                "min": 1
+              }
+            },
+            "optional": {
+              "label": "text"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "show": [
+          "1",
+          "2",
+          "3"
+        ],
+        "hidden_label": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use to browse a small visual set, such as releases or photos, when seeing every item at once is not essential.",
+      "notes": "Native scrolling with snap points, so touch, trackpad and keyboard all work; buttons, the count and arrow keys are layered on top. show is the maximum per view and drops in narrow containers. Focus the track and use Left, Right, Home or End. It never autoplays or loops. Keep essential content out of later slides.",
+      "example": {
+        "ui": "carousel",
+        "label": "New releases",
+        "show": "3",
+        "slides": [
+          {
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/sunset.webp",
+                "alt": "Golden Hour cover",
+                "ratio": "landscape"
+              },
+              {
+                "ui": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "Golden Hour",
+                    "role": "heading"
+                  },
+                  {
+                    "ui": "text",
+                    "text": "Maya Chen · Album",
+                    "role": "caption"
+                  }
+                ]
+              }
+            ],
+            "label": "Golden Hour"
+          },
+          {
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/ocean.webp",
+                "alt": "Blue Meridian cover",
+                "ratio": "landscape"
+              },
+              {
+                "ui": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "Blue Meridian",
+                    "role": "heading"
+                  },
+                  {
+                    "ui": "text",
+                    "text": "Leo Martins · EP",
+                    "role": "caption"
+                  }
+                ]
+              }
+            ],
+            "label": "Blue Meridian"
+          },
+          {
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/violet.webp",
+                "alt": "Night Signal cover",
+                "ratio": "landscape"
+              },
+              {
+                "ui": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "Night Signal",
+                    "role": "heading"
+                  },
+                  {
+                    "ui": "text",
+                    "text": "June Park · Single",
+                    "role": "caption"
+                  }
+                ]
+              }
+            ],
+            "label": "Night Signal"
+          },
+          {
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/sunset.webp",
+                "alt": "Afterglow cover",
+                "ratio": "landscape"
+              },
+              {
+                "ui": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "Afterglow",
+                    "role": "heading"
+                  },
+                  {
+                    "ui": "text",
+                    "text": "Maya Chen · Single",
+                    "role": "caption"
+                  }
+                ]
+              }
+            ],
+            "label": "Afterglow"
+          },
+          {
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/ocean.webp",
+                "alt": "Low Tide cover",
+                "ratio": "landscape"
+              },
+              {
+                "ui": "stack",
+                "gap": "none",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "Low Tide",
+                    "role": "heading"
+                  },
+                  {
+                    "ui": "text",
+                    "text": "Felix Braun · Album",
+                    "role": "caption"
+                  }
+                ]
+              }
+            ],
+            "label": "Low Tide"
+          }
+        ]
+      }
+    },
+    "resizable": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "first": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        },
+        "second": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "20",
+          "25",
+          "30",
+          "35",
+          "40",
+          "50",
+          "60",
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "min": {
+          "integer": [
+            10,
+            90
+          ]
+        },
+        "max": {
+          "integer": [
+            10,
+            90
+          ]
+        },
+        "height": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "disabled": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use for two working areas whose balance depends on the task, such as a list beside a detail.",
+      "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
+      "example": {
+        "ui": "resizable",
+        "label": "Resize track list",
+        "size": "40",
+        "min": 25,
+        "max": 70,
+        "first": [
+          {
+            "ui": "text",
+            "text": "Tracks",
+            "role": "heading"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Golden Hour",
+            "detail": "Maya Chen",
+            "meta": "3:42"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/ocean.webp",
+            "label": "Blue Meridian",
+            "detail": "Leo Martins",
+            "meta": "4:08"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/violet.webp",
+            "label": "Night Signal",
+            "detail": "June Park",
+            "meta": "2:56"
+          }
+        ],
+        "second": [
+          {
+            "ui": "split",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Golden Hour",
+                "role": "title"
+              },
+              {
+                "ui": "badge",
+                "label": "Mix 07",
+                "tone": "accent"
+              }
+            ]
+          },
+          {
+            "ui": "text",
+            "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro.",
+            "role": "muted"
+          },
+          {
+            "ui": "cluster",
+            "gap": "sm",
+            "children": [
+              {
+                "ui": "badge",
+                "label": "92 BPM",
+                "tone": "neutral"
+              },
+              {
+                "ui": "badge",
+                "label": "D minor",
+                "tone": "neutral"
+              },
+              {
+                "ui": "badge",
+                "label": "-14 LUFS",
+                "tone": "neutral"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "scroll_area": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "axis": [
+          "vertical",
+          "horizontal",
+          "both"
+        ],
+        "height": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Use when a long list must stay inside a fixed region while the rest of the page remains in view.",
+      "notes": "Uses the native scrollbar and scrolling, with CSS edge shadows that show when more content is available. No JavaScript is involved. The region is focusable and labelled so arrow keys, Page Up and Page Down can scroll it. height is a maximum, so short content does not leave a gap. Prefer page scrolling when nothing else needs to stay visible.",
+      "example": {
+        "ui": "scroll_area",
+        "label": "Queue",
+        "height": "sm",
+        "children": [
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Golden Hour",
+            "detail": "Maya Chen",
+            "meta": "3:42"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/ocean.webp",
+            "label": "Blue Meridian",
+            "detail": "Leo Martins",
+            "meta": "4:08"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/violet.webp",
+            "label": "Night Signal",
+            "detail": "June Park",
+            "meta": "2:56"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Afterglow",
+            "detail": "Maya Chen",
+            "meta": "3:15"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/ocean.webp",
+            "label": "Low Tide",
+            "detail": "Felix Braun",
+            "meta": "5:21"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/violet.webp",
+            "label": "Ultraviolet",
+            "detail": "June Park",
+            "meta": "3:33"
+          }
+        ]
+      }
+    },
+    "direction": {
+      "kind": "layout",
+      "required": {
+        "dir": [
+          "ltr",
+          "rtl",
+          "auto"
+        ],
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "lang": "text",
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.",
+      "notes": "Sets the native dir and lang attributes; Timbre layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
+      "example": {
+        "ui": "direction",
+        "dir": "rtl",
+        "lang": "ar",
+        "children": [
+          {
+            "ui": "breadcrumb",
+            "label": "مسار التنقل",
+            "items": [
+              {
+                "label": "الاستوديو",
+                "href": "#preview"
+              },
+              {
+                "label": "الألبومات",
+                "href": "#preview"
+              },
+              {
+                "label": "الساعة الذهبية"
+              }
+            ]
+          },
+          {
+            "ui": "card",
+            "title": "الساعة الذهبية",
+            "description": "ألبوم جديد من مايا تشن",
+            "children": [
+              {
+                "ui": "person",
+                "src": "/people/maya.jpg",
+                "label": "مايا تشن",
+                "detail": "غناء وإنتاج"
+              },
+              {
+                "ui": "field",
+                "label": "اسم الأغنية",
+                "value": "ضوء المساء"
+              }
+            ],
+            "footer": [
+              {
+                "ui": "button",
+                "label": "نشر الألبوم",
+                "icon": "upload",
+                "variant": "primary"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "aspect_ratio": {
+      "kind": "media",
+      "required": {
+        "ratio": [
+          "1/1",
+          "4/3",
+          "3/2",
+          "16/9",
+          "21/9",
+          "3/4",
+          "9/16"
+        ],
+        "child": {
+          "node": [
+            "media",
+            "content",
+            "group",
+            "layout",
+            "action",
+            "control"
+          ]
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "fit": [
+          "cover",
+          "contain"
+        ],
+        "caption": "text"
+      },
+      "rules": [],
+      "enhanced": false,
+      "description": "Use to reserve a stable frame for artwork, video or an empty media slot before its content loads.",
+      "notes": "The frame holds its shape before the image loads, which prevents layout shift. Artwork fills the frame; fit chooses cover or contain. It is a media node, so card accepts it as media and it meets the card edges. Other content can grow the frame rather than being clipped.",
+      "example": {
+        "ui": "aspect_ratio",
+        "ratio": "16/9",
+        "child": {
+          "ui": "artwork",
+          "src": "/art/sunset.webp",
+          "alt": "Orange light over layered dunes",
+          "ratio": "wide",
+          "label": "Official visual"
+        },
+        "caption": "Golden Hour, directed by June Park"
+      }
+    },
+    "alert_dialog": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "title": "text",
+        "description": "text",
+        "confirm": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "cancel": "text",
+        "tone": [
+          "danger",
+          "neutral"
+        ]
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Ask for an explicit decision before a consequential studio action.",
+      "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Listen for timbre:confirm on the root to perform the action. Prevent the event to keep the dialog open.",
+      "example": {
+        "ui": "alert_dialog",
+        "trigger": {
+          "ui": "button",
+          "label": "Remove take",
+          "icon": "trash"
+        },
+        "title": "Remove take 04 from the mix?",
+        "description": "The original recording will stay in the session library.",
+        "confirm": "Remove take",
+        "tone": "danger"
+      },
+      "defaults": {
+        "cancel": "Cancel",
+        "tone": "neutral"
+      }
+    },
+    "drawer": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "title": "text",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "footer": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Bring a short task up from the bottom edge while keeping the session in view.",
+      "notes": "Drag the handle down, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it.",
+      "example": {
+        "ui": "drawer",
+        "trigger": {
+          "ui": "button",
+          "label": "Playback options",
+          "icon": "sliders-horizontal"
+        },
+        "title": "Playback options",
+        "description": "Set up your listening pass.",
+        "children": [
+          {
+            "ui": "segments",
+            "label": "Speed",
+            "name": "speed",
+            "options": {
+              "half": "0.5×",
+              "normal": "1×",
+              "fast": "1.5×"
+            },
+            "value": "normal"
+          },
+          {
+            "ui": "switch",
+            "label": "Loop selection",
+            "checked": true
+          },
+          {
+            "ui": "switch",
+            "label": "Count in",
+            "hint": "Two bars before playback"
+          }
+        ],
+        "footer": [
+          {
+            "ui": "button",
+            "label": "Done",
+            "variant": "solid",
+            "close": true
+          }
+        ]
+      },
+      "defaults": {}
+    },
+    "sheet": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "title": "text",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "footer": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "side": [
+          "start",
+          "end"
+        ]
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Open a side panel for related details or controls without navigating away.",
+      "notes": "The native modal opens at the logical end by default and fills a narrow viewport. Escape, a backdrop click or a close button returns focus to the trigger.",
+      "example": {
+        "ui": "sheet",
+        "trigger": {
+          "ui": "button",
+          "label": "Session credits",
+          "icon": "users",
+          "trailing": "panel-right"
+        },
+        "title": "Session credits",
+        "description": "Glass Harbour · Live room B",
+        "children": [
+          {
+            "ui": "person",
+            "label": "Maya Chen",
+            "src": "/people/maya.jpg",
+            "detail": "Vocals and keys"
+          },
+          {
+            "ui": "person",
+            "label": "Leo Park",
+            "detail": "Guitar and synths",
+            "tone": "accent"
+          },
+          {
+            "ui": "person",
+            "label": "Ines Cruz",
+            "detail": "Recording engineer",
+            "tone": "positive"
+          }
+        ],
+        "footer": [
+          {
+            "ui": "button",
+            "label": "Close credits",
+            "close": true
+          }
+        ]
+      },
+      "defaults": {
+        "side": "end"
+      }
+    },
+    "popover": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "title": "text",
+        "align": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Place a small group of interactive controls beside the button that opens them.",
+      "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll.",
+      "example": {
+        "ui": "popover",
+        "trigger": {
+          "ui": "button",
+          "label": "Channel view",
+          "icon": "layers",
+          "trailing": "chevron-down"
+        },
+        "title": "Show in mixer",
+        "children": [
+          {
+            "ui": "checkbox",
+            "label": "Input levels",
+            "checked": true
+          },
+          {
+            "ui": "checkbox",
+            "label": "Effects sends",
+            "checked": true
+          },
+          {
+            "ui": "checkbox",
+            "label": "Automation lanes"
+          }
+        ]
+      },
+      "defaults": {
+        "align": "center"
+      }
+    },
+    "hover_card": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "title": "text",
+        "align": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Preview a person or recording on hover, keyboard focus or touch.",
+      "notes": "Hover briefly or focus with Tab for a preview. Activate the trigger to keep it open and move focus inside. Escape dismisses it. Keep essential information available outside the preview.",
+      "example": {
+        "ui": "hover_card",
+        "trigger": {
+          "ui": "button",
+          "label": "Maya Chen",
+          "icon": "user",
+          "variant": "ghost"
+        },
+        "children": [
+          {
+            "ui": "person",
+            "label": "Maya Chen",
+            "detail": "Producer · Portland",
+            "src": "/people/maya.jpg"
+          },
+          {
+            "ui": "text",
+            "text": "Field recordings, electric piano and tape loops.",
+            "role": "muted"
+          },
+          {
+            "ui": "badge",
+            "tone": "positive",
+            "dot": true,
+            "label": "In the studio"
+          }
+        ]
+      },
+      "defaults": {
+        "align": "center"
+      }
+    },
+    "tooltip": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "text": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "align": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Explain a short label with supplemental text on focus or hover.",
+      "notes": "The button references plain text through aria-describedby. Hover, focus or tap reveals the tip without moving focus. Escape hides it. Use a popover for interactive content.",
+      "example": {
+        "ui": "tooltip",
+        "trigger": {
+          "ui": "button",
+          "label": "Peak hold",
+          "icon": "info",
+          "size": "sm"
+        },
+        "text": "Keeps the highest meter reading visible until the next reset."
+      },
+      "defaults": {
+        "align": "center"
+      }
+    },
+    "dropdown_menu": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "items": {
+          "list": {
+            "record": {
+              "label": "text"
+            },
+            "optional": {
+              "icon": "icon",
+              "href": "href",
+              "value": "text",
+              "disabled": "bool",
+              "detail": "text"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "align": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Group related navigation links or app actions behind one menu button.",
+      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable timbre:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
+      "example": {
+        "ui": "dropdown_menu",
+        "trigger": {
+          "ui": "button",
+          "label": "Session",
+          "icon": "folder",
+          "trailing": "chevron-down"
+        },
+        "items": [
+          {
+            "label": "Overview",
+            "icon": "panels-top-left",
+            "href": "#preview"
+          },
+          {
+            "label": "Recordings",
+            "icon": "audio-lines",
+            "detail": "12",
+            "href": "#preview"
+          },
+          {
+            "label": "Credits",
+            "icon": "users",
+            "href": "#preview"
+          },
+          {
+            "label": "Archive",
+            "icon": "file-archive",
+            "disabled": true
+          }
+        ]
+      },
+      "defaults": {
+        "align": "start"
+      }
+    },
+    "context_menu": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "items": {
+          "list": {
+            "record": {
+              "label": "text"
+            },
+            "optional": {
+              "icon": "icon",
+              "href": "href",
+              "value": "text",
+              "disabled": "bool",
+              "detail": "text"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "align": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Offer contextual actions from a right click with a visible keyboard and touch alternative.",
+      "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable timbre:select with detail.value before link navigation.",
+      "example": {
+        "ui": "context_menu",
+        "trigger": {
+          "ui": "button",
+          "label": "Room tone.wav",
+          "icon": "file-music",
+          "trailing": "ellipsis"
+        },
+        "items": [
+          {
+            "label": "File details",
+            "icon": "info",
+            "href": "#preview"
+          },
+          {
+            "label": "Parent folder",
+            "icon": "folder-open",
+            "href": "#preview"
+          },
+          {
+            "label": "Version history",
+            "icon": "clock",
+            "href": "#preview"
+          }
+        ]
+      },
+      "defaults": {
+        "align": "start"
+      }
+    },
+    "menubar": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "menus": {
+          "list": {
+            "record": {
+              "label": "text",
+              "items": {
+                "list": {
+                  "record": {
+                    "label": "text"
+                  },
+                  "optional": {
+                    "icon": "icon",
+                    "href": "href",
+                    "value": "text",
+                    "disabled": "bool",
+                    "detail": "text"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Keep several related application menus in one keyboard tab stop.",
+      "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable timbre:select with detail.value.",
+      "example": {
+        "ui": "menubar",
+        "label": "Studio navigation",
+        "menus": [
+          {
+            "label": "Session",
+            "items": [
+              {
+                "label": "Overview",
+                "icon": "folder",
+                "href": "#preview"
+              },
+              {
+                "label": "History",
+                "icon": "clock",
+                "href": "#preview"
+              }
+            ]
+          },
+          {
+            "label": "Tracks",
+            "items": [
+              {
+                "label": "Stems",
+                "icon": "layers",
+                "href": "#preview"
+              },
+              {
+                "label": "Instruments",
+                "icon": "audio-lines",
+                "href": "#preview"
+              }
+            ]
+          },
+          {
+            "label": "Help",
+            "items": [
+              {
+                "label": "Shortcuts",
+                "icon": "command",
+                "href": "#preview"
+              },
+              {
+                "label": "Studio guide",
+                "icon": "library",
+                "href": "#preview"
+              }
+            ]
+          }
+        ]
+      },
+      "defaults": {}
+    },
+    "command": {
+      "kind": "action",
+      "required": {
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "label": "text",
+        "items": {
+          "list": {
+            "record": {
+              "label": "text"
+            },
+            "optional": {
+              "icon": "icon",
+              "href": "href",
+              "value": "text",
+              "disabled": "bool",
+              "detail": "text"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "placeholder": "text",
+        "empty": "text"
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Search a local list of destinations or app actions in a keyboard-driven palette.",
+      "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable timbre:select with detail.value or supply href.",
+      "example": {
+        "ui": "command",
+        "trigger": {
+          "ui": "button",
+          "label": "Search studio",
+          "icon": "search",
+          "trailing": "command"
+        },
+        "label": "Search studio",
+        "placeholder": "Find a track or person…",
+        "empty": "No tracks or people found.",
+        "items": [
+          {
+            "label": "Glass Harbour",
+            "icon": "file-music",
+            "detail": "Track",
+            "href": "#preview"
+          },
+          {
+            "label": "Ocean Floor",
+            "icon": "file-music",
+            "detail": "Track",
+            "href": "#preview"
+          },
+          {
+            "label": "Maya Chen",
+            "icon": "user",
+            "detail": "Producer",
+            "href": "#preview"
+          },
+          {
+            "label": "Leo Park",
+            "icon": "user",
+            "detail": "Guitar",
+            "href": "#preview"
+          }
+        ]
+      },
+      "defaults": {
+        "empty": "No results"
+      }
+    },
+    "toast": {
+      "kind": "action",
+      "required": {
+        "title": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "description": "text",
+        "tone": [
+          "neutral",
+          "accent",
+          "positive",
+          "warning",
+          "danger"
+        ],
+        "duration": {
+          "integer": [
+            0,
+            60000
+          ]
+        },
+        "link": {
+          "record": {
+            "href": "href",
+            "label": "text"
+          }
+        }
+      },
+      "rules": [
+        {
+          "opener": "trigger"
+        }
+      ],
+      "enhanced": true,
+      "description": "Announce a brief update without taking focus away from the task.",
+      "notes": "Omit trigger to show a flash on insertion. Duration defaults to 6000 ms and pauses on hover, focus or a hidden tab. Zero keeps it open. Danger uses an alert and other tones use a polite status.",
+      "example": {
+        "ui": "toast",
+        "trigger": {
+          "ui": "button",
+          "label": "Preview notification",
+          "icon": "bell"
+        },
+        "tone": "positive",
+        "title": "Mixdown ready",
+        "description": "Glass Harbour · 24-bit WAV",
+        "link": {
+          "label": "View recording",
+          "href": "#preview"
+        }
+      },
+      "defaults": {
+        "tone": "neutral",
+        "duration": 6000
+      }
+    }
+  },
+  "types": {
+    "integer": "integer, optionally bounded by [min, max]",
+    "href": "site-local path, #fragment or HTTPS URL",
+    "date": "valid ISO 8601 date (YYYY-MM-DD)",
+    "list": "array with elements matching list; minimum length 1 unless min: 0",
+    "record": "object with exactly the specified fields",
+    "number": "finite number",
+    "labels": "nonempty array of strings",
+    "text": "nonblank string",
+    "string": "string",
+    "bool": "true or false",
+    "id": "HTML id, no whitespace",
+    "icon": "one of icons",
+    "attrs": "map of lowercase dashed names to strings",
+    "choices": "nonempty map of value => visible label",
+    "children": "array of UI nodes",
+    "slot": "array of nodes restricted to the listed kinds",
+    "node": "one node restricted to the listed kinds",
+    "src": "root-relative or HTTPS asset URL"
+  }
+}

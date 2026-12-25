@@ -1,0 +1,463 @@
+{
+  "version": "1.0.0",
+  "theme": {
+    "version": "1.0.0",
+    "layer": "timbre.tokens",
+    "defaults": {
+      "accent": "#ff5526",
+      "radius": 16,
+      "density": "standard",
+      "surface": "neutral",
+      "font": "inter",
+      "shadow": "soft"
+    },
+    "tokens": {
+      "accent": {
+        "type": "hex",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#ff5526"
+      },
+      "radius": {
+        "type": "integer",
+        "min": 0,
+        "max": 30,
+        "unit": "px",
+        "default": 16
+      },
+      "density": {
+        "type": "enum",
+        "values": [
+          "compact",
+          "standard",
+          "comfortable"
+        ],
+        "default": "standard"
+      },
+      "surface": {
+        "type": "enum",
+        "values": [
+          "neutral",
+          "cool",
+          "warm"
+        ],
+        "default": "neutral"
+      },
+      "font": {
+        "type": "enum",
+        "values": [
+          "inter",
+          "system",
+          "mono"
+        ],
+        "default": "inter"
+      },
+      "shadow": {
+        "type": "enum",
+        "values": [
+          "none",
+          "soft",
+          "raised"
+        ],
+        "default": "soft"
+      }
+    }
+  },
+  "discriminator": "ui",
+  "reserved": {
+    "data": [
+      "ui",
+      "ratio",
+      "variant",
+      "size",
+      "square",
+      "full",
+      "tone",
+      "error",
+      "kind",
+      "role",
+      "gap",
+      "align",
+      "justify",
+      "columns",
+      "density",
+      "theme",
+      "state",
+      "tmb"
+    ],
+    "aria": [
+      "busy",
+      "invalid",
+      "describedby",
+      "label",
+      "hidden",
+      "pressed"
+    ]
+  },
+  "icons": [
+    "activity",
+    "arrow-down",
+    "arrow-down-left",
+    "arrow-down-right",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up",
+    "arrow-up-down",
+    "arrow-up-right",
+    "audio-lines",
+    "barcode",
+    "bell",
+    "bell-off",
+    "bookmark",
+    "bookmark-check",
+    "box",
+    "boxes",
+    "braces",
+    "calendar",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "chart-no-axes-column",
+    "chart-spline",
+    "check",
+    "check-check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevron-up",
+    "chevrons-down-up",
+    "chevrons-left",
+    "chevrons-right",
+    "chevrons-up-down",
+    "circle-check",
+    "circle-dashed",
+    "circle-dot",
+    "circle-exclamation-point",
+    "circle-minus",
+    "circle-plus",
+    "circle-question-mark",
+    "circle-x",
+    "clock",
+    "cloud",
+    "cloud-check",
+    "cloud-download",
+    "cloud-upload",
+    "code-xml",
+    "command",
+    "component",
+    "copy",
+    "credit-card",
+    "disc-3",
+    "download",
+    "ellipsis",
+    "ellipsis-vertical",
+    "external-link",
+    "eye",
+    "eye-off",
+    "fast-forward",
+    "file",
+    "file-archive",
+    "file-braces",
+    "file-music",
+    "file-text",
+    "folder",
+    "folder-open",
+    "folder-plus",
+    "git-branch",
+    "git-commit-horizontal",
+    "globe",
+    "grid-2x2",
+    "grip",
+    "grip-horizontal",
+    "grip-vertical",
+    "hard-drive",
+    "headphones",
+    "heart",
+    "highlighter",
+    "image",
+    "inbox",
+    "info",
+    "italic",
+    "laptop",
+    "layers",
+    "layers-2",
+    "layout-grid",
+    "library",
+    "link",
+    "list",
+    "list-checks",
+    "list-filter",
+    "list-music",
+    "list-ordered",
+    "list-restart",
+    "loader",
+    "loader-circle",
+    "lock",
+    "lock-keyhole",
+    "log-in",
+    "log-out",
+    "mail",
+    "maximize",
+    "maximize-2",
+    "menu",
+    "message-circle",
+    "message-square",
+    "messages-square",
+    "minimize",
+    "minimize-2",
+    "minus",
+    "monitor",
+    "moon",
+    "move-horizontal",
+    "move-vertical",
+    "package",
+    "palette",
+    "panel-bottom",
+    "panel-left",
+    "panel-left-close",
+    "panel-left-open",
+    "panel-right",
+    "panel-top",
+    "panels-top-left",
+    "paperclip",
+    "pause",
+    "pen-line",
+    "pencil",
+    "pin",
+    "play",
+    "plus",
+    "qr-code",
+    "radio",
+    "redo",
+    "redo-2",
+    "refresh-ccw",
+    "refresh-cw",
+    "repeat-2",
+    "rewind",
+    "rotate-ccw",
+    "rows-3",
+    "save",
+    "scan",
+    "scissors",
+    "search",
+    "send",
+    "send-horizontal",
+    "settings-2",
+    "share-2",
+    "shield",
+    "shuffle",
+    "skip-back",
+    "skip-forward",
+    "slash",
+    "sliders-horizontal",
+    "smartphone",
+    "sparkles",
+    "square-check",
+    "square-mouse-pointer",
+    "star",
+    "star-off",
+    "strikethrough",
+    "sun",
+    "sun-moon",
+    "table",
+    "table-2",
+    "terminal",
+    "text-align-center",
+    "text-align-end",
+    "text-align-start",
+    "text-cursor-input",
+    "toggle-left",
+    "trash",
+    "trending-down",
+    "trending-up",
+    "triangle-exclamation-point",
+    "underline",
+    "undo",
+    "undo-2",
+    "upload",
+    "user",
+    "user-plus",
+    "users",
+    "users-round",
+    "volume-2",
+    "volume-x",
+    "wallet",
+    "wand-sparkles",
+    "x",
+    "zoom-in",
+    "zoom-out"
+  ],
+  "components": {
+    "resizable": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "first": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        },
+        "second": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "20",
+          "25",
+          "30",
+          "35",
+          "40",
+          "50",
+          "60",
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "min": {
+          "integer": [
+            10,
+            90
+          ]
+        },
+        "max": {
+          "integer": [
+            10,
+            90
+          ]
+        },
+        "height": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "disabled": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use for two working areas whose balance depends on the task, such as a list beside a detail.",
+      "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
+      "example": {
+        "ui": "resizable",
+        "label": "Resize track list",
+        "size": "40",
+        "min": 25,
+        "max": 70,
+        "first": [
+          {
+            "ui": "text",
+            "text": "Tracks",
+            "role": "heading"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Golden Hour",
+            "detail": "Maya Chen",
+            "meta": "3:42"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/ocean.webp",
+            "label": "Blue Meridian",
+            "detail": "Leo Martins",
+            "meta": "4:08"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/violet.webp",
+            "label": "Night Signal",
+            "detail": "June Park",
+            "meta": "2:56"
+          }
+        ],
+        "second": [
+          {
+            "ui": "split",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Golden Hour",
+                "role": "title"
+              },
+              {
+                "ui": "badge",
+                "label": "Mix 07",
+                "tone": "accent"
+              }
+            ]
+          },
+          {
+            "ui": "text",
+            "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro.",
+            "role": "muted"
+          },
+          {
+            "ui": "cluster",
+            "gap": "sm",
+            "children": [
+              {
+                "ui": "badge",
+                "label": "92 BPM",
+                "tone": "neutral"
+              },
+              {
+                "ui": "badge",
+                "label": "D minor",
+                "tone": "neutral"
+              },
+              {
+                "ui": "badge",
+                "label": "-14 LUFS",
+                "tone": "neutral"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "types": {
+    "integer": "integer, optionally bounded by [min, max]",
+    "href": "site-local path, #fragment or HTTPS URL",
+    "date": "valid ISO 8601 date (YYYY-MM-DD)",
+    "list": "array with elements matching list; minimum length 1 unless min: 0",
+    "record": "object with exactly the specified fields",
+    "number": "finite number",
+    "labels": "nonempty array of strings",
+    "text": "nonblank string",
+    "string": "string",
+    "bool": "true or false",
+    "id": "HTML id, no whitespace",
+    "icon": "one of icons",
+    "attrs": "map of lowercase dashed names to strings",
+    "choices": "nonempty map of value => visible label",
+    "children": "array of UI nodes",
+    "slot": "array of nodes restricted to the listed kinds",
+    "node": "one node restricted to the listed kinds",
+    "src": "root-relative or HTTPS asset URL"
+  }
+}

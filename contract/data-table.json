@@ -1,0 +1,732 @@
+{
+  "version": "1.0.0",
+  "theme": {
+    "version": "1.0.0",
+    "layer": "timbre.tokens",
+    "defaults": {
+      "accent": "#ff5526",
+      "radius": 16,
+      "density": "standard",
+      "surface": "neutral",
+      "font": "inter",
+      "shadow": "soft"
+    },
+    "tokens": {
+      "accent": {
+        "type": "hex",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#ff5526"
+      },
+      "radius": {
+        "type": "integer",
+        "min": 0,
+        "max": 30,
+        "unit": "px",
+        "default": 16
+      },
+      "density": {
+        "type": "enum",
+        "values": [
+          "compact",
+          "standard",
+          "comfortable"
+        ],
+        "default": "standard"
+      },
+      "surface": {
+        "type": "enum",
+        "values": [
+          "neutral",
+          "cool",
+          "warm"
+        ],
+        "default": "neutral"
+      },
+      "font": {
+        "type": "enum",
+        "values": [
+          "inter",
+          "system",
+          "mono"
+        ],
+        "default": "inter"
+      },
+      "shadow": {
+        "type": "enum",
+        "values": [
+          "none",
+          "soft",
+          "raised"
+        ],
+        "default": "soft"
+      }
+    }
+  },
+  "discriminator": "ui",
+  "reserved": {
+    "data": [
+      "ui",
+      "ratio",
+      "variant",
+      "size",
+      "square",
+      "full",
+      "tone",
+      "error",
+      "kind",
+      "role",
+      "gap",
+      "align",
+      "justify",
+      "columns",
+      "density",
+      "theme",
+      "state",
+      "tmb"
+    ],
+    "aria": [
+      "busy",
+      "invalid",
+      "describedby",
+      "label",
+      "hidden",
+      "pressed"
+    ]
+  },
+  "icons": [
+    "activity",
+    "arrow-down",
+    "arrow-down-left",
+    "arrow-down-right",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up",
+    "arrow-up-down",
+    "arrow-up-right",
+    "audio-lines",
+    "barcode",
+    "bell",
+    "bell-off",
+    "bookmark",
+    "bookmark-check",
+    "box",
+    "boxes",
+    "braces",
+    "calendar",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "chart-no-axes-column",
+    "chart-spline",
+    "check",
+    "check-check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevron-up",
+    "chevrons-down-up",
+    "chevrons-left",
+    "chevrons-right",
+    "chevrons-up-down",
+    "circle-check",
+    "circle-dashed",
+    "circle-dot",
+    "circle-exclamation-point",
+    "circle-minus",
+    "circle-plus",
+    "circle-question-mark",
+    "circle-x",
+    "clock",
+    "cloud",
+    "cloud-check",
+    "cloud-download",
+    "cloud-upload",
+    "code-xml",
+    "command",
+    "component",
+    "copy",
+    "credit-card",
+    "disc-3",
+    "download",
+    "ellipsis",
+    "ellipsis-vertical",
+    "external-link",
+    "eye",
+    "eye-off",
+    "fast-forward",
+    "file",
+    "file-archive",
+    "file-braces",
+    "file-music",
+    "file-text",
+    "folder",
+    "folder-open",
+    "folder-plus",
+    "git-branch",
+    "git-commit-horizontal",
+    "globe",
+    "grid-2x2",
+    "grip",
+    "grip-horizontal",
+    "grip-vertical",
+    "hard-drive",
+    "headphones",
+    "heart",
+    "highlighter",
+    "image",
+    "inbox",
+    "info",
+    "italic",
+    "laptop",
+    "layers",
+    "layers-2",
+    "layout-grid",
+    "library",
+    "link",
+    "list",
+    "list-checks",
+    "list-filter",
+    "list-music",
+    "list-ordered",
+    "list-restart",
+    "loader",
+    "loader-circle",
+    "lock",
+    "lock-keyhole",
+    "log-in",
+    "log-out",
+    "mail",
+    "maximize",
+    "maximize-2",
+    "menu",
+    "message-circle",
+    "message-square",
+    "messages-square",
+    "minimize",
+    "minimize-2",
+    "minus",
+    "monitor",
+    "moon",
+    "move-horizontal",
+    "move-vertical",
+    "package",
+    "palette",
+    "panel-bottom",
+    "panel-left",
+    "panel-left-close",
+    "panel-left-open",
+    "panel-right",
+    "panel-top",
+    "panels-top-left",
+    "paperclip",
+    "pause",
+    "pen-line",
+    "pencil",
+    "pin",
+    "play",
+    "plus",
+    "qr-code",
+    "radio",
+    "redo",
+    "redo-2",
+    "refresh-ccw",
+    "refresh-cw",
+    "repeat-2",
+    "rewind",
+    "rotate-ccw",
+    "rows-3",
+    "save",
+    "scan",
+    "scissors",
+    "search",
+    "send",
+    "send-horizontal",
+    "settings-2",
+    "share-2",
+    "shield",
+    "shuffle",
+    "skip-back",
+    "skip-forward",
+    "slash",
+    "sliders-horizontal",
+    "smartphone",
+    "sparkles",
+    "square-check",
+    "square-mouse-pointer",
+    "star",
+    "star-off",
+    "strikethrough",
+    "sun",
+    "sun-moon",
+    "table",
+    "table-2",
+    "terminal",
+    "text-align-center",
+    "text-align-end",
+    "text-align-start",
+    "text-cursor-input",
+    "toggle-left",
+    "trash",
+    "trending-down",
+    "trending-up",
+    "triangle-exclamation-point",
+    "underline",
+    "undo",
+    "undo-2",
+    "upload",
+    "user",
+    "user-plus",
+    "users",
+    "users-round",
+    "volume-2",
+    "volume-x",
+    "wallet",
+    "wand-sparkles",
+    "x",
+    "zoom-in",
+    "zoom-out"
+  ],
+  "components": {
+    "data_table": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "columns": {
+          "list": {
+            "record": {
+              "key": "text",
+              "label": "text"
+            },
+            "optional": {
+              "type": [
+                "text",
+                "number",
+                "date"
+              ],
+              "align": [
+                "start",
+                "center",
+                "end"
+              ],
+              "sortable": "bool",
+              "filter": "bool",
+              "hidden": "bool",
+              "hidden_label": "bool"
+            }
+          }
+        },
+        "rows": {
+          "min": 0,
+          "list": {
+            "list": {
+              "record": {
+                "value": "string"
+              },
+              "optional": {
+                "content": {
+                  "node": [
+                    "content",
+                    "action",
+                    "control",
+                    "layout"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "page_size": {
+          "integer": [
+            1,
+            200
+          ]
+        },
+        "page_sizes": {
+          "list": {
+            "integer": [
+              1,
+              200
+            ]
+          }
+        },
+        "search": "bool",
+        "placeholder": "text",
+        "sort": "text",
+        "direction": [
+          "asc",
+          "desc"
+        ],
+        "column_menu": "bool",
+        "select_name": "text",
+        "row_key": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "bulk_actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "message": "text"
+      },
+      "rules": [],
+      "enhanced": true,
+      "description": "Use data_table when people need to search, filter, sort, select and page through records in the browser.",
+      "notes": "Rows are arrays of {value, content?} cells. value is the plain key used to search, sort, filter and select; content optionally draws any node. Number and date columns validate and format value. Sorting cycles ascending, descending, served order, with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically; filter choices are fixed at render.",
+      "example": {
+        "ui": "data_table",
+        "label": "Tracks",
+        "placeholder": "Search tracks or artists",
+        "columns": [
+          {
+            "key": "track",
+            "label": "Track"
+          },
+          {
+            "key": "artist",
+            "label": "Artist",
+            "filter": true
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "filter": true
+          },
+          {
+            "key": "streams",
+            "label": "Streams",
+            "type": "number"
+          },
+          {
+            "key": "updated",
+            "label": "Released",
+            "type": "date"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "value": "Blue Meridian"
+            },
+            {
+              "value": "Maya Chen"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "128430"
+            },
+            {
+              "value": "2026-12-18"
+            }
+          ],
+          [
+            {
+              "value": "Night Swim"
+            },
+            {
+              "value": "Leo Kim"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "94210"
+            },
+            {
+              "value": "2026-12-11"
+            }
+          ],
+          [
+            {
+              "value": "Paper Suns"
+            },
+            {
+              "value": "June Park"
+            },
+            {
+              "value": "In review",
+              "content": {
+                "ui": "badge",
+                "label": "In review",
+                "tone": "warning",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-22"
+            }
+          ],
+          [
+            {
+              "value": "Afterglow"
+            },
+            {
+              "value": "Maya Chen"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "212904"
+            },
+            {
+              "value": "2026-11-27"
+            }
+          ],
+          [
+            {
+              "value": "Low Tide"
+            },
+            {
+              "value": "Felix Moreau"
+            },
+            {
+              "value": "Mastering",
+              "content": {
+                "ui": "badge",
+                "label": "Mastering",
+                "tone": "accent",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-23"
+            }
+          ],
+          [
+            {
+              "value": "Glass Hours"
+            },
+            {
+              "value": "Leo Kim"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "48210"
+            },
+            {
+              "value": "2026-10-30"
+            }
+          ],
+          [
+            {
+              "value": "Second Sun"
+            },
+            {
+              "value": "June Park"
+            },
+            {
+              "value": "Draft",
+              "content": {
+                "ui": "badge",
+                "label": "Draft",
+                "tone": "neutral",
+                "dot": true
+              }
+            },
+            {
+              "value": ""
+            },
+            {
+              "value": ""
+            }
+          ],
+          [
+            {
+              "value": "Copper Rain"
+            },
+            {
+              "value": "Felix Moreau"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "61875"
+            },
+            {
+              "value": "2026-11-06"
+            }
+          ],
+          [
+            {
+              "value": "Halcyon"
+            },
+            {
+              "value": "Maya Chen"
+            },
+            {
+              "value": "In review",
+              "content": {
+                "ui": "badge",
+                "label": "In review",
+                "tone": "warning",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-24"
+            }
+          ],
+          [
+            {
+              "value": "Static Bloom"
+            },
+            {
+              "value": "Leo Kim"
+            },
+            {
+              "value": "Published",
+              "content": {
+                "ui": "badge",
+                "label": "Published",
+                "tone": "positive",
+                "dot": true
+              }
+            },
+            {
+              "value": "30118"
+            },
+            {
+              "value": "2026-09-18"
+            }
+          ],
+          [
+            {
+              "value": "Northbound"
+            },
+            {
+              "value": "June Park"
+            },
+            {
+              "value": "Mastering",
+              "content": {
+                "ui": "badge",
+                "label": "Mastering",
+                "tone": "accent",
+                "dot": true
+              }
+            },
+            {
+              "value": "0"
+            },
+            {
+              "value": "2026-12-20"
+            }
+          ],
+          [
+            {
+              "value": "Velvet Drift"
+            },
+            {
+              "value": "Felix Moreau"
+            },
+            {
+              "value": "Draft",
+              "content": {
+                "ui": "badge",
+                "label": "Draft",
+                "tone": "neutral",
+                "dot": true
+              }
+            },
+            {
+              "value": ""
+            },
+            {
+              "value": ""
+            }
+          ]
+        ],
+        "page_size": 5,
+        "sort": "streams",
+        "direction": "desc",
+        "column_menu": true,
+        "select_name": "track_ids[]",
+        "row_key": "track",
+        "bulk_actions": [
+          {
+            "ui": "button",
+            "label": "Add to release",
+            "size": "sm",
+            "icon": "folder-plus"
+          }
+        ]
+      }
+    }
+  },
+  "types": {
+    "integer": "integer, optionally bounded by [min, max]",
+    "href": "site-local path, #fragment or HTTPS URL",
+    "date": "valid ISO 8601 date (YYYY-MM-DD)",
+    "list": "array with elements matching list; minimum length 1 unless min: 0",
+    "record": "object with exactly the specified fields",
+    "number": "finite number",
+    "labels": "nonempty array of strings",
+    "text": "nonblank string",
+    "string": "string",
+    "bool": "true or false",
+    "id": "HTML id, no whitespace",
+    "icon": "one of icons",
+    "attrs": "map of lowercase dashed names to strings",
+    "choices": "nonempty map of value => visible label",
+    "children": "array of UI nodes",
+    "slot": "array of nodes restricted to the listed kinds",
+    "node": "one node restricted to the listed kinds",
+    "src": "root-relative or HTTPS asset URL"
+  }
+}

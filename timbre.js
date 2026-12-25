@@ -1,0 +1,1611 @@
+// Progressive enhancement for native dialogs. Safe to evaluate again on Turbo visits.
+(() => {
+  const key = Symbol.for('timbre.dialogs.v1');
+  if (document[key]) return;
+  document[key] = true;
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('.tmb .tmb-dialog > button');
+    if (opener) {
+      if ('commandForElement' in opener) return;
+      event.preventDefault();
+      document.getElementById(opener.getAttribute('commandfor'))?.showModal();
+    }
+    if (event.target.matches('.tmb .tmb-dialog > dialog')) {
+      const r = event.target.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.target.close();
+    }
+    const close = event.target.closest('.tmb [data-tmb-close]');
+    if (close && !close.commandForElement) close.closest('dialog')?.close();
+  });
+  document.addEventListener('turbo:before-cache', () => {
+    document.querySelectorAll('.tmb .tmb-dialog > dialog[open]').forEach(dialog => dialog.close());
+  });
+})();
+
+;
+// Data tables, calendars, date pickers and chart readouts. All state lives in the
+// markup, so Turbo can cache, replace or morph any part and it is read back again.
+(() => {
+  const key = Symbol.for('timbre.data.v1');
+  if (document[key]) return;
+  document[key] = true;
+
+  const all = (root, selector) => [...root.querySelectorAll(selector)];
+  const flag = (el, name, on) => { if (el.hasAttribute(name) !== !!on) el.toggleAttribute(name, !!on); };
+  const set = (el, name, value) => {
+    if (value == null || value === false) { if (el.hasAttribute(name)) el.removeAttribute(name); }
+    else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
+  };
+  const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+  const announce = (el, detail) => el.dispatchEvent(new CustomEvent('timbre:change', {bubbles: true, detail}));
+
+  /* ---------- data table ---------- */
+  const compare = {
+    number: (a, b) => Number(a) - Number(b),
+    date: (a, b) => a < b ? -1 : a > b ? 1 : 0,
+    text: (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'})
+  };
+  const cellOf = (row, index) => row.querySelector(`:scope > [data-tmb-col="${index}"]`);
+
+  function refreshTable(root) {
+    const body = root.querySelector('[data-tmb-rows]');
+    if (!body) return;
+    const rows = [...body.rows], heads = all(root, 'thead [data-tmb-col]');
+    let next = Math.max(-1, ...rows.map(row => Number(row.dataset.tmbIndex ?? -1)));
+    rows.forEach(row => { if (row.dataset.tmbIndex === undefined) row.dataset.tmbIndex = ++next; });
+    all(root, '[data-tmb-live]').forEach(el => flag(el, 'hidden', false));
+
+    // Columns
+    const toggles = all(root, '[data-tmb-column]');
+    const shown = toggles.filter(box => box.checked);
+    toggles.forEach(box => {
+      box.disabled = shown.length === 1 && box.checked;
+      [heads.find(h => h.dataset.tmbCol === box.dataset.tmbColumn), ...rows.map(r => cellOf(r, box.dataset.tmbColumn))]
+        .forEach(cell => cell && flag(cell, 'hidden', !box.checked));
+    });
+
+    // Sort. Blank values stay last in either direction; ties keep the served order.
+    const head = heads.find(h => h.hasAttribute('aria-sort'));
+    const served = (a, b) => a.dataset.tmbIndex - b.dataset.tmbIndex;
+    const order = rows.slice().sort((a, b) => {
+      if (!head) return served(a, b);
+      const x = cellOf(a, head.dataset.tmbCol)?.dataset.tmbValue ?? '', y = cellOf(b, head.dataset.tmbCol)?.dataset.tmbValue ?? '';
+      if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1) || served(a, b);
+      return compare[head.dataset.tmbType](x, y) * (head.getAttribute('aria-sort') === 'descending' ? -1 : 1) || served(a, b);
+    });
+    if (order.some((row, i) => row !== rows[i])) {
+      const focused = body.contains(document.activeElement) ? document.activeElement : null;
+      body.append(...order);
+      focused?.focus({preventScroll: true});
+    }
+
+    // Filter
+    const search = root.querySelector('[data-tmb-search]');
+    const terms = (search?.value ?? '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const filters = all(root, '[data-tmb-filter]').filter(el => el.value);
+    const matches = order.filter(row => {
+      if (filters.some(el => cellOf(row, el.dataset.tmbFilter)?.dataset.tmbValue !== el.value)) return false;
+      if (!terms.length) return true;
+      const text = all(row, '[data-tmb-col]').map(td => `${td.dataset.tmbValue} ${td.textContent}`).join(' ').toLocaleLowerCase();
+      return terms.every(term => text.includes(term));
+    });
+
+    // Paginate
+    const size = Number(root.querySelector('[data-tmb-size]:is(select)')?.value) || 10;
+    const pages = Math.max(1, Math.ceil(matches.length / size));
+    const page = Math.min(pages, Math.max(1, Number(root.dataset.tmbData) || 1));
+    set(root, 'data-tmb-data', page);
+    const visible = new Set(matches.slice((page - 1) * size, page * size));
+    rows.forEach(row => flag(row, 'hidden', !visible.has(row)));
+    const none = root.querySelector('[data-tmb-none]');
+    if (none) flag(none, 'hidden', matches.length > 0);
+    const narrowed = terms.length > 0 || filters.length > 0;
+    const reset = root.querySelector('[data-tmb-reset]');
+    if (reset) {
+      if (!narrowed && document.activeElement === reset) search?.focus();
+      flag(reset, 'hidden', !narrowed);
+    }
+    const from = matches.length ? (page - 1) * size + 1 : 0;
+    write(root.querySelector('[data-tmb-status]'),
+      `${from}–${Math.min(page * size, matches.length)} of ${matches.length}${narrowed ? ` (${rows.length} total)` : ''}`);
+    write(root.querySelector('[data-tmb-pages]'), `Page ${page} of ${pages}`);
+    const steps = all(root, '[data-tmb-page]');
+    steps.forEach(button => {
+      const off = button.dataset.tmbPage < 0 ? page <= 1 : page >= pages;
+      const moved = off && document.activeElement === button;
+      flag(button, 'disabled', off);
+      if (moved) steps.find(other => other !== button && !(other.dataset.tmbPage < 0 ? page <= 1 : page >= pages))?.focus();
+    });
+
+    // Selection survives sorting, filtering and paging.
+    const picks = rows.map(row => row.querySelector('[data-tmb-pick]')).filter(Boolean);
+    const here = picks.filter(box => visible.has(box.closest('tr')));
+    const everyone = root.querySelector('[data-tmb-all]');
+    if (everyone) {
+      const on = here.filter(box => box.checked).length;
+      everyone.checked = here.length > 0 && on === here.length;
+      everyone.indeterminate = on > 0 && on < here.length;
+      everyone.disabled = here.length === 0;
+    }
+    picks.forEach(box => set(box.closest('tr'), 'data-tmb-picked', box.checked ? '' : null));
+    const chosen = picks.filter(box => box.checked).length;
+    const bulk = root.querySelector('[data-tmb-bulk]');
+    if (bulk) flag(bulk, 'hidden', chosen === 0);
+    write(root.querySelector('[data-tmb-selected]'), `${chosen} selected`);
+  }
+
+  function tableChanged(root, page) {
+    if (page) root.dataset.tmbData = page;
+    refreshTable(root);
+    const head = root.querySelector('thead [aria-sort]');
+    announce(root, {
+      page: Number(root.dataset.tmbData), search: root.querySelector('[data-tmb-search]')?.value ?? '',
+      sort: head?.querySelector('button')?.textContent.trim() ?? null, direction: head?.getAttribute('aria-sort') ?? null,
+      selected: all(root, '[data-tmb-pick]:checked').map(box => box.value)
+    });
+  }
+
+  /* ---------- dates: ISO strings, UTC arithmetic, no timezone drift ---------- */
+  const DAY = 864e5;
+  const parse = iso => /^\d{4}-\d\d-\d\d$/.test(iso) ? new Date(`${iso}T00:00:00Z`) : null;
+  const iso = date => date.toISOString().slice(0, 10);
+  const shift = (value, days) => iso(new Date(+parse(value) + days * DAY));
+  const months = (value, count) => {
+    const date = parse(value), day = date.getUTCDate();
+    date.setUTCDate(1); date.setUTCMonth(date.getUTCMonth() + count);
+    const last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+    date.setUTCDate(Math.min(day, last));
+    return iso(date);
+  };
+  const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
+  const long = new Intl.DateTimeFormat('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'});
+  const title = new Intl.DateTimeFormat('en-US', {year: 'numeric', month: 'long', timeZone: 'UTC'});
+  const inputs = el => { const host = el.closest('[data-tmb-dates]'); return ['start', 'end'].map(part => host?.querySelector(`[data-tmb-date=${part}]`)); };
+  const values = cal => inputs(cal).map(input => input?.value ?? '');
+  const isRange = cal => cal.hasAttribute('data-tmb-range');
+  const words = value => (value ?? '').split(' ').filter(Boolean);
+  const blocked = (cal, value) => {
+    const {tmbMin: min, tmbMax: max, tmbBlocked, tmbWeekdays} = cal.dataset;
+    return !!(min && value < min || max && value > max || words(tmbBlocked).includes(value) ||
+      words(tmbWeekdays).includes(String(parse(value).getUTCDay())));
+  };
+  const events = cal => { try { return JSON.parse(cal.dataset.tmbEvents ?? '[]'); } catch { return []; } };
+  const clamp = (cal, value) => {
+    const {tmbMin: min, tmbMax: max} = cal.dataset;
+    return min && value < min ? min : max && value > max ? max : value;
+  };
+
+  function paintDays(cal, preview) {
+    const [from, to] = values(cal), now = today();
+    const pending = isRange(cal) && from && !to && preview;
+    const low = pending && preview < from ? preview : from;
+    const high = pending ? (preview < from ? from : preview) : to || from;
+    all(cal, '[data-tmb-day]').forEach(button => {
+      const day = button.dataset.tmbDay, cell = button.parentElement;
+      const within = !!from && day >= low && day <= high;
+      set(cell, 'aria-selected', String(within && (!pending || day === from)));
+      set(cell, 'data-tmb-part', within && low !== high ? day === low ? 'start' : day === high ? 'end' : 'middle' : null);
+      set(cell, 'data-tmb-preview', pending && within && day !== from ? '' : null);
+      set(button, 'aria-current', day === now ? 'date' : null);
+    });
+  }
+
+  function fill(cal, value, focus) {
+    const month = value.slice(0, 7), first = `${month}-01`, buttons = all(cal, '[data-tmb-day]');
+    // The served week start is recovered from the first column.
+    const offset = parse(buttons[0].dataset.tmbDay).getUTCDay();
+    const start = shift(first, -((parse(first).getUTCDay() - offset + 7) % 7));
+    const list = events(cal), off = cal.hasAttribute('data-tmb-off');
+    set(cal, 'data-tmb-cal', month);
+    buttons.forEach((button, i) => {
+      const day = shift(start, i), notes = list.filter(event => event.date === day);
+      set(button, 'data-tmb-day', day);
+      set(button, 'data-tmb-out', day.slice(0, 7) !== month ? '' : null);
+      set(button, 'aria-disabled', off || blocked(cal, day) ? 'true' : null);
+      set(button, 'aria-label', [long.format(parse(day)), ...notes.map(event => event.label)].join(', '));
+      write(button.firstElementChild, String(parse(day).getUTCDate()));
+      const dots = button.lastElementChild;
+      if (dots.childElementCount || notes.length) dots.replaceChildren(...notes.slice(0, 3).map(event => {
+        const dot = document.createElement('i'); dot.dataset.tone = event.tone ?? 'accent'; return dot;
+      }));
+    });
+    const [from, to] = values(cal), inside = buttons.filter(button => !button.hasAttribute('data-tmb-out'));
+    const wanted = [focus, from, to, today()].map(day => inside.find(button => button.dataset.tmbDay === day)).find(Boolean)
+      ?? inside.find(button => !button.hasAttribute('aria-disabled')) ?? inside[0];
+    buttons.forEach(button => set(button, 'tabindex', button === wanted ? 0 : -1));
+    write(cal.querySelector('[data-tmb-title]'), title.format(parse(first)));
+    set(cal.querySelector('table'), 'aria-label', title.format(parse(first)));
+    all(cal, '[data-tmb-jump]').forEach(select => {
+      const part = select.dataset.tmbJump === 'year' ? month.slice(0, 4) : String(Number(month.slice(5)));
+      if (![...select.options].some(option => option.value === part)) {
+        const option = new Option(part, part);
+        select.add(option, [...select.options].find(other => Number(other.value) > Number(part)) ?? null);
+      }
+      select.value = part;
+    });
+    const {tmbMin: min, tmbMax: max} = cal.dataset;
+    all(cal, '[data-tmb-step]').forEach(button => {
+      const bound = button.dataset.tmbStep < 0 ? min && min >= first : max && max < months(first, 1);
+      set(button, 'aria-disabled', off || bound ? 'true' : null);
+    });
+    paintDays(cal);
+    if (focus) wanted?.focus();
+  }
+
+  function agenda(cal) {
+    const el = cal.querySelector('[data-tmb-agenda]');
+    if (!el) return;
+    const [from, to] = values(cal), list = events(cal).filter(event => from && event.date >= from && event.date <= (to || from));
+    if (!list.length) {
+      const p = document.createElement('p');
+      p.textContent = from ? 'Nothing scheduled' : 'Select a date to see what is scheduled';
+      return el.replaceChildren(p);
+    }
+    const ul = document.createElement('ul');
+    ul.append(...list.map(event => {
+      const li = document.createElement('li'), strong = document.createElement('strong');
+      li.dataset.tone = event.tone ?? 'accent'; strong.textContent = event.label; li.append(strong);
+      if (event.detail) { const small = document.createElement('small'); small.textContent = event.detail; li.append(small); }
+      return li;
+    }));
+    el.replaceChildren(ul);
+  }
+
+  function validity(host) {
+    const cal = host.querySelector('[data-tmb-cal]'), [start, end] = inputs(cal);
+    if (start.type !== 'date') return;
+    [start, end].forEach(input => {
+      if (!input) return;
+      const taken = input.value && !input.validity.rangeUnderflow && !input.validity.rangeOverflow && parse(input.value) && blocked(cal, input.value);
+      input.setCustomValidity(taken ? 'This date is unavailable. Choose another date.' :
+        input === end && start.value && end.value && end.value < start.value ? 'The end date must be on or after the start date.' : '');
+    });
+  }
+
+  function assign(cal, from, to = '') {
+    const list = inputs(cal), next = [from, to];
+    const changed = list.filter((input, i) => input && input.value !== next[i] && ((input.value = next[i]), true));
+    validity(cal.closest('[data-tmb-dates]'));
+    changed.forEach(input => ['input', 'change'].forEach(name => input.dispatchEvent(new Event(name, {bubbles: true}))));
+    agenda(cal);
+    announce(cal.closest('[data-tmb-dates]'), {value: from || null, end: to || null});
+  }
+
+  function choose(cal, day) {
+    const [from, to] = values(cal);
+    if (isRange(cal) && from && !to) assign(cal, day < from ? day : from, day < from ? from : day);
+    else assign(cal, day);
+    fill(cal, day, day);
+    if (!isRange(cal) || values(cal)[1]) cal.closest('[data-tmb-pop]')?.hidePopover();
+  }
+
+  /* ---------- popovers ---------- */
+  const opener = pop => document.querySelector(`[popovertarget="${CSS.escape(pop.id)}"]`);
+  function place(pop) {
+    const button = opener(pop);
+    if (!button) return;
+    const at = (button.closest('.tmb-input') ?? button).getBoundingClientRect(), {offsetWidth: width, offsetHeight: height} = pop;
+    const end = (pop.dataset.tmbPop === 'end') !== (getComputedStyle(pop).direction === 'rtl');
+    const below = at.bottom + 6, above = at.top - height - 6, room = innerHeight - height - 8;
+    pop.style.margin = '0';
+    pop.style.inset = 'auto';
+    pop.style.left = `${Math.max(8, Math.min(end ? at.right - width : at.left, document.documentElement.clientWidth - width - 8))}px`;
+    pop.style.top = `${below <= room ? below : above >= 8 ? above : Math.max(8, room)}px`;
+  }
+  const placeOpen = () => all(document, '[data-tmb-pop]:popover-open').forEach(place);
+  document.addEventListener('beforetoggle', event => {
+    if (event.target.matches?.('[data-tmb-pop]') && event.newState === 'open') event.target.style.opacity = '0';
+  }, true);
+  document.addEventListener('toggle', event => {
+    const pop = event.target;
+    if (!pop.matches?.('[data-tmb-pop]') || event.newState !== 'open') return;
+    place(pop);
+    pop.style.opacity = '';
+    const cal = pop.querySelector('[data-tmb-cal]');
+    if (cal) {
+      const [from] = values(cal), day = parse(from) ? from : null;
+      fill(cal, clamp(cal, day ?? `${cal.dataset.tmbCal}-01`), day);
+      if (!day) cal.querySelector('[data-tmb-day][tabindex="0"]')?.focus();
+    } else pop.querySelector('input:not(:disabled)')?.focus();
+  }, true);
+  addEventListener('scroll', placeOpen, {capture: true, passive: true});
+  addEventListener('resize', placeOpen, {passive: true});
+
+  /* ---------- delegated events ---------- */
+  document.addEventListener('click', event => {
+    const hit = selector => event.target.closest?.(`.tmb ${selector}`);
+    const root = hit('[data-tmb-data]');
+    if (root) {
+      const sort = hit('[data-tmb-sort]'), step = hit('[data-tmb-page]');
+      if (sort) {
+        const head = sort.closest('th'), was = head.getAttribute('aria-sort');
+        all(root, 'thead [aria-sort]').forEach(th => th.removeAttribute('aria-sort'));
+        if (was !== 'descending') head.setAttribute('aria-sort', was ? 'descending' : 'ascending');
+        return tableChanged(root, 1);
+      }
+      if (step) return tableChanged(root, Number(root.dataset.tmbData) + Number(step.dataset.tmbPage));
+      if (hit('[data-tmb-reset]')) {
+        all(root, '[data-tmb-search], [data-tmb-filter]').forEach(el => { el.value = ''; });
+        return tableChanged(root, 1);
+      }
+    }
+    const cal = hit('[data-tmb-cal]');
+    if (!cal || cal.hasAttribute('data-tmb-off')) return;
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    if (button.dataset.tmbDay) choose(cal, button.dataset.tmbDay);
+    else if (button.dataset.tmbStep) fill(cal, months(`${cal.dataset.tmbCal}-01`, Number(button.dataset.tmbStep)));
+    else if (button.hasAttribute('data-tmb-clear')) { assign(cal, ''); fill(cal, `${cal.dataset.tmbCal}-01`); }
+    else if (button.dataset.tmbPreset) {
+      const {tmbPreset: from, tmbPresetEnd: to} = button.dataset;
+      assign(cal, from, to);
+      fill(cal, from);
+      cal.closest('[data-tmb-pop]')?.hidePopover();
+    }
+  });
+
+  document.addEventListener('input', event => {
+    const root = event.target.closest?.('.tmb [data-tmb-data]');
+    if (root && event.target.matches('[data-tmb-search]')) tableChanged(root, 1);
+  });
+
+  document.addEventListener('change', event => {
+    const el = event.target, root = el.closest?.('.tmb [data-tmb-data]');
+    if (root) {
+      if (el.matches('[data-tmb-filter], [data-tmb-size]')) return tableChanged(root, 1);
+      if (el.matches('[data-tmb-column], [data-tmb-pick]')) return tableChanged(root);
+      if (el.matches('[data-tmb-all]')) {
+        all(root, '[data-tmb-rows] > tr:not([hidden]) [data-tmb-pick]').forEach(box => { box.checked = el.checked; });
+        return tableChanged(root);
+      }
+    }
+    const cal = el.closest?.('.tmb [data-tmb-cal]');
+    if (cal && el.matches('[data-tmb-jump]')) {
+      const part = name => cal.querySelector(`[data-tmb-jump=${name}]`).value;
+      return fill(cal, clamp(cal, `${part('year').padStart(4, '0')}-${part('month').padStart(2, '0')}-01`));
+    }
+    // Typed dates; events dispatched by assign() are not trusted and end here.
+    const host = event.isTrusted && el.matches?.('.tmb input[type=date][data-tmb-date]') && el.closest('[data-tmb-dates]');
+    if (host) {
+      validity(host);
+      const own = host.querySelector('[data-tmb-cal]'), [from, to] = values(own);
+      if (parse(el.value)) fill(own, el.value);
+      announce(host, {value: from || null, end: to || null});
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    const el = event.target;
+    if (!el.closest?.('.tmb')) return;
+    if (event.key === 'Enter' && el.matches('[data-tmb-search]')) return event.preventDefault();
+    if (el.matches('.tmb-picker [data-tmb-date]') && event.altKey && event.key === 'ArrowDown') {
+      event.preventDefault();
+      return el.closest('.tmb-picker').querySelector('[data-tmb-pop]').showPopover();
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const back = getComputedStyle(el).direction === 'rtl' ? 1 : -1;
+    if (el.matches('[data-tmb-point]')) {
+      if (event.key === 'Escape') return el.setAttribute('data-tmb-quiet', '');
+      const points = all(el.parentElement, '[data-tmb-point]'), i = points.indexOf(el);
+      const to = {ArrowLeft: i + back, ArrowRight: i - back, Home: 0, End: points.length - 1}[event.key];
+      if (to === undefined) return;
+      event.preventDefault();
+      const next = points[Math.max(0, Math.min(points.length - 1, to))];
+      points.forEach(point => { point.tabIndex = point === next ? 0 : -1; });
+      return next.focus();
+    }
+    if (!el.matches('[data-tmb-day]')) return;
+    const cal = el.closest('[data-tmb-cal]'), day = el.dataset.tmbDay;
+    const column = [...el.closest('tr').children].indexOf(el.parentElement);
+    const move = {
+      ArrowLeft: () => shift(day, back), ArrowRight: () => shift(day, -back), ArrowUp: () => shift(day, -7), ArrowDown: () => shift(day, 7),
+      Home: () => shift(day, -column), End: () => shift(day, 6 - column),
+      PageUp: () => months(day, event.shiftKey ? -12 : -1), PageDown: () => months(day, event.shiftKey ? 12 : 1)
+    }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    const target = clamp(cal, move());
+    fill(cal, target, target);
+    if (isRange(cal)) paintDays(cal, target);
+  });
+
+  document.addEventListener('pointerover', event => {
+    const day = event.target.closest?.('.tmb [data-tmb-range] [data-tmb-day]');
+    if (day && !day.hasAttribute('aria-disabled')) paintDays(day.closest('[data-tmb-cal]'), day.dataset.tmbDay);
+    const cal = !day && event.target.closest?.('.tmb [data-tmb-cal][data-tmb-range]');
+    if (cal) paintDays(cal);
+  });
+  document.addEventListener('focusout', event => event.target.matches?.('[data-tmb-point]') && event.target.removeAttribute('data-tmb-quiet'));
+
+  document.addEventListener('reset', event => setTimeout(() => {
+    all(event.target, 'input[type=hidden][data-tmb-initial]').forEach(input => { input.value = input.dataset.tmbInitial; });
+    enhance(event.target, true);
+  }));
+
+  /* ---------- lifecycle ---------- */
+  function enhance(root, reset) {
+    const own = selector => [...(root.matches?.(selector) ? [root] : []), ...all(root, selector)];
+    own('.tmb [data-tmb-data]').forEach(refreshTable);
+    own('.tmb [data-tmb-cal]').forEach(cal => {
+      const [from] = values(cal), focused = cal.contains(document.activeElement) && document.activeElement.dataset.tmbDay;
+      if (!cal.closest('[data-tmb-dates]')) return;
+      fill(cal, reset && parse(from) ? from : `${cal.dataset.tmbCal}-01`, focused || undefined);
+      validity(cal.closest('[data-tmb-dates]'));
+      if (reset) agenda(cal);
+    });
+  }
+  function start() {
+    enhance(document);
+    new MutationObserver(records => {
+      const tables = new Set();
+      for (const {target, addedNodes, removedNodes} of records) {
+        if (target.matches?.('[data-tmb-rows]') && target.isConnected) tables.add(target.closest('[data-tmb-data]'));
+        else if (addedNodes.length || removedNodes.length) addedNodes.forEach(node => node.nodeType === 1 && node.isConnected && enhance(node));
+      }
+      tables.forEach(refreshTable);
+    }).observe(document.documentElement, {childList: true, subtree: true});
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
+  ['turbo:morph', 'turbo:frame-render'].forEach(name => document.addEventListener(name, () => enhance(document)));
+  document.addEventListener('turbo:before-cache', () => all(document, '[data-tmb-pop]:popover-open').forEach(pop => pop.hidePopover()));
+})();
+
+;
+// Progressive enhancements for Timbre display, code, scroller, and questionnaire components.
+// Isolated IIFE, idempotent across repeated asset evaluation and Turbo visits.
+(() => {
+  const key = Symbol.for('timbre.display.v1');
+  if (document[key]) return;
+  document[key] = true;
+
+  const copyTimers = new WeakMap();
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function extractCode(block) {
+    const lineNodes = block.querySelectorAll('[data-tmb-code-line]');
+    if (lineNodes.length) {
+      return Array.from(lineNodes, el => el.textContent).join('\n');
+    }
+    const source = block.querySelector('[data-tmb-code-source] code') || block.querySelector('[data-tmb-code-source]');
+    return source ? source.textContent : '';
+  }
+
+  async function writeClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // Fall through to legacy copy path for non-secure or file:// origins.
+      }
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.className = 'tmb-sr';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  function resetCopyButton(btn) {
+    const timer = copyTimers.get(btn);
+    if (timer) {
+      clearTimeout(timer);
+      copyTimers.delete(btn);
+    }
+    delete btn.dataset.state;
+    const label = btn.querySelector('[data-tmb-copy-label]');
+    if (label) label.textContent = 'Copy';
+    const live = btn.closest('.tmb-code-tools')?.querySelector('[data-tmb-copy-live]');
+    if (live) live.textContent = '';
+  }
+
+  function syncScroller(scroller) {
+    const viewport = scroller.querySelector('[data-tmb-scroller-viewport]');
+    const jump = scroller.querySelector('[data-tmb-scroller-jump]');
+    if (!viewport || !jump) return;
+    const distance = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
+    const unread = parseInt(scroller.dataset.tmbUnread || '0', 10) || 0;
+    const scrollable = viewport.scrollHeight > viewport.clientHeight + 8;
+    if (distance <= 24) {
+      scroller.dataset.tmbUnread = '0';
+      const lbl = jump.querySelector('[data-tmb-scroller-label]');
+      if (lbl) lbl.textContent = 'Latest';
+      jump.hidden = true;
+    } else if (distance > 48 && scrollable) {
+      jump.hidden = false;
+    } else if (unread > 0) {
+      jump.hidden = false;
+    }
+  }
+
+  function initScrollers(root = document) {
+    root.querySelectorAll('.tmb [data-tmb-scroller]').forEach(scroller => {
+      const viewport = scroller.querySelector('[data-tmb-scroller-viewport]');
+      if (!viewport) return;
+      const unread = parseInt(scroller.dataset.tmbUnread || '0', 10) || 0;
+      if (scroller.dataset.tmbStick === 'true' && unread === 0 && !scroller.dataset.tmbInit) {
+        viewport.scrollTop = viewport.scrollHeight;
+      }
+      scroller.dataset.tmbInit = 'true';
+      syncScroller(scroller);
+    });
+  }
+
+  function updateQuestionnaireCounts(root) {
+    const steps = Array.from(root.querySelectorAll('[data-tmb-q-step]'));
+    const status = root.querySelector('[data-tmb-q-status]');
+    if (!status || root.dataset.state === 'submitted') return;
+    if (root.dataset.tmbMode === 'stepped') {
+      const step = parseInt(root.dataset.tmbStep || '0', 10) || 0;
+      status.textContent = `Step ${step + 1} of ${steps.length}`;
+      return;
+    }
+    const answered = steps.filter(fs =>
+      fs.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked')
+    ).length;
+    status.textContent = `${answered} / ${steps.length} answered`;
+  }
+
+  function setQuestionnaireStep(root, nextIndex) {
+    const steps = Array.from(root.querySelectorAll('[data-tmb-q-step]'));
+    if (!steps.length) return;
+    const index = Math.max(0, Math.min(nextIndex, steps.length - 1));
+    root.dataset.tmbStep = String(index);
+    steps.forEach((fs, idx) => { fs.hidden = idx !== index; });
+    const prev = root.querySelector('[data-tmb-q-prev]');
+    const next = root.querySelector('[data-tmb-q-next]');
+    const submit = root.querySelector('[data-tmb-q-submit]');
+    if (prev) prev.disabled = index === 0;
+    if (next) next.hidden = index >= steps.length - 1;
+    if (submit) submit.hidden = index < steps.length - 1;
+    updateQuestionnaireCounts(root);
+    const focusable = steps[index].querySelector('input:not(:disabled), button:not(:disabled)');
+    if (focusable) focusable.focus();
+  }
+
+  document.addEventListener('click', event => {
+    // Dismissible alert
+    const dismiss = event.target.closest('.tmb [data-tmb-dismiss="alert"]');
+    if (dismiss) {
+      const alert = dismiss.closest('.tmb-alert');
+      if (alert) {
+        alert.hidden = true;
+        alert.dispatchEvent(new CustomEvent('timbre:dismiss', {bubbles: true}));
+      }
+      return;
+    }
+
+    // Code block copy
+    const copyBtn = event.target.closest('.tmb [data-tmb-copy="code"]');
+    if (copyBtn) {
+      const block = copyBtn.closest('.tmb-code-block');
+      if (!block) return;
+      const text = extractCode(block);
+      writeClipboard(text).then(ok => {
+        if (!ok) return;
+        const prev = copyTimers.get(copyBtn);
+        if (prev) clearTimeout(prev);
+        copyBtn.dataset.state = 'copied';
+        const label = copyBtn.querySelector('[data-tmb-copy-label]');
+        if (label) label.textContent = 'Copied';
+        const live = copyBtn.closest('.tmb-code-tools')?.querySelector('[data-tmb-copy-live]');
+        if (live) live.textContent = 'Copied to clipboard';
+        copyBtn.dispatchEvent(new CustomEvent('timbre:copy', {bubbles: true, detail: {length: text.length}}));
+        copyTimers.set(copyBtn, setTimeout(() => resetCopyButton(copyBtn), 1800));
+      });
+      return;
+    }
+
+    // Message scroller jump-to-latest
+    const jumpBtn = event.target.closest('.tmb [data-tmb-scroller-jump]');
+    if (jumpBtn) {
+      const scroller = jumpBtn.closest('[data-tmb-scroller]');
+      const viewport = scroller?.querySelector('[data-tmb-scroller-viewport]');
+      if (!scroller || !viewport) return;
+      viewport.scrollTo({
+        top: viewport.scrollHeight,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+      });
+      scroller.dataset.tmbUnread = '0';
+      const lbl = jumpBtn.querySelector('[data-tmb-scroller-label]');
+      if (lbl) lbl.textContent = 'Latest';
+      jumpBtn.hidden = true;
+      viewport.focus({preventScroll: true});
+      return;
+    }
+
+    // Stepped questionnaire navigation
+    const prevBtn = event.target.closest('.tmb [data-tmb-q-prev]');
+    if (prevBtn) {
+      const root = prevBtn.closest('[data-tmb-questionnaire]');
+      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.tmbStep || '0', 10) || 0) - 1);
+      return;
+    }
+    const nextBtn = event.target.closest('.tmb [data-tmb-q-next]');
+    if (nextBtn) {
+      const root = nextBtn.closest('[data-tmb-questionnaire]');
+      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.tmbStep || '0', 10) || 0) + 1);
+      return;
+    }
+  });
+
+  document.addEventListener('change', event => {
+    const root = event.target.closest?.('.tmb [data-tmb-questionnaire]');
+    if (root) updateQuestionnaireCounts(root);
+  });
+
+  document.addEventListener('scroll', event => {
+    const viewport = event.target;
+    if (viewport instanceof Element && viewport.matches('.tmb [data-tmb-scroller-viewport]')) {
+      const scroller = viewport.closest('[data-tmb-scroller]');
+      if (scroller) syncScroller(scroller);
+    }
+  }, true);
+
+  document.addEventListener('keydown', event => {
+    const viewport = event.target instanceof Element ? event.target.closest('.tmb [data-tmb-scroller-viewport]') : null;
+    if (!viewport || event.target !== viewport) return;
+    if (event.key === 'End') {
+      event.preventDefault();
+      viewport.scrollTo({top: viewport.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth'});
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      viewport.scrollTo({top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth'});
+    }
+  });
+
+  document.addEventListener('turbo:before-cache', () => {
+    document.querySelectorAll('.tmb [data-tmb-copy="code"]').forEach(resetCopyButton);
+    document.querySelectorAll('.tmb [data-tmb-scroller]').forEach(el => { delete el.dataset.tmbInit; });
+  });
+
+  document.addEventListener('turbo:load', () => initScrollers());
+  document.addEventListener('turbo:morph', () => initScrollers());
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initScrollers(), {once: true});
+  } else {
+    initScrollers();
+  }
+})();
+
+;
+// Timbre forms: combobox list, OTP slots, slider fill, character counts, password reveal.
+// State lives in the DOM (values, aria-*), never in closures, so Turbo visits, morphs and
+// stream inserts need no registration. Safe to evaluate more than once.
+(() => {
+  const key = Symbol.for('timbre.forms.v1');
+  if (document[key]) return;
+  document[key] = true;
+
+  const on = (type, handler, options) => document.addEventListener(type, handler, options);
+  const up = (target, selector) => target instanceof Element ? target.closest('.tmb ' + selector) : null;
+  const all = (selector, root = document) => root.querySelectorAll('.tmb ' + selector);
+  const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+  const flag = (el, name, state) => { if (el.hasAttribute(name) !== state) el.toggleAttribute(name, state); };
+  const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  // Slider: Firefox paints progress natively; elsewhere the track gradient reads --tmb-ratio.
+  const paintSlider = range => {
+    const min = Number(range.min || 0), max = Number(range.max || 100);
+    const ratio = String(max > min ? (Number(range.value) - min) / (max - min) : 0);
+    if (range.style.getPropertyValue('--tmb-ratio') !== ratio) range.style.setProperty('--tmb-ratio', ratio);
+    write(range.closest('.tmb-slider').querySelector('[data-tmb-value]'), range.value);
+    const unit = range.dataset.tmbUnit;
+    if (unit && range.getAttribute('aria-valuetext') !== `${range.value} ${unit}`) range.setAttribute('aria-valuetext', `${range.value} ${unit}`);
+  };
+
+  const paintCount = control => {
+    const counter = control.closest('.tmb-field')?.querySelector('[data-tmb-count]');
+    if (counter) write(counter, `${control.value.length}/${counter.dataset.tmbCount}`);
+  };
+
+  // OTP: one real input (paste, autofill and submission stay native) painted into slots.
+  const paintOtp = root => {
+    const input = root.querySelector('input'), slots = root.querySelectorAll('.tmb-otp-slot');
+    const focused = document.activeElement === input, at = Math.min(input.value.length, slots.length - 1);
+    slots.forEach((slot, i) => {
+      write(slot, input.value[i] || '');
+      flag(slot, 'data-active', focused && i === at);
+    });
+    flag(root, 'data-tmb-ready', true);
+  };
+  const cleanOtp = root => {
+    const input = root.querySelector('input');
+    const junk = root.dataset.mode === 'numeric' ? /\D/g : /[^a-z0-9]/gi;
+    const next = input.value.replace(junk, '').toUpperCase().slice(0, input.maxLength);
+    if (next !== input.value) input.value = next;
+    return input;
+  };
+
+  // Combobox (ARIA 1.2, list autocomplete, selection restricted to the options).
+  const combo = root => ({
+    input: root.querySelector('[role=combobox]'), hidden: root.querySelector('input[type=hidden]'),
+    pop: root.querySelector('.tmb-combobox-pop'), list: root.querySelector('[role=listbox]'),
+    empty: root.querySelector('.tmb-combobox-empty'), options: [...root.querySelectorAll('[role=option]')]
+  });
+  const isOpen = root => root.querySelector('[role=combobox]').getAttribute('aria-expanded') === 'true';
+  const usable = option => !option.hidden && option.getAttribute('aria-disabled') !== 'true';
+  const place = root => {
+    const { pop } = combo(root), box = root.getBoundingClientRect();
+    pop.style.setProperty('--tmb-x', `${box.left}px`);
+    pop.style.setProperty('--tmb-w', `${box.width}px`);
+    const height = pop.offsetHeight, below = innerHeight - box.bottom - 12;
+    const above = below < height && box.top > below;
+    pop.style.setProperty('--tmb-y', `${above ? Math.max(8, box.top - height - 6) : box.bottom + 6}px`);
+  };
+  const activate = (root, option) => {
+    const { input, options } = combo(root);
+    options.forEach(o => flag(o, 'data-active', o === option));
+    if (option) {
+      input.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({ block: 'nearest' });
+    } else input.removeAttribute('aria-activedescendant');
+  };
+  const filter = (root, query) => {
+    const { list, empty, options } = combo(root), needle = fold(query);
+    options.forEach(o => { o.hidden = !!needle && !fold(o.textContent).includes(needle); });
+    list.querySelectorAll('[role=group]').forEach(g => { g.hidden = !g.querySelector('[role=option]:not([hidden])'); });
+    const none = !options.some(o => !o.hidden);
+    list.hidden = none;
+    empty.hidden = !none;
+    const selected = options.find(o => o.getAttribute('aria-selected') === 'true' && usable(o));
+    activate(root, needle ? options.find(usable) : selected);
+  };
+  const openCombo = (root, query = '') => {
+    const { input, pop } = combo(root);
+    if (input.disabled || input.readOnly) return;
+    document.querySelectorAll('.tmb [data-tmb-combobox]').forEach(other => { if (other !== root && isOpen(other)) closeCombo(other); });
+    filter(root, query);
+    if (!isOpen(root)) {
+      pop.showPopover();
+      input.setAttribute('aria-expanded', 'true');
+    }
+    place(root);
+    const active = root.querySelector('[data-active]');
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  };
+  const closeCombo = (root, revert = true) => {
+    const { input, hidden, pop, options } = combo(root);
+    if (isOpen(root)) {
+      if (pop.matches(':popover-open')) pop.hidePopover();
+      input.setAttribute('aria-expanded', 'false');
+    }
+    activate(root, null);
+    if (revert) {
+      const chosen = options.find(o => o.dataset.value === hidden.value);
+      const label = hidden.value && chosen ? chosen.dataset.label : '';
+      if (input.value !== label) input.value = label;
+    }
+  };
+  const commit = (root, value) => {
+    const { hidden, options } = combo(root), changed = hidden.value !== value;
+    hidden.value = value;
+    options.forEach(o => o.setAttribute('aria-selected', String(!!value && o.dataset.value === value)));
+    closeCombo(root);
+    if (changed) hidden.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const step = (root, delta) => {
+    const options = combo(root).options.filter(usable);
+    if (!options.length) return;
+    const at = options.indexOf(root.querySelector('[data-active]'));
+    activate(root, options[at < 0 ? (delta > 0 ? 0 : options.length - 1) : (at + delta + options.length) % options.length]);
+  };
+
+  const refresh = () => {
+    all('.tmb-slider input[type=range]').forEach(paintSlider);
+    all('[data-tmb-otp]').forEach(paintOtp);
+    all('.tmb-field :is(input,textarea)[maxlength]').forEach(paintCount);
+  };
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; refresh(); });
+  };
+
+  on('input', event => {
+    const target = event.target;
+    if (up(target, '.tmb-slider')) paintSlider(target);
+    const otp = up(target, '[data-tmb-otp]');
+    if (otp) {
+      const input = cleanOtp(otp);
+      paintOtp(otp);
+      if (input.value.length === input.maxLength) {
+        input.dispatchEvent(new CustomEvent('tmb:otp-complete', { bubbles: true, detail: { value: input.value } }));
+        if (otp.dataset.tmbOtp === 'submit' && input.form) input.form.requestSubmit();
+      }
+    }
+    if (target.matches?.('.tmb .tmb-field :is(input,textarea)[maxlength]')) paintCount(target);
+    const box = up(target, '[data-tmb-combobox]');
+    if (box && target.matches('[role=combobox]')) openCombo(box, target.value);
+  });
+
+  on('click', event => {
+    const reveal = up(event.target, '[data-tmb-reveal]');
+    if (reveal) {
+      const input = reveal.closest('.tmb-input-group').querySelector('input');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      reveal.setAttribute('aria-pressed', String(show));
+    }
+    const box = up(event.target, '[data-tmb-combobox]');
+    if (!box) return;
+    const option = event.target.closest('[role=option]');
+    const { input } = combo(box);
+    if (option) {
+      if (usable(option)) commit(box, option.dataset.value);
+      input.focus();
+    } else if (event.target.closest('.tmb-combobox-toggle')) {
+      isOpen(box) ? closeCombo(box) : openCombo(box);
+      input.focus();
+    } else if (event.target === input && !isOpen(box)) openCombo(box);
+  });
+
+  // Keep focus in the text input while the pointer works the list.
+  on('mousedown', event => {
+    if (up(event.target, '.tmb-combobox-pop') || up(event.target, '.tmb-combobox-toggle')) event.preventDefault();
+  });
+  on('pointermove', event => {
+    const option = up(event.target, '.tmb-combobox-option');
+    if (option && usable(option) && !option.hasAttribute('data-active')) {
+      const root = option.closest('[data-tmb-combobox]');
+      root.querySelectorAll('[data-active]').forEach(o => o.removeAttribute('data-active'));
+      option.setAttribute('data-active', '');
+      combo(root).input.setAttribute('aria-activedescendant', option.id);
+    }
+  });
+
+  on('keydown', event => {
+    const target = event.target;
+    const group = up(target, '[data-tmb-roving]');
+    if (group && target.matches('input')) {
+      const items = [...group.querySelectorAll('input:not(:disabled)')], at = items.indexOf(target);
+      const rtl = getComputedStyle(group).direction === 'rtl';
+      const move = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[event.key];
+      const next = event.key === 'Home' ? items[0] : event.key === 'End' ? items.at(-1) : move ? items[(at + move + items.length) % items.length] : null;
+      if (next) { event.preventDefault(); next.focus(); }
+      return;
+    }
+    const box = up(target, '[data-tmb-combobox]');
+    if (!box || !target.matches('[role=combobox]') || event.isComposing) return;
+    const open = isOpen(box), active = box.querySelector('[data-active]');
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!open) {
+        openCombo(box);
+        if (!event.altKey && !box.querySelector('[data-active]')) step(box, event.key === 'ArrowDown' ? 1 : -1);
+      } else step(box, event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Enter' && open) {
+      event.preventDefault();
+      if (active) commit(box, active.dataset.value);
+    } else if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeCombo(box);
+    } else if ((event.key === 'Home' || event.key === 'End') && open && active) {
+      event.preventDefault();
+      const options = combo(box).options.filter(usable);
+      activate(box, event.key === 'Home' ? options[0] : options.at(-1));
+    }
+  });
+
+  on('focusin', event => {
+    const otp = up(event.target, '[data-tmb-otp]');
+    if (otp) {
+      const input = otp.querySelector('input');
+      input.setSelectionRange(input.value.length, input.value.length);
+      paintOtp(otp);
+    }
+  });
+  on('focusout', event => {
+    const otp = up(event.target, '[data-tmb-otp]');
+    if (otp) requestAnimationFrame(() => otp.isConnected && paintOtp(otp));
+    const box = up(event.target, '[data-tmb-combobox]');
+    if (box && !box.contains(event.relatedTarget)) {
+      // Clearing the text clears the value; any other unfinished text falls back to the selection.
+      if (!combo(box).input.value.trim() && combo(box).hidden.value) commit(box, '');
+      else closeCombo(box);
+    }
+  });
+
+  // The hidden input is the only source of change; the search text is not a value.
+  on('change', event => {
+    if (event.target.matches?.('.tmb [data-tmb-combobox] [role=combobox]')) event.stopImmediatePropagation();
+  }, true);
+
+  const reposition = event => {
+    document.querySelectorAll('.tmb [data-tmb-combobox]').forEach(root => {
+      if (isOpen(root) && !(event.target instanceof Element && event.target.closest('.tmb-combobox-pop'))) place(root);
+    });
+  };
+  on('scroll', reposition, { capture: true, passive: true });
+  addEventListener('resize', reposition, { passive: true });
+
+  // Native reset restores text inputs but not the hidden combobox value.
+  on('reset', event => {
+    const form = event.target;
+    setTimeout(() => {
+      if (!form.isConnected) return;
+      form.querySelectorAll('.tmb [data-tmb-combobox]').forEach(root => {
+        const { hidden, options } = combo(root);
+        hidden.value = hidden.dataset.tmbDefault || '';
+        options.forEach(o => o.setAttribute('aria-selected', String(!!hidden.value && o.dataset.value === hidden.value)));
+        closeCombo(root);
+      });
+      refresh();
+    });
+  });
+
+  // Leave snapshots in their server-rendered state: closed lists, masked passwords.
+  const settle = () => {
+    document.querySelectorAll('.tmb [data-tmb-combobox]').forEach(root => closeCombo(root));
+    document.querySelectorAll('.tmb [data-tmb-reveal][aria-pressed=true]').forEach(button => {
+      button.closest('.tmb-input-group').querySelector('input').type = 'password';
+      button.setAttribute('aria-pressed', 'false');
+    });
+    document.querySelectorAll('.tmb [data-tmb-otp][data-tmb-ready]').forEach(root => root.removeAttribute('data-tmb-ready'));
+  };
+  on('turbo:before-cache', settle);
+  addEventListener('pagehide', settle);
+
+  // One observer covers first paint, Turbo renders, frames, streams and morphs.
+  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+  on('turbo:load', schedule);
+  addEventListener('pageshow', schedule);
+  if (document.readyState === 'loading') on('DOMContentLoaded', refresh, { once: true });
+  else refresh();
+})();
+
+;
+// Tabs, flyout placement, sidebar state, carousel controls and splitter input.
+// Disclosure, popover toggling, dismissal and scrolling stay native.
+(() => {
+  const key = Symbol.for('timbre.navigation.v1');
+  if (document[key]) return;
+  document[key] = true;
+
+  const WATCH = '.tmb-carousel-track,.tmb-resizable-pane,.tmb-sidebar,.tmb-tabs-list';
+  const WIDE = 720;
+  const rtl = el => getComputedStyle(el).direction === 'rtl';
+  const emit = (el, detail) => el.dispatchEvent(new CustomEvent('timbre:change', {bubbles: true, detail}));
+  const within = (event, selector) => {
+    const el = event.target instanceof Element ? event.target.closest(selector) : null;
+    return el?.closest('.tmb') ? el : null;
+  };
+
+  // Tabs -----------------------------------------------------------------
+  const tabsIn = list => [...list.querySelectorAll('[role=tab]')].filter(tab => tab.closest('[role=tablist]') === list);
+  function reveal(list, tab) {
+    const box = list.getBoundingClientRect(), item = tab.getBoundingClientRect();
+    if (item.left < box.left) list.scrollLeft -= box.left - item.left + 20;
+    else if (item.right > box.right) list.scrollLeft += item.right - box.right + 20;
+  }
+  function select(tab, notify = true) {
+    if (!tab || tab.disabled) return;
+    const list = tab.closest('.tmb-tabs-list'), changed = tab.getAttribute('aria-selected') !== 'true';
+    for (const item of tabsIn(list)) {
+      const on = item === tab;
+      item.setAttribute('aria-selected', String(on));
+      item.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(item.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    }
+    reveal(list, tab);
+    if (notify && changed) emit(list.closest('.tmb-tabs'), {component: 'tabs', value: tab.dataset.tmbValue});
+  }
+
+  // Popover flyouts --------------------------------------------------------
+  let flyout = null;
+  function place() {
+    if (!flyout?.isConnected) return flyout = null;
+    const opener = document.querySelector(`[popovertarget="${CSS.escape(flyout.id)}"]`);
+    if (!opener) return;
+    const at = opener.getBoundingClientRect(), box = {width: flyout.offsetWidth, height: flyout.offsetHeight};
+    const width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+    const wanted = rtl(opener) ? at.right - box.width : at.left;
+    const above = at.bottom + 6 + box.height > height - 8 && at.top - 6 - box.height >= 8;
+    flyout.style.left = `${Math.max(8, Math.min(wanted, width - box.width - 8))}px`;
+    flyout.style.top = `${above ? at.top - 6 - box.height : Math.max(8, Math.min(at.bottom + 6, height - box.height - 8))}px`;
+  }
+  document.addEventListener('beforetoggle', event => {
+    if (!event.target.matches?.('.tmb [data-tmb-flyout]')) return;
+    if (event.newState === 'open') {
+      flyout = event.target;
+      requestAnimationFrame(place);
+    } else if (flyout === event.target) flyout = null;
+  }, true);
+  addEventListener('resize', () => flyout && place());
+
+  // Sidebar ----------------------------------------------------------------
+  function rail(root, collapsed) {
+    root.dataset.tmbCollapsed = String(collapsed);
+    root.querySelector('[data-tmb-toggle=rail]')?.setAttribute('aria-expanded', String(!collapsed));
+    for (const link of root.querySelectorAll('.tmb-sidebar-panel :is(li > .tmb-nav-link,summary)')) {
+      if (collapsed) link.title = link.querySelector('.tmb-nav-label').textContent;
+      else link.removeAttribute('title');
+    }
+    emit(root, {component: 'sidebar', collapsed});
+  }
+
+  // Carousel ---------------------------------------------------------------
+  const atStart = (track, slide) => {
+    const a = track.getBoundingClientRect(), b = slide.getBoundingClientRect();
+    return rtl(track) ? a.right - b.right : b.left - a.left;
+  };
+  function position(track) {
+    const slides = [...track.children];
+    const offsets = slides.map(slide => atStart(track, slide));
+    const index = offsets.reduce((best, x, i) => Math.abs(x) < Math.abs(offsets[best]) ? i : best, 0);
+    const room = track.scrollWidth - track.clientWidth, moved = Math.abs(track.scrollLeft);
+    return {slides, index, first: moved < 2, last: moved > room - 2};
+  }
+  function sync(track) {
+    if (!track.clientWidth || !track.children.length) return;
+    const root = track.closest('.tmb-carousel'), {slides, index, first, last} = position(track);
+    const seen = slides.filter(slide => {
+      const x = atStart(track, slide);
+      return x > -2 && x + slide.offsetWidth <= track.clientWidth + 2;
+    }).length;
+    const end = Math.min(slides.length, index + Math.max(1, seen));
+    const label = `${end > index + 1 ? `${index + 1}–${end}` : index + 1} of ${slides.length}`;
+    const count = root.querySelector('.tmb-carousel-count');
+    if (count.textContent !== label) count.textContent = label;
+    for (const [step, off] of [['prev', first], ['next', last]]) {
+      const button = root.querySelector(`:scope > .tmb-carousel-head [data-tmb-slide=${step}]`);
+      // Never strand keyboard focus on a control that is about to be disabled.
+      if (off && document.activeElement === button) track.focus({preventScroll: true});
+      button.disabled = off;
+    }
+  }
+  function go(track, index) {
+    const slide = track.children[Math.max(0, Math.min(index, track.children.length - 1))];
+    const by = atStart(track, slide);
+    track.scrollBy({left: rtl(track) ? -by : by});
+  }
+  const pending = new Set();
+  document.addEventListener('scroll', event => {
+    if (flyout && event.target !== flyout) place();
+    const track = event.target;
+    if (!track.matches?.('.tmb .tmb-carousel-track') || pending.has(track)) return;
+    pending.add(track);
+    requestAnimationFrame(() => { pending.delete(track); sync(track); });
+  }, {capture: true, passive: true});
+
+  // Resizable --------------------------------------------------------------
+  let drag = null;
+  function resize(handle, value, done = true) {
+    const min = +handle.getAttribute('aria-valuemin'), max = +handle.getAttribute('aria-valuemax');
+    const next = Math.round(Math.max(min, Math.min(max, value)) * 10) / 10;
+    handle.setAttribute('aria-valuenow', next);
+    handle.parentElement.style.setProperty('--split', next);
+    if (done) emit(handle.closest('.tmb-resizable'), {component: 'resizable', size: next});
+  }
+  document.addEventListener('pointerdown', event => {
+    const handle = within(event, '.tmb-resizable-handle:not([aria-disabled])');
+    if (!handle || event.button) return;
+    event.preventDefault();
+    handle.focus({preventScroll: true});
+    handle.setPointerCapture(event.pointerId);
+    handle.dataset.tmbDragging = '';
+    drag = {handle, id: event.pointerId, from: handle.getAttribute('aria-valuenow')};
+  });
+  document.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    const {handle} = drag, box = handle.parentElement.getBoundingClientRect();
+    const vertical = handle.getAttribute('aria-orientation') === 'horizontal';
+    const part = vertical ? (event.clientY - box.top) / box.height : (event.clientX - box.left) / box.width;
+    resize(handle, 100 * (!vertical && rtl(handle) ? 1 - part : part), false);
+  });
+  function drop(cancel) {
+    if (!drag) return;
+    const {handle, from} = drag;
+    drag = null;
+    delete handle.dataset.tmbDragging;
+    if (cancel) resize(handle, +from, false);
+    else if (handle.getAttribute('aria-valuenow') !== from) resize(handle, +handle.getAttribute('aria-valuenow'));
+  }
+  document.addEventListener('pointerup', event => event.pointerId === drag?.id && drop(false));
+  document.addEventListener('pointercancel', event => event.pointerId === drag?.id && drop(true));
+  document.addEventListener('dblclick', event => {
+    const handle = within(event, '.tmb-resizable-handle:not([aria-disabled])');
+    if (handle) resize(handle, +handle.dataset.tmbInitial);
+  });
+
+  // Delegated input ----------------------------------------------------------
+  document.addEventListener('click', event => {
+    const tab = within(event, '.tmb-tab');
+    if (tab) return select(tab);
+    const step = within(event, '[data-tmb-slide]');
+    if (step) {
+      const track = document.getElementById(step.getAttribute('aria-controls'));
+      return go(track, position(track).index + (step.dataset.tmbSlide === 'next' ? 1 : -1));
+    }
+    const toggle = within(event, '[data-tmb-toggle=rail]');
+    if (toggle) {
+      const root = toggle.closest('.tmb-sidebar');
+      return rail(root, root.dataset.tmbCollapsed !== 'true');
+    }
+    const summary = within(event, '.tmb-sidebar-panel summary');
+    const root = summary?.closest('.tmb-sidebar');
+    if (root?.dataset.tmbCollapsed === 'true' && root.clientWidth >= WIDE) {
+      event.preventDefault();
+      summary.parentElement.open = true;
+      return rail(root, false);
+    }
+    if (within(event, 'a[href]')) event.target.closest(':is(.tmb-flyout,.tmb-sidebar-panel):popover-open')?.hidePopover();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Escape' && drag) { event.preventDefault(); return drop(true); }
+    const el = event.target;
+    if (!(el instanceof Element) || !el.closest('.tmb')) return;
+    const flip = () => rtl(el) ? -1 : 1;
+
+    if (el.matches('.tmb-tab')) {
+      const list = el.closest('.tmb-tabs-list'), vertical = list.getAttribute('aria-orientation') === 'vertical';
+      const tabs = tabsIn(list).filter(tab => !tab.disabled), at = tabs.indexOf(el);
+      const step = vertical ? {ArrowDown: 1, ArrowUp: -1}[event.key] : ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : step ? tabs.at((at + step) % tabs.length) : null;
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+      if (list.dataset.tmbActivation === 'automatic') select(next); else reveal(list, next);
+    } else if (el.matches('.tmb-navmenu-top')) {
+      const tops = [...el.closest('.tmb-navmenu-list').querySelectorAll('.tmb-navmenu-top')];
+      const step = ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
+      if (step) { event.preventDefault(); tops.at((tops.indexOf(el) + step) % tops.length).focus(); }
+      else if (event.key === 'ArrowDown' && el.hasAttribute('popovertarget')) {
+        event.preventDefault();
+        const panel = document.getElementById(el.getAttribute('popovertarget'));
+        if (!panel.matches(':popover-open')) el.click();
+        panel.querySelector('a[href]')?.focus({preventScroll: true});
+      }
+    } else if (el.matches('.tmb-carousel-track')) {
+      const at = position(el).index;
+      const to = event.key === 'Home' ? 0 : event.key === 'End' ? el.children.length - 1 : {ArrowRight: at + flip(), ArrowLeft: at - flip()}[event.key];
+      if (to === undefined) return;
+      event.preventDefault();
+      go(el, to);
+    } else if (el.matches('.tmb-resizable-handle:not([aria-disabled])')) {
+      const now = +el.getAttribute('aria-valuenow'), amount = event.shiftKey ? 10 : 2;
+      const vertical = el.getAttribute('aria-orientation') === 'horizontal';
+      const step = vertical ? {ArrowDown: 1, ArrowUp: -1}[event.key] : ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
+      const to = event.key === 'Home' ? +el.getAttribute('aria-valuemin') : event.key === 'End' ? +el.getAttribute('aria-valuemax') : step ? now + step * amount : null;
+      if (to === null) return;
+      event.preventDefault();
+      resize(el, to);
+    }
+  });
+
+  // Lifecycle ----------------------------------------------------------------
+  // Size observation covers first paint, container changes and hidden-to-visible.
+  const sizes = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.matches('.tmb-carousel-track')) sync(target);
+      else if (target.matches('.tmb-tabs-list')) {
+        const on = tabsIn(target).find(tab => tab.getAttribute('aria-selected') === 'true');
+        if (on) reveal(target, on);
+      } else if (target.matches('.tmb-resizable-pane')) {
+        // Only panes that really scroll earn a tab stop.
+        if (target.scrollHeight > target.clientHeight + 1 || target.scrollWidth > target.clientWidth + 1) target.tabIndex = 0;
+        else target.removeAttribute('tabindex');
+      } else if (target.clientWidth >= WIDE) target.querySelector('.tmb-sidebar-panel:popover-open')?.hidePopover();
+    }
+  });
+  const each = (node, fn) => {
+    if (!(node instanceof Element)) return;
+    if (node.matches(WATCH)) fn(node);
+    node.querySelectorAll(WATCH).forEach(fn);
+  };
+  const nodes = new MutationObserver(records => {
+    for (const record of records) {
+      record.removedNodes.forEach(node => each(node, el => el.isConnected || sizes.unobserve(el)));
+      record.addedNodes.forEach(node => each(node, el => el.isConnected && sizes.observe(el)));
+    }
+  });
+  each(document.documentElement, el => sizes.observe(el));
+  nodes.observe(document.documentElement, {childList: true, subtree: true});
+
+  document.addEventListener('turbo:before-cache', () => {
+    drop(true);
+    document.querySelectorAll('.tmb :is(.tmb-flyout,.tmb-sidebar-panel):popover-open').forEach(el => el.hidePopover());
+  });
+  // The server owns initial state; the browser owns it afterwards. Morphs keep the
+  // reader's place, while Turbo replace (or a new id) resets it.
+  const OWNED = [
+    ['.tmb-tab', ['aria-selected', 'tabindex']], ['.tmb-tabs-panel', ['hidden']],
+    ['.tmb-disclosure,.tmb-collapsible > details,.tmb-sidebar-panel details', ['open']],
+    ['.tmb-sidebar', ['data-tmb-collapsed']], ['.tmb-sidebar-toggle', ['aria-expanded']], ['.tmb-sidebar-panel .tmb-nav-link', ['title']],
+    ['.tmb-resizable-frame', ['style']], ['.tmb-resizable-handle', ['aria-valuenow']], ['.tmb-resizable-pane', ['tabindex']],
+    ['.tmb-carousel-step', ['disabled']], ['.tmb-flyout', ['style']]
+  ];
+  document.addEventListener('turbo:before-morph-attribute', event => {
+    const {attributeName} = event.detail;
+    if (OWNED.some(([selector, names]) => names.includes(attributeName) && event.target.matches(selector))) event.preventDefault();
+  });
+  document.addEventListener('turbo:morph', () => {
+    // Reconcile when the server added, removed or disabled the selected tab.
+    document.querySelectorAll('.tmb .tmb-tabs-list').forEach(list => {
+      const tabs = tabsIn(list).filter(tab => !tab.disabled);
+      select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0], false);
+    });
+    document.querySelectorAll('.tmb .tmb-carousel-track').forEach(sync);
+  });
+})();
+
+;
+// Native dialogs own modal focus. Manual popovers retain their parent theme and
+// form association in the top layer. All interaction is delegated for Turbo.
+(() => {
+  const key = Symbol.for('timbre.overlays.v1');
+  if (document[key]) return;
+  document[key] = true;
+
+  const on = (name, fn, capture = false) => document.addEventListener(name, fn, capture);
+  const opener = '.tmb .tmb-overlay > [data-tmb-opener]';
+  const owner = el => el.closest('.tmb-overlay');
+  const kind = root => root.dataset.tmbOverlay;
+  const trigger = root => root.querySelector(':scope > [data-tmb-opener]');
+  const panel = root => root.lastElementChild;
+  const floats = new Map(), previews = new Map(), notices = new Map();
+  const expanded = (root, value) => {
+    const button = trigger(root);
+    if (button?.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', String(value));
+  };
+  const emit = (root, name, detail = {}) => root.dispatchEvent(new CustomEvent('timbre:' + name,
+    { bubbles: true, cancelable: true, detail }));
+
+  function position(root, point) {
+    const box = panel(root), rect = point || trigger(root).getBoundingClientRect();
+    const { width, height } = box.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const edge = 8, gap = point ? 0 : 6;
+    const align = root.dataset.tmbAlign || (box.matches('.tmb-menu') ? 'start' : 'center');
+    const end = (align === 'end') !== root.matches(':dir(rtl)');
+    const x = align === 'center' ? rect.left + (rect.width - width) / 2 : end ? rect.right - width : rect.left;
+    const below = clientHeight - rect.bottom;
+    const top = below < height + gap + edge && rect.top > below;
+    const y = top ? rect.top - height - gap : rect.bottom + gap;
+    box.style.left = Math.max(edge, Math.min(x, clientWidth - width - edge)) + 'px';
+    box.style.top = Math.max(edge, Math.min(y, clientHeight - height - edge)) + 'px';
+  }
+
+  const resize = new ResizeObserver(() => {
+    floats.forEach((state, root) => position(root, state.point));
+    stackNotices();
+  });
+  function cancelPreview(root) {
+    clearTimeout(previews.get(root));
+    previews.delete(root);
+  }
+  let restoring;
+  function hide(root, restore = false) {
+    cancelPreview(root);
+    const state = floats.get(root);
+    if (!state) return;
+    floats.delete(root);
+    resize.unobserve(state.box);
+    floats.forEach((_, child) => { if (root.contains(child)) hide(child); });
+    expanded(root, false);
+    restoring = root;
+    if (state.box.matches(':popover-open')) state.box.hidePopover();
+    if (restore) trigger(root)?.focus({ preventScroll: true });
+    restoring = null;
+  }
+  function outside(target) {
+    floats.forEach((_, root) => { if (!root.contains(target)) hide(root); });
+  }
+  function show(root, {point, last, preview} = {}) {
+    const box = panel(root);
+    cancelPreview(root);
+    if (!box?.isConnected || !trigger(root) || trigger(root).disabled) return;
+    outside(root);
+    expanded(root, true);
+    if (box.matches('.tmb-modal')) {
+      if (box.matches('.tmb-command')) {
+        const input = box.querySelector('.tmb-command-input');
+        input.value = '';
+        filter(input);
+      }
+      if (!box.open) box.showModal();
+      return;
+    }
+    floats.set(root, { box, point, preview });
+    if (!box.matches(':popover-open')) box.showPopover();
+    position(root, point);
+    resize.observe(box);
+    if (box.matches('.tmb-menu')) {
+      box.querySelectorAll('.tmb-menu-item')[last ? box.children.length - 1 : 0]?.focus();
+    } else if (!preview) box.focus({preventScroll: true});
+  }
+  function hover(root, enter) {
+    if (!root || !['tooltip', 'hover_card'].includes(kind(root))) return;
+    cancelPreview(root);
+    if (enter && !floats.has(root)) {
+      previews.set(root, setTimeout(() => {
+        cancelPreview(root);
+        // A passing pointer must not steal a keyboard user's open menu.
+        if (Array.from(floats.keys()).every(el => el.contains(root) || !el.contains(document.activeElement))) {
+          show(root, {preview: true});
+        }
+      }, 260));
+    } else if (!enter && floats.get(root)?.preview) {
+      previews.set(root, setTimeout(() => {
+        cancelPreview(root);
+        if (!root.contains(document.activeElement)) hide(root);
+      }, 180));
+    }
+  }
+
+  // Keep the command input focused while the active option moves.
+  const available = box => Array.from(box.querySelectorAll('.tmb-menu-item:not([hidden]):not([aria-disabled])'));
+  function highlight(box, item) {
+    box.querySelector('[aria-selected=true]')?.setAttribute('aria-selected', 'false');
+    const input = box.querySelector('.tmb-command-input');
+    if (!item) return input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-activedescendant', item.id);
+    item.setAttribute('aria-selected', 'true');
+    item.scrollIntoView({block: 'nearest'});
+  }
+  function filter(input) {
+    const query = input.value.toLocaleLowerCase().trim().split(/\s+/);
+    const box = input.closest('.tmb-command');
+    box.querySelectorAll('.tmb-menu-item').forEach(item => {
+      const match = Array.from(item.children, el => el.textContent).join(' ').toLocaleLowerCase();
+      item.hidden = !query.every(word => match.includes(word));
+    });
+    box.querySelector('.tmb-command-empty').hidden = !!box.querySelector('.tmb-menu-item:not([hidden])');
+    highlight(box, available(box)[0]);
+  }
+  on('input', e => { if (e.target.matches('.tmb .tmb-command-input')) filter(e.target); });
+
+  // Preserve the remaining timeout during hover, keyboard use and background tabs.
+  function stackNotices() {
+    let bottom = 16;
+    notices.forEach((_, box) => {
+      box.style.bottom = bottom + 'px';
+      bottom += box.offsetHeight + 10;
+    });
+  }
+  function timeNotice(box, paused) {
+    const timer = notices.get(box);
+    if (!timer || !timer.remaining) return;
+    if (timer.id) {
+      clearTimeout(timer.id);
+      timer.remaining = Math.max(1, timer.remaining - (performance.now() - timer.start));
+      timer.id = null;
+    }
+    if (paused || document.hidden || box.matches(':hover,:focus-within')) return;
+    timer.start = performance.now();
+    timer.id = setTimeout(() => dismiss(box), timer.remaining);
+  }
+  function dismiss(box) {
+    clearTimeout(notices.get(box)?.id);
+    notices.delete(box);
+    resize.unobserve(box);
+    const root = owner(box);
+    if (box.contains(document.activeElement)) trigger(root)?.focus();
+    if (box.matches(':popover-open')) box.hidePopover();
+    const live = root?.querySelector('.tmb-toast-live');
+    if (live) live.textContent = '';
+    stackNotices();
+  }
+  function notify(box) {
+    if (notices.has(box)) dismiss(box);
+    box.showPopover();
+    notices.set(box, {remaining: Number(box.dataset.tmbDuration)});
+    resize.observe(box);
+    stackNotices();
+    const text = Array.from(box.querySelector('.tmb-stack').children, el => el.textContent).join(' ');
+    box.previousElementSibling.textContent = text;
+    timeNotice(box);
+  }
+  on('visibilitychange', () => notices.forEach((_, box) => timeNotice(box)));
+  on('focusout', e => {
+    const toast = e.target.closest('.tmb .tmb-toast');
+    if (toast) queueMicrotask(() => timeNotice(toast));
+  });
+
+  on('click', e => {
+    const button = e.target.closest(opener);
+    const root = e.target.closest('.tmb .tmb-overlay');
+    if (!root || e.defaultPrevented) return;
+    const box = panel(root);
+    if (button) {
+      if (button.hasAttribute('commandfor')) e.preventDefault();
+      if (kind(root) === 'toast') return notify(box);
+      if (kind(root) === 'tooltip') return show(root, {preview: true});
+      if (floats.has(root) && !floats.get(root).preview) return hide(root, true);
+      return show(root);
+    }
+    if (e.target.closest('[data-tmb-overlay-dismiss]')) {
+      e.preventDefault();
+      return kind(root) === 'toast' ? dismiss(box) : box.close();
+    }
+    if (e.target.closest('[data-tmb-confirm]')) {
+      e.preventDefault();
+      if (emit(root, 'confirm')) box.close('confirm');
+      return;
+    }
+    if (e.target.closest('.tmb-toast-link')) return dismiss(box);
+    const item = e.target.closest('.tmb-menu-item');
+    if (item) {
+      if (item.hasAttribute('aria-disabled') || !emit(root, 'select', {value: item.dataset.tmbValue})) {
+        return e.preventDefault();
+      }
+      return box.matches('.tmb-modal') ? box.close() : hide(root, true);
+    }
+    if (e.target === box && box.matches('.tmb-modal:not([role=alertdialog])')) {
+      const rect = box.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) box.close();
+    }
+  });
+  on('close', e => {
+    if (e.target.matches('.tmb dialog') && !e.target.open) {
+      if (e.target.matches('.tmb-modal')) expanded(owner(e.target), false);
+      floats.forEach((_, child) => { if (e.target.contains(child)) hide(child); });
+      notices.forEach((_, box) => { if (e.target.contains(box)) dismiss(box); });
+    }
+  }, true);
+  on('contextmenu', e => {
+    const button = e.target.closest(opener);
+    if (!button || kind(owner(button)) !== 'context_menu' || button.disabled) return;
+    e.preventDefault();
+    const {clientX: left, clientY: top} = e;
+    show(owner(button), { point: {left, top, right: left, bottom: top, width: 0} });
+  });
+
+  let drag;
+  on('pointerdown', e => {
+    outside(e.target);
+    if (e.target.matches('.tmb .tmb-drawer-handle')) {
+      e.target.setPointerCapture(e.pointerId);
+      drag = {target: e.target, start: e.clientY, id: e.pointerId};
+    }
+  }, true);
+  on('pointerup', e => {
+    if (drag?.id !== e.pointerId) return;
+    if (e.clientY - drag.start > 60) drag.target.closest('.tmb-drawer')?.close();
+    drag = null;
+  });
+  on('pointercancel', () => { drag = null; });
+  for (const name of ['pointerover', 'pointerout']) {
+    on(name, e => {
+      if (e.pointerType === 'touch') return;
+      const enter = name === 'pointerover';
+      const root = e.target.closest('.tmb .tmb-overlay');
+      if (root && !root.contains(e.relatedTarget)) hover(root, enter);
+      const toast = e.target.closest('.tmb .tmb-toast');
+      if (toast && !toast.contains(e.relatedTarget)) timeNotice(toast, enter);
+    });
+  }
+  on('focusin', e => {
+    outside(e.target);
+    const toast = e.target.closest('.tmb .tmb-toast');
+    if (toast) timeNotice(toast, true);
+    if (!e.target.matches(opener)) return;
+    const root = owner(e.target);
+    if (root !== restoring && ['hover_card', 'tooltip'].includes(kind(root)) && !floats.has(root) && e.target.matches(':focus-visible')) {
+      show(root, {preview: true});
+    }
+    if (kind(root) === 'menubar') {
+      root.parentElement.querySelectorAll('.tmb-menu-trigger').forEach(b => b.tabIndex = b === e.target ? 0 : -1);
+    }
+  });
+
+  function navigate(items, current, key) {
+    const index = items.indexOf(current);
+    if (key === 'Home') return items[0];
+    if (key === 'End') return items.at(-1);
+    const step = key === 'ArrowDown' ? 1 : -1;
+    return items[(index + step + items.length) % items.length];
+  }
+  const typeahead = new WeakMap();
+  on('keydown', e => {
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    let key = e.key;
+    if (key === 'Escape' && e.target.closest('.tmb .tmb-toast')) {
+      e.preventDefault();
+      return dismiss(e.target.closest('.tmb-toast'));
+    }
+    if (key === 'Escape' && floats.size) {
+      // An enclosing popover must survive Escape inside a nested modal.
+      const modal = e.target.closest('dialog[open]');
+      const last = Array.from(floats.keys()).at(-1);
+      if (modal && !modal.contains(last)) return;
+      e.preventDefault();
+      return hide(last, panel(last).contains(document.activeElement));
+    }
+    const root = e.target.closest('.tmb .tmb-overlay');
+    if (!root) return;
+    const box = panel(root);
+    const open = floats.has(root);
+    const vertical = ['ArrowUp','ArrowDown'].includes(key);
+    const edge = ['Home','End'].includes(key);
+    if (e.target.matches('.tmb-command-input')) {
+      const current = box.querySelector('[aria-selected=true]');
+      if (key === 'Enter') { e.preventDefault(); current?.click(); }
+      if (vertical || edge) {
+        e.preventDefault();
+        highlight(box, navigate(available(box), current, key));
+      }
+      return;
+    }
+    if (!box.matches('.tmb-menu')) return;
+    const button = trigger(root);
+    if (kind(root) === 'menubar' && (['ArrowLeft','ArrowRight'].includes(key) || (edge && !open))) {
+      e.preventDefault();
+      if (!edge) key = (key === 'ArrowRight') !== root.matches(':dir(rtl)') ? 'ArrowDown' : 'ArrowUp';
+      const next = navigate(Array.from(root.parentElement.querySelectorAll('.tmb-menu-trigger')), button, key);
+      next.focus();
+      if (open) show(owner(next));
+      return;
+    }
+    const context = kind(root) === 'context_menu' && (key === 'ContextMenu' || (e.shiftKey && key === 'F10'));
+    if (e.target === button && (vertical || context)) {
+      e.preventDefault();
+      return show(root, {last: key === 'ArrowUp'});
+    }
+    if (!open) return;
+    if (key === 'Tab') return hide(root, true);
+    if (key === ' ') { e.preventDefault(); return e.target.click(); }
+    const items = Array.from(box.children);
+    if (vertical || edge) {
+      e.preventDefault();
+      navigate(items, e.target, key)?.focus();
+    } else if (key.length === 1) {
+      const old = typeahead.get(box);
+      const text = ((old && e.timeStamp - old.time < 600 ? old.text : '') + key).toLocaleLowerCase();
+      typeahead.set(box, {time: e.timeStamp, text});
+      const index = items.indexOf(e.target) + 1;
+      items.slice(index).concat(items.slice(0, index)).find(item =>
+        item.querySelector('.tmb-item-label').textContent.toLocaleLowerCase().startsWith(text))?.focus();
+    }
+  });
+
+  function reposition() { floats.forEach((state, root) => position(root, state.point)); }
+  window.addEventListener('resize', reposition);
+  on('scroll', reposition, true);
+
+  const autoToast = '.tmb .tmb-overlay > .tmb-toast-live:first-child + .tmb-toast:not([data-tmb-delivered])';
+  function flash(box) {
+    // Turbo clones attributes when caching a snapshot. Don't replay old flashes.
+    box.dataset.tmbDelivered = 'true';
+    notify(box);
+  }
+  function mount(el) {
+    if (!el.isConnected || el.nodeType !== 1) return;
+    if (el.matches(autoToast)) flash(el);
+    el.querySelectorAll(autoToast).forEach(flash);
+  }
+  const observer = new MutationObserver(changes => {
+    floats.forEach(({box}, root) => { if (!box.isConnected || box !== panel(root) || !trigger(root)) hide(root); });
+    notices.forEach((_, box) => { if (!box.isConnected) dismiss(box); });
+    previews.forEach((_, root) => { if (!root.isConnected) cancelPreview(root); });
+    changes.forEach(change => change.addedNodes.forEach(mount));
+  });
+  function start() {
+    observer.observe(document.documentElement, {subtree: true, childList: true});
+    document.querySelectorAll(autoToast).forEach(flash);
+  }
+  if (document.readyState === 'loading') on('DOMContentLoaded', start, {once:true});
+  else start();
+  on('turbo:before-cache', () => {
+    drag = null;
+    previews.forEach((_, root) => cancelPreview(root));
+    floats.forEach((_, root) => hide(root));
+    notices.forEach((_, box) => dismiss(box));
+    document.querySelectorAll('.tmb .tmb-modal[open]').forEach(box => {
+      expanded(owner(box), false);
+      box.close();
+    });
+  });
+})();
