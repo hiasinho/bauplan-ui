@@ -37,6 +37,15 @@ class ReleaseTest < Minitest::Test
     assert_raises(Timbre::Invalid) { Timbre.validate(ui: :dialog,title:"Open",trigger:{ui: :button,label:"Open",type:"submit"},children:[]) }
   end
 
+  def test_layout_recipes_and_dialog_in_action_slots
+    Timbre.compose(:arrangement,kind: :layout,required:{children: :children}) { |n| {ui: :stack,children:n[:children]} }
+    layout={ui: :arrangement, children:[{ui: :card,children:[], footer:[Timbre.catalog["dialog"]["example"]]}]}
+    assert_includes Timbre.render(layout), "show-modal"
+    assert_includes Timbre.render(ui: :cluster,children:[layout]), "show-modal"
+    bad = layout.merge(children:[{ui: :settings,title:"Settings",groups:[]}])
+    assert_raises(Timbre::Invalid) { Timbre.render(ui: :card,children:[bad]) }
+  end
+
   def test_rails_fragment_ids
     fragments = 2.times.map do
       view=ActionView::Base.with_empty_template_cache.empty.extend(Timbre::Helper)

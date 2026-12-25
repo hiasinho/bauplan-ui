@@ -79,7 +79,7 @@ module Timbre
     end
   end
 
-  register :dialog, kind: :group, required: {title: :text, trigger: {node: [:action]}, children: BODY},
+  register :dialog, kind: :action, required: {title: :text, trigger: {node: [:action]}, children: BODY},
     optional: BASE.merge(description: :text, footer: ACTIONS), rules: [{opener: :trigger}] do |n|
     key = next_id
     div(**attrs(n), class: "tmb-dialog") do

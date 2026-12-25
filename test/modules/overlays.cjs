@@ -11,6 +11,8 @@ const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
     id: "nested", children: [catalog.fetch("popover").fetch("example")])
   puts Timbre.render(ui: :popover, trigger: {ui: :button, label: "Mix"}, scope: "outer",
     id: "outer", children: [catalog.fetch("drawer").fetch("example")])
+  puts Timbre.render(ui: :popover, trigger: {ui: :button, label: "Schedule"}, scope: "dates",
+    id: "dates", children: [{ui: :date_picker, label: "Session date", value:"2027-01-01"}])
   puts Timbre.render(ui: :toast, title: "Welcome", id: "flash", duration: 0, scope: "flash")
 `], { cwd: root, encoding: 'utf8' });
 
@@ -23,10 +25,10 @@ const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
     page.setDefaultTimeout(3000);
     await page.setContent(`<!doctype html><html lang="en"><title>Studio</title><style>.tmb { background:var(--canvas) }</style>
       <body><main class="tmb tmb-stack" id="preview">${markup}</main></body></html>`);
-    for (const file of ['timbre.css', 'patterns.css', 'modules/overlays.css']) {
+    for (const file of ['timbre.css', 'patterns.css', 'modules/data.css', 'modules/overlays.css']) {
       await page.addStyleTag({path: root + '/assets/' + file});
     }
-    for (const file of ['timbre.js', 'modules/overlays.js', 'modules/overlays.js']) {
+    for (const file of ['timbre.js', 'modules/data.js', 'modules/overlays.js', 'modules/overlays.js']) {
       await page.addScriptTag({path: root + '/assets/' + file});
     }
     await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
@@ -52,6 +54,13 @@ const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
     });
     assert(!await page.isVisible('#flash .tmb-toast'));
     await scan();
+    await page.click('#dates > [data-tmb-opener]');
+    await page.click('#dates .tmb-picker-open');
+    await page.waitForSelector('#dates .tmb-pop:popover-open');
+    await press('Escape');
+    await page.waitForSelector('#dates .tmb-pop:popover-open', {state:'hidden'});
+    assert(await page.isVisible('#dates .tmb-float'));
+    await escape();
     await open('alert_dialog').click();
     assert.equal(await focused(), 'Cancel');
     await page.mouse.click(5, 5);

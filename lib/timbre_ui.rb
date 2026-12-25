@@ -151,7 +151,7 @@ module Timbre
           end
         end
       end
-      normalize(root, "#{path}>#{name}", allowed: allowed || [spec[:kind]]).tap do |node|
+      normalize(root, "#{path}>#{name}", allowed: allowed).tap do |node|
         fail_at(path, "#{name} must return kind #{spec[:kind]}") unless registry.fetch(node[:ui])[:kind] == spec[:kind]
       end
     end

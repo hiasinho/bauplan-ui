@@ -49,6 +49,8 @@
     if (!state) return;
     floats.delete(root);
     resize.unobserve(state.box);
+    // Native top-layer descendants do not disappear with a manual popover.
+    state.box.querySelectorAll('[popover="auto"]:popover-open').forEach(child => child.hidePopover());
     floats.forEach((_, child) => { if (root.contains(child)) hide(child); });
     expanded(root, false);
     restoring = root;
@@ -277,6 +279,8 @@
       const modal = e.target.closest('dialog[open]');
       const last = Array.from(floats.keys()).at(-1);
       if (modal && !modal.contains(last)) return;
+      // Let the browser dismiss the innermost calendar/column menu first.
+      if (panel(last).querySelector('[popover="auto"]:popover-open')) return;
       e.preventDefault();
       return hide(last, panel(last).contains(document.activeElement));
     }
