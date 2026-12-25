@@ -1,0 +1,217 @@
+{
+  "alert_dialog": {
+    "defaults": {"cancel": "Cancel", "tone": "neutral"},
+    "description": "Ask for an explicit decision before a consequential studio action.",
+    "example": {
+      "ui": "alert_dialog",
+      "trigger": {"ui": "button", "label": "Remove take", "icon": "trash"},
+      "title": "Remove take 04 from the mix?",
+      "description": "The original recording will stay in the session library.",
+      "confirm": "Remove take",
+      "tone": "danger"
+    },
+    "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Listen for timbre:confirm on the root to perform the action. Prevent the event to keep the dialog open.",
+    "variants": {
+      "Neutral decision": {
+        "ui": "alert_dialog", "trigger": {"ui": "button", "label": "Leave session", "icon": "log-out"},
+        "title": "Leave the listening room?", "description": "You can rejoin with the same invite link.",
+        "cancel": "Stay here", "confirm": "Leave"
+      }
+    }
+  },
+  "drawer": {
+    "defaults": {},
+    "description": "Bring a short task up from the bottom edge while keeping the session in view.",
+    "example": {
+      "ui": "drawer",
+      "trigger": {"ui": "button", "label": "Playback options", "icon": "sliders-horizontal"},
+      "title": "Playback options", "description": "Set up your listening pass.",
+      "children": [
+        {"ui": "segments", "label": "Speed", "name": "speed", "options": {"half": "0.5×", "normal": "1×", "fast": "1.5×"}, "value": "normal"},
+        {"ui": "switch", "label": "Loop selection", "checked": true},
+        {"ui": "switch", "label": "Count in", "hint": "Two bars before playback"}
+      ],
+      "footer": [{"ui": "button", "label": "Done", "variant": "solid", "close": true}]
+    },
+    "notes": "Drag the handle down, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it.",
+    "variants": {
+      "Listening notes": {
+        "ui": "drawer", "trigger": {"ui": "button", "label": "Read notes", "icon": "file-text"},
+        "title": "Take 04", "children": [
+          {"ui": "badge", "label": "Vocal comp", "tone": "accent"},
+          {"ui": "text", "text": "Keep the doubled harmony on the last chorus. Try a shorter delay on the first verse."}
+        ]
+      }
+    }
+  },
+  "sheet": {
+    "defaults": {"side": "end"},
+    "description": "Open a side panel for related details or controls without navigating away.",
+    "example": {
+      "ui": "sheet",
+      "trigger": {"ui": "button", "label": "Session credits", "icon": "users", "trailing": "panel-right"},
+      "title": "Session credits", "description": "Glass Harbour · Live room B",
+      "children": [
+        {"ui": "person", "label": "Maya Chen", "src": "/people/maya.jpg", "detail": "Vocals and keys"},
+        {"ui": "person", "label": "Leo Park", "detail": "Guitar and synths", "tone": "accent"},
+        {"ui": "person", "label": "Ines Cruz", "detail": "Recording engineer", "tone": "positive"}
+      ],
+      "footer": [{"ui": "button", "label": "Close credits", "close": true}]
+    },
+    "notes": "The native modal opens at the logical end by default and fills a narrow viewport. Escape, a backdrop click or a close button returns focus to the trigger.",
+    "variants": {
+      "Start edge": {
+        "ui": "sheet", "side": "start", "trigger": {"ui": "button", "label": "Track filters", "icon": "list-filter"},
+        "title": "Track filters", "children": [
+          {"ui": "checkbox", "label": "Instrumentals", "checked": true},
+          {"ui": "checkbox", "label": "Alternate takes"},
+          {"ui": "checkbox", "label": "Archived", "disabled": true}
+        ]
+      }
+    }
+  },
+  "popover": {
+    "defaults": {"align": "center"},
+    "description": "Place a small group of interactive controls beside the button that opens them.",
+    "example": {
+      "ui": "popover", "trigger": {"ui": "button", "label": "Channel view", "icon": "layers", "trailing": "chevron-down"},
+      "title": "Show in mixer",
+      "children": [
+        {"ui": "checkbox", "label": "Input levels", "checked": true},
+        {"ui": "checkbox", "label": "Effects sends", "checked": true},
+        {"ui": "checkbox", "label": "Automation lanes"}
+      ]
+    },
+    "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll.",
+    "variants": {
+      "End alignment": {
+        "ui": "popover", "align": "end", "trigger": {"ui": "button", "label": "Metronome", "icon": "clock"},
+        "children": [{"ui": "field", "type": "number", "label": "Tempo in BPM", "value": "108"}]
+      }
+    }
+  },
+  "hover_card": {
+    "defaults": {"align": "center"},
+    "description": "Preview a person or recording on hover, keyboard focus or touch.",
+    "example": {
+      "ui": "hover_card", "trigger": {"ui": "button", "label": "Maya Chen", "icon": "user", "variant": "ghost"},
+      "children": [
+        {"ui": "person", "label": "Maya Chen", "detail": "Producer · Portland", "src": "/people/maya.jpg"},
+        {"ui": "text", "text": "Field recordings, electric piano and tape loops.", "role": "muted"},
+        {"ui": "badge", "tone": "positive", "dot": true, "label": "In the studio"}
+      ]
+    },
+    "notes": "Hover briefly or focus with Tab for a preview. Activate the trigger to keep it open and move focus inside. Escape dismisses it. Keep essential information available outside the preview.",
+    "variants": {
+      "Recording": {
+        "ui": "hover_card", "trigger": {"ui": "button", "label": "Glass Harbour", "icon": "disc-3"},
+        "children": [
+          {"ui": "artwork", "src": "/art/ocean.webp", "alt": "Blue water in evening light"},
+          {"ui": "text", "text": "Glass Harbour", "role": "heading"},
+          {"ui": "text", "text": "Final mix · 3:46 · 48 kHz", "role": "muted"}
+        ]
+      }
+    }
+  },
+  "tooltip": {
+    "defaults": {"align": "center"},
+    "description": "Explain a short label with supplemental text on focus or hover.",
+    "example": {
+      "ui": "tooltip", "trigger": {"ui": "button", "label": "Peak hold", "icon": "info", "size": "sm"},
+      "text": "Keeps the highest meter reading visible until the next reset."
+    },
+    "notes": "The button references plain text through aria-describedby. Hover, focus or tap reveals the tip without moving focus. Escape hides it. Use a popover for interactive content.",
+    "variants": {
+      "Compact hint": {
+        "ui": "tooltip", "trigger": {"ui": "button", "label": "LUFS", "variant": "ghost"},
+        "text": "Loudness units relative to full scale."
+      }
+    }
+  },
+  "dropdown_menu": {
+    "defaults": {"align": "start"},
+    "description": "Group related navigation links or app actions behind one menu button.",
+    "example": {
+      "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Session", "icon": "folder", "trailing": "chevron-down"},
+      "items": [
+        {"label": "Overview", "icon": "panels-top-left", "href": "#preview"},
+        {"label": "Recordings", "icon": "audio-lines", "detail": "12", "href": "#preview"},
+        {"label": "Credits", "icon": "users", "href": "#preview"},
+        {"label": "Archive", "icon": "file-archive", "disabled": true}
+      ]
+    },
+    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable timbre:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
+    "variants": {
+      "Disabled trigger": {
+        "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Export locked", "icon": "lock", "disabled": true},
+        "items": [{"label": "Mixdown", "href": "#preview"}]
+      }
+    }
+  },
+  "context_menu": {
+    "defaults": {"align": "start"},
+    "description": "Offer contextual actions from a right click with a visible keyboard and touch alternative.",
+    "example": {
+      "ui": "context_menu", "trigger": {"ui": "button", "label": "Room tone.wav", "icon": "file-music", "trailing": "ellipsis"},
+      "items": [
+        {"label": "File details", "icon": "info", "href": "#preview"},
+        {"label": "Parent folder", "icon": "folder-open", "href": "#preview"},
+        {"label": "Version history", "icon": "clock", "href": "#preview"}
+      ]
+    },
+    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable timbre:select with detail.value before link navigation.",
+    "variants": {}
+  },
+  "menubar": {
+    "defaults": {},
+    "description": "Keep several related application menus in one keyboard tab stop.",
+    "example": {
+      "ui": "menubar", "label": "Studio navigation",
+      "menus": [
+        {"label": "Session", "items": [{"label": "Overview", "icon": "folder", "href": "#preview"}, {"label": "History", "icon": "clock", "href": "#preview"}]},
+        {"label": "Tracks", "items": [{"label": "Stems", "icon": "layers", "href": "#preview"}, {"label": "Instruments", "icon": "audio-lines", "href": "#preview"}]},
+        {"label": "Help", "items": [{"label": "Shortcuts", "icon": "command", "href": "#preview"}, {"label": "Studio guide", "icon": "library", "href": "#preview"}]}
+      ]
+    },
+    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable timbre:select with detail.value.",
+    "variants": {}
+  },
+  "command": {
+    "defaults": {"empty": "No results"},
+    "description": "Search a local list of destinations or app actions in a keyboard-driven palette.",
+    "example": {
+      "ui": "command", "trigger": {"ui": "button", "label": "Search studio", "icon": "search", "trailing": "command"},
+      "label": "Search studio", "placeholder": "Find a track or person…", "empty": "No tracks or people found.",
+      "items": [
+        {"label": "Glass Harbour", "icon": "file-music", "detail": "Track", "href": "#preview"},
+        {"label": "Ocean Floor", "icon": "file-music", "detail": "Track", "href": "#preview"},
+        {"label": "Maya Chen", "icon": "user", "detail": "Producer", "href": "#preview"},
+        {"label": "Leo Park", "icon": "user", "detail": "Guitar", "href": "#preview"}
+      ]
+    },
+    "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable timbre:select with detail.value or supply href.",
+    "variants": {
+      "Unavailable destination": {
+        "ui": "command", "trigger": {"ui": "button", "label": "Go to…", "icon": "arrow-right"}, "label": "Find a room",
+        "items": [{"label": "Live room", "href": "#preview"}, {"label": "Control room", "detail": "Locked", "disabled": true}]
+      }
+    }
+  },
+  "toast": {
+    "defaults": {"tone": "neutral", "duration": 6000},
+    "description": "Announce a brief update without taking focus away from the task.",
+    "example": {
+      "ui": "toast", "trigger": {"ui": "button", "label": "Preview notification", "icon": "bell"},
+      "tone": "positive", "title": "Mixdown ready", "description": "Glass Harbour · 24-bit WAV",
+      "link": {"label": "View recording", "href": "#preview"}
+    },
+    "notes": "Omit trigger to show a flash on insertion. Duration defaults to 6000 ms and pauses on hover, focus or a hidden tab. Zero keeps it open. Danger uses an alert and other tones use a polite status.",
+    "variants": {
+      "Persistent error": {
+        "ui": "toast", "trigger": {"ui": "button", "label": "Preview error", "icon": "circle-x"},
+        "tone": "danger", "title": "Upload paused", "description": "Check your connection before resuming the session.",
+        "duration": 0
+      }
+    }
+  }
+}

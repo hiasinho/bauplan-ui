@@ -1,0 +1,1156 @@
+{
+  "table": {
+    "description": "Use table for a short, readable set of records whose cells may hold any Timbre node.",
+    "example": {
+      "ui": "table",
+      "label": "Studio sessions",
+      "headers": [
+        {
+          "label": "Collaborator"
+        },
+        {
+          "label": "Track"
+        },
+        {
+          "label": "Hours",
+          "align": "end"
+        },
+        {
+          "label": "Fee",
+          "align": "end"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "ui": "person",
+            "label": "Maya Chen",
+            "detail": "Vocals",
+            "src": "/people/maya.jpg"
+          },
+          {
+            "ui": "text",
+            "text": "Blue Meridian"
+          },
+          {
+            "ui": "text",
+            "text": "6.5"
+          },
+          {
+            "ui": "text",
+            "text": "$520"
+          }
+        ],
+        [
+          {
+            "ui": "person",
+            "label": "Leo Kim",
+            "detail": "Mix engineer",
+            "src": "/people/leo.jpg"
+          },
+          {
+            "ui": "text",
+            "text": "Night Swim"
+          },
+          {
+            "ui": "text",
+            "text": "9"
+          },
+          {
+            "ui": "text",
+            "text": "$810"
+          }
+        ],
+        [
+          {
+            "ui": "person",
+            "label": "June Park",
+            "detail": "Strings",
+            "src": "/people/june.jpg"
+          },
+          {
+            "ui": "text",
+            "text": "Paper Suns"
+          },
+          {
+            "ui": "text",
+            "text": "4"
+          },
+          {
+            "ui": "text",
+            "text": "$360"
+          }
+        ]
+      ],
+      "summary": [
+        [
+          {
+            "ui": "text",
+            "text": "Total"
+          },
+          {
+            "ui": "text",
+            "text": "3 tracks",
+            "role": "muted"
+          },
+          {
+            "ui": "text",
+            "text": "19.5"
+          },
+          {
+            "ui": "text",
+            "text": "$1,690"
+          }
+        ]
+      ]
+    },
+    "notes": "Native table with caption, scoped headers and a row header in the first column (row_headers:false opts out). Every row and summary row must match headers. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view. Omit rows for the empty state. It sits directly in a card, stack or grid. For sorting and filtering use data_table.",
+    "variants": {
+      "Scrolling with sticky headers": {
+        "ui": "table",
+        "label": "Session log",
+        "height": "sm",
+        "striped": true,
+        "headers": [
+          {
+            "label": "Take"
+          },
+          {
+            "label": "Track"
+          },
+          {
+            "label": "Length",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "ui": "text",
+              "text": "Take 1"
+            },
+            {
+              "ui": "text",
+              "text": "Blue Meridian"
+            },
+            {
+              "ui": "text",
+              "text": "3:17"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 2"
+            },
+            {
+              "ui": "text",
+              "text": "Night Swim"
+            },
+            {
+              "ui": "text",
+              "text": "4:34"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 3"
+            },
+            {
+              "ui": "text",
+              "text": "Paper Suns"
+            },
+            {
+              "ui": "text",
+              "text": "2:51"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 4"
+            },
+            {
+              "ui": "text",
+              "text": "Afterglow"
+            },
+            {
+              "ui": "text",
+              "text": "3:08"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 5"
+            },
+            {
+              "ui": "text",
+              "text": "Low Tide"
+            },
+            {
+              "ui": "text",
+              "text": "4:25"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 6"
+            },
+            {
+              "ui": "text",
+              "text": "Glass Hours"
+            },
+            {
+              "ui": "text",
+              "text": "2:42"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 7"
+            },
+            {
+              "ui": "text",
+              "text": "Second Sun"
+            },
+            {
+              "ui": "text",
+              "text": "3:59"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 8"
+            },
+            {
+              "ui": "text",
+              "text": "Copper Rain"
+            },
+            {
+              "ui": "text",
+              "text": "4:16"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 9"
+            },
+            {
+              "ui": "text",
+              "text": "Halcyon"
+            },
+            {
+              "ui": "text",
+              "text": "2:33"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 10"
+            },
+            {
+              "ui": "text",
+              "text": "Static Bloom"
+            },
+            {
+              "ui": "text",
+              "text": "3:50"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 11"
+            },
+            {
+              "ui": "text",
+              "text": "Northbound"
+            },
+            {
+              "ui": "text",
+              "text": "4:07"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Take 12"
+            },
+            {
+              "ui": "text",
+              "text": "Velvet Drift"
+            },
+            {
+              "ui": "text",
+              "text": "2:24"
+            }
+          ]
+        ]
+      },
+      "With actions": {
+        "ui": "table",
+        "label": "Shared files",
+        "hidden_label": true,
+        "headers": [
+          {
+            "label": "File"
+          },
+          {
+            "label": "Access"
+          },
+          {
+            "label": "Actions",
+            "align": "end",
+            "hidden_label": true
+          }
+        ],
+        "rows": [
+          [
+            {
+              "ui": "text",
+              "text": "Blue Meridian stems.zip"
+            },
+            {
+              "ui": "badge",
+              "label": "Can edit",
+              "tone": "accent"
+            },
+            {
+              "ui": "button",
+              "label": "More options for Blue Meridian stems.zip",
+              "icon": "ellipsis",
+              "icon_only": true,
+              "size": "sm",
+              "variant": "ghost"
+            }
+          ],
+          [
+            {
+              "ui": "text",
+              "text": "Night Swim master.wav"
+            },
+            {
+              "ui": "badge",
+              "label": "Can view",
+              "tone": "neutral"
+            },
+            {
+              "ui": "button",
+              "label": "More options for Night Swim master.wav",
+              "icon": "ellipsis",
+              "icon_only": true,
+              "size": "sm",
+              "variant": "ghost"
+            }
+          ]
+        ],
+        "note": "Links expire after 30 days."
+      },
+      "Empty": {
+        "ui": "table",
+        "label": "Guest list",
+        "headers": [
+          {
+            "label": "Name"
+          },
+          {
+            "label": "Role"
+          }
+        ],
+        "message": "No guests invited yet"
+      }
+    }
+  },
+  "data_table": {
+    "description": "Use data_table when people need to search, filter, sort, select and page through records in the browser.",
+    "example": {
+      "ui": "data_table",
+      "label": "Tracks",
+      "placeholder": "Search tracks or artists",
+      "columns": [
+        {
+          "key": "track",
+          "label": "Track"
+        },
+        {
+          "key": "artist",
+          "label": "Artist",
+          "filter": true
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "filter": true
+        },
+        {
+          "key": "streams",
+          "label": "Streams",
+          "type": "number"
+        },
+        {
+          "key": "updated",
+          "label": "Released",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "value": "Blue Meridian"
+          },
+          {
+            "value": "Maya Chen"
+          },
+          {
+            "value": "Published",
+            "content": {
+              "ui": "badge",
+              "label": "Published",
+              "tone": "positive",
+              "dot": true
+            }
+          },
+          {
+            "value": "128430"
+          },
+          {
+            "value": "2026-12-18"
+          }
+        ],
+        [
+          {
+            "value": "Night Swim"
+          },
+          {
+            "value": "Leo Kim"
+          },
+          {
+            "value": "Published",
+            "content": {
+              "ui": "badge",
+              "label": "Published",
+              "tone": "positive",
+              "dot": true
+            }
+          },
+          {
+            "value": "94210"
+          },
+          {
+            "value": "2026-12-11"
+          }
+        ],
+        [
+          {
+            "value": "Paper Suns"
+          },
+          {
+            "value": "June Park"
+          },
+          {
+            "value": "In review",
+            "content": {
+              "ui": "badge",
+              "label": "In review",
+              "tone": "warning",
+              "dot": true
+            }
+          },
+          {
+            "value": "0"
+          },
+          {
+            "value": "2026-12-22"
+          }
+        ],
+        [
+          {
+            "value": "Afterglow"
+          },
+          {
+            "value": "Maya Chen"
+          },
+          {
+            "value": "Published",
+            "content": {
+              "ui": "badge",
+              "label": "Published",
+              "tone": "positive",
+              "dot": true
+            }
+          },
+          {
+            "value": "212904"
+          },
+          {
+            "value": "2026-11-27"
+          }
+        ],
+        [
+          {
+            "value": "Low Tide"
+          },
+          {
+            "value": "Felix Moreau"
+          },
+          {
+            "value": "Mastering",
+            "content": {
+              "ui": "badge",
+              "label": "Mastering",
+              "tone": "accent",
+              "dot": true
+            }
+          },
+          {
+            "value": "0"
+          },
+          {
+            "value": "2026-12-23"
+          }
+        ],
+        [
+          {
+            "value": "Glass Hours"
+          },
+          {
+            "value": "Leo Kim"
+          },
+          {
+            "value": "Published",
+            "content": {
+              "ui": "badge",
+              "label": "Published",
+              "tone": "positive",
+              "dot": true
+            }
+          },
+          {
+            "value": "48210"
+          },
+          {
+            "value": "2026-10-30"
+          }
+        ],
+        [
+          {
+            "value": "Second Sun"
+          },
+          {
+            "value": "June Park"
+          },
+          {
+            "value": "Draft",
+            "content": {
+              "ui": "badge",
+              "label": "Draft",
+              "tone": "neutral",
+              "dot": true
+            }
+          },
+          {
+            "value": ""
+          },
+          {
+            "value": ""
+          }
+        ],
+        [
+          {
+            "value": "Copper Rain"
+          },
+          {
+            "value": "Felix Moreau"
+          },
+          {
+            "value": "Published",
+            "content": {
+              "ui": "badge",
+              "label": "Published",
+              "tone": "positive",
+              "dot": true
+            }
+          },
+          {
+            "value": "61875"
+          },
+          {
+            "value": "2026-11-06"
+          }
+        ],
+        [
+          {
+            "value": "Halcyon"
+          },
+          {
+            "value": "Maya Chen"
+          },
+          {
+            "value": "In review",
+            "content": {
+              "ui": "badge",
+              "label": "In review",
+              "tone": "warning",
+              "dot": true
+            }
+          },
+          {
+            "value": "0"
+          },
+          {
+            "value": "2026-12-24"
+          }
+        ],
+        [
+          {
+            "value": "Static Bloom"
+          },
+          {
+            "value": "Leo Kim"
+          },
+          {
+            "value": "Published",
+            "content": {
+              "ui": "badge",
+              "label": "Published",
+              "tone": "positive",
+              "dot": true
+            }
+          },
+          {
+            "value": "30118"
+          },
+          {
+            "value": "2026-09-18"
+          }
+        ],
+        [
+          {
+            "value": "Northbound"
+          },
+          {
+            "value": "June Park"
+          },
+          {
+            "value": "Mastering",
+            "content": {
+              "ui": "badge",
+              "label": "Mastering",
+              "tone": "accent",
+              "dot": true
+            }
+          },
+          {
+            "value": "0"
+          },
+          {
+            "value": "2026-12-20"
+          }
+        ],
+        [
+          {
+            "value": "Velvet Drift"
+          },
+          {
+            "value": "Felix Moreau"
+          },
+          {
+            "value": "Draft",
+            "content": {
+              "ui": "badge",
+              "label": "Draft",
+              "tone": "neutral",
+              "dot": true
+            }
+          },
+          {
+            "value": ""
+          },
+          {
+            "value": ""
+          }
+        ]
+      ],
+      "page_size": 5,
+      "sort": "streams",
+      "direction": "desc",
+      "column_menu": true,
+      "select_name": "track_ids[]",
+      "row_key": "track",
+      "bulk_actions": [
+        {
+          "ui": "button",
+          "label": "Add to release",
+          "size": "sm",
+          "icon": "folder-plus"
+        }
+      ]
+    },
+    "notes": "Rows are arrays of {value, content?} cells. value is the plain key used to search, sort, filter and select; content optionally draws any node. Number and date columns validate and format value. Sorting cycles ascending, descending, served order, with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically; filter choices are fixed at render.",
+    "variants": {
+      "Simple search": {
+        "ui": "data_table",
+        "label": "Sample packs",
+        "page_size": 5,
+        "columns": [
+          {
+            "key": "pack",
+            "label": "Pack"
+          },
+          {
+            "key": "samples",
+            "label": "Samples",
+            "type": "number"
+          },
+          {
+            "key": "added",
+            "label": "Added",
+            "type": "date"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "value": "Dusty Breaks"
+            },
+            {
+              "value": "240"
+            },
+            {
+              "value": "2026-12-02"
+            }
+          ],
+          [
+            {
+              "value": "Tape Choirs"
+            },
+            {
+              "value": "86"
+            },
+            {
+              "value": "2026-11-19"
+            }
+          ],
+          [
+            {
+              "value": "Modular Rain"
+            },
+            {
+              "value": "132"
+            },
+            {
+              "value": "2026-12-14"
+            }
+          ],
+          [
+            {
+              "value": "Room Tones"
+            },
+            {
+              "value": "58"
+            },
+            {
+              "value": "2026-10-08"
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "chart": {
+    "description": "Use chart to compare values, show change over time or break a total into parts.",
+    "example": {
+      "ui": "chart",
+      "label": "Plays this week",
+      "description": "Streams and saves across the catalog",
+      "type": "bar",
+      "axis": "Day",
+      "labels": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "series": [
+        {
+          "name": "Streams",
+          "values": [
+            4200,
+            5100,
+            4800,
+            6900,
+            8400,
+            9600,
+            7300
+          ]
+        },
+        {
+          "name": "Saves",
+          "values": [
+            1100,
+            1400,
+            1250,
+            2100,
+            2600,
+            3300,
+            2400
+          ]
+        }
+      ]
+    },
+    "notes": "Types: bar, stacked, line, area, horizontal and donut. Server-rendered SVG that needs no charting library. Hover a category, or focus the plot and use Left, Right, Home and End, to read values; Escape hides the readout. View data gives the same numbers as a table. Every series needs one value per label, with five series at most. Horizontal and donut take one series; stacked, horizontal and donut reject negatives. Lines start at zero unless zero:false. Themes may set --chart-1 to --chart-5. Use metric for one headline number with a trend.",
+    "variants": {
+      "Lines": {
+        "ui": "chart",
+        "label": "Monthly listeners",
+        "description": "2025 compared with 2026",
+        "type": "line",
+        "axis": "Month",
+        "labels": [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec"
+        ],
+        "series": [
+          {
+            "name": "2026",
+            "values": [
+              18200,
+              19400,
+              22800,
+              24100,
+              28600,
+              31900,
+              30400,
+              35200,
+              39800,
+              42600,
+              47100,
+              52300
+            ]
+          },
+          {
+            "name": "2025",
+            "values": [
+              9800,
+              10400,
+              11200,
+              12900,
+              13100,
+              14800,
+              15200,
+              16100,
+              15900,
+              17200,
+              17800,
+              18100
+            ]
+          }
+        ]
+      },
+      "Area": {
+        "ui": "chart",
+        "label": "Storage used",
+        "type": "area",
+        "axis": "Month",
+        "suffix": " GB",
+        "height": "sm",
+        "labels": [
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec"
+        ],
+        "series": [
+          {
+            "name": "Audio",
+            "values": [
+              112,
+              134,
+              141,
+              168,
+              190,
+              214
+            ]
+          }
+        ]
+      },
+      "Stacked bars": {
+        "ui": "chart",
+        "label": "Income by source",
+        "type": "stacked",
+        "axis": "Quarter",
+        "prefix": "$",
+        "labels": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4"
+        ],
+        "series": [
+          {
+            "name": "Streaming",
+            "values": [
+              4200,
+              5100,
+              6400,
+              8200
+            ]
+          },
+          {
+            "name": "Sync",
+            "values": [
+              1800,
+              900,
+              3200,
+              2600
+            ]
+          },
+          {
+            "name": "Merch",
+            "values": [
+              700,
+              1300,
+              1100,
+              2400
+            ]
+          }
+        ]
+      },
+      "Ranked bars": {
+        "ui": "chart",
+        "label": "Top cities",
+        "type": "horizontal",
+        "axis": "City",
+        "labels": [
+          "Berlin",
+          "São Paulo",
+          "Los Angeles",
+          "Tokyo",
+          "Lagos"
+        ],
+        "series": [
+          {
+            "name": "Listeners",
+            "values": [
+              18420,
+              15210,
+              12890,
+              9740,
+              7315
+            ]
+          }
+        ]
+      },
+      "Donut": {
+        "ui": "chart",
+        "label": "Listening by device",
+        "type": "donut",
+        "axis": "Device",
+        "labels": [
+          "Phone",
+          "Desktop",
+          "Speaker",
+          "Car"
+        ],
+        "series": [
+          {
+            "name": "Streams",
+            "values": [
+              68200,
+              31400,
+              18900,
+              9930
+            ]
+          }
+        ]
+      },
+      "Gains and losses": {
+        "ui": "chart",
+        "label": "Follower change",
+        "type": "bar",
+        "axis": "Day",
+        "height": "sm",
+        "labels": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "series": [
+          {
+            "name": "Net followers",
+            "values": [
+              120,
+              84,
+              -36,
+              152,
+              210,
+              -58,
+              96
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "calendar": {
+    "description": "Use calendar to keep dates in view while choosing a day or range, or to show a schedule.",
+    "example": {
+      "ui": "calendar",
+      "label": "Studio schedule",
+      "name": "session_on",
+      "value": "2026-12-18",
+      "min": "2026-12-01",
+      "max": "2027-03-31",
+      "disabled_weekdays": [
+        0
+      ],
+      "events": [
+        {
+          "date": "2026-12-18",
+          "label": "Vocal session",
+          "detail": "Room A, 14:00 with Maya",
+          "tone": "accent"
+        },
+        {
+          "date": "2026-12-18",
+          "label": "Mix review",
+          "detail": "17:30 with Leo",
+          "tone": "positive"
+        },
+        {
+          "date": "2026-12-22",
+          "label": "String overdubs",
+          "detail": "Room B, 10:00",
+          "tone": "accent"
+        },
+        {
+          "date": "2026-12-29",
+          "label": "Master due",
+          "detail": "Paper Suns",
+          "tone": "warning"
+        }
+      ]
+    },
+    "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling timbre:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
+    "variants": {
+      "Date range": {
+        "ui": "calendar",
+        "label": "Residency dates",
+        "mode": "range",
+        "name": "starts_on",
+        "name_end": "ends_on",
+        "value": "2026-12-08",
+        "value_end": "2026-12-17",
+        "month": "2026-12-01",
+        "clearable": true,
+        "presets": [
+          {
+            "label": "First week",
+            "value": "2026-12-01",
+            "end": "2026-12-07"
+          },
+          {
+            "label": "Last week",
+            "value": "2026-12-25",
+            "end": "2026-12-31"
+          }
+        ]
+      },
+      "Month and year menus": {
+        "ui": "calendar",
+        "label": "Recording date",
+        "dropdowns": true,
+        "value": "2019-06-14",
+        "min": "1990-01-01",
+        "max": "2026-12-31",
+        "week_start": "sunday"
+      },
+      "Disabled": {
+        "ui": "calendar",
+        "label": "Locked booking",
+        "value": "2026-12-18",
+        "disabled": true
+      }
+    }
+  },
+  "date_picker": {
+    "description": "Use date_picker to enter a date or range in a form by typing or from a calendar.",
+    "example": {
+      "ui": "date_picker",
+      "label": "Release date",
+      "name": "release_on",
+      "value": "2027-01-15",
+      "min": "2026-12-28",
+      "hint": "Allow two weeks for stores to process the release.",
+      "disabled_weekdays": [
+        0,
+        6
+      ],
+      "clearable": true
+    },
+    "notes": "The value lives in a native date input, so typing, locale order, mobile pickers, required, min and max work without JavaScript. The calendar opens from its button or Alt+Down, closes on selection, Escape or an outside click, and returns focus. Disabled dates typed by hand are blocked through native validation. Date inputs display in the browser's locale. data and aria go to the wrapper, where input, change and timbre:change bubble. Firefox may also offer its own picker.",
+    "variants": {
+      "Range with presets": {
+        "ui": "date_picker",
+        "label": "Booking",
+        "mode": "range",
+        "name": "from",
+        "name_end": "to",
+        "value": "2026-12-28",
+        "value_end": "2027-01-02",
+        "presets": [
+          {
+            "label": "Weekend",
+            "value": "2027-01-09",
+            "end": "2027-01-10"
+          },
+          {
+            "label": "Full week",
+            "value": "2027-01-11",
+            "end": "2027-01-17"
+          }
+        ],
+        "clearable": true
+      },
+      "Error": {
+        "ui": "date_picker",
+        "label": "Delivery date",
+        "value": "2026-12-31",
+        "error": "The studio is closed on this date."
+      },
+      "Disabled": {
+        "ui": "date_picker",
+        "label": "Contract signed",
+        "value": "2026-11-02",
+        "disabled": true,
+        "hint": "Set when both sides sign."
+      }
+    }
+  }
+}

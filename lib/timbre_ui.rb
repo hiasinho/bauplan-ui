@@ -1,0 +1,282 @@
+# frozen_string_literal: true
+require "json"
+require "date"
+require "securerandom"
+require "phlex"
+require "did_you_mean"
+
+module Timbre
+  VERSION = "1.0.0"
+  ICONS = JSON.parse(File.read(File.join(__dir__, "timbre_ui/icons.json"))).freeze
+  RESERVED = {data: %w[ui ratio variant size square full tone error kind role gap align justify columns density theme state tmb], aria: %w[busy invalid describedby label hidden pressed]}.freeze
+  ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
+    tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar
+    combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
+    chart textarea input_group].freeze
+  ROOT = File.expand_path("..", __dir__)
+  class Invalid < ArgumentError
+    attr_reader :path, :detail
+    def initialize(path, detail = nil)
+      @path, @detail = detail ? [path, detail] : ["$", path]
+      super("#{@path}: #{@detail}")
+    end
+  end
+
+  def self.asset(kind)
+    raise ArgumentError, "expected css or js" unless %w[css js].include?(kind)
+    paths = (kind == "css" ? %w[timbre.css patterns.css] : %w[timbre.js]).map { |file| File.join(ROOT,"assets",file) }
+    paths += Dir[File.join(ROOT,"assets/modules/*.#{kind}")].sort
+    paths.map { |file| File.read(file) }.join(kind == "js" ? "\n;\n" : "\n")
+  end
+
+  class << self
+    def registry = (@registry ||= {})
+    def recipes = (@recipes ||= {})
+    def register(name, kind:, required: {}, optional: {}, rules: [], &block)
+      raise ArgumentError, "use a snake_case name" unless /\A[a-z][a-z0-9_]*\z/.match?(name.to_s)
+      raise ArgumentError, "duplicate #{name}" if registry.key?(name.to_s)
+      registry[name.to_s] = {kind: kind, required: required, optional: optional, rules: rules}
+      View.define_method("draw_#{name}", &block) if block
+    end
+
+    # Recipes always return an ordinary tree, so slots and props are checked twice:
+    # once at the extension boundary and again against the building blocks.
+    def compose(name, kind:, required: {}, optional: {}, slots: {}, required_slots: {}, rules: [], &recipe)
+      raise ArgumentError, "recipe required" unless recipe
+      keys = required.keys + optional.keys + slots.keys + required_slots.keys + BASE.keys + [:ui]
+      raise ArgumentError, "overlapping slots or props" unless keys.uniq == keys
+      fields = slots.transform_values { |kinds| {slot: kinds} }
+      required_fields = required_slots.transform_values { |kinds| {slot: kinds, min: 1} }
+      register(name, kind: kind, required: required.merge(required_fields), optional: BASE.merge(optional).merge(fields), rules: rules)
+      recipes[name.to_s] = recipe
+      registry[name.to_s][:recipe] = true
+    end
+
+    def catalog
+      @catalog ||= Dir[File.join(ROOT,"catalog/*.json")].sort.reduce({}) do |all, file|
+        all.merge(JSON.parse(File.read(file))) { |key| raise "duplicate catalog entry: #{key}" }
+      end
+    end
+
+    def contract(component = nil)
+      selected = component ? {component => registry.fetch(component) { unknown("$.ui", component, registry.keys) }} : registry
+      definitions = selected.to_h do |name, spec|
+        metadata = catalog.fetch(name, {}).slice("description", "notes", "example", "defaults", "behavior")
+        [name, spec.merge(enhanced: ENHANCED.include?(name)).merge(metadata)]
+      end
+      {version: VERSION, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
+       types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, #fragment or HTTPS URL",
+               date: "valid ISO 8601 date (YYYY-MM-DD)", list: "array with elements matching list; minimum length 1 unless min: 0", record: "object with exactly the specified fields",
+               number: "finite number", labels: "nonempty array of strings", text: "nonblank string", string: "string", bool: "true or false",
+               id: "HTML id, no whitespace", icon: "one of icons", attrs: "map of lowercase dashed names to strings",
+               choices: "nonempty map of value => visible label", children: "array of UI nodes",
+               slot: "array of nodes restricted to the listed kinds", node: "one node restricted to the listed kinds",
+               src: "root-relative or HTTPS asset URL"}}
+    end
+
+    def fail_at(path, message) = raise(Invalid.new(path, message))
+
+    def unknown(path, name, valid)
+      keys = valid.map(&:to_s)
+      hint = DidYouMean::SpellChecker.new(dictionary: keys).correct(name.to_s).first
+      fail_at(path, "unexpected #{name.inspect}. #{hint ? "Try #{hint}. " : ""}Allowed: #{keys.join(', ')}")
+    end
+
+    # Cross-field invariants in native renderers run for validation as well as output.
+    def validate(node = nil, path = "$", allowed: nil, **props)
+      normalized = normalize(node.nil? ? props : node, path, allowed: allowed)
+      View.new(normalized).call
+      normalized
+    end
+
+    def normalize(node, path = "$", allowed: nil)
+      fail_at(path, "expected object with ui") unless node.is_a?(Hash)
+      fail_at(path, "keys must be names") unless node.keys.all? { |k| k.respond_to?(:to_sym) }
+      h = node.transform_keys(&:to_sym)
+      name = h[:ui].to_s
+      spec = registry.fetch(name) { unknown("#{path}.ui", name, registry.keys) }
+      if allowed && !allowed.include?(spec[:kind])
+        fail_at(path, "#{name} not allowed. Expected kind: #{allowed.join(', ')}")
+      end
+      props = spec[:required].merge(spec[:optional])
+      (h.keys - props.keys - [:ui]).each { |k| unknown("#{path}.#{k}", k, props.keys) }
+      spec[:required].each_key { |k| fail_at("#{path}.#{k}", "required for #{name}") unless h.key?(k) }
+      out = {ui: name}
+      props.each do |k, type|
+        next unless h.key?(k)
+        if spec[:kind] == :layout && allowed && type == :children
+          type = {slot: allowed}
+        end
+        out[k] = check(h[k], type, "#{path}.#{k}")
+      end
+      RESERVED.each do |namespace, keys|
+        out[namespace]&.each_key do |k|
+          if keys.include?(k) || k.start_with?("tmb-")
+            fail_at("#{path}.#{namespace}.#{k}", "reserved by Timbre; use a component prop instead")
+          end
+        end
+      end
+      spec[:rules].each do |rule|
+        next if rule[:when] && !rule[:when].all? { |key, value| out[key] == value }
+        Array(rule[:require]).each { |k| fail_at("#{path}.#{k}", "required when #{rule[:when]}") unless out.key?(k) }
+        Array(rule[:exclude]).each { |k| fail_at("#{path}.#{k}", "incompatible with #{rule[:when]}") if out.key?(k) }
+        if (key = rule[:opener]) && out.key?(key)
+          trigger = out.fetch(key)
+          unless trigger[:ui] == "button" && trigger.fetch(:type, "button") == "button" && !trigger[:close]
+            fail_at("#{path}.#{key}", "expected a non-submitting button without close")
+          end
+        end
+        if (key = rule[:columns])
+          out.fetch(key, []).each_with_index do |row, i|
+            fail_at("#{path}.#{key}[#{i}]", "expected #{out[:headers].length} cells") unless row.length == out[:headers].length
+          end
+        end
+        if (key = rule[:choice]) && out.key?(key) && !out[:options].key?(out[key])
+          unknown("#{path}.#{key}", out[key], out[:options].keys)
+        end
+      end
+      out.instance_variable_set(:@timbre_path, path)
+      return out unless spec[:recipe]
+      fail_at(path, "recipe expansion exceeds 24 levels") if path.count(">") >= 24
+      root = recipes.fetch(name).call(out.except(:ui, *BASE.keys))
+      fail_at(path, "#{name} must return a node") unless root.is_a?(Hash)
+      root = root.transform_keys(&:to_sym)
+      out.slice(*BASE.keys).each do |key, value|
+        if key == :id
+          fail_at("#{path}.id", "recipe already owns id") if root.key?(:id)
+          root[key] = value
+        else
+          root[key] = root.fetch(key, {}).transform_keys(&:to_s).merge(value) do |k, _, _|
+            fail_at("#{path}.#{key}.#{k}", "attribute already owned by recipe")
+          end
+        end
+      end
+      normalize(root, "#{path}>#{name}", allowed: allowed || [spec[:kind]]).tap do |node|
+        fail_at(path, "#{name} must return kind #{spec[:kind]}") unless registry.fetch(node[:ui])[:kind] == spec[:kind]
+      end
+    end
+
+    def check(v, type, path)
+      if type.is_a?(Hash) && (key = %i[integer number].find { |k| type.key?(k) })
+        check(v, key, path)
+        lo, hi = type.fetch(key)
+        fail_at(path, "expected #{key} from #{lo} to #{hi}") unless v.between?(lo,hi)
+        return v
+      end
+      if type.is_a?(Array)
+        unknown(path, v, type) unless type.include?(v.to_s)
+        return v.to_s
+      end
+      if type.is_a?(Hash) && type[:list]
+        fail_at(path, "expected list") unless v.is_a?(Array)
+        fail_at(path, "expected nonempty list") if v.empty? && type.fetch(:min, 1) > 0
+        return v.each_with_index.map { |item, i| check(item, type[:list], "#{path}[#{i}]") }
+      end
+      if type.is_a?(Hash) && type[:record]
+        fail_at(path, "expected record") unless v.is_a?(Hash)
+        fail_at(path, "record keys must be names") unless v.keys.all? { |key| key.respond_to?(:to_sym) }
+        h = v.transform_keys(&:to_sym)
+        fields = type[:record].merge(type.fetch(:optional, {}))
+        (h.keys - fields.keys).each { |k| unknown("#{path}.#{k}", k, fields.keys) }
+        return fields.each_with_object({}) do |(k,t), result|
+          next if !h.key?(k) && !type[:record].key?(k)
+          result[k] = check(h[k], t, "#{path}.#{k}")
+        end
+      end
+      if type.is_a?(Hash) && type[:node]
+        return normalize(v, path, allowed: type[:node])
+      end
+      if type == :children || type.is_a?(Hash) && type[:slot]
+        fail_at(path, "expected array") unless v.is_a?(Array)
+        if type.is_a?(Hash)
+          allowed = type[:slot]
+          fail_at(path, "expected at least #{type[:min]} node(s)") if v.length < type.fetch(:min, 0)
+        end
+        return v.each_with_index.map { |child, i| normalize(child, "#{path}[#{i}]", allowed: allowed) }
+      end
+      ok = case type
+      when :integer then v.is_a?(Integer)
+      when :date
+        v.is_a?(String) && v.match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.valid_date?(*v.split("-").map(&:to_i))
+      when :href then v.is_a?(String) && v.match?(%r{\A(?:\#|/(?!/)|https://[^/\s\\]+)[^\s\\\x00-\x1f]*\z})
+      when :number then (v.is_a?(Integer) || v.is_a?(Float)) && v.finite?
+      when :labels then return check(v, {list: :text}, path)
+      when :text then v.is_a?(String) && !v.strip.empty?
+      when :id then v.is_a?(String) && v.match?(/\A[^\s]+\z/)
+      when :string then v.is_a?(String)
+      when :bool then v == true || v == false
+      when :icon then return check(v, ICONS.keys, path)
+      when :src then v.is_a?(String) && v.match?(%r{\A(?:/[^/\\]|https://)[^\s]*\z})
+      when :attrs, :choices
+        if v.is_a?(Hash) && (type == :attrs || !v.empty?)
+          return v.to_h do |k, value|
+            key = k.to_s
+            if type == :attrs && !key.match?(/\A[a-z][a-z0-9-]*\z/)
+              fail_at(path, "invalid attribute #{key.inspect}")
+            end
+            [key, check(value, type == :attrs ? :string : :text, "#{path}.#{key}")]
+          end
+        end
+      end
+      fail_at(path, "expected #{type}, got #{v.inspect}") unless ok
+      v
+    end
+
+    def render(node = nil, scope: "root", **props)
+      fail_at("scope", "expected letters, digits, underscore or dash") unless scope.is_a?(String) && scope.match?(/\A[\w-]+\z/)
+      View.new(normalize(node.nil? ? props : node), scope: scope).call
+    end
+  end
+
+  module Helper
+    # Let Rails produce the route, method override, Turbo options and authenticity field.
+    def timbre_form(node, scope: nil, **form_options)
+      form_with(**form_options) { timbre(node, scope: scope) }
+    end
+
+    def timbre(node = nil, scope: nil, **props)
+      @_timbre_sequence = @_timbre_sequence.to_i + 1
+      @_timbre_fragment ||= SecureRandom.hex(6)
+      Timbre.render(node || props, scope: scope || "view-#{@_timbre_fragment}-#{@_timbre_sequence}").html_safe
+    end
+  end
+
+  class View < Phlex::HTML
+    def initialize(node, scope: "root")
+      @node, @scope, @sequence = node, scope, 0
+    end
+    def next_id
+      @sequence += 1
+      "tmb-#{@scope}-#{@sequence}"
+    end
+    def view_template = draw(@node)
+    def draw(node)
+      send("draw_#{node.fetch(:ui)}", node)
+    rescue Invalid => e
+      raise if e.path.start_with?("$")
+      origin = node.instance_variable_get(:@timbre_path) || "$"
+      path = origin + e.path.delete_prefix(node[:ui].to_s)
+      raise Invalid.new(path, "#{e.path}: #{e.detail}")
+    end
+    def nodes(list) = list.each { |child| draw(child) }
+    def attrs(n)
+      a = n.slice(:id, :name, :disabled)
+      %i[data aria].each do |key|
+        n[key]&.each { |k, v| a["#{key}-#{k}"] = v }
+      end
+      a
+    end
+    def glyph(name)
+      svg(class: "tmb-icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+          stroke_width: 1.9, stroke_linecap: "round", stroke_linejoin: "round", aria_hidden: "true") do |s|
+        ICONS.fetch(name).each { |tag, props| s.tag(tag.to_sym, **props) }
+      end
+    end
+  end
+end
+
+require_relative "timbre_ui/theme"
+require_relative "timbre_ui/primitives"
+require_relative "timbre_ui/components"
+require_relative "timbre_ui/media"
+Dir[File.join(__dir__, "timbre_ui/modules/*.rb")].sort.each { |file| require file }

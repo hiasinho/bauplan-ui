@@ -1,0 +1,1490 @@
+{
+  "accordion": {
+    "description": "Use for a short set of titled sections where readers usually need one answer at a time.",
+    "example": {
+      "ui": "accordion",
+      "items": [
+        {
+          "title": "Audio masters",
+          "detail": "WAV or AIFF, 24-bit",
+          "icon": "audio-lines",
+          "open": true,
+          "children": [
+            {
+              "ui": "text",
+              "text": "Upload one stereo master per track. Leave at least 1 dB of true-peak headroom, and name each file with its track number."
+            },
+            {
+              "ui": "cluster",
+              "gap": "sm",
+              "children": [
+                {
+                  "ui": "badge",
+                  "label": "48 kHz",
+                  "tone": "neutral"
+                },
+                {
+                  "ui": "badge",
+                  "label": "24-bit",
+                  "tone": "neutral"
+                },
+                {
+                  "ui": "badge",
+                  "label": "-1 dBTP",
+                  "tone": "accent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Cover artwork",
+          "detail": "Square, 3000 px",
+          "icon": "image",
+          "children": [
+            {
+              "ui": "text",
+              "text": "Use an RGB JPEG or PNG. Stores reject covers with web addresses, prices or social handles."
+            }
+          ]
+        },
+        {
+          "title": "Credits and splits",
+          "detail": "Every contributor needs a share",
+          "icon": "users",
+          "children": [
+            {
+              "ui": "person",
+              "src": "/people/maya.jpg",
+              "label": "Maya Chen",
+              "detail": "Writer and producer · 60%"
+            },
+            {
+              "ui": "person",
+              "src": "/people/leo.jpg",
+              "label": "Leo Martins",
+              "detail": "Writer · 40%"
+            }
+          ]
+        },
+        {
+          "title": "Dolby Atmos",
+          "detail": "Included in the Label plan",
+          "icon": "headphones",
+          "disabled": true,
+          "children": [
+            {
+              "ui": "text",
+              "text": "Upload an ADM BWF file."
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "Built on native details elements, so it works without JavaScript and browser find-in-page can open closed sections. Items share a generated name, which keeps one open at a time; set multiple to true to release that. Tab moves between headers and Enter or Space toggles. Disabled items render as plain text with their body omitted. The browser owns open state after render, and Turbo morphs preserve it.",
+    "variants": {
+      "Multiple open, plain": {
+        "ui": "accordion",
+        "variant": "plain",
+        "multiple": true,
+        "items": [
+          {
+            "title": "When do royalties arrive?",
+            "open": true,
+            "children": [
+              {
+                "ui": "text",
+                "text": "Stores report monthly. Most payments arrive within 60 days of the end of the sales month."
+              }
+            ]
+          },
+          {
+            "title": "Can I change a release date?",
+            "open": true,
+            "children": [
+              {
+                "ui": "text",
+                "text": "Yes, until the release is delivered to stores. After that, contact support."
+              }
+            ]
+          },
+          {
+            "title": "Who can approve a master?",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Project owners and anyone with the Approver role."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "collapsible": {
+    "description": "Use for one optional region, such as extra tracks or advanced settings, that should stay out of the way.",
+    "example": {
+      "ui": "collapsible",
+      "label": "Show 2 more tracks",
+      "open_label": "Show fewer tracks",
+      "icon": "list-music",
+      "preview": [
+        {
+          "ui": "media_row",
+          "src": "/art/sunset.webp",
+          "label": "Golden Hour",
+          "detail": "Maya Chen",
+          "meta": "3:42"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/ocean.webp",
+          "label": "Blue Meridian",
+          "detail": "Leo Martins",
+          "meta": "4:08"
+        }
+      ],
+      "children": [
+        {
+          "ui": "media_row",
+          "src": "/art/violet.webp",
+          "label": "Night Signal",
+          "detail": "June Park",
+          "meta": "2:56"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/sunset.webp",
+          "label": "Afterglow",
+          "detail": "Maya Chen",
+          "meta": "3:15"
+        }
+      ]
+    },
+    "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
+    "variants": {
+      "Advanced settings": {
+        "ui": "collapsible",
+        "label": "Export options",
+        "detail": "WAV, 48 kHz",
+        "icon": "sliders-horizontal",
+        "open": true,
+        "children": [
+          {
+            "ui": "grid",
+            "columns": 2,
+            "children": [
+              {
+                "ui": "select",
+                "label": "Format",
+                "options": {
+                  "wav": "WAV",
+                  "flac": "FLAC",
+                  "mp3": "MP3"
+                },
+                "value": "wav"
+              },
+              {
+                "ui": "select",
+                "label": "Sample rate",
+                "options": {
+                  "44": "44.1 kHz",
+                  "48": "48 kHz",
+                  "96": "96 kHz"
+                },
+                "value": "48"
+              }
+            ]
+          },
+          {
+            "ui": "switch",
+            "label": "Include stems",
+            "hint": "Adds one file per track group"
+          }
+        ]
+      },
+      "Unavailable": {
+        "ui": "collapsible",
+        "label": "Version history",
+        "detail": "Starts after the first bounce",
+        "icon": "clock",
+        "disabled": true,
+        "children": [
+          {
+            "ui": "text",
+            "text": "No versions"
+          }
+        ]
+      }
+    }
+  },
+  "breadcrumb": {
+    "description": "Use above a page title to show where a record sits and offer a way back up.",
+    "example": {
+      "ui": "breadcrumb",
+      "max": 4,
+      "items": [
+        {
+          "label": "Studio",
+          "href": "#preview",
+          "icon": "disc-3"
+        },
+        {
+          "label": "Artists",
+          "href": "#preview"
+        },
+        {
+          "label": "Maya Chen",
+          "href": "#preview"
+        },
+        {
+          "label": "Albums",
+          "href": "#preview"
+        },
+        {
+          "label": "Golden Hour",
+          "href": "#preview"
+        },
+        {
+          "label": "Mixes",
+          "href": "#preview"
+        },
+        {
+          "label": "Mix 07"
+        }
+      ]
+    },
+    "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href render as text.",
+    "variants": {
+      "Short trail": {
+        "ui": "breadcrumb",
+        "items": [
+          {
+            "label": "Catalog",
+            "href": "#preview",
+            "icon": "library"
+          },
+          {
+            "label": "Singles",
+            "href": "#preview"
+          },
+          {
+            "label": "Night Signal"
+          }
+        ]
+      }
+    }
+  },
+  "navigation_menu": {
+    "description": "Use for a product or site header whose top-level areas need described destinations.",
+    "example": {
+      "ui": "navigation_menu",
+      "label": "Main navigation",
+      "items": [
+        {
+          "label": "Create",
+          "intro": "From first take to final master",
+          "feature": {
+            "title": "Session 12",
+            "detail": "Record with your whole band, anywhere.",
+            "href": "#preview",
+            "src": "/art/violet.webp"
+          },
+          "links": [
+            {
+              "label": "Recorder",
+              "detail": "Capture takes in the browser",
+              "href": "#preview",
+              "icon": "audio-lines"
+            },
+            {
+              "label": "Mixer",
+              "detail": "Balance stems and automate levels",
+              "href": "#preview",
+              "icon": "sliders-horizontal"
+            },
+            {
+              "label": "Sample library",
+              "detail": "12,400 cleared sounds",
+              "href": "#preview",
+              "icon": "library"
+            }
+          ]
+        },
+        {
+          "label": "Release",
+          "links": [
+            {
+              "label": "Distribution",
+              "detail": "Deliver to 40 stores",
+              "href": "#preview",
+              "icon": "globe"
+            },
+            {
+              "label": "Royalties",
+              "detail": "Split payments automatically",
+              "href": "#preview",
+              "icon": "wallet"
+            }
+          ]
+        },
+        {
+          "label": "Pricing",
+          "href": "#preview",
+          "current": true
+        },
+        {
+          "label": "Journal",
+          "href": "#preview"
+        }
+      ]
+    },
+    "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href or links. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport.",
+    "variants": {
+      "Links only": {
+        "ui": "navigation_menu",
+        "label": "Project views",
+        "items": [
+          {
+            "label": "Tracks",
+            "href": "#preview",
+            "icon": "list-music",
+            "current": true
+          },
+          {
+            "label": "Files",
+            "href": "#preview",
+            "icon": "folder"
+          },
+          {
+            "label": "People",
+            "href": "#preview",
+            "icon": "users"
+          },
+          {
+            "label": "Activity",
+            "href": "#preview",
+            "icon": "activity"
+          }
+        ]
+      }
+    }
+  },
+  "pagination": {
+    "description": "Use below an index that is split into pages by the server.",
+    "example": {
+      "ui": "pagination",
+      "mode": "pages",
+      "label": "Track pages",
+      "page": 6,
+      "pages": 24,
+      "href": "#preview-{page}",
+      "summary": "Tracks 126–150 of 594"
+    },
+    "notes": "Real links, so pages can be bookmarked, opened in new tabs and driven by Turbo Frames. In pages mode, href must contain {page}, for example /tracks?page={page}. Cursor mode takes previous and next URLs; omit one at the end of the set. Numbers give way to a page count in narrow containers. page must fall between 1 and pages.",
+    "variants": {
+      "Cursor": {
+        "ui": "pagination",
+        "mode": "cursor",
+        "label": "Activity pages",
+        "next": "#preview",
+        "summary": "Newest activity"
+      },
+      "Last page": {
+        "ui": "pagination",
+        "mode": "pages",
+        "label": "Session pages",
+        "page": 8,
+        "pages": 8,
+        "siblings": 0,
+        "href": "#preview-{page}"
+      }
+    }
+  },
+  "sidebar": {
+    "description": "Use as the application shell when a product has more destinations than a header can hold.",
+    "example": {
+      "ui": "sidebar",
+      "mode": "embedded",
+      "label": "Studio navigation",
+      "brand": {
+        "title": "North Room",
+        "detail": "Recording studio",
+        "icon": "audio-lines",
+        "href": "#preview"
+      },
+      "groups": [
+        {
+          "label": "Studio",
+          "links": [
+            {
+              "label": "Overview",
+              "href": "#preview",
+              "icon": "layout-grid"
+            },
+            {
+              "label": "Sessions",
+              "href": "#preview",
+              "icon": "audio-lines",
+              "badge": "4",
+              "current": true
+            },
+            {
+              "label": "Library",
+              "icon": "library",
+              "links": [
+                {
+                  "label": "Masters",
+                  "href": "#preview"
+                },
+                {
+                  "label": "Stems",
+                  "href": "#preview",
+                  "badge": "128"
+                },
+                {
+                  "label": "Samples",
+                  "href": "#preview"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Release",
+          "links": [
+            {
+              "label": "Catalog",
+              "href": "#preview",
+              "icon": "disc-3"
+            },
+            {
+              "label": "Calendar",
+              "href": "#preview",
+              "icon": "calendar-days"
+            },
+            {
+              "label": "Audience",
+              "href": "#preview",
+              "icon": "chart-spline"
+            }
+          ]
+        }
+      ],
+      "footer": [
+        {
+          "ui": "person",
+          "src": "/people/maya.jpg",
+          "label": "Maya Chen",
+          "detail": "Studio owner"
+        }
+      ],
+      "header": [
+        {
+          "ui": "breadcrumb",
+          "items": [
+            {
+              "label": "Studio",
+              "href": "#preview"
+            },
+            {
+              "label": "Sessions"
+            }
+          ]
+        },
+        {
+          "ui": "button",
+          "label": "New session",
+          "icon": "plus",
+          "variant": "primary",
+          "size": "sm"
+        }
+      ],
+      "children": [
+        {
+          "ui": "split",
+          "children": [
+            {
+              "ui": "text",
+              "text": "Sessions",
+              "role": "title"
+            },
+            {
+              "ui": "badge",
+              "label": "2 recording",
+              "tone": "positive",
+              "dot": true
+            }
+          ]
+        },
+        {
+          "ui": "grid",
+          "columns": 2,
+          "children": [
+            {
+              "ui": "card",
+              "title": "Golden Hour",
+              "description": "Room A · Maya Chen",
+              "children": [
+                {
+                  "ui": "media_row",
+                  "src": "/art/sunset.webp",
+                  "label": "Vocal take 14",
+                  "detail": "24-bit WAV",
+                  "meta": "3:42"
+                }
+              ]
+            },
+            {
+              "ui": "card",
+              "title": "Blue Meridian",
+              "description": "Room B · Leo Martins",
+              "children": [
+                {
+                  "ui": "media_row",
+                  "src": "/art/ocean.webp",
+                  "label": "Bass overdub",
+                  "detail": "24-bit WAV",
+                  "meta": "4:08"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href or links.",
+    "variants": {
+      "Collapsed rail": {
+        "ui": "sidebar",
+        "mode": "embedded",
+        "collapsed": true,
+        "label": "Catalog navigation",
+        "brand": {
+          "title": "North Room",
+          "src": "/art/ocean.webp",
+          "href": "#preview"
+        },
+        "groups": [
+          {
+            "label": "Studio",
+            "links": [
+              {
+                "label": "Overview",
+                "href": "#preview",
+                "icon": "layout-grid"
+              },
+              {
+                "label": "Sessions",
+                "href": "#preview",
+                "icon": "audio-lines",
+                "badge": "4"
+              },
+              {
+                "label": "Library",
+                "icon": "library",
+                "links": [
+                  {
+                    "label": "Masters",
+                    "href": "#preview"
+                  },
+                  {
+                    "label": "Stems",
+                    "href": "#preview",
+                    "badge": "128"
+                  },
+                  {
+                    "label": "Samples",
+                    "href": "#preview"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Release",
+            "links": [
+              {
+                "label": "Catalog",
+                "href": "#preview",
+                "icon": "disc-3",
+                "current": true
+              },
+              {
+                "label": "Calendar",
+                "href": "#preview",
+                "icon": "calendar-days"
+              },
+              {
+                "label": "Audience",
+                "href": "#preview",
+                "icon": "chart-spline"
+              }
+            ]
+          }
+        ],
+        "header": [
+          {
+            "ui": "text",
+            "text": "Catalog",
+            "role": "heading"
+          }
+        ],
+        "children": [
+          {
+            "ui": "media_row",
+            "src": "/art/violet.webp",
+            "label": "Night Signal",
+            "detail": "June Park · Single",
+            "meta": "2:56"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/ocean.webp",
+            "label": "Blue Meridian",
+            "detail": "Leo Martins · Album",
+            "meta": "4:08"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Afterglow",
+            "detail": "Maya Chen · Single",
+            "meta": "3:15"
+          }
+        ]
+      }
+    }
+  },
+  "tabs": {
+    "description": "Use to switch between peer views of the same record without leaving the page.",
+    "example": {
+      "ui": "tabs",
+      "label": "Golden Hour",
+      "value": "tracks",
+      "items": [
+        {
+          "value": "tracks",
+          "label": "Tracks",
+          "icon": "list-music",
+          "badge": "3",
+          "children": [
+            {
+              "ui": "media_row",
+              "src": "/art/sunset.webp",
+              "label": "Golden Hour",
+              "detail": "Maya Chen",
+              "meta": "3:42"
+            },
+            {
+              "ui": "media_row",
+              "src": "/art/ocean.webp",
+              "label": "Blue Meridian",
+              "detail": "Leo Martins",
+              "meta": "4:08"
+            },
+            {
+              "ui": "media_row",
+              "src": "/art/violet.webp",
+              "label": "Night Signal",
+              "detail": "June Park",
+              "meta": "2:56"
+            }
+          ]
+        },
+        {
+          "value": "credits",
+          "label": "Credits",
+          "icon": "users",
+          "children": [
+            {
+              "ui": "person",
+              "src": "/people/maya.jpg",
+              "label": "Maya Chen",
+              "detail": "Vocals, production"
+            },
+            {
+              "ui": "person",
+              "src": "/people/leo.jpg",
+              "label": "Leo Martins",
+              "detail": "Bass"
+            },
+            {
+              "ui": "person",
+              "src": "/people/june.jpg",
+              "label": "June Park",
+              "detail": "Mix engineer"
+            }
+          ]
+        },
+        {
+          "value": "notes",
+          "label": "Session notes",
+          "icon": "file-text",
+          "children": [
+            {
+              "ui": "text",
+              "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro."
+            },
+            {
+              "ui": "button",
+              "label": "Copy notes",
+              "icon": "copy",
+              "size": "sm",
+              "data": {
+                "cmd": "copy-notes"
+              }
+            }
+          ]
+        },
+        {
+          "value": "video",
+          "label": "Video",
+          "icon": "play",
+          "disabled": true,
+          "children": [
+            {
+              "ui": "text",
+              "text": "No video yet."
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. If scripting is off, all panels are shown.",
+    "variants": {
+      "Pill": {
+        "ui": "tabs",
+        "label": "Mix comparison",
+        "variant": "pill",
+        "items": [
+          {
+            "value": "a",
+            "label": "Mix A",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Wide stereo image, vocal forward."
+              },
+              {
+                "ui": "badge",
+                "label": "-13.8 LUFS",
+                "tone": "neutral"
+              }
+            ]
+          },
+          {
+            "value": "b",
+            "label": "Mix B",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Tighter low end, darker reverb."
+              },
+              {
+                "ui": "badge",
+                "label": "-14.1 LUFS",
+                "tone": "neutral"
+              }
+            ]
+          }
+        ]
+      },
+      "Vertical, manual": {
+        "ui": "tabs",
+        "label": "Studio settings",
+        "orientation": "vertical",
+        "activation": "manual",
+        "items": [
+          {
+            "value": "audio",
+            "label": "Audio",
+            "icon": "volume-2",
+            "children": [
+              {
+                "ui": "select",
+                "label": "Input",
+                "options": {
+                  "a": "Room A interface",
+                  "b": "Built-in microphone"
+                }
+              },
+              {
+                "ui": "switch",
+                "label": "Monitor input",
+                "checked": true
+              }
+            ]
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "icon": "users",
+            "children": [
+              {
+                "ui": "person",
+                "src": "/people/felix.jpg",
+                "label": "Felix Braun",
+                "detail": "Assistant engineer"
+              }
+            ]
+          },
+          {
+            "value": "alerts",
+            "label": "Alerts",
+            "icon": "bell",
+            "children": [
+              {
+                "ui": "switch",
+                "label": "Session reminders",
+                "hint": "15 minutes before start"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "carousel": {
+    "description": "Use to browse a small visual set, such as releases or photos, when seeing every item at once is not essential.",
+    "example": {
+      "ui": "carousel",
+      "label": "New releases",
+      "show": "3",
+      "slides": [
+        {
+          "children": [
+            {
+              "ui": "artwork",
+              "src": "/art/sunset.webp",
+              "alt": "Golden Hour cover",
+              "ratio": "landscape"
+            },
+            {
+              "ui": "stack",
+              "gap": "none",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "Golden Hour",
+                  "role": "heading"
+                },
+                {
+                  "ui": "text",
+                  "text": "Maya Chen · Album",
+                  "role": "caption"
+                }
+              ]
+            }
+          ],
+          "label": "Golden Hour"
+        },
+        {
+          "children": [
+            {
+              "ui": "artwork",
+              "src": "/art/ocean.webp",
+              "alt": "Blue Meridian cover",
+              "ratio": "landscape"
+            },
+            {
+              "ui": "stack",
+              "gap": "none",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "Blue Meridian",
+                  "role": "heading"
+                },
+                {
+                  "ui": "text",
+                  "text": "Leo Martins · EP",
+                  "role": "caption"
+                }
+              ]
+            }
+          ],
+          "label": "Blue Meridian"
+        },
+        {
+          "children": [
+            {
+              "ui": "artwork",
+              "src": "/art/violet.webp",
+              "alt": "Night Signal cover",
+              "ratio": "landscape"
+            },
+            {
+              "ui": "stack",
+              "gap": "none",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "Night Signal",
+                  "role": "heading"
+                },
+                {
+                  "ui": "text",
+                  "text": "June Park · Single",
+                  "role": "caption"
+                }
+              ]
+            }
+          ],
+          "label": "Night Signal"
+        },
+        {
+          "children": [
+            {
+              "ui": "artwork",
+              "src": "/art/sunset.webp",
+              "alt": "Afterglow cover",
+              "ratio": "landscape"
+            },
+            {
+              "ui": "stack",
+              "gap": "none",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "Afterglow",
+                  "role": "heading"
+                },
+                {
+                  "ui": "text",
+                  "text": "Maya Chen · Single",
+                  "role": "caption"
+                }
+              ]
+            }
+          ],
+          "label": "Afterglow"
+        },
+        {
+          "children": [
+            {
+              "ui": "artwork",
+              "src": "/art/ocean.webp",
+              "alt": "Low Tide cover",
+              "ratio": "landscape"
+            },
+            {
+              "ui": "stack",
+              "gap": "none",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "Low Tide",
+                  "role": "heading"
+                },
+                {
+                  "ui": "text",
+                  "text": "Felix Braun · Album",
+                  "role": "caption"
+                }
+              ]
+            }
+          ],
+          "label": "Low Tide"
+        }
+      ]
+    },
+    "notes": "Native scrolling with snap points, so touch, trackpad and keyboard all work; buttons, the count and arrow keys are layered on top. show is the maximum per view and drops in narrow containers. Focus the track and use Left, Right, Home or End. It never autoplays or loops. Keep essential content out of later slides.",
+    "variants": {
+      "Single slide view": {
+        "ui": "carousel",
+        "label": "Studio rooms",
+        "hidden_label": true,
+        "slides": [
+          {
+            "label": "Room A",
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/violet.webp",
+                "alt": "Violet light across Room A",
+                "ratio": "wide",
+                "label": "Room A · Live room"
+              }
+            ]
+          },
+          {
+            "label": "Room B",
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/ocean.webp",
+                "alt": "Blue light across Room B",
+                "ratio": "wide",
+                "label": "Room B · Mixing"
+              }
+            ]
+          },
+          {
+            "label": "Room C",
+            "children": [
+              {
+                "ui": "artwork",
+                "src": "/art/sunset.webp",
+                "alt": "Warm light across Room C",
+                "ratio": "wide",
+                "label": "Room C · Vocals"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "resizable": {
+    "description": "Use for two working areas whose balance depends on the task, such as a list beside a detail.",
+    "example": {
+      "ui": "resizable",
+      "label": "Resize track list",
+      "size": "40",
+      "min": 25,
+      "max": 70,
+      "first": [
+        {
+          "ui": "text",
+          "text": "Tracks",
+          "role": "heading"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/sunset.webp",
+          "label": "Golden Hour",
+          "detail": "Maya Chen",
+          "meta": "3:42"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/ocean.webp",
+          "label": "Blue Meridian",
+          "detail": "Leo Martins",
+          "meta": "4:08"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/violet.webp",
+          "label": "Night Signal",
+          "detail": "June Park",
+          "meta": "2:56"
+        }
+      ],
+      "second": [
+        {
+          "ui": "split",
+          "children": [
+            {
+              "ui": "text",
+              "text": "Golden Hour",
+              "role": "title"
+            },
+            {
+              "ui": "badge",
+              "label": "Mix 07",
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "ui": "text",
+          "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro.",
+          "role": "muted"
+        },
+        {
+          "ui": "cluster",
+          "gap": "sm",
+          "children": [
+            {
+              "ui": "badge",
+              "label": "92 BPM",
+              "tone": "neutral"
+            },
+            {
+              "ui": "badge",
+              "label": "D minor",
+              "tone": "neutral"
+            },
+            {
+              "ui": "badge",
+              "label": "-14 LUFS",
+              "tone": "neutral"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
+    "variants": {
+      "Vertical": {
+        "ui": "resizable",
+        "label": "Resize timeline",
+        "orientation": "vertical",
+        "size": "60",
+        "height": "md",
+        "first": [
+          {
+            "ui": "text",
+            "text": "Arrangement",
+            "role": "heading"
+          },
+          {
+            "ui": "text",
+            "text": "Intro, verse, chorus, bridge, outro",
+            "role": "muted"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Lead vocal",
+            "detail": "Take 14",
+            "meta": "3:42"
+          }
+        ],
+        "second": [
+          {
+            "ui": "text",
+            "text": "Mixer",
+            "role": "heading"
+          },
+          {
+            "ui": "cluster",
+            "gap": "sm",
+            "children": [
+              {
+                "ui": "badge",
+                "label": "Vocal -3 dB",
+                "tone": "neutral"
+              },
+              {
+                "ui": "badge",
+                "label": "Bass -6 dB",
+                "tone": "neutral"
+              },
+              {
+                "ui": "badge",
+                "label": "Keys -9 dB",
+                "tone": "neutral"
+              }
+            ]
+          }
+        ]
+      },
+      "Fixed split": {
+        "ui": "resizable",
+        "label": "Resize mix notes",
+        "size": "35",
+        "disabled": true,
+        "first": [
+          {
+            "ui": "person",
+            "src": "/people/june.jpg",
+            "label": "June Park",
+            "detail": "Mix engineer"
+          },
+          {
+            "ui": "badge",
+            "label": "Approved",
+            "tone": "positive",
+            "icon": "check"
+          }
+        ],
+        "second": [
+          {
+            "ui": "text",
+            "text": "Mix 07",
+            "role": "heading"
+          },
+          {
+            "ui": "text",
+            "text": "Room mic stays on through the outro. Ready for mastering.",
+            "role": "muted"
+          }
+        ]
+      }
+    }
+  },
+  "scroll_area": {
+    "description": "Use when a long list must stay inside a fixed region while the rest of the page remains in view.",
+    "example": {
+      "ui": "scroll_area",
+      "label": "Queue",
+      "height": "sm",
+      "children": [
+        {
+          "ui": "media_row",
+          "src": "/art/sunset.webp",
+          "label": "Golden Hour",
+          "detail": "Maya Chen",
+          "meta": "3:42"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/ocean.webp",
+          "label": "Blue Meridian",
+          "detail": "Leo Martins",
+          "meta": "4:08"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/violet.webp",
+          "label": "Night Signal",
+          "detail": "June Park",
+          "meta": "2:56"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/sunset.webp",
+          "label": "Afterglow",
+          "detail": "Maya Chen",
+          "meta": "3:15"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/ocean.webp",
+          "label": "Low Tide",
+          "detail": "Felix Braun",
+          "meta": "5:21"
+        },
+        {
+          "ui": "media_row",
+          "src": "/art/violet.webp",
+          "label": "Ultraviolet",
+          "detail": "June Park",
+          "meta": "3:33"
+        }
+      ]
+    },
+    "notes": "Uses the native scrollbar and scrolling, with CSS edge shadows that show when more content is available. No JavaScript is involved. The region is focusable and labelled so arrow keys, Page Up and Page Down can scroll it. height is a maximum, so short content does not leave a gap. Prefer page scrolling when nothing else needs to stay visible.",
+    "variants": {
+      "Horizontal": {
+        "ui": "scroll_area",
+        "label": "Mood tags",
+        "axis": "horizontal",
+        "children": [
+          {
+            "ui": "badge",
+            "label": "Ambient",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Cinematic",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Downtempo",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Electronic",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Hopeful",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Late-night",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Melancholic",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Organic",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Spacious",
+            "tone": "neutral"
+          },
+          {
+            "ui": "badge",
+            "label": "Warm",
+            "tone": "neutral"
+          }
+        ]
+      }
+    }
+  },
+  "direction": {
+    "description": "Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.",
+    "example": {
+      "ui": "direction",
+      "dir": "rtl",
+      "lang": "ar",
+      "children": [
+        {
+          "ui": "breadcrumb",
+          "label": "مسار التنقل",
+          "items": [
+            {
+              "label": "الاستوديو",
+              "href": "#preview"
+            },
+            {
+              "label": "الألبومات",
+              "href": "#preview"
+            },
+            {
+              "label": "الساعة الذهبية"
+            }
+          ]
+        },
+        {
+          "ui": "card",
+          "title": "الساعة الذهبية",
+          "description": "ألبوم جديد من مايا تشن",
+          "children": [
+            {
+              "ui": "person",
+              "src": "/people/maya.jpg",
+              "label": "مايا تشن",
+              "detail": "غناء وإنتاج"
+            },
+            {
+              "ui": "field",
+              "label": "اسم الأغنية",
+              "value": "ضوء المساء"
+            }
+          ],
+          "footer": [
+            {
+              "ui": "button",
+              "label": "نشر الألبوم",
+              "icon": "upload",
+              "variant": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "Sets the native dir and lang attributes; Timbre layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
+    "variants": {
+      "User content, automatic": {
+        "ui": "direction",
+        "dir": "auto",
+        "children": [
+          {
+            "ui": "text",
+            "text": "תודה על המיקס, הוא נשמע מצוין!"
+          }
+        ]
+      }
+    }
+  },
+  "aspect_ratio": {
+    "description": "Use to reserve a stable frame for artwork, video or an empty media slot before its content loads.",
+    "example": {
+      "ui": "aspect_ratio",
+      "ratio": "16/9",
+      "child": {
+        "ui": "artwork",
+        "src": "/art/sunset.webp",
+        "alt": "Orange light over layered dunes",
+        "ratio": "wide",
+        "label": "Official visual"
+      },
+      "caption": "Golden Hour, directed by June Park"
+    },
+    "notes": "The frame holds its shape before the image loads, which prevents layout shift. Artwork fills the frame; fit chooses cover or contain. It is a media node, so card accepts it as media and it meets the card edges. Other content can grow the frame rather than being clipped.",
+    "variants": {
+      "Portrait set": {
+        "ui": "grid",
+        "columns": 3,
+        "children": [
+          {
+            "ui": "aspect_ratio",
+            "ratio": "3/4",
+            "child": {
+              "ui": "artwork",
+              "src": "/art/sunset.webp",
+              "alt": "Warm dunes",
+              "ratio": "landscape"
+            }
+          },
+          {
+            "ui": "aspect_ratio",
+            "ratio": "3/4",
+            "child": {
+              "ui": "artwork",
+              "src": "/art/ocean.webp",
+              "alt": "Blue waves",
+              "ratio": "landscape"
+            }
+          },
+          {
+            "ui": "aspect_ratio",
+            "ratio": "3/4",
+            "child": {
+              "ui": "artwork",
+              "src": "/art/violet.webp",
+              "alt": "Violet haze",
+              "ratio": "landscape"
+            }
+          }
+        ]
+      },
+      "Card media": {
+        "ui": "card",
+        "media": {
+          "ui": "aspect_ratio",
+          "ratio": "21/9",
+          "child": {
+            "ui": "artwork",
+            "src": "/art/ocean.webp",
+            "alt": "Blue waves at dusk",
+            "ratio": "landscape"
+          }
+        },
+        "title": "Blue Meridian",
+        "description": "Leo Martins · EP",
+        "children": [
+          {
+            "ui": "text",
+            "text": "Five tracks recorded live in Room B.",
+            "role": "muted"
+          }
+        ]
+      },
+      "Empty slot": {
+        "ui": "aspect_ratio",
+        "ratio": "16/9",
+        "child": {
+          "ui": "stack",
+          "align": "center",
+          "justify": "center",
+          "children": [
+            {
+              "ui": "text",
+              "text": "No cover yet",
+              "role": "heading"
+            },
+            {
+              "ui": "text",
+              "text": "Add a square image, at least 3000 px wide.",
+              "role": "muted"
+            },
+            {
+              "ui": "button",
+              "label": "Choose image",
+              "icon": "image",
+              "size": "sm"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

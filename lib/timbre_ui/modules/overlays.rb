@@ -1,0 +1,194 @@
+# frozen_string_literal: true
+
+module Timbre
+  # The trigger always renders one non-submitting button. The overlay owns its
+  # relationships and expanded state, including when nested in a Rails form.
+  OVERLAY_TRIGGER = {node: [:action]}.freeze
+  OVERLAY_RULES = [{opener: :trigger}].freeze
+  OVERLAY_BODY = {slot: %i[layout action control content group media], min: 1}.freeze
+  OVERLAY_ITEMS = {
+    list: {record: {label: :text}, optional: {
+      icon: :icon, href: :href, value: :text, disabled: :bool, detail: :text
+    }}
+  }.freeze
+
+  class View
+    def overlay(n, popup = "dialog")
+      key = next_id
+      div(**attrs(n), class: "tmb-overlay", data_tmb_overlay: n[:ui], data_tmb_align: n[:align]) do
+        if n[:trigger]
+          aria = case n[:ui]
+          when "tooltip" then {describedby: key}
+          when "toast" then {controls: key}
+          else {controls: key, haspopup: popup, expanded: "false"}
+          end
+          trigger = n[:trigger]
+          if %w[sheet drawer alert_dialog command].include?(n[:ui])
+            trigger = trigger.merge(commandfor: key, command: "show-modal")
+          end
+          data = trigger.fetch(:data, {}).merge("tmb-opener" => "true")
+          aria = trigger.fetch(:aria, {}).merge(aria.transform_keys(&:to_s))
+          draw_button(trigger.merge(aria: aria, data: data))
+        end
+        yield key
+      end
+    end
+
+    def overlay_close(key = nil, label: "Close")
+      draw_button(label: label, icon: "x", variant: "ghost", size: "sm", icon_only: true,
+                  commandfor: key, command: key && "close", data: {"tmb-overlay-dismiss" => "true"})
+    end
+
+    def overlay_items(items, key, command: false)
+      items.each_with_index do |item, index|
+        link = item[:href] && !item[:disabled]
+        element = link ? :a : command ? :div : :button
+        tag(element, class: "tmb-menu-item", id: "#{key}-item-#{index}", tabindex: -1,
+            href: link ? item[:href] : nil, type: element == :button ? "button" : nil,
+            role: command ? "option" : "menuitem", aria_selected: command ? "false" : nil,
+            aria_disabled: item[:disabled] ? "true" : nil,
+            data_tmb_value: item.fetch(:value, item[:label])) do
+          glyph(item[:icon]) if item[:icon]
+          span(class: "tmb-item-label") { plain item[:label] }
+          small(class: "tmb-item-detail") { plain item[:detail] } if item[:detail]
+        end
+      end
+    end
+
+    def overlay_menu(items, key, label)
+      div(id: key, class: "tmb-float tmb-menu", popover: "manual", role: "menu", aria_label: label) do
+        overlay_items(items, key)
+      end
+    end
+  end
+
+  register :alert_dialog, kind: :action,
+    required: {trigger: OVERLAY_TRIGGER, title: :text, description: :text, confirm: :text},
+    optional: BASE.merge(cancel: :text, tone: %w[danger neutral]), rules: OVERLAY_RULES do |n|
+    overlay(n) do |key|
+      danger = n[:tone] == "danger"
+      dialog(id: key, class: "tmb-panel tmb-modal", role: "alertdialog",
+             aria_labelledby: "#{key}-title", aria_describedby: "#{key}-description") do
+        span(class: "tmb-alert-dialog-icon", data_tone: danger ? "danger" : "accent") do
+          glyph(danger ? "triangle-exclamation-point" : "info")
+        end
+        div(class: "tmb-stack", data_gap: "xs") do
+          h2(id: "#{key}-title", class: "tmb-text", data_role: "heading") { plain n[:title] }
+          p(id: "#{key}-description", class: "tmb-text", data_role: "muted") { plain n[:description] }
+        end
+        div(class: "tmb-cluster", data_justify: "end", data_gap: "sm") do
+          draw_button(label: n.fetch(:cancel, "Cancel"), commandfor: key, command: "close",
+                      data: {"tmb-overlay-dismiss" => "true"})
+          draw_button(label: n[:confirm], variant: danger ? "danger" : "primary",
+                      commandfor: key, command: "close", data: {"tmb-confirm" => "true"})
+        end
+      end
+    end
+  end
+
+  %i[drawer sheet].each do |kind|
+    register kind, kind: :action,
+      required: {trigger: OVERLAY_TRIGGER, title: :text, children: OVERLAY_BODY},
+      optional: BASE.merge(description: :text, footer: ACTIONS,
+                           **(kind == :sheet ? {side: %w[start end]} : {})), rules: OVERLAY_RULES do |n|
+      overlay(n) do |key|
+        dialog(id: key, class: "tmb-panel tmb-modal tmb-#{kind}", aria_label: n[:title],
+               data_tmb_side: kind == :sheet ? n.fetch(:side, "end") : nil) do
+          div(class: "tmb-drawer-handle", aria_hidden: "true") if kind == :drawer
+          div(class: "tmb-split", data_gap: "sm") do
+            draw_text(text: n[:title], role: "heading")
+            overlay_close(key)
+          end
+          draw_text(text: n[:description], role: "muted") if n[:description]
+          nodes(n[:children])
+          panel_footer(n.merge(footer: n[:footer]&.map do |item|
+            item[:close] ? item.merge(commandfor: key, command: "close") : item
+          end))
+        end
+      end
+    end
+  end
+
+  %i[popover hover_card].each do |kind|
+    register kind, kind: :action,
+      required: {trigger: OVERLAY_TRIGGER, children: OVERLAY_BODY},
+      optional: BASE.merge(title: :text, align: %w[start center end]), rules: OVERLAY_RULES do |n|
+      overlay(n) do |key|
+        div(id: key, class: "tmb-float tmb-popover tmb-stack", popover: "manual", tabindex: -1,
+            role: "dialog", aria_label: n.fetch(:title, n[:trigger][:label])) do
+          draw_text(text: n[:title], role: "heading") if n[:title]
+          nodes(n[:children])
+        end
+      end
+    end
+  end
+
+  register :tooltip, kind: :action, required: {trigger: OVERLAY_TRIGGER, text: :text},
+    optional: BASE.merge(align: %w[start center end]), rules: OVERLAY_RULES do |n|
+    overlay(n) do |key|
+      div(id: key, class: "tmb-float tmb-tip", popover: "manual", role: "tooltip") { plain n[:text] }
+    end
+  end
+
+  %i[dropdown_menu context_menu].each do |kind|
+    register kind, kind: :action, required: {trigger: OVERLAY_TRIGGER, items: OVERLAY_ITEMS},
+      optional: BASE.merge(align: %w[start center end]), rules: OVERLAY_RULES do |n|
+      overlay(n, "menu") { |key| overlay_menu(n[:items], key, n[:trigger][:label]) }
+    end
+  end
+
+  register :menubar, kind: :group,
+    required: {label: :text, menus: {list: {record: {label: :text, items: OVERLAY_ITEMS}}}},
+    optional: BASE do |n|
+    div(**attrs(n), class: "tmb-menubar", role: "menubar", aria_label: n[:label]) do
+      n[:menus].each_with_index do |menu, index|
+        key = next_id
+        div(class: "tmb-overlay", role: "none", data_tmb_overlay: "menubar") do
+          button(class: "tmb-menu-trigger", type: "button", role: "menuitem", tabindex: index.zero? ? 0 : -1,
+                 aria_haspopup: "menu", aria_expanded: "false", aria_controls: key, data_tmb_opener: true) do
+            plain menu[:label]
+          end
+          overlay_menu(menu[:items], key, menu[:label])
+        end
+      end
+    end
+  end
+
+  register :command, kind: :action, required: {trigger: OVERLAY_TRIGGER, label: :text, items: OVERLAY_ITEMS},
+    optional: BASE.merge(placeholder: :text, empty: :text), rules: OVERLAY_RULES do |n|
+    overlay(n) do |key|
+      dialog(id: key, class: "tmb-panel tmb-modal tmb-command", aria_label: n[:label]) do
+        div(class: "tmb-command-search") do
+          glyph("search")
+          input(type: "text", class: "tmb-command-input", role: "combobox", autocomplete: "off",
+                aria_autocomplete: "list", aria_label: n[:label], aria_expanded: "true",
+                aria_controls: "#{key}-list", placeholder: n.fetch(:placeholder, n[:label]))
+          overlay_close(key)
+        end
+        div(class: "tmb-command-list", role: "listbox", id: "#{key}-list", aria_label: n[:label]) do
+          overlay_items(n[:items], key, command: true)
+        end
+        div(class: "tmb-command-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No results") }
+      end
+    end
+  end
+
+  register :toast, kind: :action, required: {title: :text},
+    optional: BASE.merge(trigger: OVERLAY_TRIGGER, description: :text, tone: TONES,
+                         duration: {integer: [0, 60_000]}, link: {record: {href: :href, label: :text}}), rules: OVERLAY_RULES do |n|
+    overlay(n) do |key|
+      tone = n.fetch(:tone, "neutral")
+      div(class: "tmb-sr tmb-toast-live", role: tone == "danger" ? "alert" : "status", aria_atomic: "true")
+      div(class: "tmb-toast", id: key, popover: "manual", data_tone: tone,
+          data_tmb_duration: n.fetch(:duration, 6000)) do
+        glyph({"danger" => "circle-x", "positive" => "circle-check", "warning" => "triangle-exclamation-point"}.fetch(tone, "info"))
+        div(class: "tmb-stack", data_gap: "xs") do
+          strong(class: "tmb-toast-title") { plain n[:title] }
+          draw_text(text: n[:description], role: "muted") if n[:description]
+          a(class: "tmb-toast-link", href: n[:link][:href]) { plain n[:link][:label] } if n[:link]
+        end
+        overlay_close(label: "Dismiss")
+      end
+    end
+  end
+end

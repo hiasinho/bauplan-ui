@@ -1,0 +1,249 @@
+# frozen_string_literal: true
+# Static documentation: every demo passes through exactly the same renderer as Rails.
+require 'cgi'
+require 'fileutils'
+require 'json'
+require 'pp'
+Dir.chdir(File.expand_path('..',__dir__))
+require_relative '../lib/timbre_ui'
+
+module Site
+  extend self
+  OUT = 'build/site'
+  REPO = 'https://github.com/hiasinho/timbre-ui'
+  URL = 'https://hiasinho.github.io/timbre-ui'
+  LOGO = '<svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.9" stroke-linecap="round"><path d="M4 15v7m7-13v19M18 5v26m7-22v18m7-13v7"/></svg>'
+  GITHUB = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>'
+  CATEGORIES = {
+    'Foundations'=>%w[button button_group badge avatar text typography kbd label separator toggle toggle_group direction],
+    'Forms'=>%w[field input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
+    'Layout'=>%w[card grid stack split cluster aspect_ratio resizable scroll_area accordion collapsible tabs carousel],
+    'Navigation'=>%w[breadcrumb navigation_menu pagination sidebar toolbar menubar command],
+    'Overlays'=>%w[dialog alert_dialog drawer sheet dropdown_menu context_menu popover hover_card tooltip],
+    'Feedback'=>%w[alert toast empty progress spinner skeleton],
+    'Data & media'=>%w[table data_table index settings chart metric item person artwork media_row attachment code_block marker bubble message message_scroller trace]
+  }
+  CATALOG = Timbre.catalog
+  DEFINITIONS = Timbre.registry.dup
+  NAMES = CATEGORIES.values.flatten.select { |id| CATALOG[id] }
+  PAGES = {'Docs'=>'docs.html','Components'=>'components.html','Compositions'=>'compositions.html','Themes'=>'themes.html'}
+  def h(obj) = CGI.escapeHTML(obj.to_s)
+  def slug(id) = id.tr('_','-')
+  def title(id) = {'input_otp'=>'Input OTP','kbd'=>'Kbd','menubar'=>'Menubar','textarea'=>'Textarea','combobox'=>'Combobox','index'=>'Index screen'}.fetch(id){ id.split('_').map(&:capitalize).join(' ') }
+  def prefix = @depth || ''
+  def link(id) = "#{prefix}components/#{slug(id)}.html"
+  def example(id) = CATALOG.fetch(id).fetch('example')
+  def write(path,content)
+    dest=File.join(OUT,path)
+    FileUtils.mkdir_p(File.dirname(dest))
+    File.write(dest,content)
+  end
+  def render(node)
+    @count = @count.to_i+1
+    Timbre.render(JSON.parse(node.to_json), scope:"demo-#{@count}").gsub(%r{src="/(art|people)/}) { %(src="#{prefix}#{$1}/) }
+  end
+  def icon(name)
+    @icons ||= {}
+    @icons[name] ||= Timbre.render(ui:'button',label:'Icon',icon:name).match(/<svg.*?<\/svg>/m)[0]
+  end
+  def btn(label,icon_name,action,variant='outline',only=false)
+    render(ui:'button',label:label,icon:icon_name,icon_only:only,variant:variant,data:{site:action})
+  end
+  def anchor(label,href,kind='solid',symbol='arrow-right')
+    %(<a href="#{href}" class="tmb-btn" data-variant="#{kind}" data-size="lg"><span class="tmb-btn-body">#{h label}#{icon(symbol) if symbol}</span></a>)
+  end
+  def swatches
+    %w[#ff5526 #3675e9 #8655df #008968 #353637].zip(%w[Ember Cobalt Violet Jade Carbon]).map do |hex,name|
+      %(<button class="swatch" type="button" title="#{name}" aria-label="#{name}" aria-pressed="#{name=='Ember'}" data-swatch="#{hex}" style="--swatch:#{hex}">#{icon('check')}</button>)
+    end.join
+  end
+  def controls
+    <<~HTML
+    <div class="theme-set"><div class="palette">#{swatches}<input type="color" id="color" aria-label="Custom accent" value="#ff5526"></div>
+    <label class="range-row">Radius <input type="range" id="corners" min="0" max="30" value="16"><output id="round">16px</output></label>
+    #{render(ui:'segments',label:'Density',name:'theme-spacing',options:{compact:'Compact',standard:'Default',comfortable:'Roomy'},value:'standard')}
+    #{render(ui:'select',id:'base',label:'Surface',options:{neutral:'Porcelain',cool:'Slate',warm:'Sand'})}
+    #{render(ui:'select',id:'face',label:'Typeface',options:{inter:'Inter',system:'System',mono:'Monospace'})}
+    #{render(ui:'segments',label:'Elevation',name:'theme-depth',options:{none:'Flat',soft:'Soft',raised:'Raised'},value:'soft')}
+    <div class="toolrow">#{btn('Reset','rotate-ccw','reset','ghost')}#{btn('Export CSS','download','export','solid')}</div></div>
+    HTML
+  end
+  def code(text,label='Ruby')
+    %(<div class="snippet"><div><span>#{label}</span>#{btn('Copy','copy','copy','ghost')}</div><pre tabindex="0"><code>#{h text.rstrip}</code></pre></div>)
+  end
+  def header(active)
+    nav=PAGES.map { |name,url| %(<a href="#{prefix}#{url}"#{' aria-current="page"' if name==active}>#{name}</a>) }.join
+    <<~HTML
+    <a class="jump" href="#content">Skip to content</a>
+    <header class="top"><div class="wrap top-inner"><a href="#{prefix}index.html" class="brand">#{LOGO}Timbre</a>
+    <nav aria-label="Main">#{nav}</nav><div class="site-tools">
+    <button class="find" type="button" data-site="search" aria-label="Search docs ⌘ K">#{icon('search')}<span>Search docs</span><kbd>⌘ K</kbd></button>
+    <a class="repo" href="#{REPO}" aria-label="GitHub repository" title="GitHub repository">#{GITHUB}</a>
+    <button class="site-square" type="button" data-site="mode" aria-label="Toggle dark mode" title="Toggle dark mode">#{icon('moon')}#{icon('sun')}</button>
+    <button class="site-square nav-open" type="button" data-site="navigation" aria-label="Navigation" aria-expanded="false">#{icon('menu')}</button></div></div></header>
+    HTML
+  end
+  def page(path,caption,active=nil,description:nil)
+    @depth='../'*path.count('/')
+    @count=0
+    name=caption.empty? ? 'Timbre UI — Rails components for AI agents' : "#{h caption} · Timbre UI"
+    hero=path=='index.html'
+    desc=h(description || 'Build Rails interfaces from validated components. Live examples, composable recipes and a machine-readable contract for coding agents.')
+    body=yield
+    write(path,<<~HTML)
+    <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>#{name}</title>
+    <meta name="description" content="#{desc}"><meta property="og:title" content="#{name}"><meta property="og:description" content="#{desc}"><meta property="og:image" content="#{URL}/instrument.webp">
+    <link rel="icon" href="#{prefix}favicon.svg"><link rel="preload" as="font" href="#{prefix}inter.woff2" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="#{prefix}timbre.css"><link rel="stylesheet" href="#{prefix}site.css"><style id="live-theme"></style>
+    <script defer src="#{prefix}timbre.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
+    <body class="tmb" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('timbre.mode')||'light'}catch{}</script>
+    #{header(active)}<main id="content">#{body}</main>
+    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{LOGO}Timbre</a><span>v#{Timbre::VERSION}</span><div><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
+    <dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head">#{icon('search')}<input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off">#{btn('Close','x','close','ghost',true)}</div><div class="results"></div></dialog>
+    #{unless path=='themes.html' then %(<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2>#{btn('Close','x','close','ghost',true)}</div>#{controls}</dialog>) end}
+    <div class="notice" role="status"></div></body></html>
+    HTML
+  end
+  def home
+    page('index.html','') do
+      album={ui:'card',data:{sample:'track'},media:example('artwork').except('label','icon'),children:[
+        {ui:'split',children:[{ui:'stack',gap:'xs',children:[{ui:'text',text:'Golden Hour',role:'heading'},{ui:'text',text:'Mira Sol',role:'muted'}]},
+        {ui:'button',label:'Play track',variant:'solid',icon_only:true,icon:'play',data:{site:'play'}}]}]}
+      team={ui:'card',title:'Project access',data:{sample:'team'},actions:[{ui:'button',label:'Invite',icon:'plus',size:'sm',data:{site:'invite'}}],children:[
+        ['Maya Chen','maya','editor'],['Felix Hart','felix','viewer'],['June Park','june','editor']].map { |name,id,role| {ui:'person',label:name,src:"/people/#{id}.jpg",detail:"#{id}@studio.fm",actions:[{ui:'select',label:"Role for #{name}",hidden_label:true,value:role,options:{editor:'Can edit',viewer:'Can view'}}]} }}
+      <<~HTML
+      <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v1.0.0"><span></span>Timbre UI v1.0 #{icon('arrow-up-right')}</a>
+      <h1>UI components<br>for AI agents<span>.</span></h1>
+      <p>#{NAMES.size} composable components for Ruby on Rails. Your agent writes Ruby or JSON. Timbre validates it and renders HTML.</p>
+      <div class="cta">#{anchor('Get started','docs.html')}#{anchor('Browse components','components.html','outline',nil)}</div></div>
+      <div class="device"><img fetchpriority="high" src="instrument.webp" width="1770" height="1424" alt="Timbre desktop sampler with a waveform display, rotary dial and transport keys">
+      <div class="device-keys">#{%w[Customize Overview Play Pause Restart].zip(%w[tune scroll start pause restart]).map.with_index { |(label,cmd),i| %(<button type="button" aria-label="#{label}" title="#{label}" data-site="#{cmd}" style="--index:#{i}"></button>) }.join}</div></div></section>
+      <section id="examples" class="wrap"><div class="sample-head"><div class="sample-tabs" role="group" aria-label="Preview screens">
+      #{['Studio','Workspace','Settings'].map.with_index { |name,i| %(<button data-sample-tab="#{i}" aria-pressed="#{i.zero?}">#{name}</button>) }.join}</div>
+      <div class="toolrow"><div class="palette">#{swatches}</div>#{btn('Customize','sliders-horizontal','tune')}</div></div>
+      <div class="sample-grid" data-sample-view="0">#{render(album)}#{render(example('metric'))}#{render(team)}</div>
+      <div data-sample-view="1" hidden>#{render(example('index').merge('title'=>'Studio masters','description'=>'Status by track'))}</div>
+      <div data-sample-view="2" hidden>#{render(example('settings'))}</div>
+      <div class="inline-links"><a href="compositions.html">Explore compositions #{icon('arrow-right')}</a><a href="studio.html">Open full studio #{icon('arrow-up-right')}</a></div></section>
+      <section class="wrap explain"><div><div class="eyebrow">Agent workflow</div><h2>One component.<br>Two ways to write it.</h2><p>Use a Ruby hash in ERB, or let your agent generate JSON. Both go through the same validator and produce the same HTML.</p><a class="text-link" href="docs.html#agents">Set up your agent #{icon('arrow-right')}</a></div>#{sample(example('button'),'button',compact:true)}</section>
+      <dialog class="site-pop invite" id="invite" aria-label="Invite to project"><form><div class="toolrow"><h2>Invite to project</h2>#{btn('Close','x','close','ghost',true)}</div><p>This demo updates the list locally. No email will be sent.</p>#{render(ui:'field',label:'Email address',name:'email',required:true,type:'email',placeholder:'name@studio.fm')}#{render(ui:'button',label:'Add collaborator',variant:'primary',type:'submit',full:true)}</form></dialog>
+      <template id="play-glyph">#{icon('play')}</template><template id="pause-glyph">#{icon('pause')}</template>
+      HTML
+    end
+  end
+
+  def ruby_literal(obj,depth=0)
+    case obj
+    when Array,Hash
+      open,close=obj.is_a?(Array) ? ['[',']'] : ['{','}']
+      items=obj.is_a?(Array) ? obj.map { |v| ruby_literal(v,depth+1) } : obj.map { |k,v| (k.to_s.match?(/\A[a-z_][a-z0-9_]*\z/) ? "#{k}: " : "#{k.to_s.inspect} => ") + ruby_literal(v,depth+1) }
+      short=open+items.join(', ')+close
+      return short if short.length+depth*2<59 && !short.include?("\n")
+      indent='  '*depth
+      open+"\n#{indent}  "+items.join(",\n#{indent}  ")+"\n#{indent}"+close
+    else obj.inspect
+    end
+  end
+  def sample(node,id,compact:false)
+    ruby=ruby_literal(node)
+    json=JSON.pretty_generate(node)
+    wide=%w[sidebar data_table index settings table navigation_menu resizable toolbar menubar message_scroller].include?(id)
+    slim=%w[button badge avatar kbd switch checkbox dialog command drawer sheet toggle toggle_group button_group pagination tabs alert_dialog toast dropdown_menu context_menu tooltip popover hover_card marker spinner label text separator].include?(id)
+    <<~HTML
+    <div class="sample#{' compact' if compact}" data-id="#{id}">
+      <div class="preview #{wide ? 'wide' : slim ? 'slim' : ''}"><div class="mount">#{render(node)}</div></div>
+      <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div>#{btn('Copy','copy','copy','ghost')}</div><pre tabindex="0"><code>#{h "<%= timbre(#{ruby}) %>"}</code></pre><pre tabindex="0" hidden><code>#{h json}</code></pre></div>
+    </div>
+    HTML
+  end
+  def sidebar(id)
+    groups=CATEGORIES.map do |name,ids|
+      entries=(ids & NAMES).map { |k| %(<a href="#{link(k)}"#{' aria-current="page"' if k==id}>#{title(k)}</a>) }.join
+      next if entries.empty?
+      %(<section><h3>#{h name}</h3>#{entries}</section>)
+    end.join
+    %(<aside class="catalog"><a href="#{prefix}components.html">All components<span>#{NAMES.size}</span></a>#{groups}</aside>)
+  end
+  def directory
+    page('components.html','Components','Components') do
+      groups=CATEGORIES.map do |name,ids|
+        entries=(ids & NAMES).map do |k|
+          %(<a href="#{link(k)}"><span>#{title(k)} #{icon('arrow-up-right')}</span><small>#{h CATALOG[k]['description']}</small></a>)
+        end.join
+        next if entries.empty?
+        %(<section class="directory-group"><h2>#{h name}</h2><div class="links">#{entries}</div></section>)
+      end.join
+      %(<div class="wrap book">#{sidebar(nil)}<article><div class="eyebrow">Library · #{NAMES.size} nodes</div><h1>Components</h1><p class="lead">Live previews, code and prop contracts. Every example is rendered by the gem.</p><div class="filter">#{render(ui:'field',type:'search',label:'Filter components',hidden_label:true,id:'filter',placeholder:'Filter components…',icon:'search')}</div>#{groups}<p class="none" hidden>No matching components.</p></article></div>)
+    end
+  end
+  def describe(type)
+    case type
+    when Array then type.join(' | ')
+    when Hash
+      if (key = %i[integer number].find { |k| type.key?(k) })
+        return "#{key}: #{type[key].join(' to ')}"
+      end
+      return "list of #{describe(type[:list])}" if type[:list]
+      return "slot: #{type[:slot].join(' · ')}#{' (required)' if type[:min]}" if type[:slot]
+      return "node: #{type[:node].join(' · ')}" if type[:node]
+      return 'record: '+(type[:record].keys.map(&:to_s)+type.fetch(:optional,{}).keys.map { |k| "#{k}?" }).join(', ') if type[:record]
+      type.to_json
+    else type.to_s
+    end
+  end
+  def component(id)
+    meta=CATALOG.fetch(id);definition=DEFINITIONS.fetch(id);group=CATEGORIES.find { |_,ids| ids.include?(id) }.first
+    page("components/#{slug(id)}.html",title(id),'Components',description:meta['description']) do
+      table=%i[required optional].map do |field|
+        definition[field].map { |k,v| %(<tr><td><code>#{h k}</code></td><td>#{field}</td><td>#{h describe(v)}</td></tr>) }.join
+      end.join
+      variants=meta.fetch('variants',{}).map { |label,node| %(<h3>#{h label}</h3>#{sample(node,id)}) }.join
+      prev_id=NAMES[NAMES.index(id)-1];next_id=NAMES[(NAMES.index(id)+1)%NAMES.size]
+      <<~HTML
+      <div class="wrap book">#{sidebar(id)}<article>
+      <div class="crumb"><a href="../components.html">Components</a> #{icon('chevron-right')} #{h group}</div>
+      <div class="toolrow"><h1>#{title(id)}</h1>#{btn('Customize','sliders-horizontal','tune')}</div>
+      <p class="lead">#{h meta['description']}</p><div id="preview">#{sample(meta.fetch('example'),id)}</div>
+      <h2>Usage</h2><p>#{h meta['notes']}</p>
+      <p class="assist">#{h behavior(id)} · <a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
+      #{variants.empty? ? '' : '<h2>Examples</h2>'+variants}
+      <h2>Properties</h2><div class="props"><table><thead><tr><th>Name</th><th>Presence</th><th>Accepted values</th></tr></thead><tbody>#{table}</tbody></table></div>
+      #{code("bundle exec timbre contract #{id}\nbundle exec timbre example #{id} | bundle exec timbre check",'Agent CLI')}
+      <div class="inline-links"><a href="#{link(prev_id)}">#{icon('arrow-left')} #{title(prev_id)}</a><a href="#{link(next_id)}">#{title(next_id)} #{icon('arrow-right')}</a></div></article></div>
+      HTML
+    end
+  end
+  def behavior(id) = CATALOG[id]['behavior'] || (Timbre::ENHANCED.include?(id) ? 'Include timbre.js for full interaction' : 'Server-rendered HTML')
+
+  def generate
+    raise "Missing or stale component pages" unless NAMES.sort == DEFINITIONS.keys.sort && CATALOG.keys.sort == NAMES.sort
+    FileUtils.mkdir_p(OUT)
+    FileUtils.cp('studio/inter.woff2',OUT)
+    %w[art people].each do |dir|
+      FileUtils.mkdir_p("#{OUT}/#{dir}")
+      FileUtils.cp(Dir["studio/#{dir}/*.{jpg,webp}"],"#{OUT}/#{dir}")
+    end
+    %w[instrument.webp site.css site.js].each { |f| FileUtils.cp("site/#{f}",OUT) }
+    FileUtils.cp('assets/theme.js',OUT)
+    FileUtils.cp('build/index.html',"#{OUT}/studio.html") if File.file?('build/index.html')
+    write('timbre.css',Timbre.asset('css'))
+    write('timbre.js',Timbre.asset('js'))
+    write('home.js',File.read('site/home.js').sub('/* score */') { File.read('studio/player.js')[/  function score.*?\n  \}/m] })
+    write('favicon.svg',LOGO.sub('<svg','<svg xmlns="http://www.w3.org/2000/svg"').sub('currentColor','#ff5526'))
+    write('.nojekyll','')
+    write('contract.json',JSON.pretty_generate(Timbre.contract))
+    write('llms.txt',"# Timbre UI v#{Timbre::VERSION}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
+    search=PAGES.map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    write('search.js',"window.TimbreIndex=#{search.to_json};")
+    home
+    directory
+    NAMES.each do |id|
+      write("contract/#{slug(id)}.json",JSON.pretty_generate(Timbre.contract(id)))
+      component(id)
+    end
+    guides
+    puts "Generated #{NAMES.size} component pages in #{OUT}."
+  end
+end
+require_relative 'guides'
+Site.generate

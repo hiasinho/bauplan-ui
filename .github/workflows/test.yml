@@ -1,0 +1,24 @@
+name: Check library
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref != 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: bundle exec ruby bin/timbre verify
+      - run: bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'
+      - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
+      - run: git diff --exit-code -- contract.json examples
+      - run: npm test
+      - run: gem build timbre_ui.gemspec

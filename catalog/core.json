@@ -1,0 +1,777 @@
+{
+  "button": {
+    "description": "Trigger an action, submit a form, or dismiss a dialog.",
+    "example": {
+      "ui": "button",
+      "label": "Publish track",
+      "variant": "primary",
+      "icon": "upload"
+    },
+    "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form.",
+    "variants": {
+      "Hierarchy": {
+        "ui": "cluster",
+        "children": [
+          {
+            "ui": "button",
+            "label": "Save",
+            "icon": "check",
+            "variant": "solid"
+          },
+          {
+            "ui": "button",
+            "label": "Download",
+            "icon": "download",
+            "variant": "outline"
+          },
+          {
+            "ui": "button",
+            "label": "Remove",
+            "icon": "trash",
+            "variant": "danger"
+          }
+        ]
+      },
+      "States": {
+        "ui": "cluster",
+        "children": [
+          {
+            "ui": "button",
+            "label": "Saving",
+            "loading": true
+          },
+          {
+            "ui": "button",
+            "label": "Unavailable",
+            "disabled": true
+          },
+          {
+            "ui": "button",
+            "label": "Like",
+            "pressed": true,
+            "icon": "heart",
+            "icon_only": true
+          }
+        ]
+      }
+    },
+    "defaults": {
+      "type": "button",
+      "variant": "outline",
+      "size": "md"
+    }
+  },
+  "avatar": {
+    "description": "Identify a person with a photo or their initials.",
+    "example": {
+      "ui": "avatar",
+      "label": "Maya Chen",
+      "src": "/people/maya.jpg",
+      "size": "lg"
+    },
+    "notes": "Set label to the full name. Omit src for initials.",
+    "variants": {
+      "Initials": {
+        "ui": "cluster",
+        "children": [
+          {
+            "ui": "avatar",
+            "label": "Felix Hart",
+            "tone": "positive",
+            "size": "sm"
+          },
+          {
+            "ui": "avatar",
+            "label": "Felix Hart",
+            "tone": "positive",
+            "size": "md"
+          },
+          {
+            "ui": "avatar",
+            "label": "Felix Hart",
+            "tone": "positive",
+            "size": "lg"
+          }
+        ]
+      }
+    },
+    "defaults": {
+      "size": "md",
+      "tone": "neutral"
+    }
+  },
+  "badge": {
+    "description": "Show a concise status without making it look actionable.",
+    "example": {
+      "ui": "badge",
+      "label": "Published",
+      "tone": "positive",
+      "dot": true
+    },
+    "notes": "Use text as well as color to distinguish states.",
+    "variants": {
+      "Statuses": {
+        "ui": "cluster",
+        "children": [
+          {
+            "ui": "badge",
+            "label": "Draft",
+            "tone": "neutral",
+            "dot": true
+          },
+          {
+            "ui": "badge",
+            "label": "Recording",
+            "tone": "accent",
+            "dot": true
+          },
+          {
+            "ui": "badge",
+            "label": "Pending",
+            "tone": "warning",
+            "dot": true
+          },
+          {
+            "ui": "badge",
+            "label": "Failed",
+            "tone": "danger",
+            "dot": true
+          }
+        ]
+      }
+    },
+    "defaults": {
+      "tone": "neutral"
+    }
+  },
+  "card": {
+    "description": "Group related information, media and actions in a single panel.",
+    "example": {
+      "ui": "card",
+      "title": "Listening party",
+      "description": "Friday · Studio A",
+      "children": [
+        {
+          "ui": "person",
+          "label": "Maya Chen",
+          "detail": "Audio engineer",
+          "src": "/people/maya.jpg"
+        }
+      ],
+      "footer": [
+        {
+          "ui": "button",
+          "label": "Invite",
+          "icon": "user-plus",
+          "variant": "solid"
+        }
+      ]
+    },
+    "notes": "Use children for the main content, actions beside the title, and footer for the next step.",
+    "variants": {
+      "Cover": {
+        "ui": "card",
+        "title": "Golden Hour",
+        "media": {
+          "ui": "artwork",
+          "src": "/art/sunset.webp",
+          "alt": "A coral sun above the hills",
+          "label": "Golden Hour",
+          "icon": "audio-lines"
+        },
+        "children": [
+          {
+            "ui": "text",
+            "text": "Mira Sol · 3:44",
+            "role": "muted"
+          }
+        ]
+      }
+    },
+    "defaults": {}
+  },
+  "field": {
+    "description": "Pair a native input with its label, hint and validation feedback.",
+    "example": {
+      "ui": "field",
+      "label": "Email address",
+      "name": "user[email]",
+      "icon": "mail",
+      "type": "email",
+      "placeholder": "you@studio.fm",
+      "hint": "Use your work email."
+    },
+    "notes": "The error replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
+    "variants": {
+      "Error": {
+        "ui": "field",
+        "label": "Email address",
+        "name": "user[email]",
+        "icon": "mail",
+        "type": "email",
+        "placeholder": "you@studio.fm",
+        "hint": "Use your work email.",
+        "value": "maya@",
+        "error": "Enter a complete email address."
+      },
+      "Search": {
+        "ui": "field",
+        "label": "Search tracks",
+        "icon": "search",
+        "type": "search",
+        "placeholder": "Title or artist"
+      }
+    },
+    "defaults": {
+      "type": "text"
+    }
+  },
+  "select": {
+    "description": "Pick one value using the platform’s own selection UI.",
+    "example": {
+      "ui": "select",
+      "label": "Track quality",
+      "name": "quality",
+      "options": {
+        "low": "Standard",
+        "high": "High",
+        "max": "Lossless"
+      },
+      "value": "high"
+    },
+    "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning.",
+    "variants": {
+      "Disabled": {
+        "ui": "select",
+        "label": "Track quality",
+        "name": "quality",
+        "options": {
+          "low": "Standard",
+          "high": "High",
+          "max": "Lossless"
+        },
+        "value": "high",
+        "disabled": true
+      }
+    },
+    "defaults": {}
+  },
+  "checkbox": {
+    "description": "Opt into a choice or select a member of a set.",
+    "example": {
+      "ui": "checkbox",
+      "label": "Allow downloads",
+      "name": "track[downloads]",
+      "hint": "Applies to everyone with access."
+    },
+    "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box.",
+    "variants": {
+      "Selected": {
+        "ui": "checkbox",
+        "label": "Include metadata",
+        "checked": true
+      }
+    },
+    "defaults": {
+      "checked": false,
+      "value": "1",
+      "unchecked": "0"
+    }
+  },
+  "switch": {
+    "description": "Turn one setting on or off with a native checkbox.",
+    "example": {
+      "ui": "switch",
+      "label": "Autoplay",
+      "checked": true,
+      "hint": "Continue with the next track.",
+      "name": "player[autoplay]"
+    },
+    "notes": "Space toggles the setting. The value is persisted only when your app saves it.",
+    "variants": {
+      "Disabled": {
+        "ui": "switch",
+        "label": "Offline mode",
+        "disabled": true
+      }
+    },
+    "defaults": {
+      "checked": false,
+      "value": "1",
+      "unchecked": "0"
+    }
+  },
+  "text": {
+    "description": "Render a short heading, label, paragraph or tabular number.",
+    "example": {
+      "ui": "text",
+      "text": "Track details",
+      "role": "title"
+    },
+    "notes": "Use typography for editorial content. Pass plain strings rather than markup.",
+    "variants": {
+      "Roles": {
+        "ui": "stack",
+        "children": [
+          {
+            "ui": "text",
+            "text": "Overview",
+            "role": "heading"
+          },
+          {
+            "ui": "text",
+            "text": "New listeners",
+            "role": "muted"
+          },
+          {
+            "ui": "text",
+            "text": "12,436",
+            "role": "number"
+          },
+          {
+            "ui": "text",
+            "text": "Last 30 days",
+            "role": "caption"
+          }
+        ]
+      }
+    },
+    "defaults": {
+      "role": "body"
+    }
+  },
+  "stack": {
+    "description": "Arrange children vertically with a tokenized gap.",
+    "example": {
+      "ui": "stack",
+      "gap": "sm",
+      "children": [
+        {
+          "ui": "text",
+          "text": "Now playing",
+          "role": "muted"
+        },
+        {
+          "ui": "text",
+          "text": "Blue Meridian",
+          "role": "title"
+        },
+        {
+          "ui": "text",
+          "text": "Kaito Sato · 4:12",
+          "role": "body"
+        }
+      ]
+    },
+    "notes": "Use stacks for one-dimensional flow. Compose with cluster for rows of controls.",
+    "variants": {},
+    "defaults": {
+      "gap": "md"
+    }
+  },
+  "cluster": {
+    "description": "Wrap related controls on a shared baseline.",
+    "example": {
+      "ui": "cluster",
+      "children": [
+        {
+          "ui": "button",
+          "label": "Add",
+          "icon": "plus",
+          "variant": "solid"
+        },
+        {
+          "ui": "button",
+          "label": "Share",
+          "icon": "share-2",
+          "variant": "outline"
+        },
+        {
+          "ui": "button",
+          "label": "Edit",
+          "icon": "pencil",
+          "variant": "outline"
+        }
+      ]
+    },
+    "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
+    "variants": {
+      "Centered": {
+        "ui": "cluster",
+        "justify": "center",
+        "children": [
+          {
+            "ui": "badge",
+            "label": "Vocal",
+            "tone": "neutral",
+            "dot": true
+          },
+          {
+            "ui": "badge",
+            "label": "Piano",
+            "tone": "neutral",
+            "dot": true
+          },
+          {
+            "ui": "badge",
+            "label": "Keys",
+            "tone": "neutral",
+            "dot": true
+          }
+        ]
+      }
+    },
+    "defaults": {
+      "gap": "md"
+    }
+  },
+  "grid": {
+    "description": "Arrange equal-width panels and collapse columns when space runs out.",
+    "example": {
+      "ui": "grid",
+      "columns": "2",
+      "children": [
+        {
+          "ui": "card",
+          "title": "Studio A",
+          "children": [
+            {
+              "ui": "badge",
+              "label": "Available",
+              "tone": "positive",
+              "dot": true
+            }
+          ]
+        },
+        {
+          "ui": "card",
+          "title": "Studio B",
+          "children": [
+            {
+              "ui": "badge",
+              "label": "In use",
+              "tone": "accent",
+              "dot": true
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "The intrinsic grid reduces the number of columns to keep cells usable. Choose two to four columns.",
+    "variants": {},
+    "defaults": {
+      "columns": "2",
+      "gap": "md"
+    }
+  },
+  "split": {
+    "description": "Push two groups apart while keeping them aligned.",
+    "example": {
+      "ui": "split",
+      "children": [
+        {
+          "ui": "person",
+          "label": "Maya Chen",
+          "detail": "Audio engineer",
+          "src": "/people/maya.jpg"
+        },
+        {
+          "ui": "badge",
+          "label": "Online",
+          "tone": "positive",
+          "dot": true
+        }
+      ]
+    },
+    "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing.",
+    "variants": {},
+    "defaults": {
+      "gap": "md"
+    }
+  },
+  "toolbar": {
+    "description": "Give a work area a title and a small set of primary actions.",
+    "example": {
+      "ui": "toolbar",
+      "title": "Library",
+      "actions": [
+        {
+          "ui": "button",
+          "label": "Upload",
+          "icon": "upload",
+          "variant": "solid"
+        }
+      ]
+    },
+    "notes": "Its actions slot accepts controls and buttons. Use a card when the heading belongs to a surface.",
+    "variants": {},
+    "defaults": {}
+  },
+  "person": {
+    "description": "Present an avatar, an identity and an optional row action.",
+    "example": {
+      "ui": "person",
+      "label": "Maya Chen",
+      "detail": "Audio engineer",
+      "src": "/people/maya.jpg"
+    },
+    "notes": "For rows with actions, keep labels short enough for small screens.",
+    "variants": {
+      "Role": {
+        "ui": "person",
+        "label": "Maya Chen",
+        "detail": "Audio engineer",
+        "src": "/people/maya.jpg",
+        "actions": [
+          {
+            "ui": "select",
+            "label": "Role",
+            "hidden_label": true,
+            "options": {
+              "editor": "Editor",
+              "viewer": "Viewer"
+            }
+          }
+        ]
+      }
+    },
+    "defaults": {}
+  },
+  "settings": {
+    "description": "Compose a page of grouped preferences with native form fields.",
+    "example": {
+      "ui": "settings",
+      "title": "Playback settings",
+      "groups": [
+        {
+          "ui": "card",
+          "title": "Queue",
+          "children": [
+            {
+              "ui": "switch",
+              "label": "Autoplay",
+              "checked": true
+            },
+            {
+              "ui": "switch",
+              "label": "Shuffle"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "Wrap this screen with timbre_form for Rails persistence. Each group owns its labels and controls.",
+    "variants": {},
+    "defaults": {}
+  },
+  "index": {
+    "description": "Build a record list with actions, typed cells and explicit data states.",
+    "example": {
+      "ui": "index",
+      "title": "Tracks",
+      "headers": [
+        "Name",
+        "State"
+      ],
+      "rows": [
+        [
+          {
+            "ui": "text",
+            "text": "Afterimage",
+            "role": "body"
+          },
+          {
+            "ui": "badge",
+            "label": "Draft",
+            "tone": "neutral",
+            "dot": true
+          }
+        ],
+        [
+          {
+            "ui": "text",
+            "text": "Golden Hour",
+            "role": "body"
+          },
+          {
+            "ui": "badge",
+            "label": "Published",
+            "tone": "positive",
+            "dot": true
+          }
+        ]
+      ]
+    },
+    "notes": "Rows must contain a node for every header. Use data table for client-side sorting.",
+    "variants": {
+      "empty": {
+        "ui": "index",
+        "title": "Tracks",
+        "headers": [
+          "Name"
+        ],
+        "state": "empty"
+      },
+      "loading": {
+        "ui": "index",
+        "title": "Tracks",
+        "headers": [
+          "Name"
+        ],
+        "state": "loading"
+      },
+      "error": {
+        "ui": "index",
+        "title": "Tracks",
+        "headers": [
+          "Name"
+        ],
+        "state": "error",
+        "message": "Could not load tracks."
+      }
+    },
+    "defaults": {}
+  },
+  "dialog": {
+    "description": "Open a focused task in a native modal dialog.",
+    "example": {
+      "ui": "dialog",
+      "title": "Invite a collaborator",
+      "trigger": {
+        "ui": "button",
+        "label": "Invite",
+        "icon": "user-plus",
+        "variant": "solid"
+      },
+      "children": [
+        {
+          "ui": "field",
+          "label": "Email address",
+          "name": "user[email]",
+          "icon": "mail",
+          "type": "email",
+          "placeholder": "you@studio.fm",
+          "hint": "Use your work email."
+        }
+      ],
+      "footer": [
+        {
+          "ui": "button",
+          "label": "Cancel",
+          "close": true
+        },
+        {
+          "ui": "button",
+          "label": "Done",
+          "variant": "primary",
+          "close": true
+        }
+      ]
+    },
+    "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal.",
+    "variants": {},
+    "defaults": {}
+  },
+  "segments": {
+    "description": "Choose a value from a short row of mutually exclusive options.",
+    "example": {
+      "ui": "segments",
+      "label": "Track quality",
+      "name": "quality",
+      "options": {
+        "low": "Standard",
+        "high": "High",
+        "max": "Lossless"
+      },
+      "value": "high"
+    },
+    "notes": "Uses a native radio group. Move between options with arrow keys. Give each group its own name.",
+    "variants": {},
+    "defaults": {}
+  },
+  "metric": {
+    "description": "Show a headline number with a trend and a compact sparkline.",
+    "example": {
+      "ui": "metric",
+      "title": "Total streams",
+      "value": "128,430",
+      "delta": "18.6%",
+      "points": [
+        21,
+        26,
+        22,
+        34,
+        32,
+        49,
+        56,
+        48,
+        53,
+        39,
+        42,
+        38,
+        51,
+        62,
+        70,
+        67,
+        81,
+        76,
+        80,
+        61,
+        57,
+        65,
+        66,
+        79,
+        91,
+        86,
+        99
+      ],
+      "labels": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ]
+    },
+    "notes": "Points are scaled to the visible range, not a zero baseline. Use chart to compare categories.",
+    "variants": {},
+    "defaults": {}
+  },
+  "artwork": {
+    "description": "Display cover art with a fixed aspect ratio and optional caption.",
+    "example": {
+      "ui": "artwork",
+      "src": "/art/sunset.webp",
+      "alt": "A coral sun above the hills",
+      "label": "Golden Hour",
+      "icon": "audio-lines"
+    },
+    "notes": "Provide descriptive alt text, or an empty string when the adjacent title already conveys the content.",
+    "variants": {
+      "Square": {
+        "ui": "artwork",
+        "src": "/art/ocean.webp",
+        "alt": "A blue ridge",
+        "ratio": "square"
+      }
+    },
+    "defaults": {
+      "ratio": "wide"
+    }
+  },
+  "media_row": {
+    "description": "Make a compact, actionable row for a track or another media item.",
+    "example": {
+      "ui": "media_row",
+      "src": "/art/violet.webp",
+      "label": "Afterimage",
+      "detail": "Nova Lane",
+      "meta": "3:28"
+    },
+    "notes": "Bind playback or navigation in your app through data-action. This is a button, not an audio engine.",
+    "variants": {},
+    "defaults": {}
+  }
+}

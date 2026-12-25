@@ -1,0 +1,106 @@
+# frozen_string_literal: true
+module Timbre
+  BASE = {id: :id, data: :attrs, aria: :attrs}.freeze
+  CONTROL = BASE.merge(name: :text, disabled: :bool).freeze
+  TONES = %w[neutral accent positive warning danger].freeze
+  GAP = %w[none xs sm md lg xl].freeze
+
+  register :button, kind: :action, required: {label: :text},
+    optional: CONTROL.merge(variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
+      icon: :icon, icon_only: :bool, trailing: :icon, loading: :bool, type: %w[button submit reset],
+      value: :string, form: :id, full: :bool, close: :bool, pressed: :bool),
+    rules: [{when: {icon_only: true}, require: :icon, exclude: :trailing},
+            {when: {close: true, type: "submit"}, exclude: :close}, {when: {close: true, type: "reset"}, exclude: :close}] do |n|
+    button(**attrs(n), commandfor: n[:commandfor], command: n[:command], type: n.fetch(:type, "button"), value: n[:value], form: n[:form],
+      class: "tmb-btn", data_variant: n.fetch(:variant, "outline"), data_size: n.fetch(:size, "md"),
+      data_square: n[:icon_only], data_full: n[:full], disabled: n[:disabled] || n[:loading],
+      data_tmb_close: n[:close], aria_pressed: n[:pressed]&.to_s,
+      aria_busy: n[:loading] ? "true" : nil, title: n[:icon_only] ? n[:label] : nil) do
+      span(class: "tmb-btn-body") do
+        glyph(n[:icon]) if n[:icon]
+        span(class: n[:icon_only] ? "tmb-sr" : nil) { plain n[:label] }
+        glyph(n[:trailing]) if n[:trailing]
+      end
+      span(class: "tmb-spinner") if n[:loading]
+    end
+  end
+
+  register :badge, kind: :content, required: {label: :text},
+    optional: BASE.merge(tone: TONES, icon: :icon, dot: :bool) do |n|
+    span(**attrs(n), class: "tmb-badge", data_tone: n.fetch(:tone, "neutral")) do
+      span(class: "tmb-dot") if n[:dot]
+      glyph(n[:icon]) if n[:icon]
+      plain n[:label]
+    end
+  end
+
+  register :avatar, kind: :content, required: {label: :text},
+    optional: BASE.merge(src: :src, size: %w[sm md lg], tone: TONES) do |n|
+    span(**attrs(n), class: "tmb-avatar", role: "img", aria_label: n[:label],
+         data_size: n.fetch(:size, "md"), data_tone: n.fetch(:tone, "neutral")) do
+      plain n[:label].split.take(2).map(&:chr).join.upcase
+      img(src: n[:src], alt: "") if n[:src]
+    end
+  end
+
+  %i[field select].each do |kind|
+    req = {label: :text}
+    req[:options] = :choices if kind == :select
+    extra = kind == :field ? {type: %w[text search email password number url tel], placeholder: :string, autocomplete: :text, icon: :icon} : {}
+    register kind, kind: :control, required: req, optional: CONTROL.merge(extra).merge(
+      value: :string, hint: :text, error: :text, required: :bool, hidden_label: :bool),
+      rules: kind == :select ? [{choice: :value}] : [] do |n|
+      key = n.fetch(:id) { next_id }
+      hint = n[:error] || n[:hint]
+      base = attrs(n).merge(id: key, required: n[:required], aria_invalid: n[:error] ? "true" : nil,
+                            aria_describedby: hint ? "#{key}-help" : nil)
+      div(class: "tmb-field") do
+        label(for: key, class: n[:hidden_label] ? "tmb-sr" : nil) { plain n[:label] }
+        div(class: "tmb-input") do
+          if kind == :select
+            select(**base) do
+              n[:options].each { |k, v| option(value: k, selected: n[:value] == k) { plain v } }
+            end
+            glyph("chevron-down")
+          else
+            glyph(n[:icon]) if n[:icon]
+            input(**base, type: n.fetch(:type, "text"), placeholder: n[:placeholder], autocomplete: n[:autocomplete], value: n[:value])
+          end
+        end
+        if hint
+          span(id: "#{key}-help", data_error: !!n[:error]) { plain hint }
+        end
+      end
+    end
+  end
+
+  %i[switch checkbox].each do |kind|
+    register kind, kind: :control, required: {label: :text},
+      optional: CONTROL.merge(checked: :bool, hint: :text, value: :string, required: :bool, unchecked: :string, include_hidden: :bool) do |n|
+      if n[:name] && n.fetch(:include_hidden, !n[:name].end_with?('[]'))
+        input(type: "hidden", name: n[:name], value: n.fetch(:unchecked,"0"), disabled: n[:disabled], autocomplete: "off")
+      end
+      label(class: "tmb-choice", data_kind: kind.to_s) do
+        input(**attrs(n), type: "checkbox", checked: n[:checked], value: n.fetch(:value, '1'),
+              required: n[:required], role: kind == :switch ? "switch" : nil)
+        span(class: "tmb-indicator") { glyph("check") if kind == :checkbox }
+        span { plain n[:label]; small { plain n[:hint] } if n[:hint] }
+      end
+    end
+  end
+
+  register :text, kind: :content, required: {text: :text}, optional: BASE.merge(
+    role: %w[title heading body muted caption number]) do |n|
+    role = n.fetch(:role, "body")
+    tag({"title" => :h2, "heading" => :h3}.fetch(role, :p), **attrs(n), class: "tmb-text", data_role: role) { plain n[:text] }
+  end
+
+  %i[stack cluster split grid].each do |kind|
+    register kind, kind: :layout, required: {children: :children}, optional: BASE.merge(
+      gap: GAP, align: %w[start center end stretch], justify: %w[start center end between],
+      **(kind == :grid ? {columns: %w[2 3 4]} : {})) do |n|
+      div(**attrs(n), class: "tmb-#{kind}", data_gap: n.fetch(:gap, "md"), data_align: n[:align],
+          data_justify: n[:justify], data_columns: n[:columns]) { nodes(n[:children]) }
+    end
+  end
+end

@@ -1,0 +1,126 @@
+{
+  "ui": "index",
+  "title": "Track library",
+  "description": "Studio masters and release status",
+  "headers": [
+    "Track",
+    "Status",
+    "Duration",
+    "Streams",
+    "Action"
+  ],
+  "actions": [
+    {
+      "ui": "field",
+      "label": "Filter tracks",
+      "type": "search",
+      "hidden_label": true,
+      "placeholder": "Find a track",
+      "icon": "search",
+      "data": {
+        "cmd": "filter"
+      }
+    }
+  ],
+  "rows": [
+    [
+      {
+        "ui": "person",
+        "label": "Golden Hour",
+        "detail": "Mira Sol",
+        "src": "/art/sunset.webp"
+      },
+      {
+        "ui": "badge",
+        "label": "Published",
+        "tone": "positive",
+        "dot": true
+      },
+      {
+        "ui": "text",
+        "text": "3:44",
+        "role": "body"
+      },
+      {
+        "ui": "text",
+        "text": "84,315",
+        "role": "body"
+      },
+      {
+        "ui": "button",
+        "label": "Play",
+        "data": {
+          "cmd": "track-0"
+        },
+        "icon": "play",
+        "size": "sm"
+      }
+    ],
+    [
+      {
+        "ui": "person",
+        "label": "Blue Meridian",
+        "detail": "Kaito Sato",
+        "src": "/art/ocean.webp"
+      },
+      {
+        "ui": "badge",
+        "label": "Scheduled",
+        "tone": "warning",
+        "dot": true
+      },
+      {
+        "ui": "text",
+        "text": "4:12",
+        "role": "body"
+      },
+      {
+        "ui": "text",
+        "text": "44,115",
+        "role": "body"
+      },
+      {
+        "ui": "button",
+        "label": "Play",
+        "data": {
+          "cmd": "track-1"
+        },
+        "icon": "play",
+        "size": "sm"
+      }
+    ],
+    [
+      {
+        "ui": "person",
+        "label": "Afterimage",
+        "detail": "Nova Lane",
+        "src": "/art/violet.webp"
+      },
+      {
+        "ui": "badge",
+        "label": "Draft",
+        "tone": "neutral",
+        "dot": true
+      },
+      {
+        "ui": "text",
+        "text": "3:28",
+        "role": "body"
+      },
+      {
+        "ui": "text",
+        "text": "—",
+        "role": "body"
+      },
+      {
+        "ui": "button",
+        "label": "Play",
+        "data": {
+          "cmd": "track-2"
+        },
+        "icon": "play",
+        "size": "sm"
+      }
+    ]
+  ]
+}

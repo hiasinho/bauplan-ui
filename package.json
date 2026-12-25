@@ -1,0 +1,11 @@
+{
+  "name": "timbre-ui-checks",
+  "private": true,
+  "scripts": {
+    "test": "node test/theme.cjs && node test/browser.cjs && node test/site.cjs && for t in test/modules/*.cjs; do node \"$t\" || exit 1; done"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}

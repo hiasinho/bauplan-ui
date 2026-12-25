@@ -1,0 +1,75 @@
+{
+  "layer": "timbre.tokens",
+  "defaults": {
+    "accent": "#ff5526",
+    "radius": 16,
+    "density": "standard",
+    "surface": "neutral",
+    "font": "inter",
+    "shadow": "soft"
+  },
+  "tokens": {
+    "accent": {
+      "type": "hex",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "default": "#ff5526"
+    },
+    "radius": {
+      "type": "integer",
+      "min": 0,
+      "max": 30,
+      "unit": "px",
+      "default": 16
+    },
+    "density": {
+      "type": "enum",
+      "values": ["compact", "standard", "comfortable"],
+      "default": "standard"
+    },
+    "surface": {
+      "type": "enum",
+      "values": ["neutral", "cool", "warm"],
+      "default": "neutral"
+    },
+    "font": {
+      "type": "enum",
+      "values": ["inter", "system", "mono"],
+      "default": "inter"
+    },
+    "shadow": {
+      "type": "enum",
+      "values": ["none", "soft", "raised"],
+      "default": "soft"
+    }
+  },
+  "palette": {
+    "surfaces": {
+      "neutral": ["#f7f7f5", "#ffffff", "#f3f3f1", "#e4e4e0", "#141513", "#1e1f1d", "#272825", "#363733"],
+      "cool": ["#f2f5fa", "#ffffff", "#edf1f8", "#dce2ed", "#101420", "#191f2c", "#242c3d", "#30394c"],
+      "warm": ["#f7f3eb", "#fffefa", "#f4f0e9", "#e8e1d5", "#191613", "#25211d", "#332e27", "#433c34"]
+    },
+    "density": {
+      "compact": [3, 32, 16],
+      "standard": [4, 38, 22],
+      "comfortable": [5, 44, 26]
+    },
+    "fonts": {
+      "inter": "Inter,system-ui,sans-serif",
+      "system": "system-ui,sans-serif",
+      "mono": "ui-monospace,monospace"
+    },
+    "shadow": {
+      "none": "none",
+      "soft": "0 2px 4px #17170904,0 1px 2px #17170906",
+      "raised": "0 8px 26px #14141a12,0 2px 6px #14141a10"
+    },
+    "on_accent": {
+      "light": "#ffffff",
+      "dark": "#161616"
+    },
+    "thresholds": {
+      "accent": 5.1,
+      "signal": 3.01
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# What the v1 council kept and rejected
+
+Timbre is an independently implemented Rails library. The design review used the [shadcn component index](https://ui.shadcn.com/docs/components) as a checklist of 66 jobs, not as source code. [The frozen list](test/reference.json) makes coverage testable even if upstream changes. Matching names do not imply identical APIs, styling, variants or behavior.
+
+| Reference | Adopted | Avoided |
+| --- | --- | --- |
+| [shadcn/ui](https://ui.shadcn.com/docs) | A runnable sample per component, source visible next to the result, real composition examples. | Copying source files into every consuming app. A single tagged gem prevents per-project drift. |
+| [Radix](https://www.radix-ui.com/primitives/docs/guides/composition), [Base UI](https://base-ui.com/) | Explicit trigger semantics, focus return and keyboard behavior. | Open-ended child replacement. In Timbre a modal trigger must expand into a non-submitting button. |
+| [React Aria](https://react-spectrum.adobe.com/react-aria/) | Native form submission and predictable interactions. | A JavaScript component tree for forms already rendered on the server. |
+| [Mantine](https://mantine.dev/) and [daisyUI](https://daisyui.com/) | One shared token system and theme-wide changes. | Arbitrary style hooks on each component part. Six theme inputs control the defaults, including dark mode. |
+| [Polaris](https://polaris.shopify.com/), [Tailwind Plus](https://tailwindcss.com/plus) and [Bootstrap](https://getbootstrap.com/) | Cohesive screen patterns and documented common states. | Domain-specific wrappers and class strings that silently accept typos. |
+| [ViewComponent](https://viewcomponent.org/) and [Phlex](https://www.phlex.fun/) | Named slots and Ruby-native rendering. | A Ruby-only authoring surface. Agent input can be validated as data. |
+
+## Decisions and evidence
+
+- **Astra 6.3:** A slot's declared kind is not enough. Validate the output of a recipe, not just its name. Tests cover a fake action, invalid submit triggers and forbidden screens hidden in a stack.
+- **Fable 5.2:** Prefer native controls and document behavior without scripts. Tabs expose their sections, a date picker retains its native input, and selection controls post ordinary Rails params. JS still matters for keyboard menus, client filtering and other transient state. A single universal interaction controller was rejected in favor of five independently scoped modules.
+- **Opus 5.6:** Keep the CLI and the demos on the real renderer. A bad chart series or malformed data cell is a validation failure, not a partially working page. A failed check includes a path. Check one example or verify the entire contract.
+- **Google Neon:** Keep the public vocabulary broad but constrained. The theme compiler is available in Ruby and JavaScript. Tests compare their output and check the cascade against local density choices.
+
+## Boundaries
+
+The host application owns persistence, authorization, error recovery, translation and expensive queries. The kit supplies HTML, interaction behavior and CSS. Examples use sample data. The browser test suite exercises Chrome, simulated Turbo lifecycle events and automated accessibility rules, not every assistive technology or browser. A passing schema cannot decide if a screen solves the right problem.

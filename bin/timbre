@@ -1,0 +1,61 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+require_relative "../lib/timbre_ui"
+require "fileutils"
+args = ARGV.dup
+begin
+  while args.first == "-r"
+    args.shift
+    require File.expand_path(args.shift || abort("-r requires a Ruby file"))
+  end
+  case cmd = args.shift
+  when "contract"
+    puts JSON.pretty_generate(Timbre.contract(args.shift))
+  when "list"
+    puts JSON.generate(Timbre.registry.to_h { |name,spec| [name, spec[:kind]] })
+  when "example"
+    name = args.shift
+    puts JSON.pretty_generate(Timbre.catalog.fetch(name) { Timbre.unknown("$.ui", name, Timbre.catalog.keys) }.fetch("example"))
+  when "theme"
+    if args.first == "--contract"
+      puts JSON.pretty_generate(Timbre.theme_contract)
+    else
+      input = args.first && args.first != "-" ? File.read(args.first) : STDIN.read
+      puts Timbre.theme(JSON.parse(input))
+    end
+  when "verify"
+    actual = JSON.parse(Timbre.contract.to_json)
+    expected = JSON.parse(File.read(File.join(Timbre::ROOT,"contract.json")))
+    Timbre.fail_at("$", "contract.json is stale: run ruby bin/build") unless actual == expected
+    total = 0
+    Timbre.registry.each_key do |name|
+      entry = Timbre.catalog.fetch(name) { Timbre.fail_at(name, "no catalog entry") }
+      ([entry.fetch("example")] + entry.fetch("variants", {}).values).each do |node|
+        Timbre.render(node)
+        total += 1
+      end
+    end
+    puts JSON.generate(valid:true, components:Timbre.registry.size, examples:total)
+  when "check", "render"
+    input = args.first && args.first != "-" ? File.read(args.first) : STDIN.read
+    tree = JSON.parse(input)
+    if cmd == "check"
+      Timbre.render(tree) # includes cross-field constraints checked by native renderers
+      puts JSON.generate(valid: true)
+    else
+      puts Timbre.render(tree)
+    end
+  when "install"
+    dest = args.shift || "public/timbre"
+    FileUtils.mkdir_p(dest)
+    %w[css js].each { |kind| File.write(File.join(dest,"timbre.#{kind}"), Timbre.asset(kind)) }
+    puts "Installed timbre.css and timbre.js in #{dest}"
+  else
+    abort "Usage: timbre [-r extension.rb] list | contract [node] | example node | theme [--contract|config.json] | verify | check [input.json] | render [input.json] | install [directory]"
+  end
+rescue Timbre::Invalid, JSON::ParserError, Errno::ENOENT => e
+  failure = {valid:false, error:e.message}
+  failure.merge!(path:e.path, detail:e.detail) if e.is_a?(Timbre::Invalid)
+  warn JSON.generate(failure)
+  exit 1
+end

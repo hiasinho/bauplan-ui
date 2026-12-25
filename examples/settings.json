@@ -1,0 +1,84 @@
+{
+  "ui": "settings",
+  "title": "Workspace settings",
+  "description": "Changes stay in this demo.",
+  "groups": [
+    {
+      "ui": "card",
+      "title": "Profile",
+      "children": [
+        {
+          "ui": "field",
+          "label": "Display name",
+          "value": "Maya Chen",
+          "name": "display_name",
+          "required": true
+        },
+        {
+          "ui": "field",
+          "type": "email",
+          "label": "Email",
+          "value": "maya@studio.fm",
+          "name": "email",
+          "required": true
+        }
+      ],
+      "footer": [
+        {
+          "ui": "button",
+          "label": "Reset",
+          "data": {
+            "cmd": "reset-profile"
+          },
+          "type": "reset",
+          "variant": "ghost"
+        },
+        {
+          "ui": "button",
+          "label": "Save changes",
+          "data": {
+            "cmd": "save-profile"
+          },
+          "type": "submit",
+          "variant": "primary"
+        }
+      ]
+    },
+    {
+      "ui": "card",
+      "title": "Notifications",
+      "children": [
+        {
+          "ui": "switch",
+          "label": "New comments",
+          "hint": "When someone comments on your projects",
+          "checked": true
+        },
+        {
+          "ui": "switch",
+          "label": "Weekly report",
+          "hint": "Every Monday morning"
+        }
+      ]
+    },
+    {
+      "ui": "card",
+      "title": "Project defaults",
+      "children": [
+        {
+          "ui": "select",
+          "label": "Visibility",
+          "options": {
+            "private": "Only invited people",
+            "anyone": "Anyone with link"
+          }
+        },
+        {
+          "ui": "checkbox",
+          "label": "Allow downloads",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}

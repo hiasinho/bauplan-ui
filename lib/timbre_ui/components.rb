@@ -1,0 +1,145 @@
+# frozen_string_literal: true
+module Timbre
+  ACTIONS = {slot: %i[action control]}.freeze
+  BODY = {slot: %i[layout action control content group]}.freeze
+
+  class View
+    def panel_head(n)
+      return unless n[:title] || n[:actions]
+      div(class: "tmb-panel-head") do
+        div do
+          h2 { plain n[:title] } if n[:title]
+          p { plain n[:description] } if n[:description]
+        end
+        div(class: "tmb-cluster", data_gap: "sm") { nodes(n[:actions]) } if n[:actions]
+      end
+    end
+    def panel_footer(n)
+      footer(class: "tmb-panel-foot", data_justify: n[:footer_align]) { nodes(n[:footer]) } if n[:footer]
+    end
+  end
+
+  register :card, kind: :group, required: {children: BODY}, optional: BASE.merge(
+    title: :text, description: :text, actions: ACTIONS, footer: ACTIONS, footer_align: %w[start center end between],
+    media: {node: [:media]}) do |n|
+    section(**attrs(n), class: "tmb-panel") do
+      draw(n[:media]) if n[:media]
+      panel_head(n)
+      nodes(n[:children])
+      panel_footer(n)
+    end
+  end
+
+  register :toolbar, kind: :group, required: {title: :text, actions: ACTIONS}, optional: BASE.merge(description: :text) do |n|
+    div(**attrs(n), class: "tmb-toolbar") { panel_head(n) }
+  end
+
+  register :person, kind: :content, required: {label: :text}, optional: BASE.merge(
+    src: :src, detail: :text, actions: ACTIONS, tone: TONES) do |n|
+    div(**attrs(n), class: "tmb-person") do
+      draw_avatar(n.slice(:src, :label, :tone))
+      div do
+        strong { plain n[:label] }
+        small { plain n[:detail] } if n[:detail]
+      end
+      nodes(n[:actions]) if n[:actions]
+    end
+  end
+
+  register :settings, kind: :screen, required: {title: :text, groups: {slot: [:group]}},
+    optional: BASE.merge(description: :text, actions: ACTIONS) do |n|
+    section(**attrs(n), class: "tmb-screen tmb-settings") do
+      panel_head(n)
+      nodes(n[:groups])
+    end
+  end
+
+  register :index, kind: :screen, required: {title: :text, headers: :labels},
+    optional: BASE.merge(description: :text, actions: ACTIONS, footer: ACTIONS,
+      state: %w[ready loading empty error], message: :text,
+      rows: {list: {list: {node: %i[content action layout control]}}}),
+    rules: [{columns: :rows}, {when: {state: "ready"}, require: :rows}, {when: {state: "error"}, require: :message}] do |n|
+    state = n.fetch(:state, n[:rows] ? "ready" : "empty")
+    section(**attrs(n), class: "tmb-panel tmb-index", data_state: state) do
+      panel_head(n)
+      if state == "ready"
+        div(class: "tmb-scroll", role: "region", tabindex: 0, aria_label: n[:title]) do
+          table do
+            thead { tr { n[:headers].each { |name| th(scope: "col") { plain name } } } }
+            tbody { n[:rows].each { |row| tr { row.each { |item| td { draw(item) } } } } }
+          end
+        end
+      else
+        div(class: "tmb-state", role: state == "error" ? "alert" : "status") do
+          glyph(state == "error" ? "circle-x" : state == "loading" ? "clock" : "folder")
+          plain n.fetch(:message, state == "loading" ? "Loading…" : "No records yet")
+        end
+      end
+      panel_footer(n)
+    end
+  end
+
+  register :dialog, kind: :group, required: {title: :text, trigger: {node: [:action]}, children: BODY},
+    optional: BASE.merge(description: :text, footer: ACTIONS), rules: [{opener: :trigger}] do |n|
+    key = next_id
+    div(**attrs(n), class: "tmb-dialog") do
+      draw(n[:trigger].merge(commandfor: key, command: "show-modal"))
+      dialog(id: key, class: "tmb-panel", aria_label: n[:title]) do
+        panel_head(n.merge(actions: [{ui: "button", icon: "x", label: "Close", variant: "ghost", icon_only: true, close: true, commandfor: key, command: "close"}]))
+        nodes(n[:children])
+        panel_footer(n.merge(footer: n[:footer]&.map { |item| item[:close] ? item.merge(commandfor: key, command: "close") : item }))
+      end
+    end
+  end
+
+  register :segments, kind: :control, required: {label: :text, name: :text, options: :choices, value: :string},
+    optional: BASE.merge(hidden_label: :bool, disabled: :bool), rules: [{choice: :value}] do |n|
+    fieldset(**attrs(n.except(:name)), class: "tmb-segments") do
+      legend(class: n[:hidden_label] ? "tmb-sr" : nil) { plain n[:label] }
+      div do
+        n[:options].each do |key, value|
+          label do
+            input(class: "tmb-sr", type: "radio", value: key, name: n[:name], checked: key == n[:value])
+            span { plain value }
+          end
+        end
+      end
+    end
+  end
+
+  register :metric, kind: :group, required: {title: :text, value: :text, points: {list: :number}, labels: :labels},
+    optional: BASE.merge(delta: :text, direction: %w[up down], actions: ACTIONS) do |n|
+    section(**attrs(n), class: "tmb-panel tmb-metric") do
+      panel_head(n)
+      div(class: "tmb-cluster", data_gap: "sm") do
+        draw_text(text: n[:value], role: "number")
+        if n[:delta]
+          up = n[:direction] != "down"
+          draw_badge(label: n[:delta], tone: up ? "positive" : "danger", icon: up ? "trending-up" : "trending-down")
+        end
+      end
+      data = n[:points]
+      low, high = data.minmax
+      points = data.each_with_index.map { |v,i| [(320.0 * i / [data.size-1,1].max).round(2), high == low ? 52 : (92 - 82.0*(v-low)/(high-low)).round(2)] }
+      path = "M#{points.first.join(' ')}"
+      points.each_cons(2) do |(x,y),(xx,yy)|
+        dx = ((xx - x)*0.4).round(2)
+        path << " C#{(x+dx).round(2)} #{y} #{(xx-dx).round(2)} #{yy} #{xx} #{yy}"
+      end
+      fill_id = next_id
+      svg(class: "tmb-chart", viewBox: "0 0 320 106", preserveAspectRatio: "none", role: "img", aria_label: "#{n[:title]}: #{data.join(', ')}") do |s|
+        s.defs do
+          s.linearGradient(id: fill_id, x1: 0, x2: 0, y1: 0, y2: 1) do
+            s.stop(offset: "0%", stop_color: "currentColor", stop_opacity: ".24")
+            s.stop(offset: "100%", stop_color: "currentColor", stop_opacity: "0")
+          end
+        end
+        [11,53,95].each { |y| s.line(x1:0, x2:320, y1:y, y2:y, stroke: "var(--line)", stroke_dasharray: "3 4") }
+        s.path(d: "#{path} L320 106 H0Z", fill: "url(##{fill_id})")
+        s.path(d: path, fill: "none", stroke: "currentColor", stroke_width: 2.5, stroke_linecap: "round", vector_effect: "non-scaling-stroke")
+        s.circle(cx:points.last[0], cy:points.last[1], r:4, fill: "currentColor", stroke: "var(--paper)", stroke_width: 2)
+      end
+      div(class: "tmb-axis") { n[:labels].each { |l| span { plain l } } }
+    end
+  end
+end

@@ -1,0 +1,952 @@
+{
+  "input": {
+    "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
+    "defaults": {
+      "type": "text",
+      "size": "md"
+    },
+    "example": {
+      "ui": "input",
+      "label": "Track title",
+      "name": "track[title]",
+      "value": "Sunset Drive",
+      "placeholder": "Untitled track",
+      "icon": "file-music",
+      "hint": "Shown on the release page and in exports.",
+      "required": true,
+      "maxlength": 60,
+      "count": true
+    },
+    "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list.",
+    "variants": {
+      "Server error": {
+        "ui": "input",
+        "label": "ISRC",
+        "name": "track[isrc]",
+        "value": "US-S1Z-26-0001X",
+        "error": "Use two letters, three characters, then seven digits.",
+        "hint": "Format: CC-XXX-YY-NNNNN",
+        "pattern": "[A-Z]{2}-?[A-Z0-9]{3}-?[0-9]{2}-?[0-9]{5}"
+      },
+      "Release date": {
+        "ui": "input",
+        "label": "Release date",
+        "name": "release[date]",
+        "type": "date",
+        "value": "2027-02-12",
+        "min": "2026-12-25"
+      },
+      "Tempo with native suggestions": {
+        "ui": "input",
+        "label": "Tempo",
+        "name": "track[bpm]",
+        "type": "number",
+        "value": "118",
+        "min": "40",
+        "max": "240",
+        "step": "1",
+        "suggestions": [
+          "90",
+          "118",
+          "124",
+          "140"
+        ],
+        "size": "sm"
+      },
+      "Stem upload": {
+        "ui": "input",
+        "label": "Stems",
+        "name": "track[stems][]",
+        "type": "file",
+        "accept": "audio/wav,audio/flac",
+        "multiple": true,
+        "hint": "WAV or FLAC, 24-bit."
+      },
+      "Disabled": {
+        "ui": "input",
+        "label": "Catalog number",
+        "name": "release[catalog]",
+        "value": "TMB-0042",
+        "disabled": true
+      },
+      "Read only": {
+        "ui": "input",
+        "label": "Session ID",
+        "value": "ses_8f41c2",
+        "readonly": true,
+        "size": "lg"
+      }
+    }
+  },
+  "textarea": {
+    "description": "Collect several lines of text such as liner notes, feedback or a release description.",
+    "defaults": {
+      "rows": 4,
+      "resize": "vertical"
+    },
+    "example": {
+      "ui": "textarea",
+      "label": "Liner notes",
+      "name": "release[notes]",
+      "value": "Recorded live to tape over two nights at Halcyon Room.",
+      "placeholder": "Tell listeners how this record came together.",
+      "maxlength": 280,
+      "count": true,
+      "hint": "Appears under the track list."
+    },
+    "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid.",
+    "variants": {
+      "Grows with content": {
+        "ui": "textarea",
+        "label": "Mix feedback",
+        "name": "review[body]",
+        "rows": 2,
+        "resize": "auto",
+        "placeholder": "What should change in the next bounce?"
+      },
+      "Server error": {
+        "ui": "textarea",
+        "label": "Credits",
+        "name": "release[credits]",
+        "value": "Maya",
+        "required": true,
+        "error": "List at least a writer and a producer."
+      },
+      "Disabled": {
+        "ui": "textarea",
+        "label": "Label comments",
+        "value": "Locked while the release is in review.",
+        "disabled": true,
+        "resize": "none"
+      }
+    }
+  },
+  "label": {
+    "description": "Name a control or a group of nodes that does not carry its own visible label.",
+    "example": {
+      "ui": "label",
+      "text": "Master output",
+      "icon": "volume-2",
+      "required": true,
+      "detail": "Used for every export",
+      "id": "master-output-caption"
+    },
+    "notes": "With for it renders a label element, so clicking it focuses the control with that id; give that control hidden_label so the name is not shown twice. Without for it renders a span that another node can reference through aria labelledby when it has an id. required adds a visual marker only; set required on the control itself. Form controls in this library already render their own label, so reach for this only when the label must sit apart from its control.",
+    "variants": {
+      "Linked to a control": {
+        "ui": "stack",
+        "gap": "sm",
+        "children": [
+          {
+            "ui": "label",
+            "text": "Master output",
+            "for": "master-output",
+            "required": true,
+            "detail": "Used for every export"
+          },
+          {
+            "ui": "native_select",
+            "id": "master-output",
+            "label": "Master output",
+            "hidden_label": true,
+            "name": "session[output]",
+            "required": true,
+            "value": "main",
+            "options": [
+              {
+                "value": "main",
+                "label": "Main 1–2"
+              },
+              {
+                "value": "cue",
+                "label": "Cue 3–4"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "native_select": {
+    "description": "Choose one value from a short or grouped list with the platform's own picker.",
+    "defaults": {
+      "size": "md"
+    },
+    "example": {
+      "ui": "native_select",
+      "label": "Sample rate",
+      "name": "session[sample_rate]",
+      "value": "48000",
+      "hint": "Applies to new recordings.",
+      "options": [
+        {
+          "value": "44100",
+          "label": "44.1 kHz",
+          "group": "Standard"
+        },
+        {
+          "value": "48000",
+          "label": "48 kHz",
+          "group": "Standard"
+        },
+        {
+          "value": "88200",
+          "label": "88.2 kHz",
+          "group": "High resolution"
+        },
+        {
+          "value": "96000",
+          "label": "96 kHz",
+          "group": "High resolution"
+        },
+        {
+          "value": "192000",
+          "label": "192 kHz",
+          "group": "High resolution",
+          "disabled": true
+        }
+      ]
+    },
+    "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices.",
+    "variants": {
+      "Required with prompt": {
+        "ui": "native_select",
+        "label": "Genre",
+        "name": "release[genre]",
+        "placeholder": "Choose a genre",
+        "required": true,
+        "options": [
+          {
+            "value": "ambient",
+            "label": "Ambient"
+          },
+          {
+            "value": "house",
+            "label": "House"
+          },
+          {
+            "value": "jazz",
+            "label": "Jazz"
+          }
+        ]
+      },
+      "Server error": {
+        "ui": "native_select",
+        "label": "Distributor",
+        "name": "release[distributor]",
+        "value": "none",
+        "error": "Pick a distributor before scheduling.",
+        "size": "sm",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "north",
+            "label": "North Sound"
+          }
+        ]
+      },
+      "Disabled": {
+        "ui": "native_select",
+        "label": "Bit depth",
+        "value": "24",
+        "disabled": true,
+        "options": [
+          {
+            "value": "24",
+            "label": "24-bit"
+          },
+          {
+            "value": "32",
+            "label": "32-bit float"
+          }
+        ]
+      }
+    }
+  },
+  "input_group": {
+    "description": "Attach a unit, a fixed prefix, an icon or inline actions to a single text input.",
+    "defaults": {
+      "type": "text",
+      "size": "md"
+    },
+    "example": {
+      "ui": "input_group",
+      "label": "Artist page",
+      "name": "artist[slug]",
+      "prefix": "timbre.fm/",
+      "value": "maya-okafor",
+      "suffix": "/music",
+      "hint": "Lowercase letters, digits and dashes."
+    },
+    "notes": "One native input inside a shared frame; prefix and suffix are text, leading and trailing take action nodes such as ghost icon buttons or a submit button. At least one addon is required, otherwise use input. reveal works only with type password: it renders a built-in toggle button with aria-pressed that timbre.js uses to switch the input between masked and plain text, and the field is masked again before Turbo caches the page. Buttons you place in leading or trailing have no behavior of their own beyond their type: bind them with data action.",
+    "variants": {
+      "Unit suffix": {
+        "ui": "input_group",
+        "label": "Target loudness",
+        "name": "master[lufs]",
+        "type": "number",
+        "value": "-14",
+        "min": "-30",
+        "max": "0",
+        "step": "0.5",
+        "suffix": "LUFS",
+        "inputmode": "decimal"
+      },
+      "Password reveal": {
+        "ui": "input_group",
+        "label": "Distributor API key",
+        "name": "distributor[key]",
+        "type": "password",
+        "value": "tmb_live_4f9a2c",
+        "icon": "lock-keyhole",
+        "reveal": true,
+        "autocomplete": "off"
+      },
+      "Search with action": {
+        "ui": "input_group",
+        "label": "Find a sample",
+        "hidden_label": true,
+        "name": "q",
+        "type": "search",
+        "icon": "search",
+        "placeholder": "Kick, 808, vinyl crackle",
+        "size": "lg",
+        "trailing": [
+          {
+            "ui": "button",
+            "label": "Search",
+            "type": "submit",
+            "variant": "primary",
+            "size": "sm"
+          }
+        ]
+      },
+      "Server error": {
+        "ui": "input_group",
+        "label": "Payout share",
+        "name": "split[share]",
+        "type": "number",
+        "value": "120",
+        "suffix": "%",
+        "error": "Shares cannot exceed 100%."
+      },
+      "Disabled": {
+        "ui": "input_group",
+        "label": "Webhook",
+        "prefix": "https://",
+        "value": "hooks.timbre.fm/ingest",
+        "disabled": true
+      }
+    }
+  },
+  "input_otp": {
+    "description": "Enter a short one-time code, such as a sign-in or device pairing code, one character per slot.",
+    "defaults": {
+      "length": 6,
+      "mode": "numeric"
+    },
+    "example": {
+      "ui": "input_otp",
+      "label": "Verification code",
+      "name": "session[code]",
+      "length": 6,
+      "group": 3,
+      "hint": "Sent to maya@timbre.fm. Expires in 10 minutes.",
+      "required": true
+    },
+    "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling tmb:otp-complete event with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
+    "variants": {
+      "Rejected code": {
+        "ui": "input_otp",
+        "label": "Verification code",
+        "name": "session[code]",
+        "value": "418203",
+        "error": "That code has expired. Request a new one."
+      },
+      "Alphanumeric pairing code": {
+        "ui": "input_otp",
+        "label": "Controller pairing code",
+        "name": "device[code]",
+        "length": 4,
+        "mode": "alphanumeric",
+        "value": "K7"
+      },
+      "Disabled": {
+        "ui": "input_otp",
+        "label": "Backup code",
+        "length": 8,
+        "group": 4,
+        "value": "2048",
+        "disabled": true
+      }
+    }
+  },
+  "radio_group": {
+    "description": "Choose exactly one of a few options that should all stay visible, optionally with a description each.",
+    "defaults": {
+      "orientation": "vertical",
+      "variant": "plain"
+    },
+    "example": {
+      "ui": "radio_group",
+      "label": "Export format",
+      "name": "export[format]",
+      "value": "wav",
+      "variant": "card",
+      "options": [
+        {
+          "value": "wav",
+          "label": "WAV",
+          "hint": "Lossless, 24-bit. Best for mastering."
+        },
+        {
+          "value": "flac",
+          "label": "FLAC",
+          "hint": "Lossless and about half the size."
+        },
+        {
+          "value": "mp3",
+          "label": "MP3",
+          "hint": "320 kbps for quick previews."
+        }
+      ]
+    },
+    "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group and hint and error are linked to it. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
+    "variants": {
+      "Horizontal": {
+        "ui": "radio_group",
+        "label": "Count-in",
+        "name": "session[count_in]",
+        "value": "1",
+        "orientation": "horizontal",
+        "options": [
+          {
+            "value": "0",
+            "label": "Off"
+          },
+          {
+            "value": "1",
+            "label": "1 bar"
+          },
+          {
+            "value": "2",
+            "label": "2 bars"
+          }
+        ]
+      },
+      "Server error": {
+        "ui": "radio_group",
+        "label": "Release type",
+        "name": "release[kind]",
+        "required": true,
+        "error": "Choose a release type to continue.",
+        "options": [
+          {
+            "value": "single",
+            "label": "Single",
+            "icon": "disc-3"
+          },
+          {
+            "value": "album",
+            "label": "Album",
+            "icon": "library"
+          }
+        ]
+      },
+      "Unavailable option": {
+        "ui": "radio_group",
+        "label": "Visibility",
+        "name": "release[visibility]",
+        "value": "private",
+        "hint": "Public releases need a verified artist profile.",
+        "options": [
+          {
+            "value": "private",
+            "label": "Private",
+            "hint": "Only collaborators can listen."
+          },
+          {
+            "value": "public",
+            "label": "Public",
+            "hint": "Listed on your artist page.",
+            "disabled": true
+          }
+        ]
+      },
+      "Disabled": {
+        "ui": "radio_group",
+        "label": "Dither",
+        "name": "export[dither]",
+        "value": "tpdf",
+        "disabled": true,
+        "orientation": "horizontal",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "tpdf",
+            "label": "TPDF"
+          }
+        ]
+      }
+    }
+  },
+  "slider": {
+    "description": "Set a number within a range when the relative position matters more than the exact value, such as gain or pan.",
+    "defaults": {
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "example": {
+      "ui": "slider",
+      "label": "Vocal level",
+      "name": "channel[gain]",
+      "min": -60,
+      "max": 6,
+      "step": 0.5,
+      "value": -8.5,
+      "unit": "dB",
+      "marks": [
+        "-60",
+        "-27",
+        "+6"
+      ]
+    },
+    "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. timbre.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
+    "variants": {
+      "Percentage": {
+        "ui": "slider",
+        "label": "Reverb send",
+        "name": "channel[send]",
+        "value": 35,
+        "unit": "%",
+        "hint": "Sent after the fader."
+      },
+      "Stepped": {
+        "ui": "slider",
+        "label": "Swing",
+        "name": "groove[swing]",
+        "min": 0,
+        "max": 5,
+        "step": 1,
+        "value": 2,
+        "marks": [
+          "Straight",
+          "Light",
+          "Heavy"
+        ]
+      },
+      "Disabled": {
+        "ui": "slider",
+        "label": "Master limiter ceiling",
+        "min": -3,
+        "max": 0,
+        "step": 0.1,
+        "value": -1,
+        "unit": "dB",
+        "disabled": true
+      }
+    }
+  },
+  "toggle": {
+    "description": "Switch a single view or editing option on and off with a button-shaped control, such as mute, solo or snap.",
+    "defaults": {
+      "variant": "outline",
+      "size": "md"
+    },
+    "example": {
+      "ui": "toggle",
+      "label": "Solo",
+      "icon": "headphones",
+      "name": "channel[solo]",
+      "pressed": true
+    },
+    "notes": "The browser owns the state: it is a native checkbox wearing the button face, so Space toggles it, it submits under name with value (default 1) and fires change. A hidden field sends unchecked (default 0) first, as Rails expects, unless name ends in [] or include_hidden is false. pressed is the initial state. Assistive technology announces a checkbox. Use button with pressed instead when the server owns the state and re-renders it, and switch for settings that read as a sentence.",
+    "variants": {
+      "Channel strip": {
+        "ui": "cluster",
+        "gap": "sm",
+        "children": [
+          {
+            "ui": "toggle",
+            "label": "Solo",
+            "icon": "headphones",
+            "name": "channel[solo]",
+            "pressed": true
+          },
+          {
+            "ui": "toggle",
+            "label": "Mute",
+            "icon": "volume-x",
+            "name": "channel[mute]"
+          },
+          {
+            "ui": "toggle",
+            "label": "Loop",
+            "icon": "repeat-2",
+            "icon_only": true,
+            "variant": "ghost",
+            "name": "transport[loop]"
+          }
+        ]
+      },
+      "Icon only": {
+        "ui": "toggle",
+        "label": "Snap to grid",
+        "icon": "grid-2x2",
+        "icon_only": true,
+        "pressed": true,
+        "size": "sm"
+      },
+      "Disabled": {
+        "ui": "toggle",
+        "label": "Record arm",
+        "icon": "circle-dot",
+        "disabled": true,
+        "size": "lg"
+      }
+    }
+  },
+  "toggle_group": {
+    "description": "Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.",
+    "defaults": {
+      "type": "single",
+      "variant": "outline",
+      "size": "md"
+    },
+    "example": {
+      "ui": "toggle_group",
+      "label": "Library view",
+      "name": "library[view]",
+      "value": "grid",
+      "icon_only": true,
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid",
+          "icon": "layout-grid"
+        },
+        {
+          "value": "list",
+          "label": "List",
+          "icon": "list"
+        },
+        {
+          "value": "table",
+          "label": "Table",
+          "icon": "table"
+        }
+      ]
+    },
+    "notes": "A fieldset of native inputs wearing the button face. type single uses radios: arrow keys move and select, exactly one value submits under name, and a chosen option cannot be cleared again. type multiple uses checkboxes: Space toggles, timbre.js adds arrow, Home and End movement, and each checked value submits under name, so give it a name ending in []. Set value for single and values for multiple; both are checked against the options when the node renders. icon_only needs an icon on every option and keeps the labels for assistive technology. Use segments for a text-only tray switcher.",
+    "variants": {
+      "Multiple": {
+        "ui": "toggle_group",
+        "label": "Stems to export",
+        "name": "export[stems][]",
+        "type": "multiple",
+        "values": [
+          "drums",
+          "vocals"
+        ],
+        "options": [
+          {
+            "value": "drums",
+            "label": "Drums"
+          },
+          {
+            "value": "bass",
+            "label": "Bass"
+          },
+          {
+            "value": "keys",
+            "label": "Keys"
+          },
+          {
+            "value": "vocals",
+            "label": "Vocals"
+          }
+        ]
+      },
+      "Text formatting": {
+        "ui": "toggle_group",
+        "label": "Lyric formatting",
+        "hidden_label": true,
+        "name": "lyric[marks][]",
+        "type": "multiple",
+        "icon_only": true,
+        "variant": "ghost",
+        "size": "sm",
+        "values": [
+          "italic"
+        ],
+        "options": [
+          {
+            "value": "italic",
+            "label": "Italic",
+            "icon": "italic"
+          },
+          {
+            "value": "underline",
+            "label": "Underline",
+            "icon": "underline"
+          },
+          {
+            "value": "strike",
+            "label": "Strikethrough",
+            "icon": "strikethrough",
+            "disabled": true
+          }
+        ]
+      },
+      "Disabled": {
+        "ui": "toggle_group",
+        "label": "Alignment",
+        "name": "lyric[align]",
+        "value": "start",
+        "icon_only": true,
+        "disabled": true,
+        "options": [
+          {
+            "value": "start",
+            "label": "Start",
+            "icon": "text-align-start"
+          },
+          {
+            "value": "center",
+            "label": "Center",
+            "icon": "text-align-center"
+          },
+          {
+            "value": "end",
+            "label": "End",
+            "icon": "text-align-end"
+          }
+        ]
+      }
+    }
+  },
+  "button_group": {
+    "description": "Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.",
+    "defaults": {
+      "orientation": "horizontal"
+    },
+    "example": {
+      "ui": "button_group",
+      "label": "Transport",
+      "children": [
+        {
+          "ui": "button",
+          "label": "Previous",
+          "icon": "skip-back",
+          "icon_only": true
+        },
+        {
+          "ui": "button",
+          "label": "Play",
+          "icon": "play"
+        },
+        {
+          "ui": "button",
+          "label": "Next",
+          "icon": "skip-forward",
+          "icon_only": true
+        }
+      ]
+    },
+    "notes": "Renders a group with label as its accessible name and joins the borders and corners of its action children. It adds no behavior: each child keeps its own type, value and data action wiring, and stays a separate Tab stop. It is an action node, so it fits footers, toolbars and other action slots. Children that wrap a button, such as overlay triggers, are joined too. Use toggle_group when the buttons hold a choice.",
+    "variants": {
+      "Split action": {
+        "ui": "button_group",
+        "label": "Export",
+        "children": [
+          {
+            "ui": "button",
+            "label": "Export mix",
+            "variant": "primary",
+            "icon": "download",
+            "type": "submit"
+          },
+          {
+            "ui": "button",
+            "label": "Export options",
+            "variant": "primary",
+            "icon": "chevron-down",
+            "icon_only": true
+          }
+        ]
+      },
+      "Vertical": {
+        "ui": "button_group",
+        "label": "Zoom",
+        "orientation": "vertical",
+        "children": [
+          {
+            "ui": "button",
+            "label": "Zoom in",
+            "icon": "zoom-in",
+            "icon_only": true
+          },
+          {
+            "ui": "button",
+            "label": "Zoom out",
+            "icon": "zoom-out",
+            "icon_only": true
+          }
+        ]
+      },
+      "Full width": {
+        "ui": "button_group",
+        "label": "Take review",
+        "full": true,
+        "children": [
+          {
+            "ui": "button",
+            "label": "Reject",
+            "icon": "x",
+            "name": "verdict",
+            "value": "reject",
+            "type": "submit"
+          },
+          {
+            "ui": "button",
+            "label": "Keep",
+            "icon": "check",
+            "name": "verdict",
+            "value": "keep",
+            "type": "submit"
+          },
+          {
+            "ui": "button",
+            "label": "Unavailable",
+            "disabled": true
+          }
+        ]
+      }
+    }
+  },
+  "combobox": {
+    "description": "Search a longer list and choose one of its options, such as a collaborator, an instrument or a key.",
+    "defaults": {
+      "empty": "No matches",
+      "size": "md"
+    },
+    "example": {
+      "ui": "combobox",
+      "label": "Mixing engineer",
+      "name": "session[engineer_id]",
+      "value": "maya",
+      "placeholder": "Search people",
+      "hint": "They are notified when the session is ready.",
+      "options": [
+        {
+          "value": "maya",
+          "label": "Maya Okafor",
+          "hint": "Mixing, mastering",
+          "src": "/people/maya.jpg",
+          "group": "Studio"
+        },
+        {
+          "value": "leo",
+          "label": "Leo Brandt",
+          "hint": "Tracking",
+          "src": "/people/leo.jpg",
+          "group": "Studio"
+        },
+        {
+          "value": "june",
+          "label": "June Park",
+          "hint": "Mixing",
+          "src": "/people/june.jpg",
+          "group": "Freelance"
+        },
+        {
+          "value": "felix",
+          "label": "Felix Amara",
+          "hint": "On leave until March",
+          "src": "/people/felix.jpg",
+          "group": "Freelance",
+          "disabled": true
+        }
+      ]
+    },
+    "notes": "Requires timbre.js and the Popover API. A text input with the ARIA combobox role filters a listbox shown in the top layer, so cards and scroll areas never clip it. Typing filters on label and hint, ignoring case and accents. Arrow keys open the list and move through it, Home and End jump, Enter chooses, Escape closes and restores the current choice; clicking an option chooses it. Only listed options can be chosen: leaving with unfinished text restores the choice, leaving with empty text clears it. The browser owns the state in a hidden input that submits under name and fires a bubbling change event, the only change event the node emits; value is the initial choice and is checked against the options when the node renders. All options are rendered up front, so keep lists to a few hundred items and filter larger sets on the server.",
+    "variants": {
+      "Icons, no selection": {
+        "ui": "combobox",
+        "label": "Instrument",
+        "name": "track[instrument]",
+        "placeholder": "Choose an instrument",
+        "required": true,
+        "empty": "No instrument by that name",
+        "options": [
+          {
+            "value": "drums",
+            "label": "Drums",
+            "icon": "disc-3"
+          },
+          {
+            "value": "bass",
+            "label": "Bass guitar",
+            "icon": "audio-lines"
+          },
+          {
+            "value": "rhodes",
+            "label": "Rhodes piano",
+            "icon": "sliders-horizontal"
+          },
+          {
+            "value": "voice",
+            "label": "Lead vocal",
+            "icon": "radio"
+          }
+        ]
+      },
+      "Server error": {
+        "ui": "combobox",
+        "label": "Musical key",
+        "name": "track[key]",
+        "value": "f-minor",
+        "size": "sm",
+        "error": "This key clashes with the detected key, A major.",
+        "options": [
+          {
+            "value": "a-major",
+            "label": "A major"
+          },
+          {
+            "value": "c-major",
+            "label": "C major"
+          },
+          {
+            "value": "f-minor",
+            "label": "F minor"
+          }
+        ]
+      },
+      "Disabled": {
+        "ui": "combobox",
+        "label": "Label",
+        "name": "release[label]",
+        "value": "halcyon",
+        "disabled": true,
+        "options": [
+          {
+            "value": "halcyon",
+            "label": "Halcyon Records"
+          },
+          {
+            "value": "north",
+            "label": "North Sound"
+          }
+        ]
+      }
+    }
+  }
+}

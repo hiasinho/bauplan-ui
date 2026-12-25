@@ -1,0 +1,8 @@
+{
+  "ui": "release_card", "title": "Afterimage", "state": "draft",
+  "details": [{"ui": "text", "role": "muted", "text": "Studio master · 3:28"}],
+  "actions": [
+    {"ui": "button", "type": "reset", "label": "Discard"},
+    {"ui": "button", "type": "submit", "variant": "primary", "label": "Publish", "icon": "upload"}
+  ]
+}
