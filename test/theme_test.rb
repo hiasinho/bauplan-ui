@@ -12,11 +12,10 @@ class ThemeTest < Minitest::Test
   ].freeze
 
   def parse_color_blocks(css)
-    blocks = css.scan(/--canvas:(#[0-9a-f]{6}); --paper:(#[0-9a-f]{6}); --subtle:(#[0-9a-f]{6}); --line:(#[0-9a-f]{6});\n\s+--signal:(#[0-9a-f]{6}); --accent:(#[0-9a-f]{6}); --focus:(#[0-9a-f]{6}); --on-accent:(#[0-9a-f]{6});/)
+    blocks = css.scan(/--canvas:[^}]+/)
     assert_equal 2, blocks.length, "Expected light and dark token blocks in:\n#{css}"
-    blocks.map do |canvas, paper, subtle, line, signal, accent, focus, on_accent|
-      {canvas: canvas, paper: paper, subtle: subtle, line: line,
-       signal: signal, accent: accent, focus: focus, on_accent: on_accent}
+    blocks.map do |block|
+      block.scan(/--([a-z-]+):(#[0-9a-f]{6});/).to_h { |name, hex| [name.tr("-", "_").to_sym, hex] }
     end
   end
 
@@ -113,6 +112,28 @@ class ThemeTest < Minitest::Test
     assert_raises(BauplanUI::Invalid) { BauplanUI.theme({accent: "#ff5526"}, radius: 10) }
   end
 
+  def test_surface_steps_follow_the_scheme_and_temperature
+    %w[neutral cool warm].each do |surface|
+      parse_color_blocks(BauplanUI.theme(surface: surface)).each_with_index do |tokens, idx|
+        steps = tokens.values_at(:paper, :subtle, :hover, :line, :edge)
+        luminances = steps.map { |color| BauplanUI::Theme.lum(color) }
+        luminances.each_cons(2) { |a, b| assert_operator a, (idx.zero? ? :> : :<), b }
+        assert_operator BauplanUI::Theme.contrast(tokens[:subtle], tokens[:hover]), :>=, 1.05
+        if surface == "neutral"
+          expected = idx.zero? ? %w[#ebebe8 #d5d6d1] : %w[#31322f #50514b]
+          assert_equal expected, tokens.values_at(:hover, :edge)
+        else
+          direction = surface == "warm" ? :> : :<
+          tokens.values_at(:hover, :edge).each do |color|
+            red, green, blue = BauplanUI::Theme.rgb(color)
+            assert_operator red, direction, green
+            assert_operator green, direction, blue
+          end
+        end
+      end
+    end
+  end
+
   def test_extreme_theme_contrast_guarantees
     EXTREME_ACCENTS.each do |accent|
       %w[neutral cool warm].each do |surface|
@@ -120,6 +141,8 @@ class ThemeTest < Minitest::Test
         parse_color_blocks(css).each_with_index do |tokens, idx|
           mode = idx == 0 ? "light" : "dark"
           assert_equal tokens[:accent], tokens[:focus]
+          assert_operator BauplanUI::Theme.contrast(tokens[:focus], tokens[:hover]), :>=, 3.0,
+            "focus/hover failed for #{accent} on #{surface} (#{mode})"
           assert_operator BauplanUI::Theme.contrast(tokens[:accent], tokens[:on_accent]), :>=, 4.5,
             "accent/on-accent failed for #{accent} on #{surface} (#{mode})"
           assert_operator BauplanUI::Theme.contrast(tokens[:accent], tokens[:paper]), :>=, 4.5,

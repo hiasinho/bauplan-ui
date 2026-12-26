@@ -1,5 +1,15 @@
 # frozen_string_literal: true
 module Site
+  def token_groups
+    BauplanUI.component_tokens.group_by { |_, token| token.fetch("group") }.map do |group, tokens|
+      rows = tokens.map do |name, token|
+        swatch = %(<span class="token-color" aria-hidden="true" style="background:var(#{name})"></span>) if %w[color chart].include?(group)
+        %(<div><dt>#{swatch}<code>#{name}</code></dt><dd>#{h token.fetch("description")}</dd></div>)
+      end
+      %(<details class="token-group"><summary>#{group.capitalize} <span>#{rows.size}</span></summary><dl>#{rows.join}</dl></details>)
+    end.join
+  end
+
   def guides
     page('docs.html','Getting started','Docs') do
       <<~HTML
@@ -38,6 +48,7 @@ module Site
       #{code(File.read('examples/extension.json'),'JSON')}
       #{code("bin/bauplan-ui -r examples/extension.rb contract release_card --compact\nbin/bauplan-ui -r examples/extension.rb check examples/extension.json",'Terminal · source checkout')}
       <p>Load app registrations with <code>-r</code>. If you need HTML that no component renders, define a Phlex component with <code>BauplanUI.register</code>. A <a href="icons.html#custom">project icon</a> only needs its path data.</p>
+      <p>See how the <a href="themes.html#project">drawing review board</a> combines built-in controls with project CSS. Use <code>bauplan-ui tokens</code> to discover the public properties.</p>
       <h3 id="objects">Pass a Ruby object to a renderer</h3>
       <p>Recipes and JSON trees work with portable data, and that remains the default. A trusted renderer can instead require an instance of a named Ruby class with <code>{ruby: Inspection}</code>. A new kind such as <code>:inspection</code> fits only the slots that name it; <code>fits: :content</code> also places the leaf in ordinary content slots, including a card.</p>
       #{code(<<~RUBY, 'config/initializers/ui.rb')}
@@ -61,11 +72,26 @@ module Site
       <div class="cta">#{anchor('See combined examples','compositions.html')}</div></article>
       HTML
     end
+    # Load the project example only after exporting the built-in contracts.
+    require_relative '../examples/revision_board'
     page('themes.html','Themes','Themes') do
       sample_card={ui:'card',title:'Notifications',children:[{ui:'switch',label:'New comments',checked:true},{ui:'checkbox',label:'Weekly digest',checked:true},{ui:'field',label:'Send to',type:'email',icon:'mail',value:'maya@northroom.example'}],footer:[{ui:'button',label:'Save changes',variant:'primary',data:{site:'theme-apply'}}]}
       <<~HTML
       <div class="wrap"><div class="page-head"><div class="eyebrow">Themes</div><h1>Customize your theme</h1><p>Preview changes across all components. Your browser saves the six settings. Export the CSS to use both light and dark modes in your app.</p></div>
-      <div class="theming">#{controls}<div class="theme-output"><div class="theme-demo">#{render(sample_card)}#{render(example('metric'))}</div>#{code('/* Live theme */','CSS')}</div></div></div>
+      <div class="theming">#{controls}<div class="theme-output"><div class="theme-demo">#{render(sample_card)}#{render(example('metric'))}</div>#{code('/* Live theme */','CSS')}</div></div>
+      <section id="project" class="project-guide">
+        <div class="eyebrow">Project component</div>
+        <h2>Drawing review board</h2>
+        <p>Change the theme above. The board controls the lanes. BauplanUI renders each card, badge, button and dialog. Open the notes to check keyboard focus.</p>
+        #{render(BauplanUI.example('revision_board'))}
+        <p><a href="examples/revision_board.rb">Ruby</a> · <a href="examples/revision_board.css">CSS</a> · <a href="examples/revision_board.states.mjs">Open-state test</a></p>
+        <p>Run <code>bauplan-ui tokens</code> for the properties below. Check project CSS with <a href="stylelint/README.md">Stylelint</a> and <a href="docs/COMPONENTS.md">preview your registrations</a> across themes, densities and widths.</p>
+      </section>
+      <section id="tokens" class="project-guide">
+        <h2>Component tokens</h2>
+        <p>Read these properties inside <code>.bpu</code>. Use the theme settings to change their values. <a href="tokens.json">Download JSON</a></p>
+        #{token_groups}
+      </section></div>
       HTML
     end
     page('compositions.html','Compositions','Compositions') do

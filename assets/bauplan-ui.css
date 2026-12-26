@@ -16,6 +16,7 @@
     --good:#62d8a3; --warn:#ffbf62; --bad:#ff8490; --on-bad:#191a18; --solid:#efefe9; --on-solid:#191a18;
     --lift:0 1px 2px #0002; --floating:0 12px 50px #0005;
   }
+  .bpu[data-density=standard],.bpu [data-density=standard] { --unit:4px; --control:38px; --pad:22px }
   .bpu[data-density=compact],.bpu [data-density=compact] { --unit:3px; --control:32px; --pad:16px }
   .bpu[data-density=comfortable],.bpu [data-density=comfortable] { --unit:5px; --control:44px; --pad:26px }
 }

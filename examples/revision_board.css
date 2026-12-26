@@ -1,0 +1,25 @@
+/* A lane needs room for a drawing title and its actions, not a viewport breakpoint. */
+.bpu-revisions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--bpu-space-md);
+}
+.bpu-revisions-lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bpu-space-sm);
+  padding: var(--bpu-space-md);
+  border: var(--bpu-stroke) solid var(--bpu-line);
+  border-radius: min(calc(var(--bpu-radius) * 2), calc(var(--bpu-radius) + var(--bpu-space-md)));
+  background: var(--bpu-canvas);
+  min-width: 0;
+}
+.bpu-revisions-lane > header {
+  margin: 0;
+  color: var(--bpu-muted);
+  overflow-wrap: anywhere;
+  font-size: var(--bpu-size-muted);
+  font-weight: var(--bpu-weight-heading);
+  letter-spacing: var(--bpu-tracking-normal);
+  line-height: var(--bpu-leading-text);
+}

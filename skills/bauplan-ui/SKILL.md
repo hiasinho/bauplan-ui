@@ -13,7 +13,7 @@ Run `bundle show bauplan_ui` in the application. If the gem is missing:
 
 ```ruby
 # Gemfile
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.3.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.4.0"
 ```
 
 Run `bundle install` and `bundle exec bauplan-ui install` (again after every upgrade). Then `include BauplanUI::Helper` in `ApplicationHelper`, load `/bauplan-ui/bauplan-ui.css` and, deferred, `/bauplan-ui/bauplan-ui.js` in the layout, and render inside an element with class `bpu`. Upgrade notes: the README in the gem directory.
@@ -33,6 +33,7 @@ Put `-r file.rb` before the command for trusted app registrations that load with
 For more, read these from the `bundle show bauplan_ui` directory:
 
 - `docs/APPLICATIONS.md`: the full playbook with a worked job spec. Read it for a new application or a workflow with permissions or autosave.
+- `docs/COMPONENTS.md`: recipes, project renderers, public CSS tokens, optional Stylelint and offline previews (2.4).
 - `AGENT.md`: the node protocol, layouts, bindings and extensions.
 - `README.md`: Rails forms, actions, themes and Turbo drafts.
 
@@ -72,6 +73,7 @@ Design with restraint: one primary action per region, named for the result; one 
 - Dependent fields: `{ui: :conditional, source: "rendered_control_id", checked: true, children: [...]}`, or `equals: "value"`. For radios, `source` is the `radio_group` ID. With JavaScript, inactive fields are not submitted. Without it they are, so enforce the rule on the server.
 - `formnovalidate: true` on a submit button skips browser checks for that action. The server still validates.
 - Repeated pattern: `BauplanUI.compose` with `description:` and `example:`. `register` for specialist leaves, `register_opener` for custom content inside an overlay trigger. Register once at boot.
+- Project CSS (2.4): first try a recipe without CSS. Style only new markup you own, never built-in selectors. Run `bundle exec bauplan-ui tokens`. Use `var(--bpu-ink)`, `var(--bpu-space-md)` and other public tokens inside `.bpu`. Keep geometry local, change branding globally and never set `--bpu-*` yourself.
 - Project glyph: `BauplanUI.register_icon("section-mark", path: "M2 12h20")`, then `icon: "section-mark"`. Path data only, 24×24, stroked, monochrome.
 - Application object (only when portable data will not do): `BauplanUI.register :inspection, kind: :inspection, fits: :content, required: {inspection: {ruby: Inspection}} do |n| ... end`. Top-level renderer props only, passed from trusted Ruby: no JSON, CLI rendering, `example:` or request lookup. Define the class where a code reload does not replace it. Inspect with `-r file.rb contract inspection --compact`.
 - Blank choice: `{value: "", label: "Any room"}` in `native_select`, without `placeholder`. `hidden: true` on `stack`, `split`, `cluster`, `grid` and `text` hides but still submits; a hidden non-heading `text` may be `text: ""`.
@@ -97,6 +99,8 @@ Test what survives. Do not assume it.
 ## 5. Prove
 
 If the project configured `rubocop-bauplan_ui`, run `bundle exec rubocop --only BauplanUI app`. It checks literals, not ERB or rendered behavior.
+
+For project components (2.4), install `playwright-core` and `axe-core` as development dependencies in the app. Set `CHROME` if not `/usr/bin/google-chrome`. Run `bundle exec bauplan-ui -r config/initializers/ui.rb preview`, adding `--css FILE` for each project stylesheet and `--states FILE.mjs` for open states. Check `build/bauplan-ui-previews/report.json` and inspect the screenshots. Missing examples fail; use `BauplanUI.previews(examples: ...)` in Rails for Ruby-only fixtures. See `docs/COMPONENTS.md` in the gem. Offline previews do not test app behaviour.
 
 With disposable data, never real records:
 

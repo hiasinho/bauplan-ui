@@ -15,6 +15,11 @@ class ReleaseTest < Minitest::Test
     assert_equal ["phlex"], gemspec.runtime_dependencies.map(&:name)
     assert_includes gemspec.files, "lib/bauplan_ui/en.json"
     assert_empty gemspec.files.grep(%r{\A(?:rubocop|apps)/})
+    %w[assets/component-tokens.json stylelint/package.json stylelint/index.mjs stylelint/tokens.json
+       tools/preview.mjs examples/revision_board.rb examples/revision_board.css
+       examples/revision_board.states.mjs docs/COMPONENTS.md].each { |file| assert_includes gemspec.files, file }
+    plugin = JSON.parse(File.read(File.join(BauplanUI::ROOT, "stylelint/package.json")))
+    assert_equal BauplanUI::VERSION, plugin.fetch("version")
 
     Dir.mktmpdir do |root|
       require "open3"

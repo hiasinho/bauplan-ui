@@ -196,8 +196,8 @@
 
   /* Charts. Override --chart-1 to --chart-5 in a theme to supply a brand palette. */
   .bpu-viz { margin:0; min-width:0; container-type:inline-size; color:var(--ink); font-size:12px;
-    --bpu-c1:var(--chart-1,var(--signal)); --bpu-c2:var(--chart-2,color-mix(in oklab,var(--ink) 74%,var(--paper)));
-    --bpu-c3:var(--chart-3,light-dark(#299e5e,#42a96f)); --bpu-c4:var(--chart-4,light-dark(#0474c5,#308adc)); --bpu-c5:var(--chart-5,light-dark(#c48300,#cd9130)) }
+    --bpu-c1:var(--chart-1,var(--bpu-chart-1)); --bpu-c2:var(--chart-2,var(--bpu-chart-2));
+    --bpu-c3:var(--chart-3,var(--bpu-chart-3)); --bpu-c4:var(--chart-4,var(--bpu-chart-4)); --bpu-c5:var(--chart-5,var(--bpu-chart-5)) }
   .bpu-viz [data-bpu-c='1'] { --c:var(--bpu-c1) } .bpu-viz [data-bpu-c='2'] { --c:var(--bpu-c2) } .bpu-viz [data-bpu-c='3'] { --c:var(--bpu-c3) }
   .bpu-viz [data-bpu-c='4'] { --c:var(--bpu-c4) } .bpu-viz [data-bpu-c='5'] { --c:var(--bpu-c5) }
   .bpu-viz-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:calc(var(--unit)*2) calc(var(--unit)*4); margin-bottom:calc(var(--unit)*4); overflow-wrap:anywhere }

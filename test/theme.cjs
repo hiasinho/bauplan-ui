@@ -96,6 +96,7 @@ if (fs.existsSync(chrome)) {
   const bauplanUiCss = fs.readFileSync(bauplanUiCssPath, 'utf8');
   const html = `<!doctype html><html><head><style>${bauplanUiCss}</style><style id="theme-css"></style></head><body class="bpu" data-theme="light"><div id="outer"><div id="inner"></div></div><pre id="out"></pre><script>${source};
 const expected = ${JSON.stringify(schema.palette.density)};
+const surfaces = ${JSON.stringify(schema.palette.surfaces)};
 const problems = [];
 const style = document.getElementById('theme-css');
 const outer = document.getElementById('outer');
@@ -143,6 +144,14 @@ for (const accent of ${JSON.stringify(extremeAccents)}) {
       document.body.dataset.theme = mode;
       const cs = getComputedStyle(document.body);
       const val = n => cs.getPropertyValue('--' + n).trim();
+      const [, , subtle, hover, line, edge] = surfaces[surface][mode];
+      if (val('subtle') !== subtle || val('hover') !== hover || val('line') !== line || val('edge') !== edge) {
+        problems.push(['surface', surface, mode, val('hover'), val('edge')]);
+      }
+      for (const fg of ['ink', 'muted', 'focus']) {
+        const ratio = BauplanUITheme.contrast(val(fg), val('hover'));
+        if (ratio < (fg === 'focus' ? 3 : 4.5)) problems.push(['hover', fg, accent, surface, mode, ratio]);
+      }
       if (BauplanUITheme.contrast(val('accent'), val('on-accent')) < 4.5 ||
           BauplanUITheme.contrast(val('accent'), val('paper')) < 4.5 ||
           BauplanUITheme.contrast(val('signal'), val('paper')) < 3.0) {

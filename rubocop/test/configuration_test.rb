@@ -83,9 +83,9 @@ class ConfigurationTest < PluginTest
   def test_companion_gem_keeps_rubocop_out_of_the_core_gem
     companion = Gem::Specification.load(File.join(ROOT, "rubocop/rubocop-bauplan_ui.gemspec"))
     core = Gem::Specification.load(File.join(ROOT, "bauplan_ui.gemspec"))
-    assert_equal ["rubocop-bauplan_ui", "2.3.0"], [companion.name, companion.version.to_s]
+    assert_equal ["rubocop-bauplan_ui", BauplanUI::VERSION], [companion.name, companion.version.to_s]
     needs = companion.runtime_dependencies.to_h { |d| [d.name, d.requirement] }
-    assert_equal Gem::Requirement.new("= 2.3.0"), needs.fetch("bauplan_ui")
+    assert_equal Gem::Requirement.new("= #{BauplanUI::VERSION}"), needs.fetch("bauplan_ui")
     assert_equal Gem::Requirement.new(">= 1.72", "< 2"), needs.fetch("rubocop")
     assert needs.key?("lint_roller")
     refute needs.key?("rails")

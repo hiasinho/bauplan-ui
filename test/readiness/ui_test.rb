@@ -84,6 +84,16 @@ class CapacityMeterTest < Minitest::Test
     assert_equal %w[Free 240 100%], legend(empty).last
   end
 
+  def test_long_readings_can_break_between_thousands_without_changing_the_amount
+    document = doc(meter(total: CapacityMeter::MAX, segments: [{label: "Sold", value: 999_999_999_999.25}]))
+    document.css(".bpu-capacity-reading b, .bpu-capacity-legend dd b").first(2).each do |amount|
+      assert_equal "999,999,999,999.25", amount.text
+      assert_equal ["999,", "999,", "999,", "999.25"], amount.children.select(&:text?).map(&:text)
+    end
+    assert_equal ">99% allocated", document.at_css(".bpu-capacity-status").text
+    assert_equal %w[Free 0.75 <1%], legend(document).last
+  end
+
   def test_overbooking_is_an_error_until_declared
     full = [{label: "Occupied", value: 230}, {label: "Reserved", value: 22}]
     assert_invalid meter(segments: full), "$.segments", /add up to 252, more than total 240.*overflow: "show"/
@@ -148,9 +158,8 @@ class CapacityMeterTest < Minitest::Test
     css = File.read(File.join(__dir__, "ui.css")).gsub(%r{/\*.*?\*/}m, "").sub("@layer bauplan_ui.patterns", "")
     classes = css.scan(/\.([a-zA-Z][\w-]*)/).flatten.uniq
     assert_empty classes.grep_v(/\Abpu(-capacity(-[a-z]+)?)?\z/)
-    tokens = css.scan(/var\(--([\w-]+)/).flatten.uniq - ["bpu-capacity-tone"]
-    core = File.read(File.join(ROOT, "assets/bauplan-ui.css"))
-    tokens.each { |token| assert_match(/--#{token}:/, core, "#{token} is not a core token") }
+    tokens = css.scan(/var\((--[\w-]+)/).flatten.uniq - ["--meter-tone"]
+    tokens.each { |token| assert_includes BauplanUI.component_tokens.keys, token }
     refute_match(/#\h{3,8}\b/, css)
   end
 

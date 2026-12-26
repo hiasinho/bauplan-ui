@@ -7,9 +7,10 @@ const urls=Object.keys(require('../contract.json').components).map(id=>'componen
 urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
 // Served as written, so agents read the same text on Pages as in the gem.
 const playbook='docs/APPLICATIONS.md',skill='skills/bauplan-ui/SKILL.md';
+const projectDocs=['docs/COMPONENTS.md','stylelint/README.md'];
 const text=file=>fs.readFileSync(path.join(base,file),'utf8');
-for(const file of [playbook,skill,'AGENT.md','README.md'])assert(fs.readFileSync(path.join(base,file)).equals(fs.readFileSync(file)),file+' is not published verbatim');
-for(const file of [playbook,skill,'AGENT.md','README.md','llms.txt']){
+for(const file of [playbook,skill,'AGENT.md','README.md',...projectDocs])assert(fs.readFileSync(path.join(base,file)).equals(fs.readFileSync(file)),file+' is not published verbatim');
+for(const file of [playbook,skill,'AGENT.md','README.md','llms.txt',...projectDocs]){
   for(const [,href] of text(file).matchAll(/\]\(([^)\s]+)\)/g)){
     if(/^(https?:|#)/.test(href))continue;
     assert(fs.existsSync(path.resolve(base,path.dirname(file),href.split('#')[0])),file+' links to missing '+href);
@@ -20,6 +21,11 @@ assert(prompt.includes('gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v
 for(const step of ['bundle install','bundle exec bauplan-ui install',skill,'BauplanUI::Helper','/bauplan-ui/bauplan-ui.css','/bauplan-ui/bauplan-ui.js','bundle exec bauplan-ui verify','<%= bauplan_ui('])assert(prompt.includes(step),step);
 assert(text('en.yml').includes('bauplan_ui:') && text('en.yml').includes('jump_unread:'));
 assert(text('verify.html').includes('plugins: [rubocop-bauplan_ui]'));
+const tokens=JSON.parse(text('tokens.json'));
+assert.deepEqual(tokens,JSON.parse(text('contract.json')).component_tokens);
+assert(!JSON.parse(text('contract.json')).components.revision_board);
+assert(text('llms.txt').includes('/tokens.json') && text('llms.txt').includes('/docs/COMPONENTS.md'));
+for(const key of Object.keys(tokens))assert(text('themes.html').includes('<code>'+key+'</code>'),key);
 assert(text('forms.html').includes('turbo_stream_action_tag'));
 for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
 (async()=>{
@@ -99,6 +105,21 @@ for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','
     if(failures.length){console.error(JSON.stringify(failures,null,2));throw Error(failures.length+' docs issues')}
     const p=await b.newPage();p.setDefaultTimeout(3000);
     await local(p);
+    await p.goto(origin+'themes.html#project');
+    const lanes=p.locator('#project .bpu-revisions-lane');
+    assert.equal(await lanes.count(),3);
+    await p.emulateMedia({forcedColors:'active'});
+    assert(await lanes.evaluateAll(els=>els.every(el=>parseFloat(getComputedStyle(el).borderWidth)>0)));
+    await p.emulateMedia({forcedColors:'none'});
+    const notes=p.getByRole('button',{name:'Read notes'});
+    await notes.press('Enter');
+    await p.getByRole('dialog',{name:'Review notes'}).waitFor();
+    await p.keyboard.press('Escape');
+    assert(await notes.evaluate(el=>document.activeElement===el));
+    await p.setViewportSize({width:320,height:680});
+    await p.locator('#tokens details').evaluateAll(groups=>groups.forEach(el=>el.open=true));
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+    assert.equal(await p.locator('#tokens dt').count(),Object.keys(tokens).length);
     await p.goto(origin+'components/pagination.html');
     const pager=p.locator('#preview .bpu-pages');
     for(const width of [1280,390,320]){

@@ -33,6 +33,22 @@ begin
     puts JSON.generate(args.delete("--details") ? BauplanUI.summaries : BauplanUI.registry.transform_values { |spec| spec[:kind] })
   when "example"
     puts JSON.pretty_generate(BauplanUI.example(args.shift))
+  when "tokens"
+    BauplanUI.fail_at("$", "tokens takes no options") unless args.empty?
+    puts JSON.pretty_generate(BauplanUI.component_tokens)
+  when "preview"
+    previews = BauplanUI.previews
+    payload = JSON.generate(previews)
+    if args == ["--json"]
+      puts payload
+      exit 1 if previews[:examples].values.any? { |sample| sample.key?(:error) }
+    else
+      require "open3"
+      runner = File.join(BauplanUI::ROOT, "tools/preview.mjs")
+      output, status = Open3.capture2("node", runner, *args, stdin_data: payload)
+      print output
+      exit(status.exitstatus || 1)
+    end
   when "theme"
     if args.first == "--contract"
       puts JSON.pretty_generate(BauplanUI.theme_contract)
@@ -78,7 +94,7 @@ begin
     %w[css js].each { |kind| File.write(File.join(dest,"bauplan-ui.#{kind}"), BauplanUI.asset(kind)) }
     puts "Installed bauplan-ui.css and bauplan-ui.js in #{dest}"
   else
-    abort "Usage: bauplan-ui [-r extension.rb] list [--details] | contract [node [--compact]] | example node | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory]"
+    abort "Usage: bauplan-ui [-r extension.rb] list [--details] | contract [node [--compact]] | example node | tokens | preview [--json | --css FILE --out DIR --states FILE] | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory]"
   end
 rescue BauplanUI::Invalid, JSON::ParserError, SystemCallError, LoadError => e
   if report

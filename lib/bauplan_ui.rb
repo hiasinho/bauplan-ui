@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.3.0"
+  VERSION = "2.4.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -29,7 +29,9 @@ module BauplanUI
     raise ArgumentError, "expected css or js" unless %w[css js].include?(kind)
     paths = (kind == "css" ? %w[bauplan-ui.css patterns.css] : %w[bauplan-ui.js]).map { |file| File.join(ROOT,"assets",file) }
     paths += Dir[File.join(ROOT,"assets/modules/*.#{kind}")].sort
-    paths.map { |file| File.read(file) }.join(kind == "js" ? "\n;\n" : "\n")
+    parts = paths.map { |file| File.read(file) }
+    parts << ComponentTokens.css if kind == "css"
+    parts.join(kind == "js" ? "\n;\n" : "\n")
   end
 
   class << self
@@ -125,7 +127,7 @@ module BauplanUI
         [name, entry.merge(metadata(name))]
       end
       return {name: component, **definitions[component].transform_keys(&:to_sym)} if compact
-      {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: icons.keys.sort, components: definitions,
+      {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, component_tokens: component_tokens, discriminator: "ui", reserved: RESERVED, icons: icons.keys.sort, components: definitions,
        types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
                action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
                date: "valid ISO 8601 date (YYYY-MM-DD)", list: "array with elements matching list; minimum length 1 unless min: 0", record: "object with exactly the specified fields",
@@ -483,6 +485,8 @@ require_relative "bauplan_ui/project_leaf"
 require_relative "bauplan_ui/messages"
 require_relative "bauplan_ui/form_context"
 require_relative "bauplan_ui/theme"
+require_relative "bauplan_ui/component_tokens"
+require_relative "bauplan_ui/previews"
 require_relative "bauplan_ui/actions"
 require_relative "bauplan_ui/inline"
 require_relative "bauplan_ui/primitives"

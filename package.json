@@ -9,15 +9,20 @@
     "explore": "node test/bombadil/run.cjs",
     "diff": "node test/visual_diff.cjs",
     "visual": "VISUAL=1 node test/site.cjs && ruby test/visual_report.rb",
-    "test": "node test/schema.cjs && node test/visual_diff_test.cjs && node test/model.cjs && node test/theme.cjs && node test/adaptive.cjs && node test/browser.cjs && node test/site.cjs && for t in test/modules/*.cjs; do node \"$t\" || exit 1; done && npm run readiness"
+    "styles": "node test/stylelint.mjs",
+    "previews": "node test/project_previews.cjs",
+    "test": "npm run styles && node test/schema.cjs && node test/visual_diff_test.cjs && node test/model.cjs && node test/theme.cjs && node test/adaptive.cjs && node test/browser.cjs && node test/site.cjs && for t in test/modules/*.cjs; do node \"$t\" || exit 1; done && npm run readiness"
   },
   "devDependencies": {
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo": "^8.0.23",
     "ajv": "^8.20.0",
     "axe-core": "4.14.1",
+    "color-name": "2.1.0",
     "pixelmatch": "^7.2.0",
     "playwright-core": "1.66.1",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "postcss-value-parser": "4.2.0",
+    "stylelint": "17.16.0"
   }
 }

@@ -12,6 +12,7 @@ page = JSON.parse(File.read(ARGV[0] + "/catalog/data.json")).flat_map { |name, e
     index += 1
     %(<section data-demo="#{name}:#{title}"><h2>#{name}: #{title}</h2><form>#{BauplanUI.render(node, scope: "d#{index}")}</form></section>) } }.join
 css = ENV["BUNDLE"] ? BauplanUI.asset("css") : %w[assets/bauplan-ui.css assets/patterns.css assets/modules/data.css].map { |f| File.read(File.join(ARGV[0], f)) }.join("\n")
+css += BauplanUI::ComponentTokens.css unless ENV["BUNDLE"]
 puts %(<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Data</title><style>#{css} body{margin:0}main{padding:16px;background:var(--canvas);display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}section{background:var(--paper);padding:18px;border-radius:16px;min-width:0}h2{font-size:12px;margin:0 0 14px}</style><body class="bpu"><main>#{page}</main></body></html>)`;
 const render = script => execFileSync('bundle', ['exec', 'ruby', '-e', script, root], {cwd: root, encoding: 'utf8', maxBuffer: 1e8});
 const html = render(ruby);

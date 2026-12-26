@@ -51,7 +51,8 @@ jobs:
           SEED: '246'
           CASES: '300'
       - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
-      - run: git diff --exit-code -- contract.json examples
+      - run: git diff --exit-code -- contract.json examples stylelint/tokens.json
+      - run: npm run previews
       - run: npm test
         env:
           VISUAL: '1'
@@ -80,6 +81,7 @@ jobs:
           name: verification-evidence
           path: |
             build/visual-diff
+            build/bauplan-ui-previews
             build/adaptive
             build/workspace
             build/14-rails

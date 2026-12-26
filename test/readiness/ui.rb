@@ -86,6 +86,13 @@ BauplanUI.register :capacity_meter, kind: :content,
   key = n.fetch(:id) { next_id }
   title, clip = part_id(key, "title"), part_id(key, "clip")
   fills = segments.each_index.map { |i| part_id(key, "fill-#{i + 1}") }
+  # Prefer breaks between thousands groups to splitting a digit run.
+  number = lambda do |value|
+    meter.number(value).split(/(?<=,)/).each_with_index do |group, i|
+      wbr unless i.zero?
+      plain group
+    end
+  end
   swatch = lambda do |fill|
     svg(class: "bpu-capacity-swatch", width: 12, height: 12, aria_hidden: "true", focusable: "false") do |s|
       inset = fill ? 0 : 0.5
@@ -104,13 +111,23 @@ BauplanUI.register :capacity_meter, kind: :content,
       div(class: "bpu-capacity-actions") { nodes(n[:actions]) } if n[:actions]&.any?
     end
     p(class: "bpu-capacity-reading") do
-      span do
-        b { plain meter.number(used) }
+      span(dir: "ltr") do
+        b { number.call(used) }
         plain " "
-        span(class: "bpu-capacity-of") { plain "of #{meter.number(total)}#{unit}" }
+        span(class: "bpu-capacity-of") do
+          plain "of "
+          number.call(total)
+          plain unit
+        end
       end
-      span(class: "bpu-capacity-status") do
-        plain over ? "Over capacity by #{meter.number(used - total)}#{unit}" : "#{meter.percent(used / total)} allocated"
+      span(class: "bpu-capacity-status", dir: "ltr") do
+        if over
+          plain "Over capacity by "
+          number.call(used - total)
+          plain unit
+        else
+          plain "#{meter.percent(used / total)} allocated"
+        end
       end
     end
 
@@ -154,7 +171,7 @@ BauplanUI.register :capacity_meter, kind: :content,
       s.line(class: "bpu-capacity-threshold", x1: meter.at(limit / scale), x2: meter.at(limit / scale), y1: 0, y2: 38) if limit
     end
     div(class: "bpu-capacity-scale", aria_hidden: "true") do
-      [0, scale / 2, scale].each { |mark| span { plain meter.number(mark) } }
+      [0, scale / 2, scale].each { |mark| span { number.call(mark) } }
     end
 
     dl(class: "bpu-capacity-legend") do
@@ -167,8 +184,8 @@ BauplanUI.register :capacity_meter, kind: :content,
             span { plain name }
           end
           dd do
-            b { plain meter.number(value) }
-            small { plain percentages[i] }
+            b(dir: "ltr") { number.call(value) }
+            small(dir: "ltr") { plain percentages[i] }
           end
         end
       end
@@ -176,9 +193,18 @@ BauplanUI.register :capacity_meter, kind: :content,
     if limit
       p(class: "bpu-capacity-limit") do
         svg(width: 12, height: 14, aria_hidden: "true", focusable: "false") { |s| s.line(class: "bpu-capacity-threshold", x1: 6, x2: 6, y1: 0, y2: 14) }
-        span { plain "#{n.fetch(:limit_label, 'Limit')}: #{meter.number(limit)}#{unit}" }
+        span do
+          plain "#{n.fetch(:limit_label, 'Limit')}: "
+          number.call(limit)
+          plain unit
+        end
         strong do
-          plain used > limit ? "Exceeded by #{meter.number(used - limit)}#{unit}" : "#{meter.number(limit - used)}#{unit} of headroom"
+          bdi(dir: "ltr") do
+            plain "Exceeded by " if used > limit
+            number.call((used - limit).abs)
+            plain unit
+            plain " of headroom" unless used > limit
+          end
         end
       end
     end

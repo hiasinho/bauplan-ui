@@ -138,14 +138,15 @@ module BauplanUI
                  "    --panel-shadow:#{shadows.fetch(s[:shadow])};#{lift_light}\n  }"
 
         colors = [false, true].map do |dark|
-          canvas, paper, subtle, line = surfaces.fetch(s[:surface]).slice(dark ? 4 : 0, 4)
-          fg = on_accent.fetch(dark ? "dark" : "light")
+          mode = dark ? "dark" : "light"
+          canvas, paper, subtle, hover, line, edge = surfaces.fetch(s[:surface]).fetch(mode)
+          fg = on_accent.fetch(mode)
           accent = adjust(s[:accent], dark ? paper : fg, dark, thresholds.fetch("accent"))
           signal = adjust(s[:accent], paper, dark, thresholds.fetch("signal"))
           dark_lift = dark && s[:shadow] == "none" ? "\n    --lift:none;" : ""
           selector = dark ? ".bpu[data-theme=dark],.bpu [data-theme=dark]" : ".bpu"
           "  #{selector} {\n" \
-          "    --canvas:#{canvas}; --paper:#{paper}; --subtle:#{subtle}; --line:#{line};\n" \
+          "    --canvas:#{canvas}; --paper:#{paper}; --subtle:#{subtle}; --hover:#{hover}; --line:#{line}; --edge:#{edge};\n" \
           "    --signal:#{signal}; --accent:#{accent}; --focus:#{accent}; --on-accent:#{fg};#{dark_lift}\n  }"
         end
 

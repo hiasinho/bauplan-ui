@@ -48,7 +48,9 @@ module Site
     Report the version, changes and checks, including any you skipped. Do not commit or deploy.
   TEXT
   # Served as written. AGENT.md and README.md come along because the playbook links to them.
-  SOURCES = [PLAYBOOK, SKILL, 'AGENT.md', 'README.md', 'lib/bauplan_ui/en.json', 'rubocop/README.md']
+  SOURCES = [PLAYBOOK, SKILL, 'AGENT.md', 'README.md', 'lib/bauplan_ui/en.json', 'rubocop/README.md',
+             'docs/COMPONENTS.md', 'stylelint/README.md', 'examples/revision_board.rb',
+             'examples/revision_board.css', 'examples/revision_board.states.mjs']
   def h(obj) = CGI.escapeHTML(obj.to_s)
   def slug(id) = id.tr('_','-')
   def title(id) = {'input_otp'=>'Input OTP','kbd'=>'Kbd','menubar'=>'Menubar','textarea'=>'Textarea','combobox'=>'Combobox','index'=>'Index screen'}.fetch(id){ id.tr('_',' ').capitalize }
@@ -117,6 +119,7 @@ module Site
     <meta name="description" content="#{desc}"><meta property="og:title" content="#{name}"><meta property="og:description" content="#{desc}"><meta property="og:image" content="#{URL}/mark.webp">
     <link rel="icon" href="#{prefix}favicon.svg"><link rel="preload" as="font" href="#{prefix}inter.woff2" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="#{prefix}bauplan-ui.css"><link rel="stylesheet" href="#{prefix}site.css"><style id="live-theme"></style>
+    #{'<link rel="stylesheet" href="examples/revision_board.css">' if path=='themes.html'}
     <script defer src="#{prefix}bauplan-ui.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
     <body class="bpu" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('bauplan_ui.mode')||'light'}catch{}</script>
     #{header(active)}<main id="content">#{body}</main>
@@ -276,6 +279,7 @@ module Site
     write('.nojekyll','')
     write('contract.json',JSON.pretty_generate(BauplanUI.contract))
     write('schema.json', JSON.pretty_generate(BauplanUI.schema))
+    write('tokens.json', JSON.pretty_generate(BauplanUI.component_tokens))
     # Export plain string keys for Rails, without Ruby-specific YAML tags.
     require 'yaml'
     write('en.yml', YAML.dump('en' => {'bauplan_ui' => JSON.parse(BauplanUI::ENGLISH.to_json)}))
@@ -284,9 +288,9 @@ module Site
       FileUtils.cp(file,"#{OUT}/#{file}")
     end
     write('install.txt',INSTALL_PROMPT+"\n")
-    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
+    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Project components](#{URL}/docs/COMPONENTS.md): composition, Stylelint and preview checks.\n- [CSS tokens](#{URL}/tokens.json): public properties for project CSS.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
     write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{start}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL,'RuboCop'=>'verify.html#rubocop','Inline text'=>'docs.html#inline','Translations'=>'docs.html#translations').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL,'RuboCop'=>'verify.html#rubocop','Component tokens'=>'themes.html#tokens','Stylelint and project previews'=>'themes.html#project','Inline text'=>'docs.html#inline','Translations'=>'docs.html#translations').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     write('search.js',"window.BauplanUIIndex=#{search.to_json};")
     home
     directory

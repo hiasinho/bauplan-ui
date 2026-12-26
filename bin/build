@@ -8,6 +8,8 @@ require_relative '../lib/bauplan_ui'
 require_relative '../studio/primitives'
 require_relative '../site/brand'
 FileUtils.mkdir_p('build')
+FileUtils.mkdir_p('stylelint')
+File.write('stylelint/tokens.json', JSON.pretty_generate(BauplanUI.component_tokens) + "\n")
 core = BauplanUI.contract.to_json
 File.write('contract.json', JSON.pretty_generate(BauplanUI.contract))
 require_relative '../studio/nodes'

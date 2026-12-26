@@ -1,5 +1,6 @@
 // Browser check of the application-local capacity_meter on a disposable fixture.
 const {chromium}=require('playwright-core');
+const Theme=require('../../assets/theme.js');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -25,17 +26,19 @@ tree = {ui: "grid", min_cell: "wide", children: [
 ]}
 page = {ui: "stack", children: [tree]}
 abort BauplanUI.lint(page, document: true).to_json unless BauplanUI.lint(page, document: true).empty?
-puts BauplanUI.render(page)
+narrow = meter.(label: "Archive storage", total: 1_000_000_000_000, unit: "bytes",
+  segments: [{label: "Drawing revisions", value: 999_999_999_999.25}])
+puts JSON.generate(body: BauplanUI.render(page), narrow: BauplanUI.render(narrow))
 `;
 
 (async()=>{
-  const body=execFileSync('bundle',['exec','ruby','-e',fixture],{cwd:root,encoding:'utf8'});
+  const {body,narrow}=JSON.parse(execFileSync('bundle',['exec','ruby','-e',fixture],{cwd:root,encoding:'utf8'}));
   const css=execFileSync('bundle',['exec','ruby','-r','./lib/bauplan_ui','-e','print BauplanUI.asset("css")'],{cwd:root,encoding:'utf8'})+
     fs.readFileSync(path.join(__dirname,'ui.css'),'utf8');
-  const html=(theme,dir)=>`<!doctype html><html lang="en" dir="${dir}"><meta charset="utf-8">
+  const html=(theme,dir,content=body)=>`<!doctype html><html lang="en" dir="${dir}"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Capacity fixture</title><style>${css}
-    body{margin:0;background:var(--canvas);padding:20px;min-height:100vh}</style>
-    <body class="bpu" data-theme="${theme}"><main>${body}</main></body></html>`;
+    body{margin:0;background:var(--bpu-canvas);padding:20px;min-height:100vh}</style>
+    <body class="bpu" data-theme="${theme}"><main>${content}</main></body></html>`;
   fs.mkdirSync(out,{recursive:true});
   const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const errors=[];
@@ -57,7 +60,7 @@ puts BauplanUI.render(page)
             id:figure.id, width:box(figure).width,
             // Ticks and marker strokes may straddle an end by a pixel.
             escaped:[...figure.querySelectorAll('figcaption *,p,p *,dl *,.bpu-capacity-scale span')]
-              .filter(el=>box(el).right>box(figure).right+1||box(el).left<box(figure).left-1).map(el=>el.textContent),
+              .filter(el=>el.getClientRects().length && (box(el).right>box(figure).right+1||box(el).left<box(figure).left-1)).map(el=>el.textContent),
             rail:box(figure.querySelector('.bpu-capacity-rail')).width,
             segments:[...figure.querySelectorAll('.bpu-capacity-segment')].map(r=>r.getBBox().width),
             columns:getComputedStyle(figure.querySelector('dl')).gridTemplateColumns.split(' ').length,
@@ -99,6 +102,20 @@ puts BauplanUI.render(page)
       return first.getBoundingClientRect().x>second.getBoundingClientRect().x;
     }),'the rail fills from the reading start in RTL');
     await page.screenshot({path:path.join(out,'capacity-rtl.png'),fullPage:true});
+    await page.setContent(html('dark','rtl',narrow));
+    await page.addStyleTag({content:Theme.compile({radius:0,density:'compact',surface:'warm'})+'main{width:160px}'});
+    const embedded=await page.locator('figure').evaluate(figure=>{
+      const column=figure.closest('main').getBoundingClientRect(), box=figure.getBoundingClientRect();
+      return {
+        fits:box.left>=column.left && box.right<=column.right && figure.scrollWidth<=figure.clientWidth,
+        radii:[...figure.querySelectorAll('rect[rx]')].map(rect=>getComputedStyle(rect).rx),
+        shares:[...figure.querySelectorAll('.bpu-capacity-status,dd small')].map(el=>[el.textContent,getComputedStyle(el).direction])
+      };
+    });
+    assert(embedded.fits,'the meter and its long values fit a 160px column including card padding');
+    assert(embedded.radii.length>=4 && embedded.radii.every(rx=>rx==='0px'),'square theme applies to the rail and both legend swatches');
+    assert.deepEqual(embedded.shares,[['>99% allocated','ltr'],['>99%','ltr'],['<1%','ltr']],'RTL keeps comparisons before digits');
+    await page.locator('main').screenshot({path:path.join(out,'capacity-embedded-rtl.png')});
     assert.deepEqual(errors,[]);
     console.log('capacity_meter browser checks passed; screenshots in build/readiness/');
   } finally { await browser.close(); }
