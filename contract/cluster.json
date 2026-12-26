@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -96,6 +96,7 @@
     "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
     "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
     "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
+    "menu": "Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -110,6 +111,9 @@
       "detail": [
         "value"
       ],
+      "optional_detail": {
+        "checked": "Proposed boolean for a checkbox menu item"
+      },
       "cancelable": true
     },
     "bauplan-ui:confirm": {
@@ -167,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -506,13 +510,14 @@
           "lg",
           "xl"
         ],
-        "label": "text"
+        "label": "text",
+        "hidden": "bool"
       },
       "rules": [],
       "enhanced": false,
       "interactions": {},
       "description": "Place related controls in a row that wraps when space runs out.",
-      "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
+      "notes": "Children wrap at narrow widths. Use a split for two opposing edges. Set hidden: true to keep this layout in the page without showing it. This is display only: controls inside still submit and validate, so use conditional to deactivate them.",
       "example": {
         "ui": "cluster",
         "children": [
@@ -563,6 +568,8 @@
     "attrs": "map of lowercase dashed names to strings",
     "choices": "nonempty map of value => visible label",
     "children": "array of UI nodes",
+    "ruby": "Ruby renderer only: an instance of the named class, never JSON",
+    "fits": "additional supported slot kind",
     "slot": "array of nodes restricted to the listed kinds",
     "node": "one node restricted to the listed kinds",
     "src": "root-relative or HTTPS asset URL"

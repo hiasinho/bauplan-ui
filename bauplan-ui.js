@@ -149,10 +149,20 @@
   const SECTION = '.bpu-conditional[data-bpu-source]';
   const sourceOf = section => document.getElementById(section.dataset.bpuSource);
 
+  // A radio_group id names its fieldset; the radios inside answer for it.
+  const GROUP = 'fieldset.bpu-radio-group';
+  const radiosIn = group => [...group.querySelectorAll('input[type=radio]')];
+
   // null means the source cannot answer this predicate.
   const matches = (section, source) => {
-    if (!source.matches('input:not([type=file]),select,textarea')) return null;
     const { bpuChecked: checked, bpuEquals: equals } = section.dataset;
+    if (source.matches(GROUP)) {
+      const radios = radiosIn(source);
+      // No selection is an answer (no match). No choices at all is not.
+      if (checked !== undefined || !radios.length) return null;
+      return radios.some(radio => radio.checked && radio.value === equals);
+    }
+    if (!source.matches('input:not([type=file]),select,textarea')) return null;
     const toggle = source.type === 'checkbox' || source.type === 'radio';
     if (checked !== undefined) return toggle ? source.checked === (checked === 'true') : null;
     if (toggle) return null;
@@ -177,13 +187,29 @@
     return reachable && matches(section, source) !== false;
   };
 
+  const focus = source => {
+    // A Turbo refresh can close the section containing the source too.
+    // Follow the dependency outwards even if that section hasn't painted yet.
+    const seen = new Set();
+    while (source && !seen.has(source)) {
+      seen.add(source);
+      let parent = source.parentElement?.closest(SECTION);
+      while (parent && open(parent) !== false) parent = parent.parentElement?.closest(SECTION);
+      if (!parent) break;
+      source = sourceOf(parent);
+    }
+    if (!source?.matches(GROUP)) return source?.focus();
+    const radios = radiosIn(source).filter(radio => !radio.matches(':disabled'));
+    (radios.find(radio => radio.checked) || radios[0])?.focus();
+  };
+
   const apply = (section, show) => {
     if (section.hidden !== show && section.disabled !== show) return;
     if (!show) {
       // Nothing may stay in the top layer, or hold focus, inside a section that is going away.
       section.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
       if ('showPopover' in HTMLElement.prototype) section.querySelectorAll('[popover]:popover-open').forEach(pop => pop.hidePopover());
-      if (section.contains(document.activeElement)) sourceOf(section)?.focus();
+      if (section.contains(document.activeElement)) focus(sourceOf(section));
     }
     section.hidden = section.disabled = !show;
     // Multi-selects derive "required" from :disabled; dropping their ready flag makes them repaint.
@@ -2421,13 +2447,25 @@
     if (toast) queueMicrotask(() => timeNotice(toast));
   });
 
+  // Propose the next state before changing it. An accepted click sees the
+  // new value, and a later server render can replace it like any other prop.
+  function select(root, item) {
+    const detail = {value: item.dataset.bpuValue};
+    const checkbox = item.matches('[role=menuitemcheckbox]');
+    const checked = item.getAttribute('aria-checked') !== 'true';
+    if (checkbox) detail.checked = checked;
+    if (!emit(root, 'select', detail)) return false;
+    if (checkbox) item.setAttribute('aria-checked', String(checked));
+    return true;
+  }
+  let spaceItem;
   // Cancellation has to precede a Stimulus listener on the target itself.
   on('click', e => {
     const item = e.target.closest('.bpu .bpu-menu-item, .bpu [data-bpu-confirm]');
     if (!item || e.defaultPrevented) return;
     const root = owner(item);
     const allowed = root && !item.hasAttribute('aria-disabled') &&
-      (item.hasAttribute('data-bpu-confirm') ? emit(root, 'confirm') : emit(root, 'select', {value: item.dataset.bpuValue}));
+      (item.hasAttribute('data-bpu-confirm') ? emit(root, 'confirm') : select(root, item));
     if (!allowed) {
       e.preventDefault();
       e.stopPropagation();
@@ -2458,7 +2496,33 @@
     if (e.target.closest('.bpu-toast-link')) return dismiss(box);
     const item = e.target.closest('.bpu-menu-item');
     if (item) {
-      return box.matches('.bpu-modal') ? box.close() : hide(root, true);
+      if (box.matches('.bpu-modal')) return box.close();
+      if (item === spaceItem && item.matches('[role=menuitemcheckbox]')) return;
+      // Let the browser remember the visible trigger, not a hidden menu item.
+      hide(root, true);
+      if (!item.dataset.bpuDialog) return;
+      const target = document.getElementById(item.dataset.bpuDialog);
+      if (!target?.matches('.bpu .bpu-dialog')) return;
+      const dialog = target.querySelector(':scope > dialog:not([open])');
+      if (!dialog) return;
+      // A triggerless wrapper uses display:contents. Check its first real box
+      // before making the document inert behind a potentially invisible dialog.
+      let container = target;
+      while (container && getComputedStyle(container).display === 'contents') container = container.parentElement;
+      if (!container?.getClientRects().length || container.checkVisibility?.({visibilityProperty: true}) === false ||
+          getComputedStyle(dialog).visibility !== 'visible') return;
+      // Leave any floating layer that also contains the target open. Otherwise
+      // return to the outermost opener that will still be visible on Escape.
+      let from = trigger(root);
+      for (const parent of floats.keys()) {
+        if (parent.contains(root) && !parent.contains(target)) {
+          from = trigger(parent);
+          hide(parent, true);
+          break;
+        }
+      }
+      returns.set(dialog, from);
+      return dialog.showModal();
     }
     if (e.target === box && box.matches('.bpu-modal:not([role=alertdialog])')) {
       const rect = box.getBoundingClientRect();
@@ -2605,7 +2669,15 @@
     }
     if (!open) return;
     if (key === 'Tab') return hide(root, true);
-    if (key === ' ') { e.preventDefault(); return e.target.click(); }
+    if (key === ' ') {
+      e.preventDefault();
+      if (e.repeat) return;
+      // Space toggles a checkbox in place. Enter and pointer activation dismiss.
+      spaceItem = e.target;
+      e.target.click();
+      spaceItem = null;
+      return;
+    }
     const items = Array.from(box.children);
     if (vertical || edge) {
       e.preventDefault();

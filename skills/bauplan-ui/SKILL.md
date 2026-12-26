@@ -13,7 +13,7 @@ Run `bundle show bauplan_ui` in the application. If the gem is missing:
 
 ```ruby
 # Gemfile
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.1.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.2.0"
 ```
 
 Run `bundle install` and `bundle exec bauplan-ui install` (again after every upgrade). Then `include BauplanUI::Helper` in `ApplicationHelper`, load `/bauplan-ui/bauplan-ui.css` and, deferred, `/bauplan-ui/bauplan-ui.js` in the layout, and render inside an element with class `bpu`. Upgrade notes: the README in the gem directory.
@@ -69,9 +69,13 @@ Design with restraint: one primary action per region, named for the result; one 
 
 - Record form: `bauplan_ui_form(tree, model: record, url: path)` with `attribute:` bindings. In ERB: `form_with model: record, builder: BauplanUI::FormBuilder`.
 - Form inside a larger tree: `{ui: :form, url: "/path", method: :patch, id: "...", children: [...]}` with `name:` controls, rendered with `bauplan_ui`. `url` and `method` are required. Never nest forms.
-- Dependent fields: `{ui: :conditional, source: "rendered_control_id", checked: true, children: [...]}`, or `equals: "value"`. With JavaScript, inactive fields are not submitted. Without it they are, so enforce the rule on the server.
+- Dependent fields: `{ui: :conditional, source: "rendered_control_id", checked: true, children: [...]}`, or `equals: "value"`. For radios, `source` is the `radio_group` ID. With JavaScript, inactive fields are not submitted. Without it they are, so enforce the rule on the server.
 - `formnovalidate: true` on a submit button skips browser checks for that action. The server still validates.
 - Repeated pattern: `BauplanUI.compose` with `description:` and `example:`. `register` for specialist leaves, `register_opener` for custom content inside an overlay trigger. Register once at boot.
+- Project glyph: `BauplanUI.register_icon("section-mark", path: "M2 12h20")`, then `icon: "section-mark"`. Path data only, 24×24, stroked, monochrome.
+- Application object (only when portable data will not do): `BauplanUI.register :inspection, kind: :inspection, fits: :content, required: {inspection: {ruby: Inspection}} do |n| ... end`. Top-level renderer props only, passed from trusted Ruby: no JSON, CLI rendering, `example:` or request lookup. Define the class where a code reload does not replace it. Inspect with `-r file.rb contract inspection --compact`.
+- Blank choice: `{value: "", label: "Any room"}` in `native_select`, without `placeholder`. `hidden: true` on `stack`, `split`, `cluster`, `grid` and `text` hides but still submits; a hidden non-heading `text` may be `text: ""`.
+- Menu items (`dropdown_menu`, `context_menu`, `menubar`): `data:`; `checked:` for a toggle, persisted by you from `bauplan-ui:select` `{value, checked}`; `dialog: "id"` to open a separate `dialog` node (`open: false` if it has no trigger). No `dialog` with `checked`, `href` or `action`; no `checked` with `href`.
 - Authorized collections only. Never build trees or method names from request params. Include `csrf_meta_tags`.
 - Return 422 for invalid input and 303 after success.
 

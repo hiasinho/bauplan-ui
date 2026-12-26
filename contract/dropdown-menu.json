@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -96,6 +96,7 @@
     "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
     "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
     "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
+    "menu": "Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -110,6 +111,9 @@
       "detail": [
         "value"
       ],
+      "optional_detail": {
+        "checked": "Proposed boolean for a checkbox menu item"
+      },
       "cancelable": true
     },
     "bauplan-ui:confirm": {
@@ -167,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -465,6 +469,7 @@
         },
         "items": {
           "list": {
+            "menu_item": true,
             "record": {
               "label": "text"
             },
@@ -491,7 +496,10 @@
               "disabled": "bool",
               "icon": "icon",
               "value": "text",
-              "detail": "text"
+              "detail": "text",
+              "data": "attrs",
+              "checked": "bool",
+              "dialog": "id"
             }
           }
         }
@@ -522,11 +530,14 @@
           "frame",
           "target",
           "rel",
-          "disabled"
+          "disabled",
+          "data",
+          "checked",
+          "dialog"
         ]
       },
       "description": "Group related navigation links or app actions behind one menu button.",
-      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
+      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
       "example": {
         "ui": "dropdown_menu",
         "trigger": {
@@ -582,6 +593,8 @@
     "attrs": "map of lowercase dashed names to strings",
     "choices": "nonempty map of value => visible label",
     "children": "array of UI nodes",
+    "ruby": "Ruby renderer only: an instance of the named class, never JSON",
+    "fits": "additional supported slot kind",
     "slot": "array of nodes restricted to the listed kinds",
     "node": "one node restricted to the listed kinds",
     "src": "root-relative or HTTPS asset URL"

@@ -48,6 +48,11 @@
   .bpu-grid[data-bpu-min-cell=compact] { --cell:140px }
   .bpu-grid[data-bpu-min-cell=wide] { --cell:300px }
   .bpu :where(.bpu-stack,.bpu-cluster,.bpu-split,.bpu-grid) > * { min-width:0 }
+  /* Layout display values would otherwise override the native hidden attribute. */
+  :is(.bpu-stack,.bpu-cluster,.bpu-split,.bpu-grid,.bpu-text)[hidden] { display:none!important }
+  /* A stack divider needs something visible on both sides, also after a script toggles hidden. */
+  .bpu-stack[data-bpu-dividers] > .bpu-divider:has(+ [hidden]),
+  .bpu-stack[data-bpu-dividers] > .bpu-divider:not(:not(.bpu-divider,[hidden],[type=hidden]) ~ .bpu-divider) { display:none }
   .bpu [data-gap=none] { --gap:0px } .bpu [data-gap=xs] { --gap:var(--unit) } .bpu [data-gap=sm] { --gap:calc(var(--unit)*2) }
   .bpu [data-gap=lg] { --gap:calc(var(--unit)*4) } .bpu [data-gap=xl] { --gap:calc(var(--unit)*6) }
   .bpu [data-align=start] { align-items:flex-start } .bpu [data-align=end] { align-items:flex-end }
@@ -198,8 +203,6 @@
 @layer bauplan_ui.patterns {
   .bpu-conditional { border:0; padding:0; margin:0; min-width:0 }
   .bpu-conditional > legend { padding:0; margin-block-end:calc(var(--unit) * 3); max-width:100%; overflow-wrap:anywhere; font-size:14px; font-weight:620; line-height:1.45; letter-spacing:-.018em }
-  /* A closed section takes its stack divider with it. */
-  .bpu-divider:has(+ .bpu-conditional[hidden]),.bpu-conditional[hidden]:first-child + .bpu-divider { display:none }
 }
 
 @layer bauplan_ui.patterns {
@@ -2718,6 +2721,10 @@
   }
   .bpu-menu-trigger { font-weight:550; min-height:calc(var(--control) - 6px) }
   .bpu-menu-item { width:100% }
+  .bpu-menu-item[aria-checked=true] > .bpu-indicator {
+    background:var(--accent); border-color:var(--accent); color:var(--on-accent)
+  }
+  .bpu-menu-item[aria-checked=false] > .bpu-indicator .bpu-icon { visibility:hidden }
   .bpu-menu-item > .bpu-icon,.bpu-item-detail { color:var(--muted) }
   .bpu-item-detail { font-size:12px; margin-inline-start:auto; text-align:end; font-weight:430 }
   .bpu-menu-item[aria-disabled=true] { opacity:.55; cursor:not-allowed }

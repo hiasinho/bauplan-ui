@@ -1,4 +1,4 @@
-# BauplanUI v2.1.0
+# BauplanUI v2.2.0
 
 ## New Rails application
 
@@ -7,7 +7,7 @@
 
 # BauplanUI · Authoring protocol
 
-For a new application, start with [the design playbook](https://github.com/hiasinho/bauplan-ui/blob/v2.1.0/docs/APPLICATIONS.md) and [the reusable skill](https://hiasinho.github.io/bauplan-ui/skills/bauplan-ui/SKILL.md). Both ship in the gem: `docs/APPLICATIONS.md` and `skills/bauplan-ui/SKILL.md` under `bundle show bauplan_ui`. Write down the job, permissions, states, save triggers and mobile criteria before choosing components.
+For a new application, start with [the design playbook](https://github.com/hiasinho/bauplan-ui/blob/v2.2.0/docs/APPLICATIONS.md) and [the reusable skill](https://hiasinho.github.io/bauplan-ui/skills/bauplan-ui/SKILL.md). Both ship in the gem: `docs/APPLICATIONS.md` and `skills/bauplan-ui/SKILL.md` under `bundle show bauplan_ui`. Write down the job, permissions, states, save triggers and mobile criteria before choosing components.
 
 In a Rails app run `bundle exec bauplan-ui list --details`, `bundle exec bauplan-ui contract NODE --compact` and `bundle exec bauplan-ui example NODE`. Use `bin/bauplan-ui` in the source checkout. Machine-readable reference: https://hiasinho.github.io/bauplan-ui/contract.json. Use the per-component files under /bauplan-ui/contract/<kebab-name>.json to conserve context.
 
@@ -35,6 +35,10 @@ end
 
 Use that node in a popover's `trigger:`. Register once, not on each request.
 
+Add a glyph with `BauplanUI.register_icon("section-mark", path: "M2 12h20")`, then use `icon: "section-mark"`. The path is SVG path data on a 24×24 grid, stroked in the text color without fill. Names are kebab-case and cannot replace existing icons.
+
+Prefer portable data. When a renderer needs an application object, register a custom kind: `BauplanUI.register :inspection, kind: :inspection, fits: :content, required: {inspection: {ruby: Inspection}} do |n| ... end`. `{ruby:}` takes a named class on a top-level required or optional prop of `register` only, never a recipe. Pass an authorized instance from trusted Ruby. There is no JSON input, CLI rendering, `example:` or request lookup for such a node. `fits: :content` lets it fill content slots, including a card; slots for its own kind still accept it. Define the class where a code reload does not replace it. Discover it with `-r FILE list --details` and `-r FILE contract inspection --compact`.
+
 ## Layout protocol
 
 Read https://hiasinho.github.io/bauplan-ui/layouts.html and the component's adaptive metadata. Express intent, not viewport maps. Use page (main, optional header/aside/footer) inside an existing main; use app_shell (brand, label, groups, main) for a whole application or mode: embedded in a panel. Wide navigation reserves room for dashboards; compact is for reading. Mark 2–5 top-level links primary with icon and destination for mobile navigation. Do not duplicate desktop and mobile controls.
@@ -45,15 +49,21 @@ Choose width: prose, form, wide or full. Grid columns is a ceiling of 2–6; min
 
 Read the form_binding section of the contract and https://hiasinho.github.io/bauplan-ui/forms.html. In trusted app templates use form_with model: record, builder: BauplanUI::FormBuilder for ERB or bauplan_ui_form(tree, model: record) for data. Bind a control with attribute instead of name, e.g. {"ui":"input","attribute":"name"}. Rails supplies scoped names, IDs, values, messages and model labels. Use options: for selects, authorized collections only. With accepts_nested_attributes_for, repeat children using {"ui":"fields_for","association":"rooms","children":[{"ui":"input","attribute":"title"}]}. Use an error_summary without errors for a model summary. Test bound trees in a Rails view with the real model and invalid redisplay; standalone check/render is for resolved nodes only. Never accept a tree or method name from request params. Permit each submitted attribute explicitly.
 
-For independent actions in one layout use sibling `{ui: :form, url: "/reviews", method: :post, children: [...]}` nodes in `bauplan_ui`. Use resolved names. Never nest forms. A submitter with `formnovalidate: true` skips browser checks only. Keep destructive actions in separate forms. For conditional fields use `{ui: :conditional, source: "actual_input_id", checked: true, children: [...]}` or `equals: "value"`. Inactive controls keep their values but are disabled. Without JS all fields are available, so enforce conditions on the server.
+For independent actions in one layout use sibling `{ui: :form, url: "/reviews", method: :post, children: [...]}` nodes in `bauplan_ui`. Use resolved names. Never nest forms. A submitter with `formnovalidate: true` skips browser checks only. Keep destructive actions in separate forms. For conditional fields use `{ui: :conditional, source: "actual_input_id", checked: true, children: [...]}` or `equals: "value"`. For radios, `source` is the `radio_group` ID and `equals` the selected option value. Inactive controls keep their values but are disabled. Without JS all fields are available, so enforce conditions on the server.
 
-For a background Turbo morph, opt in with `data: {preserve_draft: true}` on the Rails form. Give the form a stable ID and action. This does not store drafts across visits. It needs bauplan-ui.js, and the server still handles stale writes. See [Turbo drafts](https://github.com/hiasinho/bauplan-ui/blob/v2.1.0/README.md#turbo-drafts).
+A `native_select` option may be `{value: "", label: "Any room"}`; select it with `value: ""` and omit `placeholder`. When `required`, put it first and ungrouped. `hidden: true` on `stack`, `split`, `cluster`, `grid` or `text` changes visibility only, so inputs inside still submit. A hidden text other than a title or heading may use `text: ""` as a target for your controller.
+
+For a background Turbo morph, opt in with `data: {preserve_draft: true}` on the Rails form. Give the form a stable ID and action. This does not store drafts across visits. It needs bauplan-ui.js, and the server still handles stale writes. See [Turbo drafts](https://github.com/hiasinho/bauplan-ui/blob/v2.2.0/README.md#turbo-drafts).
 
 For a server-opened dialog, drawer or sheet set open: true on initial render and invalid redisplay. Set a stable scope on bauplan_ui, bauplan_ui_form or f.bauplan_ui: a record or [frame_prefix, record] uses Rails dom_id; use distinct prefixes for repeated records. Explicitly identify stateful nodes that may move. Use hidden_field for bound scalars; use formaction on submit only for an alternate local path. Trusted registered renderers can use rails_view (nil in standalone views).
 
 ## Interaction protocol
 
-Read the interaction and events sections of the contract, including nested record types. Use one binding per target: href for navigation, action: "controller#method" for a Stimulus click, or a root-relative href with method and optional confirm for mutations. Set params to dashed names with string values. Install bauplan-ui.js, mount your controller and include Rails csrf_meta_tags. Never put mutations in GET links; use bauplan_ui_form for no-JS submissions. Do not mix bindings with data.action, submit, reset, close or overlay triggers. Use accept for an alert dialog's action. Pagination is read-only. Rows accept either an array of cells or {cells, label, href or action}. Leave a non-link current breadcrumb unbound. See https://hiasinho.github.io/bauplan-ui/actions.html and https://hiasinho.github.io/bauplan-ui/icons.html.
+Read the interaction and events sections of the contract, including nested record types. Use one binding per target: href for navigation, action: "controller#method" for a Stimulus click, or a root-relative href with method and optional confirm for mutations. Set params to dashed names with string values. Install bauplan-ui.js, mount your controller and include Rails csrf_meta_tags. Never put mutations in GET links; use bauplan_ui_form for no-JS submissions. Do not mix bindings with data.action, submit, reset, close or overlay triggers. Use accept for an alert dialog's action. Pagination is read-only. Rows accept either an array of cells or {cells, label, href or action}. Leave a non-link current breadcrumb unbound.
+
+`dropdown_menu`, `context_menu` and `menubar` items (not `command`) also take `data:`, `checked:` and `dialog:`. A boolean `checked` makes a `menuitemcheckbox`; `bauplan-ui:select` carries `{value, checked}` with the proposed state. Unless you cancel the event, `aria-checked` changes locally. Space keeps the menu open; Enter and click close it. Persist it yourself; the server render is authoritative. `dialog:` is the ID of a separate `dialog` node (give it `open: false` if only the menu opens it). Never combine `dialog` with `checked`, `href`, `action` or `data.action`, or `checked` with `href`.
+
+See https://hiasinho.github.io/bauplan-ui/actions.html and https://hiasinho.github.io/bauplan-ui/icons.html.
 
 
 ## Components

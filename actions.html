@@ -12,7 +12,7 @@
 <button class="site-square" type="button" data-site="mode" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
 <button class="site-square nav-open" type="button" data-site="navigation" aria-label="Navigation" aria-expanded="false"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header>
 <main id="content"><article id="preview" class="wrap guide prose"><div class="page-head"><div class="eyebrow">Rails · Hotwire</div><h1>Connect actions</h1><p>Use <code>href</code> to navigate, <code>action</code> to call Stimulus or <code>href</code> with <code>method</code> to send a request. The same properties work on controls and on individual items such as menu entries.</p></div>
-<nav class="guide-nav"><a href="#navigate">Navigate</a><a href="#run">Stimulus</a><a href="#change">Mutations</a><a href="#rows">Rows</a><a href="#events">Events</a></nav>
+<nav class="guide-nav"><a href="#navigate">Navigate</a><a href="#run">Stimulus</a><a href="#change">Mutations</a><a href="#rows">Rows</a><a href="#menus">Menus</a><a href="#events">Events</a></nav>
 <h2 id="navigate">Navigate with href</h2><p>With <code>href</code>, both links and buttons render as anchors. Choose a button for emphasis. Breadcrumbs without a destination render as text. Use <code>frame</code> to target a Turbo Frame or <code>target: "_blank"</code> to open a new tab.</p>
 <div class="snippet"><div><span>ERB</span><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui(ui: :breadcrumb, items: [
   { label: &quot;Projects&quot;, href: projects_path },
@@ -131,6 +131,112 @@ export default class extends Controller {
 }</code></pre></div>
 </div>
 
+<h2 id="menus">Keep a setting or open a dialog from a menu</h2><p>Items in <code>dropdown_menu</code>, <code>context_menu</code> and <code>menubar</code> accept <code>data</code> for your controller. Set <code>checked</code> to make an item a checkbox. Space toggles it and keeps the menu open; Enter or a click toggles it and closes the menu. To open a dialog, set <code>dialog</code> to the ID of a separate <code>dialog</code> node. Use <code>open: false</code> for a closed dialog without its own trigger.</p>
+<div class="sample" data-id="dropdown_menu">
+  <div class="preview slim"><div class="mount"><div class="bpu-cluster" data-gap="md"><div class="bpu-overlay" data-bpu-overlay="dropdown_menu"><button data-bpu-opener="true" aria-controls="bpu-demo-9-1" aria-haspopup="menu" aria-expanded="false" class="bpu-btn" data-variant="outline" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg><span>Sheet view</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button><div id="bpu-demo-9-1" class="bpu-float bpu-menu" popover="manual" role="menu" aria-label="Sheet view"><button data-layer="dimensions" class="bpu-menu-item" id="bpu-demo-9-1-item-0" tabindex="-1" role="menuitemcheckbox" aria-checked="true" data-bpu-value="dimensions" type="button"><span class="bpu-indicator"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="bpu-item-label">Dimensions</span></button><button data-layer="room-names" class="bpu-menu-item" id="bpu-demo-9-1-item-1" tabindex="-1" role="menuitemcheckbox" aria-checked="false" data-bpu-value="room-names" type="button"><span class="bpu-indicator"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="bpu-item-label">Room names</span></button><button class="bpu-menu-item" id="bpu-demo-9-1-item-2" tabindex="-1" role="menuitem" aria-haspopup="dialog" data-bpu-dialog="sheet-export-dialog" data-bpu-value="export" type="button"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><span class="bpu-item-label">Export sheets…</span></button></div></div><div id="sheet-export-dialog" class="bpu-dialog"><dialog id="bpu-demo-9-2" class="bpu-panel" aria-labelledby="bpu-demo-9-2-title" aria-describedby="bpu-demo-9-2-description"><div class="bpu-panel-head"><div><h2 id="bpu-demo-9-2-title">Export sheets</h2><p id="bpu-demo-9-2-description">The set includes the layers you have turned on.</p></div><div class="bpu-cluster" data-gap="sm"><button commandfor="bpu-demo-9-2" command="close" class="bpu-btn" data-variant="ghost" data-size="md" data-square data-bpu-close title="Close" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="bpu-sr">Close</span></span></button></div></div><p class="bpu-text" data-role="body">Garden court · Revision C</p><footer class="bpu-panel-foot"><button commandfor="bpu-demo-9-2" command="close" class="bpu-btn" data-variant="outline" data-size="md" data-bpu-close type="button"><span class="bpu-btn-body"><span>Close</span></span></button></footer></dialog></div></div></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
+  ui: &quot;cluster&quot;,
+  children: [
+    {
+      ui: &quot;dropdown_menu&quot;,
+      trigger: {
+        ui: &quot;button&quot;,
+        label: &quot;Sheet view&quot;,
+        icon: &quot;layers&quot;,
+        trailing: &quot;chevron-down&quot;
+      },
+      items: [
+        {
+          label: &quot;Dimensions&quot;,
+          value: &quot;dimensions&quot;,
+          checked: true,
+          data: {layer: &quot;dimensions&quot;}
+        },
+        {
+          label: &quot;Room names&quot;,
+          value: &quot;room-names&quot;,
+          checked: false,
+          data: {layer: &quot;room-names&quot;}
+        },
+        {
+          label: &quot;Export sheets…&quot;,
+          icon: &quot;file-text&quot;,
+          value: &quot;export&quot;,
+          dialog: &quot;sheet-export-dialog&quot;
+        }
+      ]
+    },
+    {
+      ui: &quot;dialog&quot;,
+      id: &quot;sheet-export-dialog&quot;,
+      title: &quot;Export sheets&quot;,
+      description: &quot;The set includes the layers you have turned on.&quot;,
+      open: false,
+      children: [{ui: &quot;text&quot;, text: &quot;Garden court · Revision C&quot;}],
+      footer: [{ui: &quot;button&quot;, label: &quot;Close&quot;, close: true}]
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;cluster&quot;,
+  &quot;children&quot;: [
+    {
+      &quot;ui&quot;: &quot;dropdown_menu&quot;,
+      &quot;trigger&quot;: {
+        &quot;ui&quot;: &quot;button&quot;,
+        &quot;label&quot;: &quot;Sheet view&quot;,
+        &quot;icon&quot;: &quot;layers&quot;,
+        &quot;trailing&quot;: &quot;chevron-down&quot;
+      },
+      &quot;items&quot;: [
+        {
+          &quot;label&quot;: &quot;Dimensions&quot;,
+          &quot;value&quot;: &quot;dimensions&quot;,
+          &quot;checked&quot;: true,
+          &quot;data&quot;: {
+            &quot;layer&quot;: &quot;dimensions&quot;
+          }
+        },
+        {
+          &quot;label&quot;: &quot;Room names&quot;,
+          &quot;value&quot;: &quot;room-names&quot;,
+          &quot;checked&quot;: false,
+          &quot;data&quot;: {
+            &quot;layer&quot;: &quot;room-names&quot;
+          }
+        },
+        {
+          &quot;label&quot;: &quot;Export sheets…&quot;,
+          &quot;icon&quot;: &quot;file-text&quot;,
+          &quot;value&quot;: &quot;export&quot;,
+          &quot;dialog&quot;: &quot;sheet-export-dialog&quot;
+        }
+      ]
+    },
+    {
+      &quot;ui&quot;: &quot;dialog&quot;,
+      &quot;id&quot;: &quot;sheet-export-dialog&quot;,
+      &quot;title&quot;: &quot;Export sheets&quot;,
+      &quot;description&quot;: &quot;The set includes the layers you have turned on.&quot;,
+      &quot;open&quot;: false,
+      &quot;children&quot;: [
+        {
+          &quot;ui&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Garden court · Revision C&quot;
+        }
+      ],
+      &quot;footer&quot;: [
+        {
+          &quot;ui&quot;: &quot;button&quot;,
+          &quot;label&quot;: &quot;Close&quot;,
+          &quot;close&quot;: true
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+</div>
+
+<p>Selecting a checkbox item emits <code>bauplan-ui:select</code> with <code>value</code> and the proposed <code>checked</code> state. BauplanUI updates the item unless you cancel the event. It does not save the setting, so persist it in your app and render the stored value. An item with <code>dialog</code> cannot also have <code>checked</code>, <code>href</code>, <code>action</code> or <code>data: { action: … }</code>, and a checkbox item cannot have <code>href</code>.</p>
 <h2>Server pagination</h2><p>For large collections, use <code>table</code> or <code>index</code> with a Rails GET form and <a href="components/pagination.html">pagination</a>. Include the current filters in each page URL. If the browser already has all the records, use <code>data_table</code> to filter and sort them.</p>
 <div class="snippet"><div><span>ERB</span><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui(ui: :pagination, mode: :pages, page: @page,
   pages: @total_pages, frame: &quot;results&quot;,
@@ -140,7 +246,7 @@ export default class extends Controller {
 <p>After replacing a frame, move focus to the results heading or the next available item if the old control is gone. Keep IDs stable for morphs. Only use interaction trees from trusted app code.</p>
 </article>
 </main>
-<footer class="site-footer wrap"><a class="brand" href="index.html"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="mark-bar" x="4" y="3" width="15" height="58"/><path class="mark-red" d="M23 3H43a13 13 0 0 1 0 26H23Z"/><path class="mark-blue" d="M23 33H46a14 14 0 0 1 0 28H23Z"/></svg>BauplanUI</a><span>v2.1.0</span><div><a href="docs.html#new-app">New apps</a><a href="layouts.html">Layouts</a><a href="forms.html">Rails forms</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="contract.json">JSON contract</a><a href="llms.txt">llms.txt</a><a href="https://github.com/hiasinho/bauplan-ui">GitHub ↗</a></div></footer>
+<footer class="site-footer wrap"><a class="brand" href="index.html"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="mark-bar" x="4" y="3" width="15" height="58"/><path class="mark-red" d="M23 3H43a13 13 0 0 1 0 26H23Z"/><path class="mark-blue" d="M23 33H46a14 14 0 0 1 0 28H23Z"/></svg>BauplanUI</a><span>v2.2.0</span><div><a href="docs.html#new-app">New apps</a><a href="layouts.html">Layouts</a><a href="forms.html">Rails forms</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="contract.json">JSON contract</a><a href="llms.txt">llms.txt</a><a href="https://github.com/hiasinho/bauplan-ui">GitHub ↗</a></div></footer>
 <dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off"><button data-site="close" class="bpu-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="bpu-sr">Close</span></span></button></div><div class="results"></div></dialog>
 <dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2><button data-site="close" class="bpu-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="bpu-sr">Close</span></span></button></div><div class="theme-set"><div class="palette"><button class="swatch" type="button" title="Ember" aria-label="Ember" aria-pressed="true" data-swatch="#ff5526" style="--swatch:#ff5526"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Cobalt" aria-label="Cobalt" aria-pressed="false" data-swatch="#3675e9" style="--swatch:#3675e9"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Violet" aria-label="Violet" aria-pressed="false" data-swatch="#8655df" style="--swatch:#8655df"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Jade" aria-label="Jade" aria-pressed="false" data-swatch="#008968" style="--swatch:#008968"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Carbon" aria-label="Carbon" aria-pressed="false" data-swatch="#353637" style="--swatch:#353637"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><input type="color" id="color" aria-label="Custom accent" value="#ff5526"></div>
 <label class="range-row">Radius <input type="range" id="corners" min="0" max="30" value="16"><output id="round">16px</output></label>

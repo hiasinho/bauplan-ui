@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -96,6 +96,7 @@
     "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
     "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
     "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
+    "menu": "Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -110,6 +111,9 @@
       "detail": [
         "value"
       ],
+      "optional_detail": {
+        "checked": "Proposed boolean for a checkbox menu item"
+      },
       "cancelable": true
     },
     "bauplan-ui:confirm": {
@@ -167,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -462,7 +466,7 @@
         "options": {
           "list": {
             "record": {
-              "value": "text",
+              "value": "string",
               "label": "text"
             },
             "optional": {
@@ -483,7 +487,7 @@
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
-        "value": "text",
+        "value": "string",
         "placeholder": "text",
         "empty": "text",
         "size": [
@@ -498,7 +502,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Choose one value from a short or grouped list with the platform's own picker.",
-      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
+      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "native_select",
         "label": "Scale",
@@ -557,6 +561,8 @@
     "attrs": "map of lowercase dashed names to strings",
     "choices": "nonempty map of value => visible label",
     "children": "array of UI nodes",
+    "ruby": "Ruby renderer only: an instance of the named class, never JSON",
+    "fits": "additional supported slot kind",
     "slot": "array of nodes restricted to the listed kinds",
     "node": "one node restricted to the listed kinds",
     "src": "root-relative or HTTPS asset URL"
