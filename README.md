@@ -4,9 +4,11 @@ Form follows specification.
 
 [Website](https://hiasinho.github.io/bauplan-ui/) · [Adaptive layouts](https://hiasinho.github.io/bauplan-ui/layouts.html) · [Components](https://hiasinho.github.io/bauplan-ui/components.html) · [Rails forms](https://hiasinho.github.io/bauplan-ui/forms.html) · [Actions](https://hiasinho.github.io/bauplan-ui/actions.html) · [193 Lucide icons](https://hiasinho.github.io/bauplan-ui/icons.html) · [Compositions](https://hiasinho.github.io/bauplan-ui/compositions.html) · [Theme studio](https://hiasinho.github.io/bauplan-ui/themes.html) · [Agent contract](https://hiasinho.github.io/bauplan-ui/contract.json) · [llms.txt](https://hiasinho.github.io/bauplan-ui/llms.txt) · [Agent skill](https://hiasinho.github.io/bauplan-ui/skills/bauplan-ui/SKILL.md) · [Application playbook](docs/APPLICATIONS.md)
 
-<img src="https://hiasinho.github.io/bauplan-ui/model.webp" alt="West studio scale model with a red tower, a blue stairwell and a roof terrace" width="425">
+<img src="https://hiasinho.github.io/bauplan-ui/mark.webp" alt="The BauplanUI B in graphite, vermilion and ultramarine on a dimensioned drawing" width="425">
 
 A Rails-ready UI kit for agent-authored applications. An agent picks a registered node, supplies validated props and fills named slots with other nodes. A single Ruby registry powers validation, rendering and the JSON contract. No Tailwind, Node or asset compilation in production.
+
+For a complete Rails application, see [Toolroom](https://github.com/hiasinho/bauplan-ui/tree/main/apps/toolroom). Run a lending desk with two staff roles, checkouts, returns and repairs. The app uses the local checkout and has no screen-specific CSS.
 
 ## Rails
 

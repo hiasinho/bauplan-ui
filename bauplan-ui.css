@@ -219,6 +219,9 @@
   .bpu-table caption:not(.bpu-sr) { text-align:start; font-size:14px; font-weight:600; letter-spacing:-.02em; padding:calc(var(--unit)*3) calc(var(--unit)*4) }
   .bpu-table :is(th,td) { text-align:start; vertical-align:middle; font-weight:430; white-space:nowrap; padding:calc(var(--unit)*2.5) calc(var(--unit)*4) }
   .bpu-table tbody th { font-weight:560 }
+  /* Auto table layout can shrink an inline grid below its label, especially
+     alongside two wrapping primary cells. Keep full and square sizing intact. */
+  .bpu-table :is(td,th) .bpu-btn:not([data-full],[data-square]) { width:max-content; white-space:normal }
   .bpu-table :is(th,td)[data-align=center] { text-align:center }
   .bpu-table :is(th,td)[data-align=end] { text-align:end }
   .bpu-table [data-align=end] > :is(.bpu-cluster,.bpu-person) { justify-content:flex-end }
@@ -241,6 +244,11 @@
      Keep a readable floor until the rows switch to their stacked layout. */
   .bpu-table tbody :is(td,th)[data-bpu-priority=primary] {
     white-space:normal; overflow-wrap:anywhere; min-width:min(12rem, 32cqi);
+  }
+  /* Two principal values (e.g. item and borrower) share the available
+     measure. Reserve room for dates and actions next to them. */
+  .bpu-table[data-bpu-presentation=adaptive] tbody tr:has(> [data-bpu-priority=primary] ~ [data-bpu-priority=primary]) > [data-bpu-priority=primary] {
+    min-width:min(12rem,20cqi);
   }
   /* Reflow the existing rows in a narrow pane. Keep the header controls, the
      original reading order and every authored value, including summaries. */
@@ -2000,7 +2008,7 @@
   .bpu-error-summary p { margin:0; font-size:13px; line-height:1.48; color:var(--muted); overflow-wrap:anywhere }
   .bpu-error-summary ul { display:grid; gap:3px; margin:2px 0 0; padding:0; padding-inline-start:1.2em; font-size:13px; line-height:1.48; overflow-wrap:anywhere }
   .bpu-error-summary li::marker { color:var(--bad) }
-  .bpu-error-summary a { color:var(--bad); font-weight:540; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2.5px; border-radius:3px }
+  .bpu-error-summary a { display:inline-flex; align-items:center; min-height:24px; max-width:100%; color:var(--bad); font-weight:540; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2.5px; border-radius:3px }
   .bpu-error-summary a:hover { text-decoration-thickness:2px }
   .bpu-error-summary a:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
 
