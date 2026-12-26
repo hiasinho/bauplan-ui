@@ -519,7 +519,7 @@
           "disabled"
         ]
       },
-      "description": "Ask for an explicit decision before a consequential studio action.",
+      "description": "Ask users to confirm an action such as deleting a track.",
       "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for timbre:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
       "example": {
         "ui": "alert_dialog",

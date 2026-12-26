@@ -503,8 +503,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Collects structured single-choice, multi-choice, and optional freeform responses using native form inputs in list or stepped layouts.",
-      "notes": "Built on native fieldset, legend, radio, and checkbox inputs so Rails timbre_form submits real params without JS. Stepped mode progressively enhances Next/Back navigation and moves focus to each step; preselected values are validated against options.",
+      "description": "Collect answers on one page or ask one question at a time.",
+      "notes": "Rails can receive answers without JavaScript because each question uses native form controls. Timbre checks initial selections against the available options. In stepped mode, JavaScript moves focus when you choose Next or Back.",
       "example": {
         "ui": "questionnaire",
         "title": "Mastering delivery brief",

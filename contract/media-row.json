@@ -503,8 +503,8 @@
           "disabled"
         ]
       },
-      "description": "Make a compact, actionable row for a track or another media item.",
-      "notes": "Use action for playback or href for navigation. This is a button, not an audio engine.",
+      "description": "Put a track and its actions in one row.",
+      "notes": "Set href to open a page or action to call your playback controller. Your app supplies the audio.",
       "example": {
         "ui": "media_row",
         "src": "/art/violet.webp",

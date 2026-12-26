@@ -499,7 +499,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use chart to compare values, show change over time or break a total into parts.",
+      "description": "Compare values, plot changes over time or show how much each category contributes to a total.",
       "notes": "Bar, stacked, line and area charts let you hover or tap a category to inspect values. Tap again or outside to dismiss. With the keyboard, focus the plot and use Left, Right, Home and End. Escape hides the readout. View data gives the same numbers as a table without JavaScript. Supply one value per label for each of up to five series. Horizontal and donut charts take one series and show values directly. Stacked, horizontal and donut charts reject negatives. Lines start at zero by default. Set zero to false to fit the line to the data. Themes may set --chart-1 to --chart-5. Use metric for a single headline number with a trend.",
       "example": {
         "ui": "chart",

@@ -512,8 +512,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Arrange children vertically with a tokenized gap.",
-      "notes": "Use stacks for one-dimensional flow. Set width to prose, form, wide or full for a centered measure. Padding, logical indent and gap use the same spacing tokens. Add dividers between items and a label for a named group.",
+      "description": "Arrange components vertically and set the gap between them.",
+      "notes": "Set width to prose, form, wide or full to center the stack and limit its width. Use the same spacing values for padding, indent and gap. Set dividers to separate items and label to name the group.",
       "example": {
         "ui": "stack",
         "gap": "sm",

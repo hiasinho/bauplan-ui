@@ -531,8 +531,8 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Attach a unit, a fixed prefix, an icon or inline actions to a single text input.",
-      "notes": "One native input inside a shared frame; prefix and suffix are text, leading and trailing take action nodes such as ghost icon buttons or a submit button. At least one addon is required, otherwise use input. reveal works only with type password: it renders a built-in toggle button with aria-pressed that timbre.js uses to switch the input between masked and plain text, and the field is masked again before Turbo caches the page. Buttons you place in leading or trailing have no behavior of their own beyond their type: bind them with data action.",
+      "description": "Add a unit, prefix, icon or action to a text field.",
+      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses timbre.js to show or hide the password. Timbre hides the password again before Turbo caches the page.",
       "example": {
         "ui": "input_group",
         "label": "Artist page",

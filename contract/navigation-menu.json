@@ -595,8 +595,8 @@
           "disabled"
         ]
       },
-      "description": "Use for a product or site header whose top-level areas need described destinations.",
-      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href. When the row no longer fits a narrow space, one button named by label shows the current item and opens the same list; sections expand in place, the current one first. Escape and outside press close it. In that form Up, Down, Home and End move through the visible items. Without JavaScript the row wraps.",
+      "description": "Group destinations under menu headings in a site header.",
+      "notes": "Press Tab to reach each link. Use Left and Right to move between headings. Press Down or click a heading to open its panel. Only one panel opens at a time. Press Escape or click outside to close it.\n\nGive each item, featured destination and nested link one of href, action or links. You can also set frame, method and disabled. For a destination that is not available yet, set disabled and omit href.\n\nJavaScript keeps each panel next to its button and inside the window. When the menu no longer fits, one button shows the current item and uses label as its name. Open it to expand sections in place. The current section starts open. Up, Down, Home and End move through visible items. Without JavaScript the menu wraps.",
       "example": {
         "ui": "navigation_menu",
         "label": "Main navigation",

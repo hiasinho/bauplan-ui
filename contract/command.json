@@ -523,7 +523,7 @@
           "disabled"
         ]
       },
-      "description": "Search a local list of destinations or app actions in a keyboard-driven palette.",
+      "description": "Find a page or run an action by typing its name.",
       "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable timbre:select with detail.value or supply href.",
       "example": {
         "ui": "command",

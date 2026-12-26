@@ -516,7 +516,7 @@
           "disabled"
         ]
       },
-      "description": "Use above a page title to show where a record sits and offer a way back up.",
+      "description": "Show where a page sits in the site and link to its parent pages.",
       "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href or action render as text. Each destination takes href or action, plus method, confirm, frame, target, rel and disabled as described in the interaction contract.",
       "example": {
         "ui": "breadcrumb",

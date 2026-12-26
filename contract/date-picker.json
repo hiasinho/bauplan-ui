@@ -512,8 +512,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use date_picker to enter a date or range in a form by typing or from a calendar.",
-      "notes": "The value lives in a native date input, so typing, locale order, mobile pickers, required, min and max work without JavaScript. The calendar opens from its button or Alt+Down, closes on selection, Escape or an outside click, and returns focus. Disabled dates typed by hand are blocked through native validation. Date inputs display in the browser's locale. data and aria go to the wrapper, where input, change and timbre:change bubble. Firefox may also offer its own picker.",
+      "description": "Enter a date or date range by typing or using a calendar.",
+      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and timbre:change events bubble to it.",
       "example": {
         "ui": "date_picker",
         "label": "Release date",

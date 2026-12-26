@@ -662,7 +662,7 @@
           "disabled"
         ]
       },
-      "description": "Combine application navigation with a measured page.",
+      "description": "Add navigation and a sidebar that adapts to the width of the page.",
       "notes": "This recipe nests page in sidebar. Use mode page for an application with a main landmark, embedded for a preview or an existing main. Header and footer belong to the navigation shell. Use page_header inside main for a screen title.",
       "example": {
         "ui": "app_shell",

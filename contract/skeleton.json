@@ -492,8 +492,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Reserves layout geometry while asynchronous content loads using reduced-motion-safe shimmer placeholders.",
-      "notes": "Marks the container with role=status and aria-busy=true while hiding decorative shimmer bars from screen readers. Preset variants avoid inline styles and match Timbre spacing tokens.",
+      "description": "Reserve space for content while it loads.",
+      "notes": "Timbre sets role=status and aria-busy=true on the container. Screen readers ignore the placeholder bars. Each preset uses the theme spacing without inline styles.",
       "example": {
         "ui": "skeleton",
         "variant": "row",

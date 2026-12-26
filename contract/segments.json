@@ -477,8 +477,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Choose a value from a short row of mutually exclusive options.",
-      "notes": "Uses a native radio group. Move between options with arrow keys. Give each group its own name.",
+      "description": "Show a short row of options and let users pick one.",
+      "notes": "Use the arrow keys to select a radio button. Give each group its own name.",
       "example": {
         "ui": "segments",
         "label": "Track quality",

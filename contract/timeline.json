@@ -523,8 +523,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Displays chronological history, release milestones, or audit events with toned rail markers, timestamps, nested content, and action slots.",
-      "notes": "Uses a semantic ordered list (ol) with native time elements and decorative rail markers hidden from assistive technology. Pass links, buttons, badges, or attachments through badge, content, and actions slots. Pure HTML/CSS with no JS and full Turbo compatibility.",
+      "description": "List events in order with timestamps and optional actions.",
+      "notes": "Timbre renders an ordered list with time elements. Screen readers skip the decorative markers. Use the badge, content and actions slots for extra details, attachments or controls. The list works with Turbo and does not require JavaScript.",
       "example": {
         "ui": "timeline",
         "variant": "panel",

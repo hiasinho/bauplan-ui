@@ -503,8 +503,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.",
-      "notes": "A fieldset of native inputs wearing the button face. type single uses radios: arrow keys move and select, exactly one value submits under name, and a chosen option cannot be cleared again. type multiple uses checkboxes: Space toggles, timbre.js adds arrow, Home and End movement, and each checked value submits under name, so give it a name ending in []. Set value for single and values for multiple; both are checked against the options when the node renders. icon_only needs an icon on every option and keeps the labels for assistive technology. Use segments for a text-only tray switcher.",
+      "description": "Select one or more options in a row of buttons.",
+      "notes": "Set type to single for radio buttons. The arrow keys move the selection. Once users choose an option, they can change it but cannot clear it. Set value for the initial choice.\n\nSet type to multiple for checkboxes. Space toggles a choice. With timbre.js, arrow keys, Home and End move focus. Set values for the initial choices and end name with [] to submit an array.\n\nTimbre checks the initial selection against the options. With icon_only, every option needs an icon. Screen readers still read the labels. For text-only choices, use segments.",
       "example": {
         "ui": "toggle_group",
         "label": "Library view",

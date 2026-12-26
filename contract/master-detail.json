@@ -488,8 +488,8 @@
       "recipe": true,
       "enhanced": false,
       "interactions": {},
-      "description": "Keep a collection and the current selection together.",
-      "notes": "A columns recipe, not a router. Bind links to Rails routes or Turbo Frames. The master list precedes the details on a phone.",
+      "description": "Show a list beside the selected record when space allows.",
+      "notes": "This recipe uses columns to show a list and its details. Connect links to Rails routes or Turbo Frames. On phones the list appears above the details.",
       "example": {
         "ui": "master_detail",
         "master": [

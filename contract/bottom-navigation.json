@@ -516,8 +516,8 @@
           "disabled"
         ]
       },
-      "description": "Use for the 2 to 5 main destinations of a phone app that has no sidebar.",
-      "notes": "A labelled nav landmark of ordinary links, so Tab, Enter and link menus work natively and no JavaScript is needed for navigation. page mode, the default, fixes the bar to the bottom of the screen above the device's safe area and reserves the same height in the page; make it the last child of the page and use one per page. Set viewport-fit=cover in the viewport tag if the app draws under the home indicator. embedded stays in the flow for previews and panels. The bar is always visible. If the app also has a sidebar, do not add this node: mark sidebar links primary, and the bar appears only while the sidebar is a drawer. Each item needs an icon and takes the shared interaction fields. Mark one item current. Keep labels to one word where you can; two lines fit. Use tabs for views of one record.",
+      "description": "Put two to five destinations at the bottom of a phone screen.",
+      "notes": "Use one bar at the end of the page. In the default page mode the bar stays above the bottom edge and the page reserves space for it. If your app draws under the home indicator, add viewport-fit=cover to the viewport tag. In a panel or preview, use embedded to keep the bar in the document flow.\n\nEach item needs an icon. Mark one item as current. Keep labels short enough for two lines and use short counts for badges. Links work with Tab, Enter and the browser link menu without JavaScript.\n\nThis bar stays visible at every width. If the page has a sidebar, mark its main links primary instead. Those shortcuts appear only when the sidebar becomes a drawer. Use tabs for views of one record.",
       "example": {
         "ui": "bottom_navigation",
         "mode": "embedded",

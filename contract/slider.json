@@ -479,7 +479,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Set a number within a range when the relative position matters more than the exact value, such as gain or pan.",
+      "description": "Adjust a number within a range, such as gain or pan.",
       "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. timbre.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
       "example": {
         "ui": "slider",

@@ -481,8 +481,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Marks chronological boundaries, unread thresholds, or workflow milestones inside timelines and message streams.",
-      "notes": "Rendered with role=separator and a descriptive aria-label combining label and detail. Use variant=line for low-contrast date dividers and tone=accent for unread boundaries.",
+      "description": "Mark a date or the first unread message in a conversation.",
+      "notes": "Timbre combines label and detail in the accessible name of the separator. Use variant=line for a date and tone=accent for the first unread message.",
       "example": {
         "ui": "marker",
         "label": "Today",

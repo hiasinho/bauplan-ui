@@ -523,8 +523,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Arrange equal-width panels and collapse columns when space runs out.",
-      "notes": "Columns is a maximum, from two to six. Set min_cell to compact for small statistics, card for ordinary content, wide for larger forms. Cells always fit the parent, including narrow panels.",
+      "description": "Arrange panels in equal columns that stack as the container narrows.",
+      "notes": "Set columns to the maximum number of columns, from two to six. Choose compact for small numbers, card for panels or wide for forms. The grid uses fewer columns when the container narrows.",
       "example": {
         "ui": "grid",
         "columns": "2",

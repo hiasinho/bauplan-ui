@@ -492,7 +492,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.",
+      "description": "Set the reading direction for a section, such as a preview in Arabic.",
       "notes": "Sets the native dir and lang attributes; Timbre layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
       "example": {
         "ui": "direction",

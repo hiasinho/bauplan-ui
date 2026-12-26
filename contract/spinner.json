@@ -480,8 +480,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Indicates active background loading with an accessible status announcement.",
-      "notes": "Renders role=status with aria-live=polite; when show_label is false, label remains available to assistive technology via visually hidden text. Animation disables automatically under prefers-reduced-motion.",
+      "description": "Show that a task is running and announce it to screen readers.",
+      "notes": "The spinner uses role=status and aria-live=polite. Screen readers can still read the label when show_label is false. The animation stops for users who prefer reduced motion.",
       "example": {
         "ui": "spinner",
         "label": "Syncing project stems",

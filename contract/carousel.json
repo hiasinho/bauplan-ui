@@ -494,7 +494,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use to browse a small visual set, such as releases or photos, when seeing every item at once is not essential.",
+      "description": "Browse a set of images or releases one slide at a time.",
       "notes": "Native scrolling with snap points, so touch, trackpad and keyboard all work; buttons, the count and arrow keys are layered on top. show is the maximum per view and drops in narrow containers. Focus the track and use Left, Right, Home or End. It never autoplays or loops. Keep essential content out of later slides.",
       "example": {
         "ui": "carousel",

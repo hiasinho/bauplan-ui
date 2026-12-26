@@ -494,7 +494,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Pair settings descriptions with labeled controls.",
-      "notes": "Keep a label on each field even when using hidden_label. Place inside a form to submit. Use a group for each distinct preference, not custom alignment CSS.",
+      "notes": "Give each field a label, even with hidden_label. Group the controls for each preference in a row. Put the layout inside a form to submit the values.",
       "example": {
         "ui": "settings_layout",
         "rows": [

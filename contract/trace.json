@@ -499,8 +499,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Visualizes multi-step pipelines, tool calls, or agent execution logs with native expandable details per step.",
-      "notes": "Uses native details and summary elements for zero-JS keyboard disclosure (Tab, Enter, Space). Overall status is inferred from step statuses unless explicitly provided; step statuses and open defaults are server-owned.",
+      "description": "List the steps in a task and let users expand each step for details.",
+      "notes": "Press Tab to focus a step, then Enter or Space to expand it. Each step uses details and summary, so it works without JavaScript. The server sets each status and which steps start open. Timbre calculates the overall status unless you supply one.",
       "example": {
         "ui": "trace",
         "title": "Audio render pipeline",

@@ -534,7 +534,7 @@
           "disabled"
         ]
       },
-      "description": "Group related information, media and actions in a single panel.",
+      "description": "Group related details and actions in one panel.",
       "notes": "Use children for the main content, actions beside the title, and footer for the next step. A card with href or action needs a title or label. Its primary action is separate from controls inside it.",
       "example": {
         "ui": "card",

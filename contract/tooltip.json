@@ -482,7 +482,7 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Explain a short label with supplemental text on focus or hover.",
+      "description": "Explain a control when users hover over it or focus it.",
       "notes": "The button references plain text through aria-describedby. Hover, focus or tap reveals the tip without moving focus. Escape hides it. Use a popover for interactive content.",
       "example": {
         "ui": "tooltip",

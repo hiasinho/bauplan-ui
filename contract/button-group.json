@@ -479,7 +479,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.",
+      "description": "Place related buttons together, such as play, pause and stop.",
       "notes": "Renders a group with label as its accessible name and joins the borders and corners of its action children. It adds no behavior: each child keeps its own type, value and data action wiring, and stays a separate Tab stop. It is an action node, so it fits footers, toolbars and other action slots. Children that wrap a button, such as overlay triggers, are joined too. Use toggle_group when the buttons hold a choice.",
       "example": {
         "ui": "button_group",

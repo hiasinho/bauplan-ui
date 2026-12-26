@@ -484,7 +484,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Show a headline number with a trend and a compact sparkline.",
+      "description": "Show a value and its trend in a small chart.",
       "notes": "Points are scaled to the visible range, not a zero baseline. Use chart to compare categories.",
       "example": {
         "ui": "metric",

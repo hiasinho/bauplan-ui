@@ -511,7 +511,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Push two groups apart while keeping them aligned.",
+      "description": "Align two groups at opposite ends of a row.",
       "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing.",
       "example": {
         "ui": "split",

@@ -497,8 +497,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Search a longer list and choose one of its options, such as a collaborator, an instrument or a key.",
-      "notes": "Requires timbre.js and the Popover API. A text input with the ARIA combobox role filters a listbox shown in the top layer, so cards and scroll areas never clip it. Typing filters on label and hint, ignoring case and accents. Arrow keys open the list and move through it, Home and End jump, Enter chooses, Escape closes and restores the current choice; clicking an option chooses it. Only listed options can be chosen: leaving with unfinished text restores the choice, leaving with empty text clears it. The browser owns the state in a hidden input that submits under name and fires a bubbling change event, the only change event the node emits; value is the initial choice and is checked against the options when the node renders. All options are rendered up front, so keep lists to a few hundred items and filter larger sets on the server.",
+      "description": "Search a list and choose one result.",
+      "notes": "Load timbre.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. Timbre checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
       "example": {
         "ui": "combobox",
         "label": "Mixing engineer",

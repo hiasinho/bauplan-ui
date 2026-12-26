@@ -495,7 +495,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use for one optional region, such as extra tracks or advanced settings, that should stay out of the way.",
+      "description": "Hide optional details or advanced settings until the user asks for them.",
       "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
       "example": {
         "ui": "collapsible",

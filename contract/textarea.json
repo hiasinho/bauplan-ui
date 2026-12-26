@@ -511,7 +511,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Collect several lines of text such as liner notes, feedback or a release description.",
-      "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid. Use autofocus: true for native initial focus, including with f.textarea. Keep one autofocus target per page or dialog.",
+      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and timbre.js. Timbre links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.timbre for the Timbre field.",
       "example": {
         "ui": "textarea",
         "label": "Liner notes",

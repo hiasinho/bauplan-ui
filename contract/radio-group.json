@@ -496,7 +496,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Choose exactly one of a few options that should all stay visible, optionally with a description each.",
+      "description": "Show all the options and let users choose one.",
       "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group and hint and error are linked to it. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
       "example": {
         "ui": "radio_group",

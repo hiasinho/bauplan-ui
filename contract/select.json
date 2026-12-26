@@ -480,7 +480,7 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Pick one value using the platform’s own selection UI.",
+      "description": "Choose one option with the browser's built-in picker.",
       "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning.",
       "example": {
         "ui": "select",

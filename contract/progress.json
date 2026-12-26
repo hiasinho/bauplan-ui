@@ -495,8 +495,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Visualizes determinate completion or indeterminate background activity with a native progress element.",
-      "notes": "Uses native HTML progress associated with a visible label and aria-valuetext with zero inline styles. Omit value to render an indeterminate bar; progress state is owned by the server or host controller.",
+      "description": "Show how much work is complete or that a task is still running.",
+      "notes": "Timbre renders a progress element with a visible label and aria-valuetext. Update value on the server or in your controller. Omit value if you do not know how much work remains.",
       "example": {
         "ui": "progress",
         "label": "Exporting Golden Hour stems",

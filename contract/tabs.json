@@ -511,8 +511,8 @@
           "disabled"
         ]
       },
-      "description": "Use to switch between peer views of the same record without leaving the page.",
-      "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. When tabs do not fit, the row scrolls, fades at each edge that hides tabs and keeps the selected tab in view. Vertical tabs become this row, with Left and Right keys, when their container is under 480 px. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
+      "description": "Switch between views of the same record without leaving the page.",
+      "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends timbre:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
       "example": {
         "ui": "tabs",
         "label": "Golden Hour",

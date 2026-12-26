@@ -515,7 +515,7 @@
           "disabled"
         ]
       },
-      "description": "Present an avatar, an identity and an optional row action.",
+      "description": "Show a name and avatar with an optional action.",
       "notes": "For rows with actions, keep labels short enough for small screens.",
       "example": {
         "ui": "person",

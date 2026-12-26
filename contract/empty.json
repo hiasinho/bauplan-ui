@@ -496,8 +496,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Communicates an empty collection, zero search matches, or uninitialized view with clear next actions.",
-      "notes": "Server-owned state container rendered as a semantic section. Use variant=plain inside cards or dialogs to avoid nested borders, and pair with tone=danger for recoverable fetch failures.",
+      "description": "Explain why a list has no results and suggest what to do next.",
+      "notes": "The server decides when to show this section. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
       "example": {
         "ui": "empty",
         "icon": "list-music",

@@ -518,8 +518,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Presents structured key-value metadata for show pages and record summaries with semantic definition list markup and link/action slots.",
-      "notes": "Uses native dl, dt, and dd markup so assistive technologies announce term-value pairs accurately. Each item requires value, content, or both; pass links and buttons through content or actions slots. Supports horizontal rows or intrinsic 2- and 3-column grid layouts with zero JS.",
+      "description": "Show record details as pairs of labels and values.",
+      "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. Timbre renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
       "example": {
         "ui": "description_list",
         "variant": "panel",

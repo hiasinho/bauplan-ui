@@ -477,7 +477,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Show a concise status without making it look actionable.",
+      "description": "Show a short status such as \"Published\" next to a record.",
       "notes": "Use text as well as color to distinguish states.",
       "example": {
         "ui": "badge",

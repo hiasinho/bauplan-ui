@@ -536,8 +536,8 @@
           "disabled"
         ]
       },
-      "description": "Represents an attached audio stem, image, archive, or document with preview thumbnail, upload progress, error state, and actions.",
-      "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel) with surface-click delegation that never interferes with secondary actions. download requires a GET href and cannot be combined with non-GET methods or frame. Error status announces with role=alert and disables activation.",
+      "description": "Show a file preview, upload status and file actions.",
+      "notes": "Use href or action for the file and separate buttons for other actions. The file accepts method, confirm, frame, target and rel. A download requires a GET link without a frame. An error disables the file action and announces the failure with role=alert.",
       "example": {
         "ui": "attachment",
         "name": "Golden_Hour_Master_v4.wav",

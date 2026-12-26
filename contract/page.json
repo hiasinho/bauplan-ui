@@ -521,7 +521,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Frame a whole screen around its primary task.",
+      "description": "Set the width of the main content and add a header, aside or footer.",
       "notes": "Place page in your existing main landmark, or use app_shell to supply one. Header, main, optional aside and footer stay in reading order. Width caps the whole page; padding defaults to none.",
       "example": {
         "ui": "page",

@@ -609,8 +609,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Renders editorial headings, lead copy, blockquotes, inline code, and structured lists with strict variant validation.",
-      "notes": "Enforces variant-specific fields at validation time: ul and ol require items while text variants require text, and cite is allowed only on blockquote. Pure semantic HTML with no JS.",
+      "description": "Format headings, paragraphs, quotations, lists and inline code.",
+      "notes": "Pass items for ul and ol, and text for text variants. Only blockquote accepts cite. Timbre checks these rules before rendering HTML. No JavaScript is required.",
       "example": {
         "ui": "typography",
         "variant": "blockquote",

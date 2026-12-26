@@ -525,7 +525,7 @@
           "disabled"
         ]
       },
-      "description": "Offer contextual actions from a right click with a visible keyboard and touch alternative.",
+      "description": "Right-click to open the menu or use the visible button with a keyboard or touch screen.",
       "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable timbre:select with detail.value before link navigation.",
       "example": {
         "ui": "context_menu",

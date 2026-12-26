@@ -492,8 +492,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Switch a single view or editing option on and off with a button-shaped control, such as mute, solo or snap.",
-      "notes": "The browser owns the state: it is a native checkbox wearing the button face, so Space toggles it, it submits under name with value (default 1) and fires change. A hidden field sends unchecked (default 0) first, as Rails expects, unless name ends in [] or include_hidden is false. pressed is the initial state. Assistive technology announces a checkbox. Use button with pressed instead when the server owns the state and re-renders it, and switch for settings that read as a sentence.",
+      "description": "Turn an option such as mute on or off with a button.",
+      "notes": "This button uses a native checkbox. Screen readers announce it as a checkbox. Press Space to switch it on or off and send a change event. Set pressed for the initial state.\n\nThe checked value defaults to 1. Rails expects a hidden field with the unchecked value first, which defaults to 0. Timbre omits the hidden field if name ends in [] or include_hidden is false. Use button with pressed if the server updates the state. For an on or off setting, use switch.",
       "example": {
         "ui": "toggle",
         "label": "Solo",

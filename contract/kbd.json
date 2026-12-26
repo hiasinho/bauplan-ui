@@ -474,8 +474,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Displays keyboard shortcuts and multi-key chords using semantic native kbd elements.",
-      "notes": "Purely presentational inline primitive. Provide label whenever glyph symbols like ⌘ or ⇧ are used so screen readers announce the shortcut clearly while hiding redundant symbols.",
+      "description": "Show the keys for a keyboard shortcut.",
+      "notes": "This component shows the shortcut without binding the keys. When you use symbols such as ⌘ or ⇧, set label to the words a screen reader should announce.",
       "example": {
         "ui": "kbd",
         "keys": [

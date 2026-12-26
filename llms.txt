@@ -30,98 +30,98 @@ Read the interaction and events sections of the contract, including nested recor
 
 ## Components
 - [Button](https://hiasinho.github.io/timbre-ui/contract/button.json): Trigger an action, submit a form, or dismiss a dialog.
-- [Link](https://hiasinho.github.io/timbre-ui/contract/link.json): Navigate to another page, or offer a lightweight text action.
-- [Button Group](https://hiasinho.github.io/timbre-ui/contract/button-group.json): Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.
-- [Badge](https://hiasinho.github.io/timbre-ui/contract/badge.json): Show a concise status without making it look actionable.
+- [Link](https://hiasinho.github.io/timbre-ui/contract/link.json): Link to another page or run an action from a line of text.
+- [Button group](https://hiasinho.github.io/timbre-ui/contract/button-group.json): Place related buttons together, such as play, pause and stop.
+- [Badge](https://hiasinho.github.io/timbre-ui/contract/badge.json): Show a short status such as "Published" next to a record.
 - [Avatar](https://hiasinho.github.io/timbre-ui/contract/avatar.json): Identify a person with a photo or their initials.
 - [Text](https://hiasinho.github.io/timbre-ui/contract/text.json): Render a short heading, label, paragraph or tabular number.
-- [Typography](https://hiasinho.github.io/timbre-ui/contract/typography.json): Renders editorial headings, lead copy, blockquotes, inline code, and structured lists with strict variant validation.
-- [Kbd](https://hiasinho.github.io/timbre-ui/contract/kbd.json): Displays keyboard shortcuts and multi-key chords using semantic native kbd elements.
-- [Label](https://hiasinho.github.io/timbre-ui/contract/label.json): Name a control or a group of nodes that does not carry its own visible label.
-- [Separator](https://hiasinho.github.io/timbre-ui/contract/separator.json): Divides adjacent sections or controls horizontally or vertically with optional inline labeling.
-- [Toggle](https://hiasinho.github.io/timbre-ui/contract/toggle.json): Switch a single view or editing option on and off with a button-shaped control, such as mute, solo or snap.
-- [Toggle Group](https://hiasinho.github.io/timbre-ui/contract/toggle-group.json): Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.
-- [Direction](https://hiasinho.github.io/timbre-ui/contract/direction.json): Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.
-- [Field](https://hiasinho.github.io/timbre-ui/contract/field.json): Pair a native input with its label, hint and validation feedback.
-- [Hidden Field](https://hiasinho.github.io/timbre-ui/contract/hidden-field.json): Submit a value with a form without displaying a control or taking up layout space.
-- [Fieldset](https://hiasinho.github.io/timbre-ui/contract/fieldset.json): Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.
-- [Error Summary](https://hiasinho.github.io/timbre-ui/contract/error-summary.json): List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.
-- [File Upload](https://hiasinho.github.io/timbre-ui/contract/file-upload.json): Pick or drop one or more files and see exactly what will be sent before submitting.
-- [Multi Select](https://hiasinho.github.io/timbre-ui/contract/multi-select.json): Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.
+- [Typography](https://hiasinho.github.io/timbre-ui/contract/typography.json): Format headings, paragraphs, quotations, lists and inline code.
+- [Kbd](https://hiasinho.github.io/timbre-ui/contract/kbd.json): Show the keys for a keyboard shortcut.
+- [Label](https://hiasinho.github.io/timbre-ui/contract/label.json): Give a control or group a visible name.
+- [Separator](https://hiasinho.github.io/timbre-ui/contract/separator.json): Divide sections or controls with a line and an optional label.
+- [Toggle](https://hiasinho.github.io/timbre-ui/contract/toggle.json): Turn an option such as mute on or off with a button.
+- [Toggle group](https://hiasinho.github.io/timbre-ui/contract/toggle-group.json): Select one or more options in a row of buttons.
+- [Direction](https://hiasinho.github.io/timbre-ui/contract/direction.json): Set the reading direction for a section, such as a preview in Arabic.
+- [Field](https://hiasinho.github.io/timbre-ui/contract/field.json): Show an input with its label, hint and validation error.
+- [Hidden field](https://hiasinho.github.io/timbre-ui/contract/hidden-field.json): Submit a value without showing a control.
+- [Fieldset](https://hiasinho.github.io/timbre-ui/contract/fieldset.json): Group related fields under one label, such as the parts of an address.
+- [Error summary](https://hiasinho.github.io/timbre-ui/contract/error-summary.json): List validation errors above a form and link each error to its field.
+- [File upload](https://hiasinho.github.io/timbre-ui/contract/file-upload.json): Choose or drop files and review the selection before submitting.
+- [Multi select](https://hiasinho.github.io/timbre-ui/contract/multi-select.json): Search a list and choose several options, such as genres or collaborators.
 - [Input](https://hiasinho.github.io/timbre-ui/contract/input.json): Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.
-- [Input Group](https://hiasinho.github.io/timbre-ui/contract/input-group.json): Attach a unit, a fixed prefix, an icon or inline actions to a single text input.
-- [Input OTP](https://hiasinho.github.io/timbre-ui/contract/input-otp.json): Enter a short one-time code, such as a sign-in or device pairing code, one character per slot.
+- [Input group](https://hiasinho.github.io/timbre-ui/contract/input-group.json): Add a unit, prefix, icon or action to a text field.
+- [Input OTP](https://hiasinho.github.io/timbre-ui/contract/input-otp.json): Enter a one-time code with a separate space for each character.
 - [Textarea](https://hiasinho.github.io/timbre-ui/contract/textarea.json): Collect several lines of text such as liner notes, feedback or a release description.
-- [Checkbox](https://hiasinho.github.io/timbre-ui/contract/checkbox.json): Opt into a choice or select a member of a set.
+- [Checkbox](https://hiasinho.github.io/timbre-ui/contract/checkbox.json): Let users select several items or opt into a setting.
 - [Switch](https://hiasinho.github.io/timbre-ui/contract/switch.json): Turn one setting on or off with a native checkbox.
-- [Select](https://hiasinho.github.io/timbre-ui/contract/select.json): Pick one value using the platform’s own selection UI.
-- [Native Select](https://hiasinho.github.io/timbre-ui/contract/native-select.json): Choose one value from a short or grouped list with the platform's own picker.
-- [Combobox](https://hiasinho.github.io/timbre-ui/contract/combobox.json): Search a longer list and choose one of its options, such as a collaborator, an instrument or a key.
-- [Radio Group](https://hiasinho.github.io/timbre-ui/contract/radio-group.json): Choose exactly one of a few options that should all stay visible, optionally with a description each.
-- [Segments](https://hiasinho.github.io/timbre-ui/contract/segments.json): Choose a value from a short row of mutually exclusive options.
-- [Slider](https://hiasinho.github.io/timbre-ui/contract/slider.json): Set a number within a range when the relative position matters more than the exact value, such as gain or pan.
-- [Calendar](https://hiasinho.github.io/timbre-ui/contract/calendar.json): Use calendar to keep dates in view while choosing a day or range, or to show a schedule.
-- [Date Picker](https://hiasinho.github.io/timbre-ui/contract/date-picker.json): Use date_picker to enter a date or range in a form by typing or from a calendar.
-- [Questionnaire](https://hiasinho.github.io/timbre-ui/contract/questionnaire.json): Collects structured single-choice, multi-choice, and optional freeform responses using native form inputs in list or stepped layouts.
-- [App Shell](https://hiasinho.github.io/timbre-ui/contract/app-shell.json): Combine application navigation with a measured page.
-- [Page](https://hiasinho.github.io/timbre-ui/contract/page.json): Frame a whole screen around its primary task.
-- [Page Header](https://hiasinho.github.io/timbre-ui/contract/page-header.json): Introduce the screen with a title and its primary actions.
+- [Select](https://hiasinho.github.io/timbre-ui/contract/select.json): Choose one option with the browser's built-in picker.
+- [Native select](https://hiasinho.github.io/timbre-ui/contract/native-select.json): Choose one value from a short or grouped list with the platform's own picker.
+- [Combobox](https://hiasinho.github.io/timbre-ui/contract/combobox.json): Search a list and choose one result.
+- [Radio group](https://hiasinho.github.io/timbre-ui/contract/radio-group.json): Show all the options and let users choose one.
+- [Segments](https://hiasinho.github.io/timbre-ui/contract/segments.json): Show a short row of options and let users pick one.
+- [Slider](https://hiasinho.github.io/timbre-ui/contract/slider.json): Adjust a number within a range, such as gain or pan.
+- [Calendar](https://hiasinho.github.io/timbre-ui/contract/calendar.json): Keep the calendar visible while users choose dates or check a schedule.
+- [Date picker](https://hiasinho.github.io/timbre-ui/contract/date-picker.json): Enter a date or date range by typing or using a calendar.
+- [Questionnaire](https://hiasinho.github.io/timbre-ui/contract/questionnaire.json): Collect answers on one page or ask one question at a time.
+- [App shell](https://hiasinho.github.io/timbre-ui/contract/app-shell.json): Add navigation and a sidebar that adapts to the width of the page.
+- [Page](https://hiasinho.github.io/timbre-ui/contract/page.json): Set the width of the main content and add a header, aside or footer.
+- [Page header](https://hiasinho.github.io/timbre-ui/contract/page-header.json): Introduce the screen with a title and its primary actions.
 - [Columns](https://hiasinho.github.io/timbre-ui/contract/columns.json): Place two regions side by side when both have room.
-- [Master Detail](https://hiasinho.github.io/timbre-ui/contract/master-detail.json): Keep a collection and the current selection together.
-- [Settings Layout](https://hiasinho.github.io/timbre-ui/contract/settings-layout.json): Pair settings descriptions with labeled controls.
-- [Filter Bar](https://hiasinho.github.io/timbre-ui/contract/filter-bar.json): Group search and filter controls with an optional action.
-- [Action Bar](https://hiasinho.github.io/timbre-ui/contract/action-bar.json): Separate a primary action group from secondary actions.
-- [Card](https://hiasinho.github.io/timbre-ui/contract/card.json): Group related information, media and actions in a single panel.
-- [Grid](https://hiasinho.github.io/timbre-ui/contract/grid.json): Arrange equal-width panels and collapse columns when space runs out.
-- [Stack](https://hiasinho.github.io/timbre-ui/contract/stack.json): Arrange children vertically with a tokenized gap.
-- [Split](https://hiasinho.github.io/timbre-ui/contract/split.json): Push two groups apart while keeping them aligned.
-- [Cluster](https://hiasinho.github.io/timbre-ui/contract/cluster.json): Wrap related controls on a shared baseline.
-- [Aspect Ratio](https://hiasinho.github.io/timbre-ui/contract/aspect-ratio.json): Use to reserve a stable frame for artwork, video or an empty media slot before its content loads.
-- [Resizable](https://hiasinho.github.io/timbre-ui/contract/resizable.json): Use for two working areas whose balance depends on the task, such as a list beside a detail.
-- [Scroll Area](https://hiasinho.github.io/timbre-ui/contract/scroll-area.json): Use when a long list must stay inside a fixed region while the rest of the page remains in view.
-- [Accordion](https://hiasinho.github.io/timbre-ui/contract/accordion.json): Use for a short set of titled sections where readers usually need one answer at a time.
-- [Collapsible](https://hiasinho.github.io/timbre-ui/contract/collapsible.json): Use for one optional region, such as extra tracks or advanced settings, that should stay out of the way.
-- [Tabs](https://hiasinho.github.io/timbre-ui/contract/tabs.json): Use to switch between peer views of the same record without leaving the page.
-- [Carousel](https://hiasinho.github.io/timbre-ui/contract/carousel.json): Use to browse a small visual set, such as releases or photos, when seeing every item at once is not essential.
-- [Breadcrumb](https://hiasinho.github.io/timbre-ui/contract/breadcrumb.json): Use above a page title to show where a record sits and offer a way back up.
-- [Navigation Menu](https://hiasinho.github.io/timbre-ui/contract/navigation-menu.json): Use for a product or site header whose top-level areas need described destinations.
-- [Pagination](https://hiasinho.github.io/timbre-ui/contract/pagination.json): Use below an index that is split into pages by the server.
-- [Sidebar](https://hiasinho.github.io/timbre-ui/contract/sidebar.json): Use as the application shell when a product has more destinations than a header can hold.
-- [Bottom Navigation](https://hiasinho.github.io/timbre-ui/contract/bottom-navigation.json): Use for the 2 to 5 main destinations of a phone app that has no sidebar.
+- [Master detail](https://hiasinho.github.io/timbre-ui/contract/master-detail.json): Show a list beside the selected record when space allows.
+- [Settings layout](https://hiasinho.github.io/timbre-ui/contract/settings-layout.json): Pair settings descriptions with labeled controls.
+- [Filter bar](https://hiasinho.github.io/timbre-ui/contract/filter-bar.json): Group search and filter controls with an optional action.
+- [Action bar](https://hiasinho.github.io/timbre-ui/contract/action-bar.json): Separate a primary action group from secondary actions.
+- [Card](https://hiasinho.github.io/timbre-ui/contract/card.json): Group related details and actions in one panel.
+- [Grid](https://hiasinho.github.io/timbre-ui/contract/grid.json): Arrange panels in equal columns that stack as the container narrows.
+- [Stack](https://hiasinho.github.io/timbre-ui/contract/stack.json): Arrange components vertically and set the gap between them.
+- [Split](https://hiasinho.github.io/timbre-ui/contract/split.json): Align two groups at opposite ends of a row.
+- [Cluster](https://hiasinho.github.io/timbre-ui/contract/cluster.json): Place related controls in a row that wraps when space runs out.
+- [Aspect ratio](https://hiasinho.github.io/timbre-ui/contract/aspect-ratio.json): Reserve space for an image or video before it loads.
+- [Resizable](https://hiasinho.github.io/timbre-ui/contract/resizable.json): Let users drag a divider to give either panel more room.
+- [Scroll area](https://hiasinho.github.io/timbre-ui/contract/scroll-area.json): Scroll a list without moving the rest of the page.
+- [Accordion](https://hiasinho.github.io/timbre-ui/contract/accordion.json): Organize answers under headings that readers can expand.
+- [Collapsible](https://hiasinho.github.io/timbre-ui/contract/collapsible.json): Hide optional details or advanced settings until the user asks for them.
+- [Tabs](https://hiasinho.github.io/timbre-ui/contract/tabs.json): Switch between views of the same record without leaving the page.
+- [Carousel](https://hiasinho.github.io/timbre-ui/contract/carousel.json): Browse a set of images or releases one slide at a time.
+- [Breadcrumb](https://hiasinho.github.io/timbre-ui/contract/breadcrumb.json): Show where a page sits in the site and link to its parent pages.
+- [Navigation menu](https://hiasinho.github.io/timbre-ui/contract/navigation-menu.json): Group destinations under menu headings in a site header.
+- [Pagination](https://hiasinho.github.io/timbre-ui/contract/pagination.json): Move between pages of results that Rails loads separately.
+- [Sidebar](https://hiasinho.github.io/timbre-ui/contract/sidebar.json): Show navigation beside the page when space allows and in a drawer on narrow screens.
+- [Bottom navigation](https://hiasinho.github.io/timbre-ui/contract/bottom-navigation.json): Put two to five destinations at the bottom of a phone screen.
 - [Toolbar](https://hiasinho.github.io/timbre-ui/contract/toolbar.json): Give a work area a title and a small set of primary actions.
 - [Menubar](https://hiasinho.github.io/timbre-ui/contract/menubar.json): Keep several related application menus in one keyboard tab stop.
-- [Command](https://hiasinho.github.io/timbre-ui/contract/command.json): Search a local list of destinations or app actions in a keyboard-driven palette.
-- [Dialog](https://hiasinho.github.io/timbre-ui/contract/dialog.json): Open a focused task in a native modal dialog.
-- [Alert Dialog](https://hiasinho.github.io/timbre-ui/contract/alert-dialog.json): Ask for an explicit decision before a consequential studio action.
-- [Drawer](https://hiasinho.github.io/timbre-ui/contract/drawer.json): Bring a short task up from the bottom edge while keeping the session in view.
-- [Sheet](https://hiasinho.github.io/timbre-ui/contract/sheet.json): Open a side panel for related details or controls without navigating away.
-- [Dropdown Menu](https://hiasinho.github.io/timbre-ui/contract/dropdown-menu.json): Group related navigation links or app actions behind one menu button.
-- [Context Menu](https://hiasinho.github.io/timbre-ui/contract/context-menu.json): Offer contextual actions from a right click with a visible keyboard and touch alternative.
+- [Command](https://hiasinho.github.io/timbre-ui/contract/command.json): Find a page or run an action by typing its name.
+- [Dialog](https://hiasinho.github.io/timbre-ui/contract/dialog.json): Open a dialog for a task such as inviting a collaborator.
+- [Alert dialog](https://hiasinho.github.io/timbre-ui/contract/alert-dialog.json): Ask users to confirm an action such as deleting a track.
+- [Drawer](https://hiasinho.github.io/timbre-ui/contract/drawer.json): Open a panel at the bottom of the screen without leaving the page.
+- [Sheet](https://hiasinho.github.io/timbre-ui/contract/sheet.json): Open a side panel to view or edit a record.
+- [Dropdown menu](https://hiasinho.github.io/timbre-ui/contract/dropdown-menu.json): Group related navigation links or app actions behind one menu button.
+- [Context menu](https://hiasinho.github.io/timbre-ui/contract/context-menu.json): Right-click to open the menu or use the visible button with a keyboard or touch screen.
 - [Popover](https://hiasinho.github.io/timbre-ui/contract/popover.json): Place a small group of interactive controls beside the button that opens them.
-- [Hover Card](https://hiasinho.github.io/timbre-ui/contract/hover-card.json): Preview a person or recording on hover, keyboard focus or touch.
-- [Tooltip](https://hiasinho.github.io/timbre-ui/contract/tooltip.json): Explain a short label with supplemental text on focus or hover.
-- [Alert](https://hiasinho.github.io/timbre-ui/contract/alert.json): Displays inline status, confirmation, warning, or error feedback with optional recovery actions and dismissal.
+- [Hover card](https://hiasinho.github.io/timbre-ui/contract/hover-card.json): Preview a person or recording on hover, keyboard focus or touch.
+- [Tooltip](https://hiasinho.github.io/timbre-ui/contract/tooltip.json): Explain a control when users hover over it or focus it.
+- [Alert](https://hiasinho.github.io/timbre-ui/contract/alert.json): Show a status or error message and give users a way to respond.
 - [Toast](https://hiasinho.github.io/timbre-ui/contract/toast.json): Announce a brief update without taking focus away from the task.
-- [Empty](https://hiasinho.github.io/timbre-ui/contract/empty.json): Communicates an empty collection, zero search matches, or uninitialized view with clear next actions.
-- [Progress](https://hiasinho.github.io/timbre-ui/contract/progress.json): Visualizes determinate completion or indeterminate background activity with a native progress element.
-- [Spinner](https://hiasinho.github.io/timbre-ui/contract/spinner.json): Indicates active background loading with an accessible status announcement.
-- [Skeleton](https://hiasinho.github.io/timbre-ui/contract/skeleton.json): Reserves layout geometry while asynchronous content loads using reduced-motion-safe shimmer placeholders.
-- [Table](https://hiasinho.github.io/timbre-ui/contract/table.json): Use table for a short set of records with formatted cells and optional row actions.
-- [Data Table](https://hiasinho.github.io/timbre-ui/contract/data-table.json): Use data_table to search, filter, sort, select and open records in the browser.
-- [Description List](https://hiasinho.github.io/timbre-ui/contract/description-list.json): Presents structured key-value metadata for show pages and record summaries with semantic definition list markup and link/action slots.
-- [Timeline](https://hiasinho.github.io/timbre-ui/contract/timeline.json): Displays chronological history, release milestones, or audit events with toned rail markers, timestamps, nested content, and action slots.
-- [Index screen](https://hiasinho.github.io/timbre-ui/contract/index.json): Build a record list with actions, typed cells and explicit data states.
-- [Settings](https://hiasinho.github.io/timbre-ui/contract/settings.json): Compose a page of grouped preferences with native form fields.
-- [Chart](https://hiasinho.github.io/timbre-ui/contract/chart.json): Use chart to compare values, show change over time or break a total into parts.
-- [Metric](https://hiasinho.github.io/timbre-ui/contract/metric.json): Show a headline number with a trend and a compact sparkline.
-- [Item](https://hiasinho.github.io/timbre-ui/contract/item.json): Presents a structured row for tracks, settings, files, or navigation entries with leading media, metadata, badges, and trailing actions.
-- [Person](https://hiasinho.github.io/timbre-ui/contract/person.json): Present an avatar, an identity and an optional row action.
+- [Empty](https://hiasinho.github.io/timbre-ui/contract/empty.json): Explain why a list has no results and suggest what to do next.
+- [Progress](https://hiasinho.github.io/timbre-ui/contract/progress.json): Show how much work is complete or that a task is still running.
+- [Spinner](https://hiasinho.github.io/timbre-ui/contract/spinner.json): Show that a task is running and announce it to screen readers.
+- [Skeleton](https://hiasinho.github.io/timbre-ui/contract/skeleton.json): Reserve space for content while it loads.
+- [Table](https://hiasinho.github.io/timbre-ui/contract/table.json): Compare records in rows and add an optional action to each row.
+- [Data table](https://hiasinho.github.io/timbre-ui/contract/data-table.json): Let users search, filter, sort and select records in the browser.
+- [Description list](https://hiasinho.github.io/timbre-ui/contract/description-list.json): Show record details as pairs of labels and values.
+- [Timeline](https://hiasinho.github.io/timbre-ui/contract/timeline.json): List events in order with timestamps and optional actions.
+- [Index screen](https://hiasinho.github.io/timbre-ui/contract/index.json): List records with actions and show when the list is empty, loading or unavailable.
+- [Settings](https://hiasinho.github.io/timbre-ui/contract/settings.json): Group related preferences on a page of form controls.
+- [Chart](https://hiasinho.github.io/timbre-ui/contract/chart.json): Compare values, plot changes over time or show how much each category contributes to a total.
+- [Metric](https://hiasinho.github.io/timbre-ui/contract/metric.json): Show a value and its trend in a small chart.
+- [Item](https://hiasinho.github.io/timbre-ui/contract/item.json): Show a file, track or setting in a row with an icon and actions.
+- [Person](https://hiasinho.github.io/timbre-ui/contract/person.json): Show a name and avatar with an optional action.
 - [Artwork](https://hiasinho.github.io/timbre-ui/contract/artwork.json): Display cover art with a fixed aspect ratio and optional caption.
-- [Media Row](https://hiasinho.github.io/timbre-ui/contract/media-row.json): Make a compact, actionable row for a track or another media item.
-- [Attachment](https://hiasinho.github.io/timbre-ui/contract/attachment.json): Represents an attached audio stem, image, archive, or document with preview thumbnail, upload progress, error state, and actions.
-- [Code Block](https://hiasinho.github.io/timbre-ui/contract/code-block.json): Displays monospace code or command snippets with optional line numbers, line highlights, and clipboard copy.
-- [Marker](https://hiasinho.github.io/timbre-ui/contract/marker.json): Marks chronological boundaries, unread thresholds, or workflow milestones inside timelines and message streams.
-- [Bubble](https://hiasinho.github.io/timbre-ui/contract/bubble.json): Frames conversational text or rich nested content with directional alignment, semantic tone, and delivery status.
-- [Message](https://hiasinho.github.io/timbre-ui/contract/message.json): Combines speaker avatar, identity header, bubble content, attachments, and turn actions into a complete conversation turn.
-- [Message Scroller](https://hiasinho.github.io/timbre-ui/contract/message-scroller.json): Provides a keyboard-accessible scrollable conversation viewport with sticky-bottom tracking and a jump-to-latest control.
-- [Trace](https://hiasinho.github.io/timbre-ui/contract/trace.json): Visualizes multi-step pipelines, tool calls, or agent execution logs with native expandable details per step.
+- [Media row](https://hiasinho.github.io/timbre-ui/contract/media-row.json): Put a track and its actions in one row.
+- [Attachment](https://hiasinho.github.io/timbre-ui/contract/attachment.json): Show a file preview, upload status and file actions.
+- [Code block](https://hiasinho.github.io/timbre-ui/contract/code-block.json): Show code with optional line numbers, highlighted lines and a copy button.
+- [Marker](https://hiasinho.github.io/timbre-ui/contract/marker.json): Mark a date or the first unread message in a conversation.
+- [Bubble](https://hiasinho.github.io/timbre-ui/contract/bubble.json): Show the contents and delivery status of a message.
+- [Message](https://hiasinho.github.io/timbre-ui/contract/message.json): Show a message with the sender, attachments and actions.
+- [Message scroller](https://hiasinho.github.io/timbre-ui/contract/message-scroller.json): Let readers scroll through a conversation and jump to the latest message.
+- [Trace](https://hiasinho.github.io/timbre-ui/contract/trace.json): List the steps in a task and let users expand each step for details.

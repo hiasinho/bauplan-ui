@@ -526,7 +526,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use calendar to keep dates in view while choosing a day or range, or to show a schedule.",
+      "description": "Keep the calendar visible while users choose dates or check a schedule.",
       "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling timbre:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
       "example": {
         "ui": "calendar",

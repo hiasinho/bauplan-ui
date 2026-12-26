@@ -537,8 +537,8 @@
           "disabled"
         ]
       },
-      "description": "Use below an index that is split into pages by the server.",
-      "notes": "Real links by default, so pages can be bookmarked, opened in new tabs and driven by Turbo. In pages mode, href must contain {page}, for example ?page={page} or /tracks?page={page}; the escaped %7Bpage%7D produced by Rails URL helpers works too. Set frame to update a Turbo Frame, or replace href with action to handle clicks in Stimulus: event.params.page and data-page hold the target page. Cursor mode takes previous and next URLs; omit one at the end of the set. disabled turns every control off while a page loads. Numbers appear only when the container has room for their widest digits; narrower containers show a page count, then icon-only steps. page must fall between 1 and pages.",
+      "description": "Move between pages of results that Rails loads separately.",
+      "notes": "Use links so users can bookmark results or open them in another tab. In pages mode, set page between 1 and pages. Include {page} in href, for example /tracks?page={page}. Timbre also accepts %7Bpage%7D from Rails URL helpers.\n\nUse frame to update a Turbo Frame. For Stimulus, replace href with action. Read the destination page in event.params.page or data-page. In cursor mode, provide previous and next URLs. Omit a URL when there are no more results in that direction.\n\nSet disabled while loading. When the numbers no longer fit, the controls show a page count. In the narrowest spaces only the navigation icons remain.",
       "example": {
         "ui": "pagination",
         "mode": "pages",

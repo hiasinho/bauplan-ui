@@ -501,8 +501,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use for a short set of titled sections where readers usually need one answer at a time.",
-      "notes": "Built on native details elements, so it works without JavaScript and browser find-in-page can open closed sections. Items share a generated name, which keeps one open at a time; set multiple to true to release that. Tab moves between headers and Enter or Space toggles. Disabled items render as plain text with their body omitted. The browser owns open state after render, and Turbo morphs preserve it.",
+      "description": "Organize answers under headings that readers can expand.",
+      "notes": "The browser can find text in a closed section and open it without JavaScript. By default, the details elements share a name, so only one section opens at a time. Set multiple to true to allow several open sections. Press Tab to move between headings and Enter or Space to toggle a section. Disabled sections show only the heading as plain text. Turbo preserves open sections across morphs.",
       "example": {
         "ui": "accordion",
         "items": [

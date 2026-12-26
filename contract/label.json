@@ -472,7 +472,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Name a control or a group of nodes that does not carry its own visible label.",
+      "description": "Give a control or group a visible name.",
       "notes": "With for it renders a label element, so clicking it focuses the control with that id; give that control hidden_label so the name is not shown twice. Without for it renders a span that another node can reference through aria labelledby when it has an id. required adds a visual marker only; set required on the control itself. Form controls in this library already render their own label, so reach for this only when the label must sit apart from its control.",
       "example": {
         "ui": "label",

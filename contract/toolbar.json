@@ -476,7 +476,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Give a work area a title and a small set of primary actions.",
-      "notes": "Its actions slot accepts controls and buttons. Use a card when the heading belongs to a surface.",
+      "notes": "Put buttons and controls in the actions slot. Use a card if the title belongs to a single panel.",
       "example": {
         "ui": "toolbar",
         "title": "Library",

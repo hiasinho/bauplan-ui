@@ -493,8 +493,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Displays inline status, confirmation, warning, or error feedback with optional recovery actions and dismissal.",
-      "notes": "Maps danger and warning tones to role=alert and neutral, accent, and positive tones to role=status. Server owns initial visibility; dismissible hides the banner client-side and dispatches a bubbling timbre:dismiss event for Stimulus or Turbo persistence.",
+      "description": "Show a status or error message and give users a way to respond.",
+      "notes": "Use danger or warning for role=alert. Neutral, accent and positive use role=status. The server sets initial visibility. When users dismiss an alert, Timbre hides it and sends a bubbling timbre:dismiss event. Handle that event in Stimulus or Turbo to save the preference.",
       "example": {
         "ui": "alert",
         "tone": "positive",

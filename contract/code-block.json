@@ -481,8 +481,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Displays monospace code or command snippets with optional line numbers, line highlights, and clipboard copy.",
-      "notes": "Scrollable pre/code region is keyboard-focusable (tabindex=0, role=region). Copy extracts raw lines without line numbers, announces status via an aria-live region, emits timbre:copy, and resets before Turbo cache.",
+      "description": "Show code with optional line numbers, highlighted lines and a copy button.",
+      "notes": "Press Tab to focus the scrollable code region. Copy skips the line numbers, announces the result and sends timbre:copy. Timbre clears the copy status before Turbo caches the page.",
       "example": {
         "ui": "code_block",
         "filename": "scripts/master_check.sh",

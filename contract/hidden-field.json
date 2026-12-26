@@ -469,7 +469,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Submit a value with a form without displaying a control or taking up layout space.",
+      "description": "Submit a value without showing a control.",
       "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In timbre_form use attribute instead of name to infer the Rails name, ID and value. For example, f.timbre(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
       "example": {
         "ui": "hidden_field",

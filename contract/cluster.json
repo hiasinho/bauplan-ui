@@ -511,7 +511,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Wrap related controls on a shared baseline.",
+      "description": "Place related controls in a row that wraps when space runs out.",
       "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
       "example": {
         "ui": "cluster",

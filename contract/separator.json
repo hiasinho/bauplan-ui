@@ -479,8 +479,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Divides adjacent sections or controls horizontally or vertically with optional inline labeling.",
-      "notes": "Uses native hr when unlabeled and role=separator with aria-orientation for vertical dividers. Set decorative=true when the divider is purely visual and should not enter the accessibility tree.",
+      "description": "Divide sections or controls with a line and an optional label.",
+      "notes": "An unlabeled divider uses an hr element. Vertical dividers use role=separator and aria-orientation. Set decorative=true to hide a purely visual divider from screen readers.",
       "example": {
         "ui": "separator",
         "label": "Mastering chain"

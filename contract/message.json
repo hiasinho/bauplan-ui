@@ -513,8 +513,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Combines speaker avatar, identity header, bubble content, attachments, and turn actions into a complete conversation turn.",
-      "notes": "Reuses Timbre avatar, badge, and bubble renderers inside a semantic article. Set grouped=true on consecutive turns from the same speaker to suppress repeated avatar and author headers.",
+      "description": "Show a message with the sender, attachments and actions.",
+      "notes": "Each message renders as an article with an avatar, badge and bubble. For consecutive messages by the same person, set grouped=true after the first message to omit the repeated name and avatar.",
       "example": {
         "ui": "message",
         "role": "assistant",

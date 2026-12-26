@@ -480,8 +480,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Compose a page of grouped preferences with native form fields.",
-      "notes": "Wrap this screen with timbre_form for Rails persistence. Each group owns its labels and controls.",
+      "description": "Group related preferences on a page of form controls.",
+      "notes": "Wrap the settings in timbre_form to save them in Rails. Give each group its own labels and controls.",
       "example": {
         "ui": "settings",
         "title": "Playback settings",

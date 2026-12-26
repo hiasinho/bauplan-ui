@@ -538,8 +538,8 @@
           "disabled"
         ]
       },
-      "description": "Presents a structured row for tracks, settings, files, or navigation entries with leading media, metadata, badges, and trailing actions.",
-      "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel). Renders as a native anchor or button when bound without inner controls, or delegates surface clicks to the primary title control when trailing actions or interactive leading media coexist. Disabled bound items render a disabled button with no active link or bindings.",
+      "description": "Show a file, track or setting in a row with an icon and actions.",
+      "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.",
       "example": {
         "ui": "item",
         "variant": "outline",

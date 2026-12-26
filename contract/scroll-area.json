@@ -497,7 +497,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use when a long list must stay inside a fixed region while the rest of the page remains in view.",
+      "description": "Scroll a list without moving the rest of the page.",
       "notes": "Uses the native scrollbar and scrolling, with CSS edge shadows that show when more content is available. No JavaScript is involved. The region is focusable and labelled so arrow keys, Page Up and Page Down can scroll it. height is a maximum, so short content does not leave a gap. Prefer page scrolling when nothing else needs to stay visible.",
       "example": {
         "ui": "scroll_area",

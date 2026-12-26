@@ -525,7 +525,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use for two working areas whose balance depends on the task, such as a list beside a detail.",
+      "description": "Let users drag a divider to give either panel more room.",
       "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
       "example": {
         "ui": "resizable",

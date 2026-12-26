@@ -487,7 +487,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Pair a native input with its label, hint and validation feedback.",
+      "description": "Show an input with its label, hint and validation error.",
       "notes": "The error replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
       "example": {
         "ui": "field",

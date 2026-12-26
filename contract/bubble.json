@@ -501,8 +501,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Frames conversational text or rich nested content with directional alignment, semantic tone, and delivery status.",
-      "notes": "Supports plain text, rich child nodes, or both. When status=streaming with no content, renders an accessible typing indicator; delivery state (sent, pending, streaming, error) is server-owned.",
+      "description": "Show the contents and delivery status of a message.",
+      "notes": "Pass text, child components or both. The server sets status to sent, pending, streaming or error. If status is streaming and the bubble has no content, Timbre shows a typing indicator that screen readers can announce.",
       "example": {
         "ui": "bubble",
         "text": "Pulled the vocal bus up 0.8 dB in the final chorus and tightened the low-mid shelf at 240 Hz.",

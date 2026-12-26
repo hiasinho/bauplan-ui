@@ -477,7 +477,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Opt into a choice or select a member of a set.",
+      "description": "Let users select several items or opt into a setting.",
       "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
       "example": {
         "ui": "checkbox",

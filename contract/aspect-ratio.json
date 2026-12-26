@@ -491,7 +491,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use to reserve a stable frame for artwork, video or an empty media slot before its content loads.",
+      "description": "Reserve space for an image or video before it loads.",
       "notes": "The frame holds its shape before the image loads, which prevents layout shift. Artwork fills the frame; fit chooses cover or contain. It is a media node, so card accepts it as media and it meets the card edges. Other content can grow the frame rather than being clipped.",
       "example": {
         "ui": "aspect_ratio",

@@ -503,8 +503,8 @@
           "disabled"
         ]
       },
-      "description": "Navigate to another page, or offer a lightweight text action.",
-      "notes": "Use href for an anchor and action for a Stimulus button. Use button with href instead for a prominent call to action. Frame targets a Turbo Frame; a new tab receives noopener.",
+      "description": "Link to another page or run an action from a line of text.",
+      "notes": "Set href to render an anchor or action to call Stimulus from a button. For a more prominent link, use button with href. Use frame to target a Turbo Frame. Timbre adds noopener to links that open a new tab.",
       "example": {
         "ui": "link",
         "label": "Explore Timbre on GitHub",

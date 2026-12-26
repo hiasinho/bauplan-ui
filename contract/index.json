@@ -529,7 +529,7 @@
           "disabled"
         ]
       },
-      "description": "Build a record list with actions, typed cells and explicit data states.",
+      "description": "List records with actions and show when the list is empty, loading or unavailable.",
       "notes": "Rows must contain a node for every header. Use data table for client-side sorting. For clickable rows pass a record with cells, label and either href or action.",
       "example": {
         "ui": "index",

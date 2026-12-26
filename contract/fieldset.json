@@ -496,8 +496,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.",
-      "notes": "A native fieldset and legend, so assistive technology announces the group name before each control inside it. description, hint and error are linked to the group through aria-describedby; error also sets aria-invalid and is the place for a message about the group as a whole, such as an end date before a start date. disabled uses the native attribute: every control inside is disabled and left out of the submission. required only adds the marker to the legend; set required on the controls that need it. Children stack with gap; put a grid or cluster inside for columns. id lands on the fieldset, so an error_summary can link to the group. Use card for a visual panel that is not a form group, and radio_group or multi_select when the group is a single choice.",
+      "description": "Group related fields under one label, such as the parts of an address.",
+      "notes": "The legend names the group for screen readers. Use error for problems that involve several fields, such as an end date before a start date. Timbre links description, hint and error to the group with aria-describedby. An error also sets aria-invalid.\n\nSet disabled to exclude every control in the group from submission. On the fieldset, required only adds a marker to the legend. Set required on each control that needs validation.\n\nUse gap to space the fields or nest a grid or cluster for columns. An error_summary can link to the fieldset by ID. Use card for a panel outside a form. For a single question, use radio_group or multi_select.",
       "example": {
         "ui": "fieldset",
         "label": "Release window",

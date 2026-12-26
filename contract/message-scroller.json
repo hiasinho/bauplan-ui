@@ -498,8 +498,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Provides a keyboard-accessible scrollable conversation viewport with sticky-bottom tracking and a jump-to-latest control.",
-      "notes": "Uses role=log with aria-live=polite and tabindex=0; Home and End keys scroll to top or bottom. Messages and initial unread_count are server-owned; scroll position and jump button visibility are client-owned and reset cleanly across Turbo visits.",
+      "description": "Let readers scroll through a conversation and jump to the latest message.",
+      "notes": "Press Tab to focus the conversation. Home and End scroll to the first and last messages. The log uses aria-live=polite. The server supplies messages and the initial unread_count. The browser manages the scroll position and jump button and resets them on Turbo visits.",
       "example": {
         "ui": "message_scroller",
         "label": "Golden Hour mix review thread",
