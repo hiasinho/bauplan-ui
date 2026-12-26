@@ -24,8 +24,8 @@
   try{apply(JSON.parse(localStorage.getItem('bauplan_ui.settings')))}catch{apply({})}
   function results(){
     const term=query.value.trim().toLowerCase().replace(/[-_]/g,' '), list=$('.results');list.replaceChildren();
-    for(const [name,url,category] of window.BauplanUIIndex){
-      if(!`${name} ${category}`.toLowerCase().includes(term))continue;
+    for(const [name,url,category,keywords=''] of window.BauplanUIIndex){
+      if(!`${name} ${category} ${keywords}`.toLowerCase().replace(/[-_]/g,' ').includes(term))continue;
       const a=document.createElement('a'),small=document.createElement('small');
       a.href=document.body.dataset.root+url;a.textContent=name;small.textContent=category;a.append(small);list.append(a);
     }
@@ -41,6 +41,38 @@
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(items.length+i+(e.key==='ArrowDown'?1:-1))%items.length].focus()}
     if(i===0&&e.key==='Enter'){e.preventDefault();items[1]?.click()}
   });
+  // A version link can point into the current document. Close the modal
+  // before the browser follows it, even when no new page will load.
+  find.addEventListener('click',e=>{if(e.target.closest('.results a'))find.close()});
+  const changeFilter=$('#change-filter');
+  if(changeFilter){
+    const select=changeFilter.querySelector('select');
+    function filterChanges(){
+      let count=0;
+      for(const entry of all('.revision')){
+        for(const group of entry.querySelectorAll('[data-change]'))
+          group.hidden=select.value!=='all' && group.dataset.change!==select.value;
+        entry.hidden=!entry.querySelector('[data-change]:not([hidden])');
+        if(!entry.hidden)count++;
+      }
+      $('.history-tools [role=status]').textContent=count+(count===1?' release':' releases');
+    }
+    function showAllChanges(){
+      select.value='all';
+      filterChanges();
+    }
+    changeFilter.hidden=false;
+    select.addEventListener('change',filterChanges);
+    find.addEventListener('click',e=>{if(e.target.closest('a[href^="changelog.html#"]'))showAllChanges()});
+    window.addEventListener('hashchange',()=>{
+      const entry=document.getElementById(location.hash.slice(1));
+      if(entry?.matches('.revision[hidden]')){
+        showAllChanges();
+        entry.scrollIntoView();
+      }
+    });
+    showAllChanges();
+  }
   const space=$('#available'), stage=$('.layout-stage');
   if(space && stage){
     const mount=stage.querySelector('.mount');

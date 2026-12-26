@@ -37,3 +37,42 @@ html{scroll-padding-top:95px}body.bpu{margin:0;background:var(--paper);--gutter:
 .token-group dt {display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
 .token-group dd {margin:0;color:var(--muted)}
 .token-color {width:22px;height:22px;border-radius:6px;border:1px solid var(--line);flex:none}
+
+/* Release history */
+.site-footer>span {white-space:nowrap}
+.history {max-width:950px}
+.history-tools,.revision header>div {display:flex;align-items:center;gap:14px}
+.history-tools {margin:24px 0;color:var(--muted);font-size:13px}
+.history-tools .text-link {margin-left:auto}
+.revision {border-top:1px solid var(--line);display:grid;grid-template-columns:22% minmax(0,1fr);gap:4%;padding:38px 0 42px;overflow-wrap:anywhere}
+.revision header>div {font:600 16px/1.6 var(--mono);letter-spacing:-.03em;gap:10px}
+.revision header>div>a:hover {text-decoration:underline;text-underline-offset:4px}
+.revision header span {font:580 12px var(--font);color:var(--accent);letter-spacing:0}
+.revision time {display:block;margin:6px 0 14px;font-size:13px;color:var(--muted)}
+.revision h2 {margin:0;font-size:clamp(21px,2.4vw,27px);line-height:1.2;letter-spacing:-.04em;font-weight:640}
+.revision h3 {display:flex;gap:8px;align-items:center;font-size:14px;margin:22px 0 6px;font-weight:630}
+.revision h3:before {content:'';width:8px;height:8px;background:var(--ink)}
+.revision [data-change=added] h3:before {background:var(--good)}
+.revision [data-change=changed] h3:before {background:var(--bpu-chart-4)}
+.revision [data-change=removed] h3:before {background:var(--bad)}
+.revision ul {margin:0;padding:0 0 0 16px;color:var(--muted);font-size:15px;line-height:1.6}
+.revision li+li {margin-top:5px}
+.revision li::marker {font-size:.76em}
+.revision code {font: .9em var(--mono);color:var(--ink)}
+.history a:focus-visible {outline:var(--bpu-focus-ring);outline-offset:var(--bpu-focus-offset)}
+@media(max-width:1170px) and (min-width:961px){
+  .top-inner {gap:24px}.top nav {gap:16px}.find {min-width:160px}
+}
+@media(max-width:740px){
+  .revision {display:block;padding:28px 0 32px}
+  .revision header {display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-bottom:16px}
+  .revision time {margin:0}
+  .revision header .text-link {min-height:36px}
+  .history-tools {gap:10px;margin:16px 0;flex-wrap:wrap}
+  .history-tools .text-link {min-height:44px}
+}
+@media(max-width:365px){
+  .history-tools {font-size:12px;gap:7px}
+  .history-tools .text-link {font-size:12px;gap:4px}
+  .history-tools .text-link svg {display:none}
+}

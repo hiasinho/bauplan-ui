@@ -1,10 +1,10 @@
-# Building project components with BauplanUI 2.5
+# Building project components with BauplanUI
 
 Start with `bundle exec bauplan-ui list --details`. Use a built-in if it fits. **Compose** a repeated pattern of existing nodes. **Register** only the part that needs new markup, such as the lanes of a drawing board. Keep cards, actions and dialogs as nodes so they retain the same keyboard behaviour, density and theme as the rest of the app.
 
 ## 1. Start with a recipe, no CSS
 
-In a new Rails app add `gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.5.0"` to the Gemfile. Run `bundle install` and `bundle exec bauplan-ui install` from the app root. Include `BauplanUI::Helper` in `ApplicationHelper`. Load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js` in the layout [as shown here](../README.md#rails). Repeat the installer on upgrades.
+In a new Rails app add `gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.5.1"` to the Gemfile. Run `bundle install` and `bundle exec bauplan-ui install` from the app root. Include `BauplanUI::Helper` in `ApplicationHelper`. Load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js` in the layout [as shown here](../README.md#rails).
 
 ```ruby
 # config/initializers/ui.rb
