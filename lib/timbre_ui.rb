@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module Timbre
-  VERSION = "1.2.1"
+  VERSION = "1.3.0"
   autoload :FormBuilder, File.join(__dir__, "timbre_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "timbre_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "timbre_ui/form_uploads")
@@ -367,3 +367,6 @@ require_relative "timbre_ui/primitives"
 require_relative "timbre_ui/components"
 require_relative "timbre_ui/media"
 Dir[File.join(__dir__, "timbre_ui/modules/*.rb")].sort.each { |file| require file }
+require_relative "timbre_ui/schema"
+require_relative "timbre_ui/diagnostics"
+require_relative "timbre_ui/semantics"

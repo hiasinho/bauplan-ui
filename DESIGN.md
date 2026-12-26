@@ -32,6 +32,14 @@ Astra, Fable, Opus and Neon agreed on a lazy Action View subclass and one resolv
 
 Keep ordinary Rails positional helpers, use options: for the enhanced select and require a real model context for attribute:. Infer conservatively; the server decides validity. Invalid submissions must re-render rather than fail component validation. Keep direct uploads in the host's Active Storage client; signed IDs preserve persisted blobs, and native multipart is the fallback. Test these decisions with a real Rails app in Chromium as well as a standalone gem smoke test.
 
+## v1.3: Timbre Verify
+
+Use the cheapest check that can actually observe the defect. A schema can rule out an invented property, but a renderer may still drop a value, a browser may repair invalid nesting, and a valid control can still be unusable. Export draft 2020-12 from the registry. Run independent diagnostics through the Ruby rules; render and parse the resulting HTML for semantic lint. Missing external references are context-dependent, so fragments warn and complete trees fail. Model-bound forms are checked in Rails, not faked by standalone lint.
+
+Keep production dependency-free beyond Phlex. A pinned, test-only Hegel adapter generates trees and minimizes failures; portable JSON regressions outlive generator changes. Native Rails is the oracle for submitted values rather than byte-identical markup. A separate interaction model checks state after each command in real Chromium. Three-engine Playwright tests focus on high-risk boundaries: focus, keyboard, overlays, form submissions and Turbo. Mutation probes establish sensitivity to selected defects; they are not a general mutation score.
+
+A fresh seed or a Bombadil trace is a lead. Keep exploration advisory, local to fake data and disposable services, and promote confirmed findings to fixed tests. Render the approved release and candidate on the same runner, inspect visual diffs and interactive states, and require an explicit review before moving the baseline. Pixel comparison never replaces looking at a screen.
+
 ## Boundaries
 
 The host application owns persistence, authorization, error recovery, translation and expensive queries. The kit supplies HTML, interaction behavior and CSS. Examples use sample data. The browser test suite exercises Chrome, simulated Turbo lifecycle events and automated accessibility rules, not every assistive technology or browser. A passing schema cannot decide if a screen solves the right problem.

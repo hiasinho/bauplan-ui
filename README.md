@@ -1,4 +1,4 @@
-# Timbre UI · 1.2.1
+# Timbre UI · 1.3.0
 
 [Website](https://hiasinho.github.io/timbre-ui/) · [86 components](https://hiasinho.github.io/timbre-ui/components.html) · [Rails forms](https://hiasinho.github.io/timbre-ui/forms.html) · [Actions](https://hiasinho.github.io/timbre-ui/actions.html) · [193 Lucide icons](https://hiasinho.github.io/timbre-ui/icons.html) · [Compositions](https://hiasinho.github.io/timbre-ui/compositions.html) · [Theme studio](https://hiasinho.github.io/timbre-ui/themes.html) · [Agent contract](https://hiasinho.github.io/timbre-ui/contract.json)
 
@@ -12,7 +12,7 @@ A Rails-ready UI kit for agent-authored applications. An agent picks a registere
 Add the tagged source to the host app's Gemfile:
 
 ```ruby
-gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.2.1"
+gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.3.0"
 ```
 
 Run `bundle install`, then `bundle exec timbre install` from the Rails root. This writes `public/timbre/timbre.css` and `timbre.js`; re-run after updates. Alternatively, feed `Timbre.asset('css')` and `Timbre.asset('js')` into your own asset pipeline. Serve Inter separately if required; otherwise system fonts fall back automatically.
@@ -134,6 +134,44 @@ bin/timbre -r examples/extension.rb render examples/extension.json
 ```
 
 The packaged gem includes the core library and example recipe. The full source also includes the studio extensions and showcase. The studio renders the actual Ruby nodes, not a second set of lookalikes. Demo changes are in-memory. Invites don't send emails. Music is synthesized locally, with 16-bit mono WAV, AIFF and signed little-endian RAW export. Gallery-specific behaviors, photo paths and selectors are examples, not implicit backend operations.
+
+## Timbre Verify
+
+[Verification guide](https://hiasinho.github.io/timbre-ui/verify.html) · [JSON Schema](https://hiasinho.github.io/timbre-ui/schema.json)
+
+```sh
+bundle exec timbre schema > timbre.schema.json  # or: schema button
+bundle exec timbre example input > field.json
+bundle exec timbre check --all field.json
+bundle exec timbre lint field.json
+bundle exec timbre lint --document field.json
+```
+
+- **Structure:** `Timbre.schema` exports draft 2020-12 from the active registry. Use it for editor support, not as the final verdict. JSON Schema cannot distinguish 1.0 from 1, check dynamic membership, run recipe code or validate Rails objects. Run Ruby after structural validation.
+- **Diagnostics:** `Timbre.diagnose(node)` and `check --all` collect independent errors, not every possible consequence. Both check and lint accept a single tree from a file or stdin. With `--all` or lint, stdout always carries `{"valid":false,"issues":[...]}` on input failure (exit 1). Repair by `code` and `path`, not English message text. Issues have a severity, message and, where possible, a suggestion, id and related_path. A clean result exits 0. Plain `check` retains first-error stderr behaviour.
+- **Semantics:** `Timbre.lint(node, document: true)` checks the HTML5 fragment for duplicate IDs, missing or incompatible label/ARIA/form/popover references, error-summary targets and nested interactive controls. Add `gem "nokogiri", group: :development` for this optional check. Without document mode, unresolved targets are warnings: a host page may supply them. Inspect the final assembled page in a browser too, especially for multiple fragments, custom JavaScript or Rails views. Diagnostics may evaluate trusted recipes and renderers more than once. Keep them pure.
+- **Extensions:** load trusted registrations first, e.g. `bin/timbre -r examples/extension.rb check --all examples/extension.json`. Check bound forms in Rails, where model and form context exist. The existing `verify` command checks the shipped registry and catalog, not an application.
+
+### Verification in a source checkout
+
+After installing dependencies and building as below, run these additional gates. CI pins Ruby 4, Node 24, the unofficial Ruby Hegel adapter (`hegeltest` 0.5.8), and Playwright engines. The **installed gem still requires only Phlex**.
+
+```sh
+SEED=246 CASES=300 bundle exec ruby test/properties.rb
+SEED=246 CASES=300 bundle exec ruby test/differential.rb
+bundle exec ruby test/mutations.rb
+npx playwright-core install --with-deps chromium firefox webkit
+npm run engines
+npm run model
+npm run visual
+npm run diff -- /path/to/approved/build/visual build/visual
+BOMBADIL=/path/to/bombadil npm run explore -- --time 20s
+```
+
+1. **Generate and replay.** Properties cover valid and invalid trees, recipes, Unicode, text preservation, ID allocation and theme limits. Inspect `--list`, or set `PROPERTY=valid_trees` to isolate one. Replay a minimized JSON failure with `REPLAY=build/properties/<file>.json ruby test/properties.rb`, even without Hegel. Retain confirmed examples under `test/properties/fixtures/`. A replay blob also works with the same generator and engine. The differential suite compares an HTML5 model of untouched submissions from native Rails helpers, FormBuilder and declarative forms; `ONLY=flat` or `ONLY=nested` plus `BLOB=...` replays a failure. Inspect `build/differential/`. Browser tests exercise real FormData, Turbo, multipart and direct uploads.
+2. **Prove the checks detect faults.** Six targeted source mutations run in temporary copies. This is a fixed sample, not a coverage percentage. The model test exercises multi-select state transitions. Set `SEED`, `STEPS` and `RUNS` to vary the sequences; replay saved commands with `REPLAY=build/model/<file>.json npm run model`. The engine matrix requires all three browsers and includes a disposable Rails app. Open `build/engines/report.html` to compare screenshots. This is critical-path coverage, not full suite parity or a screen-reader review.
+3. **Review pixels.** CI captures the approved v1.2.1 baseline and candidate on the same machine and uploads an advisory comparison. For a strict local comparison use clean capture directories, the same browser, fonts and clock, and the command above. Exit 1 means differences; 2 means invalid input. Inspect `build/visual-diff/index.html`, including additions and resizing. Never approve a baseline by regenerating it from the candidate. Keep visual review a human release decision.
+4. **Explore separately.** Nightly and manual workflows run larger rotating cases and [Bombadil 0.9.0](https://github.com/antithesishq/bombadil/releases/tag/v0.9.0). The runner verifies the binary digest, accepts only the local targets `forms`, `declarative`, `docs`, and starts fresh fixtures. Use no production data, credentials or services. 422 is expected only for a rejected project edit with errors. See `build/bombadil/summary.json`, logs and traces; exit 2 is a violation, 1 is a runner failure. Replay is best-effort. Minimize confirmed findings and add deterministic tests before treating them as release blockers. Exploratory failures never veto a release on their own.
 
 ## Build and verify
 

@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const base=path.resolve('build/site');
 const urls=Object.keys(require('../contract.json').components).map(id=>'components/'+id.replaceAll('_','-')+'.html');
-urls.push('forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
+urls.push('verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const origin='https://timbre.test/';
@@ -112,6 +112,11 @@ urls.push('forms.html','icons.html','actions.html','docs.html','themes.html','in
     });
     await p.goto(origin+'actions.html');
     assert(await p.locator('.sample > .snippet').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>getComputedStyle(n).margin==='0px')));
+    await p.goto(origin+'verify.html');
+    await p.locator('#repair summary').focus();
+    await p.keyboard.press('Enter');
+    assert(await p.locator('#repair .snippet').first().isVisible());
+    assert.equal(JSON.parse(fs.readFileSync(path.join(base,'schema.json'))).$schema, 'https://json-schema.org/draft/2020-12/schema');
     await p.goto(origin+'icons.html');await p.fill('#icon-search','chevron left');
     assert(await p.locator('[data-glyph=chevron-left]').isVisible());
     assert(!await p.locator('[data-glyph=trash]').isVisible());

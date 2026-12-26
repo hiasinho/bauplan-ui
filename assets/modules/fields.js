@@ -47,7 +47,11 @@
   const filterMulti = (root, query) => {
     const { list, empty } = multi(root), needle = fold(query);
     const options = [...list.querySelectorAll('.tmb-multi-select-option')];
-    options.forEach(option => flag(option, 'hidden', !!needle && !fold(option.textContent).includes(needle)));
+    options.forEach(option => {
+      const match = !needle || fold(option.querySelector('input').dataset.tmbLabel).includes(needle) ||
+        fold(option.querySelector('small')?.textContent || '').includes(needle);
+      flag(option, 'hidden', !match);
+    });
     list.querySelectorAll('[role=group]').forEach(group => flag(group, 'hidden', !group.querySelector('.tmb-multi-select-option:not([hidden])')));
     const none = options.every(option => option.hidden);
     flag(list, 'hidden', none);
@@ -256,6 +260,12 @@
     const root = up(event.target, MULTI);
     if (!root || event.isComposing) return;
     const target = event.target, { trigger, panel, search } = multi(root);
+    // Escape clears an active query first, even after moving to an option.
+    if (event.key === 'Escape' && search?.value) {
+      event.preventDefault();
+      resetSearch(root);
+      return;
+    }
     if (target === trigger) {
       if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !isOpen(panel)) {
         event.preventDefault();
@@ -269,11 +279,6 @@
     if (target === search) {
       if (event.key === 'ArrowDown') go(boxes[0]);
       else if (event.key === 'Enter') event.preventDefault(); // never submit the form from the search box
-      else if (event.key === 'Escape' && search.value) {
-        // Escape clears the search first and closes on the next press, the same in every browser.
-        event.preventDefault();
-        resetSearch(root);
-      }
       return;
     }
     if (event.key === 'ArrowDown') go(boxes[at + 1]);
@@ -301,10 +306,12 @@
   on('invalid', event => {
     const root = up(event.target, MULTI);
     if (!root) return;
-    const { panel } = multi(root);
+    const { panel, trigger } = multi(root);
     if (panel.hasAttribute('popover') && !isOpen(panel)) {
-      place(root);
-      panel.showPopover();
+      // Give native dismissal a return target even when validation (not
+      // the trigger) opened the panel. The browser then focuses the invalid box.
+      trigger.focus({ preventScroll: true });
+      panel.showPopover({ source: trigger });
     }
   }, true);
 
@@ -347,8 +354,8 @@
   on('reset', event => {
     const form = event.target;
     setTimeout(() => {
-      if (!form.isConnected) return;
-      all(MULTI).forEach(resetSearch);
+      if (!form.isConnected || event.defaultPrevented) return;
+      all(MULTI).forEach(root => { if (root.form === form) resetSearch(root); });
       refresh();
     });
   });

@@ -241,8 +241,9 @@ module Site
     write('favicon.svg',LOGO.sub('<svg','<svg xmlns="http://www.w3.org/2000/svg"').sub('currentColor','#ff5526'))
     write('.nojekyll','')
     write('contract.json',JSON.pretty_generate(Timbre.contract))
+    write('schema.json', JSON.pretty_generate(Timbre.schema))
     write('llms.txt',"# Timbre UI v#{Timbre::VERSION}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search=PAGES.merge('Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','Timbre Verify'=>'verify.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     write('search.js',"window.TimbreIndex=#{search.to_json};")
     home
     directory
@@ -253,11 +254,13 @@ module Site
     guides
     action_guide
     form_guide
+    verify_guide
     icons_guide
     puts "Generated #{NAMES.size} component pages in #{OUT}."
   end
 end
 require_relative 'guides'
+require_relative 'verify'
 require_relative 'interaction'
 require_relative 'forms'
 Site.generate

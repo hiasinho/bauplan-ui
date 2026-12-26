@@ -4,7 +4,7 @@ module Site
     page('docs.html','Getting started','Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v#{Timbre::VERSION}</div><h1>Getting started</h1><p>Timbre turns small Ruby hashes or JSON objects into server-rendered Rails interfaces. There’s no JavaScript build step.</p></div>
-      <nav class="guide-nav"><a href="#install">Install</a><a href="#render">Render</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="#extend">Extend</a></nav>
+      <nav class="guide-nav"><a href="#install">Install</a><a href="#render">Render</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
       <h2 id="install">1. Install in Rails</h2><p>Pin the tagged source in your Gemfile. Timbre uses Phlex for rendering and integrates with ordinary ERB views.</p>
       #{code(%(gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v#{Timbre::VERSION}"),'Gemfile')}
       #{code("bundle install\nbundle exec timbre install",'Terminal')}
@@ -19,7 +19,7 @@ module Site
       <p>The helper enables multipart encoding for file inputs. Use an error summary with stable field IDs to lead people to invalid fields.</p><p>Explicitly use type: :submit. The default is a non-submitting button. Use a unique, stable scope such as scope: dom_id(@user) for Turbo morphs and cached fragments. The default Rails scope separates independently rendered responses.</p>
       <h2 id="agents">4. Set up your agent</h2><p>Point your agent to <a href="llms.txt">llms.txt</a> and the <a href="contract.json">versioned contract</a>. Or hand it one component at a time:</p>
       #{code("bundle exec timbre list\nbundle exec timbre contract dialog\nbundle exec timbre example dialog > dialog.json\nbundle exec timbre check dialog.json\nbundle exec timbre render dialog.json",'Terminal')}
-      <p>Validate before rendering. Errors include the failing path so an agent can fix one slot without rewriting the surrounding screen. Treat authored trees as trusted app configuration, not as arbitrary user submissions. Keep persistence and business rules in Rails.</p>
+      <p>See <a href="verify.html">Timbre Verify</a> for JSON Schema, multi-error diagnostics and document checks. Errors include the failing path so an agent can fix one slot without rewriting the surrounding screen. Treat authored trees as trusted app configuration, not as arbitrary user submissions. Keep persistence and business rules in Rails.</p>
       <h2 id="extend">5. Compose before extending</h2><p>Register recipes once at application boot. Required slots reject empty arrays and incompatible kinds. Every expanded recipe must still produce its declared kind.</p>
       #{code(File.read('examples/extension.rb'),'Ruby')}
       #{code(File.read('examples/extension.json'),'JSON')}

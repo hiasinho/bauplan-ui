@@ -37,11 +37,13 @@ const player = (()=>{
     play.querySelector('svg').outerHTML=DEMO.icons[verb.toLowerCase()];
   }
   function begin(){
-    ctx ||= new AudioContext();ctx.resume();
+    try {ctx ||= new AudioContext()} catch {return toast('Audio unavailable')}
     if(!buffer){buffer=ctx.createBuffer(1,16*ctx.sampleRate,ctx.sampleRate);buffer.copyToChannel(score(ctx.sampleRate,track),0)}
     if(position>=duration())position=0;
     source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(ctx.destination);
     start=ctx.currentTime-position;source.start(0,position%16);playing(true);
+    const attempt=source;
+    ctx.resume().catch(()=>{if(source===attempt){stop();toast('Audio unavailable')}});
   }
   function stop(){if(source){position=time();source.stop();source.disconnect();source=null;playing(false)}}
   function jump(pos){const on=!!source;stop();position=pos;if(on)begin();paint()}

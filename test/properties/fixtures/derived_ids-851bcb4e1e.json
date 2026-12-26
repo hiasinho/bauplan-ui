@@ -1,0 +1,32 @@
+{
+  "property": "derived_ids",
+  "invariant": "an authored id equal to an id Timbre derives elsewhere still renders unique ids",
+  "message": "rendered ids repeat: n-list",
+  "portable": true,
+  "timbre": "1.2.0",
+  "seed": 1,
+  "cases": 300,
+  "blob": "AXic3c+hEQAACAJArG5icAv3n0nuOIPFASTwgUSAcWOVwMJEHhu+Mv8aqesCYQ==",
+  "replay": "REPLAY=test/properties/fixtures/derived_ids-851bcb4e1e.json ruby test/properties.rb",
+  "replay_with_hegel": "PROPERTY=derived_ids BLOB='AXic3c+hEQAACAJArG5icAv3n0nuOIPFASTwgUSAcWOVwMJEHhu+Mv8aqesCYQ==' ruby test/properties.rb",
+  "input": {
+    "tree": {
+      "ui": "collapsible",
+      "label": "Save",
+      "children": [
+        {
+          "ui": "combobox",
+          "label": "Save",
+          "options": [
+            {
+              "value": "Save",
+              "label": "Save"
+            }
+          ],
+          "id": "n"
+        }
+      ],
+      "id": "n-list"
+    }
+  }
+}

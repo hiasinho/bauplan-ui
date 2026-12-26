@@ -123,6 +123,20 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     await axe('open list');
 
     // Search filters without touching the submitted values; keys move through real checkboxes
+    const crewSearch = page.locator('#crew-panel input[type=search]');
+    await crewSearch.fill('rmi'); // must not match the join of "Okafor" and "Mixing"
+    assert.deepEqual(await shown('crew'), []);
+    await crewSearch.fill('mast');
+    assert.equal(await page.locator('#crew-list .tmb-multi-select-heading:visible').count(), 0);
+    await page.evaluate(() => document.getElementById('strict').reset());
+    await frame();
+    assert.equal(await crewSearch.inputValue(), 'mast', 'reset stays in its own form');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focused(), 'ines');
+    await page.keyboard.press('Escape');
+    assert(await open('crew'));
+    assert.equal(await crewSearch.inputValue(), '');
+    await crewSearch.focus();
     await page.keyboard.type('leo'); // matches the accented label
     assert.deepEqual(await shown('crew'), ['leo']);
     assert.equal(await page.locator('#crew-list [role=group]:not([hidden])').count(), 1);
@@ -224,6 +238,9 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert(await open('need'), 'the invalid group is revealed');
     assert.equal(await focused(), 'stream');
     assert.equal(await page.locator('#need input:invalid').count(), 1);
+    await page.keyboard.press('Escape');
+    assert.equal(await focused(), 'need-trigger', 'dismissal after validation restores focus');
+    await page.evaluate(() => document.querySelector('#strict').requestSubmit());
     assert.deepEqual(await seen(), []);
     await page.keyboard.press('Space');
     assert.equal(await page.locator('#need input:invalid').count(), 0);

@@ -1,5 +1,12 @@
 name: Check library
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: [gh-pages]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
 permissions:
   contents: read
 jobs:
@@ -32,12 +39,39 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: bundle exec ruby bin/timbre verify
       - run: bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'
+      - run: bundle exec ruby test/mutations.rb
+      - run: |
+          bundle exec ruby test/properties.rb
+          bundle exec ruby test/differential.rb
+        env:
+          SEED: '246'
+          CASES: '300'
       - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
       - run: git diff --exit-code -- contract.json examples
       - run: npm test
         env:
           VISUAL: '1'
       - run: ruby test/visual_report.rb
+      # Render both revisions on this runner, with the same fonts and browser.
+      - uses: actions/checkout@v4
+        with:
+          ref: 445444eba053880624c1bb647610a7c14366f140 # reviewed 1.2.1
+          path: build/baseline
+          persist-credentials: false
+      - name: Compare with the approved release
+        run: |
+          (cd build/baseline && bundle exec ruby bin/build && bundle exec ruby site/build.rb && FAST=1 VISUAL=1 node test/site.cjs)
+          npm run diff -- build/baseline/build/visual build/visual --advisory
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-evidence
+          path: |
+            build/visual-diff
+            build/properties
+            build/differential
+            build/model
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,3 +79,66 @@ jobs:
           path: build/visual.html
           retention-days: 7
       - run: gem build timbre_ui.gemspec
+  engines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright-core install --with-deps chromium firefox webkit
+      - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
+      - run: npm run engines
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-matrix
+          path: build/engines
+          retention-days: 7
+  exploration:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
+      - name: Explore a fresh seed
+        continue-on-error: true
+        run: |
+          export SEED="$GITHUB_RUN_ID" CASES=1500 STEPS=300
+          bundle exec ruby test/properties.rb
+          bundle exec ruby test/differential.rb
+          npm run model
+      - name: Explore disposable fixtures with Bombadil
+        continue-on-error: true
+        run: |
+          export BOMBADIL="$RUNNER_TEMP/bombadil"
+          curl -fsSL https://github.com/antithesishq/bombadil/releases/download/v0.9.0/bombadil-x86_64-linux -o "$BOMBADIL"
+          echo "8c5d4a2963a2856931f3251630c5627b8b5e84cd1c5f02f0198f6db23c00b7a4  $BOMBADIL" | sha256sum --check
+          chmod +x "$BOMBADIL"
+          npm run explore -- --time 60s
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exploratory-traces
+          path: |
+            build/bombadil
+            build/properties
+            build/differential
+            build/model
+          retention-days: 7

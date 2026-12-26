@@ -7,5 +7,6 @@ group :test do
   gem "puma", ">= 6"
   gem "minitest"
   gem "nokogiri"
+  gem "hegeltest", "= 0.5.8", require: false
   gem "rubyzip", "~> 3.0"
 end

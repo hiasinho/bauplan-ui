@@ -1,0 +1,16 @@
+{
+  "property": "control_values",
+  "invariant": "a text value survives rendering and HTML parsing unchanged",
+  "message": "textarea holds \"\", authored \"\\n\"",
+  "portable": true,
+  "timbre": "1.2.0",
+  "seed": 1,
+  "cases": 300,
+  "blob": "AAMAAAAACgEAAAABAAoBAAAAAgEA",
+  "replay": "REPLAY=test/properties/fixtures/control_values-1402475d2e.json ruby test/properties.rb",
+  "replay_with_hegel": "PROPERTY=control_values BLOB='AAMAAAAACgEAAAABAAoBAAAAAgEA' ruby test/properties.rb",
+  "input": {
+    "value": "\n",
+    "wrapped": false
+  }
+}

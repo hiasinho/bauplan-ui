@@ -546,13 +546,18 @@ module Timbre
     total = questions.length
     answered = questions.count { |q| q[:value] || q[:selected]&.any? }
 
+    question_ids = {}
     questions.each_with_index do |q, i|
+      if question_ids.key?(q[:id])
+        Timbre.fail_at("questionnaire.questions[#{i}].id", "must be unique; already used by question #{question_ids[q[:id]] + 1}")
+      end
+      question_ids[q[:id]] = i
       if q[:value] && !q[:options].key?(q[:value])
-        Timbre.unknown("$.questions[#{i}].value", q[:value], q[:options].keys)
+        Timbre.unknown("questionnaire.questions[#{i}].value", q[:value], q[:options].keys)
       end
       Array(q[:selected]).each_with_index do |sel, j|
         unless q[:options].key?(sel)
-          Timbre.unknown("$.questions[#{i}].selected[#{j}]", sel, q[:options].keys)
+          Timbre.unknown("questionnaire.questions[#{i}].selected[#{j}]", sel, q[:options].keys)
         end
       end
     end
