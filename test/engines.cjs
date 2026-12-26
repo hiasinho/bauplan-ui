@@ -301,7 +301,9 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
       });
       await attachSiteRoute(context, nestedHtml, msg => entry.requestFailures.push(msg));
       const page = await context.newPage();
-      page.setDefaultTimeout(6000);
+      // Cold WebKit on shared runners can spend >6s waiting for its first
+      // stable animation frame. Keep Playwright's actionability checks intact.
+      page.setDefaultTimeout(20_000);
       wirePageListeners(page, entry);
       return { context, page };
     };
@@ -337,6 +339,9 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         await page.fill('#finder input', 'combobox');
         await page.keyboard.press('Enter');
         await page.waitForURL('**/combobox.html');
+      } catch (error) {
+        await snap(page, engineInfo.name, 'home-failure.png', entry, { timeout: 5000 }).catch(() => {});
+        throw error;
       } finally {
         await context.close();
       }
