@@ -1941,7 +1941,7 @@
   .tmb-multi-select-search input:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; border-radius:calc(var(--corner) - 1px) calc(var(--corner) - 1px) 0 0 }
   .tmb-multi-select-list { flex:1; min-height:0; display:grid; align-content:start; gap:1px; padding:4px; overflow:auto; overscroll-behavior:contain }
   .tmb-multi-select[data-variant=inline] .tmb-multi-select-list { max-height:min(248px,50vh) }
-  .tmb-multi-select-list > [role=group] { display:grid; gap:1px }
+  .tmb-multi-select-list > [role=group]:not([hidden]) { display:grid; gap:1px }
   .tmb-multi-select-heading { padding:8px 9px 4px; font-size:11.5px; font-weight:560; color:var(--muted) }
   .tmb-multi-select-option { min-height:calc(var(--control) - 4px); padding:5px 9px; border-radius:calc(var(--corner) * .72); font-size:13.5px; font-weight:440; line-height:1.35; scroll-margin:4px; --icon:16px }
   .tmb-multi-select-option > span:last-child { flex:1; min-width:0 }

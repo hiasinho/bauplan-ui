@@ -18,9 +18,15 @@
     if(src){offset+=ctx.currentTime-start;src.stop();src.disconnect();src=null}
     if(target==='restart')offset=0;
     if(target==='start'||target==='restart'||target==='play'&&!running){
-      ctx ||= new AudioContext();ctx.resume();
+      try {ctx ||= new AudioContext()} catch {return window.TimbreNotice('Audio unavailable')}
       if(!buffer){buffer=ctx.createBuffer(1,16*ctx.sampleRate,ctx.sampleRate);buffer.copyToChannel(score(ctx.sampleRate,0),0)}
       src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(ctx.destination);start=ctx.currentTime;src.start(0,offset%16);
+      const attempt=src;
+      ctx.resume().catch(()=>{
+        if(src!==attempt)return;
+        toggle('pause');
+        window.TimbreNotice('Audio unavailable');
+      });
     }
     const label=src?'Pause track':'Play track',b=$('[data-site=play]');b.title=label;b.querySelector('.tmb-sr').textContent=label;
     b.querySelector('svg').replaceWith($(src?'#pause-glyph':'#play-glyph').content.cloneNode(true));
