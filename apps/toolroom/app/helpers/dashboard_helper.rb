@@ -19,7 +19,10 @@ module DashboardHelper
   def dashboard_actions
     return [] unless dashboard_ready?
 
-    [{ui: :button, label: "Check out a tool", variant: :primary, href: new_loan_path}]
+    [
+      ({ui: :button, label: "Due today (#{@due_today_count})", href: loans_path(view: "today")} if @due_today_count.positive?),
+      {ui: :button, label: "Check out a tool", variant: :primary, href: new_loan_path}
+    ].compact
   end
 
   def dashboard_children

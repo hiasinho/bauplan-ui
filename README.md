@@ -8,6 +8,8 @@ Form follows specification.
 
 A Rails-ready UI kit for agent-authored applications. An agent picks a registered node, supplies validated props and fills named slots with other nodes. A single Ruby registry powers validation, rendering and the JSON contract. No Tailwind, Node or asset compilation in production.
 
+For a complete Rails application, see [Toolroom](https://github.com/hiasinho/bauplan-ui/tree/main/apps/toolroom). Run a lending desk with two staff roles, checkouts, returns and repairs. The app uses the local checkout and has no screen-specific CSS.
+
 ## Rails
 
 Requires Ruby 3.2 or later. The Rails integration is tested on Rails 8.1. Add the tagged source to the host app's Gemfile:

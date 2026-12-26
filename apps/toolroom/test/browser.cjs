@@ -594,7 +594,7 @@ async function audit(browser) {
   const repair = await find(manager, `/repairs?view=open&q=${broken.code}`, 'repairs');
 
   const screens = [
-    ['desk', '/'], ['loans-open', '/loans'], ['loans-overdue', '/loans?view=overdue'],
+    ['desk', '/'], ['loans-open', '/loans'], ['loans-today', '/loans?view=today'], ['loans-overdue', '/loans?view=overdue'],
     ['loans-returned', '/loans?view=returned'], ['loan', `/loans/${loan}`], ['loan-new', '/loans/new'],
     ['loan-return', `/loans/${loan}/return`], ['tools', '/tools'], ['tool', `/tools/${long.id}`],
     ['tool-new', '/tools/new'], ['tool-edit', `/tools/${long.id}/edit`], ['members', '/members'],
@@ -642,6 +642,10 @@ async function audit(browser) {
     await inspect(page, `${variant.id} sign-in`, variant);
     await shot(page, `${variant.id}-sign-in`);
     await signIn(page, MANAGER);
+    await follow(page, '/loans?view=today');
+    const due = main(page).locator('a[aria-current="page"]');
+    assert.match(await due.first().innerText(), /Due today \([1-9]\d*\)/);
+    assert.equal(await main(page).getByText('Overdue', { exact: true }).count(), 0);
 
     const take = async name => {
       await inspect(page, `${variant.id} ${name}`, variant);

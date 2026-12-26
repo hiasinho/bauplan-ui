@@ -9,7 +9,7 @@ class DashboardController < ApplicationController
   def show
     @open_count = Loan.open.count
     @overdue_count = Loan.overdue.count
-    @due_today_count = Loan.open.where(due_on: Date.current).count
+    @due_today_count = Loan.due_today.count
     @repair_count = Repair.open.count
 
     @overdue = due_first(Loan.overdue)

@@ -234,6 +234,8 @@ class FrontDeskTest < ActionDispatch::IntegrationTest
     end
     travel_to loan.due_on.tomorrow.noon do
       sign_in
+      get loans_path(view: "today")
+      assert_select "a[href=?]", loan_path(loan), count: 0
       get loans_path(view: "overdue")
       assert_select "a[href=?]", loan_path(loan)
       patch close_loan_path(loan), params: { loan: { return_note: "Intact" } }
@@ -243,6 +245,43 @@ class FrontDeskTest < ActionDispatch::IntegrationTest
       get loans_path(view: "returned")
       assert_select "a[href=?]", loan_path(loan)
     end
+  end
+
+  test "the desk links to today's pending returns, searchable by code until check-in" do
+    sign_in
+    check_out(due_on: Date.current)
+    loan = @tool.reload.current_loan
+    get root_path
+    assert_select "a[href=?]", loans_path(view: "today"), text: "Due today (1)"
+    get loans_path(view: "today")
+    assert_select "a[aria-current=page]", text: "Due today (1)"
+    assert_select "a[href=?]", return_loan_path(loan), text: "Return WD-101"
+    get loans_path(view: "today", q: "WD-101")
+    assert_select "a[href=?]", loan_path(loan)
+    assert_select "input[name=view][value=today]"
+    get loans_path(view: "today", q: "saw")
+    assert_select "a[href=?]", loan_path(loan), count: 0
+
+    patch close_loan_path(loan), params: { loan: { return_note: "Intact" } }
+    assert_response 303
+    get loans_path(view: "today")
+    assert_select "a[href=?]", loan_path(loan), count: 0
+    assert_select "a[aria-current=page]", text: "Due today (0)"
+    get root_path
+    assert_select "a[href=?]", loans_path(view: "today"), count: 0
+  end
+
+  test "the desk starts with the first missing record, not a dead checkout" do
+    Tool.delete_all
+    Member.delete_all
+    sign_in(@manager)
+    get root_path
+    assert_select "a[href=?]", new_tool_path
+    assert_select "a[href=?]", new_loan_path, count: 0
+    Tool.create!(name: "Plane", code: "W-01", category: "Carpentry")
+    get root_path
+    assert_select "a[href=?]", new_member_path
+    assert_select "a[href=?]", new_loan_path, count: 0
   end
 
   private

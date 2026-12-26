@@ -1,6 +1,6 @@
 module LoansHelper
-  LOAN_VIEW_LABELS = {"open" => "On loan", "overdue" => "Overdue", "returned" => "Returned"}.freeze
-  LOAN_TABLE_LABELS = {"open" => "Tools on loan", "overdue" => "Overdue loans", "returned" => "Returned loans"}.freeze
+  LOAN_VIEW_LABELS = {"open" => "On loan", "today" => "Due today", "overdue" => "Overdue", "returned" => "Returned"}.freeze
+  LOAN_TABLE_LABELS = {"open" => "Tools on loan", "today" => "Due today", "overdue" => "Overdue loans", "returned" => "Returned loans"}.freeze
 
   def loan_filters(view:, query:, counts:)
     {ui: :stack, gap: :md, children: [
@@ -58,6 +58,7 @@ module LoansHelper
 
     title, description = {
       "open" => ["No tools on loan", "Loans appear here when a tool is checked out."],
+      "today" => ["Nothing else due today", "See all open loans for later due dates."],
       "overdue" => ["Nothing is overdue", "Loans appear here the day after they are due."],
       "returned" => ["No returned loans yet", "Finished loans appear here."]
     }.fetch(view)

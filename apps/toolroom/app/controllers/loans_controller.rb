@@ -1,5 +1,5 @@
 class LoansController < ApplicationController
-  VIEWS = %w[open overdue returned].freeze
+  VIEWS = %w[open today overdue returned].freeze
   PER_PAGE = 25
   LOAN_DAYS = 14
 
@@ -13,6 +13,7 @@ class LoansController < ApplicationController
     matches = search(@query)
     scopes = {
       "open" => matches.merge(Loan.open).order(:due_on, :id),
+      "today" => matches.merge(Loan.due_today).order(:id),
       "overdue" => matches.merge(Loan.overdue).order(:due_on, :id),
       "returned" => matches.where.not(returned_on: nil).order(returned_on: :desc, id: :desc)
     }

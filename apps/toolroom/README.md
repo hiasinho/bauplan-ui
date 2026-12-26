@@ -53,6 +53,10 @@ On freshly seeded data, Elif Karaca brings back the hammer drill, `DRL-02`, dama
 3. Sign out and sign in as the manager. Under **Repairs**, open the `DRL-02` repair, enter a resolution and complete it.
 4. Under **Tools**, open `DRL-02`. It is available again, with the loan and repair in its history. Check it out to another member.
 
+## Changing the brief
+
+The desk originally counted tools due today but had no way to list just those loans. **Due today** now opens `/loans?view=today`. The desk count and the list share `Loan.due_today`. Search keeps the selected view and pagination. A return removes the loan from both. Tomorrow it belongs under Overdue if it is still out.
+
 ## Architecture
 
 Rails 8.1 and SQLite, server-rendered, with Turbo Drive. Pages are BauplanUI node trees built in Ruby.
@@ -82,7 +86,7 @@ bundle exec bauplan-ui example table
 ```
 
 - Find the screen in `app/views/<resource>`, then its builders in `app/helpers/<resource>_helper.rb`. Some screens build their tree directly in the view.
-- Wrap signed-in pages in `desk_page`; navigation lives there too. Sign-in has its own page tree.
+- Wrap signed-in pages in `desk_page`; navigation lives there too. Reuse `register_filters` for list searches, `return_link` for row actions and `problems` for linked validation errors. Sign-in has its own page tree.
 - Each controller sees `ApplicationHelper` and its own helper only (`include_all_helpers` is off).
 - Forms are `{ui: :form}` trees with explicit `name`, `id`, `value` and `error` properties. Add every new field to the controller's permitted parameters and keep typed values after a rejected submit.
 - Change the theme in `bin/assets`, not in `public/assets`. Run `bin/assets` again after changing it or the library's CSS or JavaScript. Restart the server after changing library Ruby or catalog files.

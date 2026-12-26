@@ -11,6 +11,7 @@ class Loan < ApplicationRecord
   belongs_to :operator
 
   scope :open, -> { where(returned_on: nil) }
+  scope :due_today, -> { open.where(due_on: Date.current) }
   scope :overdue, -> { open.where(due_on: ...Date.current) }
 
   # The fault reported at check-in. nil means no repair was requested.
