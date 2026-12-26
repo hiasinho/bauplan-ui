@@ -385,6 +385,9 @@
         "formaction": {
           "$ref": "#/$defs/Href"
         },
+        "formnovalidate": {
+          "type": "boolean"
+        },
         "full": {
           "type": "boolean"
         },
@@ -816,6 +819,16 @@
                 "turbo-method": false,
                 "turbo-confirm": false
               }
+            }
+          }
+        },
+        "formnovalidate": {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "submit"
             }
           }
         },
@@ -5032,6 +5045,7 @@
             "card",
             "toolbar",
             "metric",
+            "conditional",
             "table",
             "data_table",
             "message_scroller",
@@ -5040,6 +5054,7 @@
             "description_list",
             "timeline",
             "fieldset",
+            "form",
             "accordion",
             "collapsible",
             "navigation_menu",
@@ -5102,6 +5117,21 @@
           },
           "then": {
             "$ref": "#/$defs/metric"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "conditional"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/conditional"
           }
         },
         {
@@ -5222,6 +5252,21 @@
           },
           "then": {
             "$ref": "#/$defs/fieldset"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "form"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/form"
           }
         },
         {
@@ -5653,6 +5698,114 @@
         "labels"
       ],
       "additionalProperties": false
+    },
+    "conditional": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "conditional"
+        },
+        "source": {
+          "$ref": "#/$defs/Id"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "equals": {
+          "type": "string"
+        },
+        "legend": {
+          "$ref": "#/$defs/Text"
+        },
+        "gap": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        }
+      },
+      "required": [
+        "ui",
+        "source",
+        "children"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "checked": true
+              },
+              "required": [
+                "checked"
+              ]
+            },
+            {
+              "properties": {
+                "equals": true
+              },
+              "required": [
+                "equals"
+              ]
+            }
+          ]
+        },
+        {
+          "if": {
+            "required": [
+              "checked"
+            ],
+            "properties": {
+              "checked": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "equals": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "checked"
+            ],
+            "properties": {
+              "checked": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "equals": false
+            }
+          }
+        }
+      ]
     },
     "table": {
       "type": "object",
@@ -7685,6 +7838,57 @@
       "required": [
         "ui",
         "label",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "form": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "form"
+        },
+        "url": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Href"
+            },
+            {
+              "type": "string",
+              "pattern": "^/"
+            }
+          ]
+        },
+        "method": {
+          "enum": [
+            "get",
+            "post",
+            "put",
+            "patch",
+            "delete"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 0
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        }
+      },
+      "required": [
+        "ui",
+        "url",
+        "method",
         "children"
       ],
       "additionalProperties": false

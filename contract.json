@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -167,7 +167,7 @@
     }
   },
   "theme": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -509,6 +509,7 @@
         "value": "string",
         "form": "id",
         "formaction": "href",
+        "formnovalidate": "bool",
         "full": "bool",
         "close": "bool",
         "pressed": "bool"
@@ -551,7 +552,7 @@
         ]
       },
       "description": "Trigger an action, submit a form, or dismiss a dialog.",
-      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
+      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Use formnovalidate: true on a submit button to skip the browser's checks for that action only. Keep destructive operations in separate forms. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
       "example": {
         "ui": "button",
         "label": "Publish project",
@@ -1966,6 +1967,82 @@
         "meta": "3:28"
       },
       "defaults": {}
+    },
+    "conditional": {
+      "kind": "group",
+      "required": {
+        "source": "id",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "checked": "bool",
+        "equals": "string",
+        "legend": "text",
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "rules": [
+        {
+          "any": [
+            "checked",
+            "equals"
+          ]
+        },
+        {
+          "when": {
+            "checked": true
+          },
+          "exclude": "equals"
+        },
+        {
+          "when": {
+            "checked": false
+          },
+          "exclude": "equals"
+        }
+      ],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Show related fields when a control matches a condition. Hide and disable them when it stops matching.",
+      "notes": "Set source to the ID of the controlling input or select. Use checked for a checkbox or switch, or equals for a value. With JavaScript, inactive fields keep their values but do not submit or block validation.\n\nWithout JavaScript the fields stay available. Apply the same rule on the server and ignore irrelevant parameters. If a field is required only sometimes, validate it on the server so it cannot block a submission without JavaScript.",
+      "example": {
+        "ui": "conditional",
+        "source": "site-visit",
+        "checked": true,
+        "legend": "Site visit",
+        "children": [
+          {
+            "ui": "input",
+            "type": "date",
+            "name": "visit[date]",
+            "label": "Visit date"
+          },
+          {
+            "ui": "input",
+            "name": "visit[contact]",
+            "label": "Site contact",
+            "placeholder": "Full name"
+          }
+        ]
+      }
     },
     "table": {
       "kind": "group",
@@ -5509,6 +5586,68 @@
       },
       "defaults": {
         "icon": "upload"
+      }
+    },
+    "form": {
+      "kind": "group",
+      "required": {
+        "url": "href",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs"
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Place an independent Rails form inside a larger layout. Give each action its own controls and submission path.",
+      "notes": "Use a path starting with / and name each control. In a Rails view, bauplan_ui calls form_with for each form. Rails supplies the authenticity token for protected requests. Standalone rendering has no Rails token. The previews here do not send requests.\n\nUse bauplan_ui_form or FormBuilder instead for model bindings. Never nest forms. Give destructive operations a separate form so Enter in a text field cannot trigger them. With Turbo, set data: { \"turbo-confirm\" => \"Remove access?\" } on that form for a prompt. If confirmation must work without JavaScript, use a server confirmation step.",
+      "example": {
+        "ui": "form",
+        "url": "/projects/42",
+        "method": "patch",
+        "children": [
+          {
+            "ui": "input",
+            "label": "Project name",
+            "name": "project[name]",
+            "value": "West studio",
+            "required": true
+          },
+          {
+            "ui": "cluster",
+            "children": [
+              {
+                "ui": "button",
+                "type": "submit",
+                "variant": "primary",
+                "label": "Save project"
+              },
+              {
+                "ui": "button",
+                "type": "reset",
+                "label": "Reset"
+              }
+            ]
+          }
+        ]
       }
     },
     "accordion": {

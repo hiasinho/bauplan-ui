@@ -1,15 +1,39 @@
-# BauplanUI v2.0.0
+# BauplanUI v2.1.0
+
+## New Rails application
+
+- [Application playbook](https://hiasinho.github.io/bauplan-ui/docs/APPLICATIONS.md): job, permissions, states, design criteria and proof before components.
+- [Agent skill](https://hiasinho.github.io/bauplan-ui/skills/bauplan-ui/SKILL.md): the same method as a reusable skill.
 
 # BauplanUI · Authoring protocol
 
-In a Rails app run `bundle exec bauplan-ui list`, `bundle exec bauplan-ui contract NODE` and `bundle exec bauplan-ui example NODE`. Use `bin/bauplan-ui` in the source checkout. Machine-readable reference: https://hiasinho.github.io/bauplan-ui/contract.json. Use the per-component files under /bauplan-ui/contract/<kebab-name>.json to conserve context.
+For a new application, start with [the design playbook](https://github.com/hiasinho/bauplan-ui/blob/v2.1.0/docs/APPLICATIONS.md) and [the reusable skill](https://hiasinho.github.io/bauplan-ui/skills/bauplan-ui/SKILL.md). Both ship in the gem: `docs/APPLICATIONS.md` and `skills/bauplan-ui/SKILL.md` under `bundle show bauplan_ui`. Write down the job, permissions, states, save triggers and mobile criteria before choosing components.
 
-1. Read `contract.json` or run `bundle exec bauplan-ui contract`. With app-local registrations, dump `BauplanUI.contract.to_json` inside the loaded app. Each node is one object with discriminator `ui`. A property specified by an array is an enum; `slot` accepts a node list restricted by kind; `node` accepts one. `min` is minimum slot length. No arbitrary CSS, classes, HTML or string children. Use the text node for words. Props not listed are errors.
+In a Rails app run `bundle exec bauplan-ui list --details`, `bundle exec bauplan-ui contract NODE --compact` and `bundle exec bauplan-ui example NODE`. Use `bin/bauplan-ui` in the source checkout. Machine-readable reference: https://hiasinho.github.io/bauplan-ui/contract.json. Use the per-component files under /bauplan-ui/contract/<kebab-name>.json to conserve context.
+
+1. Look up only the nodes you need. Use `-r config/initializers/ui.rb` before the command to include trusted, standalone project registrations. With Rails dependencies, call `BauplanUI.summaries` and `BauplanUI.contract("name", compact: true)` inside the loaded app. The full contract adds shared types, interactions and tokens. Each node is one object with discriminator `ui`. A property specified by an array is an enum; `slot` accepts a node list restricted by kind; `node` accepts one. `min` is minimum slot length. No arbitrary CSS, classes, HTML or string children. Use the text node for words. Props not listed are errors.
 2. Start from `index` for records, `settings` for grouped forms, `card` for one decision. Put related controls in a cluster, text in a stack, and equal-weight panels in a responsive grid. Use `split` for opposite edges. One primary action per region. Choose an explicit empty/loading/error state for incomplete indexes. Read examples/catalog.json and examples/settings.json.
 3. Give every control a meaningful label, even icon-only buttons. Set button type to submit explicitly; otherwise it is inert by default. Use close:true for a dialog's cancel button. pressed: is a rendered state: bind updates to Rails/Stimulus. Use explicit stable IDs for Turbo-morphed records, or pass scope: "record_42" to bauplan_ui. Standalone BauplanUI.render defaults to deterministic scope "root"; use unique scopes for multiple fragments on the same page. Rails helpers automatically sequence scopes within a view.
-4. Compose before extending. Copy examples/extension.rb. Call BauplanUI.compose with a unique snake_case name, kind, typed required/optional maps and slot kinds. required_slots rejects absent and empty lists. The recipe receives normalized props (symbol keys, string enum values); return a tree of the same kind. id, data, aria forward to the root. Collisions raise. Register once at boot. Rerun the contract command; never hand-edit JSON metadata. Only if a native element is missing use BauplanUI.register with a Phlex block; pass attrs(n) and declare BASE where appropriate. Render untrusted labels via plain, not raw. Use bpu- prefixed classes only for new leaf renderers.
+4. Compose before extending. Copy examples/extension.rb. Call BauplanUI.compose with a unique snake_case name, kind, typed required/optional maps and slot kinds. required_slots rejects absent and empty lists. The recipe receives normalized props (symbol keys, string enum values); return a tree of the same kind. id, data, aria forward to the root. Collisions raise. Register once at boot. Prop keys are symbols other than ui; id, data and aria keep their built-in types. Rerun the contract command; never hand-edit JSON metadata. Only if a native element is missing use BauplanUI.register with a Phlex block; pass attrs(n) and declare BASE where appropriate. Render untrusted labels via plain, not raw. Use bpu- prefixed classes only for new leaf renderers.
 5. Use `bauplan-ui schema [node]` for JSON Schema (2020-12), then `bauplan-ui check --all page.json` or `bauplan-ui -r my_recipes.rb check --all page.json`. Read stdout even on exit 1. Fix independent issues by code and path; repeat for dependent rules. Run `bauplan-ui lint --document page.json` on a complete tree (requires Nokogiri); use `lint` without `--document` for fragments with external references. Keep authored IDs unique across separate renders. Old `check` still reports the first error on stderr. See https://hiasinho.github.io/bauplan-ui/verify.html. Render a JSON object with `<%= bauplan_ui(node) %>` inside .bpu. Use the shared interaction contract below, keeping application behavior in Stimulus and Rails. Treat authored trees and Ruby extensions as trusted application code, not end-user input: arbitrary data hooks can invoke host behavior.
 6. Inspect actual browser screenshots, not only DOM measurements. Verify narrow and desktop widths, dark scheme, all densities, long text and keyboard focus. Export a global theme rather than applying one-off styling. The installer combines all CSS and JS modules. Load the installed bauplan-ui.css, then your theme override. Defer bauplan-ui.js. Nodes marked enhanced need it for full interaction. Generate CSS with `bundle exec bauplan-ui theme tokens.json` (see `theme --contract`). Examples with /art/ or /people/ need your own media paths.
+
+## Project components
+
+Give `compose` and `register` a short `description:` and a portable `example:` with its own `ui:` key. Check it with `example NAME`, which fails for a missing or invalid example. An `example_error` in the contract means the example could not render standalone. Keep application-specific geometry, styles and words in the project. Documented renderer helpers: `attrs(n)` for BASE attributes, `plain` for text, `nodes` for a typed slot, `glyph` for a registered icon, `next_id` and `part_id(owner, suffix)` for shared references. Never select or copy internal component markup.
+
+Use an action recipe returning a button for ordinary overlay triggers. For custom phrasing content use `register_opener` instead. BauplanUI owns the button, label, disabled state, commands and ARIA. No interactive children. Example:
+
+```ruby
+BauplanUI.register_opener :floor_marker, required: {floor: :text},
+  description: "Floor plan reference",
+  example: {ui: :floor_marker, label: "Floor notes", floor: "B2"} do |n|
+  strong { plain n[:floor] }
+  span { plain n[:label] }
+end
+```
+
+Use that node in a popover's `trigger:`. Register once, not on each request.
 
 ## Layout protocol
 
@@ -20,6 +44,10 @@ Choose width: prose, form, wide or full. Grid columns is a ceiling of 2–6; min
 ## Rails forms
 
 Read the form_binding section of the contract and https://hiasinho.github.io/bauplan-ui/forms.html. In trusted app templates use form_with model: record, builder: BauplanUI::FormBuilder for ERB or bauplan_ui_form(tree, model: record) for data. Bind a control with attribute instead of name, e.g. {"ui":"input","attribute":"name"}. Rails supplies scoped names, IDs, values, messages and model labels. Use options: for selects, authorized collections only. With accepts_nested_attributes_for, repeat children using {"ui":"fields_for","association":"rooms","children":[{"ui":"input","attribute":"title"}]}. Use an error_summary without errors for a model summary. Test bound trees in a Rails view with the real model and invalid redisplay; standalone check/render is for resolved nodes only. Never accept a tree or method name from request params. Permit each submitted attribute explicitly.
+
+For independent actions in one layout use sibling `{ui: :form, url: "/reviews", method: :post, children: [...]}` nodes in `bauplan_ui`. Use resolved names. Never nest forms. A submitter with `formnovalidate: true` skips browser checks only. Keep destructive actions in separate forms. For conditional fields use `{ui: :conditional, source: "actual_input_id", checked: true, children: [...]}` or `equals: "value"`. Inactive controls keep their values but are disabled. Without JS all fields are available, so enforce conditions on the server.
+
+For a background Turbo morph, opt in with `data: {preserve_draft: true}` on the Rails form. Give the form a stable ID and action. This does not store drafts across visits. It needs bauplan-ui.js, and the server still handles stale writes. See [Turbo drafts](https://github.com/hiasinho/bauplan-ui/blob/v2.1.0/README.md#turbo-drafts).
 
 For a server-opened dialog, drawer or sheet set open: true on initial render and invalid redisplay. Set a stable scope on bauplan_ui, bauplan_ui_form or f.bauplan_ui: a record or [frame_prefix, record] uses Rails dom_id; use distinct prefixes for repeated records. Explicitly identify stateful nodes that may move. Use hidden_field for bound scalars; use formaction on submit only for an alternate local path. Trusted registered renderers can use rails_view (nil in standalone views).
 
@@ -42,9 +70,11 @@ Read the interaction and events sections of the contract, including nested recor
 - [Toggle](https://hiasinho.github.io/bauplan-ui/contract/toggle.json): Turn an option such as layer visibility on or off with a button.
 - [Toggle group](https://hiasinho.github.io/bauplan-ui/contract/toggle-group.json): Select one or more options in a row of buttons.
 - [Direction](https://hiasinho.github.io/bauplan-ui/contract/direction.json): Set the reading direction for a section, such as a preview in Arabic.
+- [Form](https://hiasinho.github.io/bauplan-ui/contract/form.json): Place an independent Rails form inside a larger layout. Give each action its own controls and submission path.
 - [Field](https://hiasinho.github.io/bauplan-ui/contract/field.json): Show an input with its label, hint and validation error.
 - [Hidden field](https://hiasinho.github.io/bauplan-ui/contract/hidden-field.json): Submit a value without showing a control.
 - [Fieldset](https://hiasinho.github.io/bauplan-ui/contract/fieldset.json): Group related fields under one label, such as the parts of an address.
+- [Conditional](https://hiasinho.github.io/bauplan-ui/contract/conditional.json): Show related fields when a control matches a condition. Hide and disable them when it stops matching.
 - [Error summary](https://hiasinho.github.io/bauplan-ui/contract/error-summary.json): List validation errors above a form and link each error to its field.
 - [File upload](https://hiasinho.github.io/bauplan-ui/contract/file-upload.json): Choose or drop files and review the selection before submitting.
 - [Multi select](https://hiasinho.github.io/bauplan-ui/contract/multi-select.json): Search a list and choose several options, such as disciplines or collaborators.

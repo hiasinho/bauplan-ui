@@ -20,6 +20,8 @@
   .bpu[data-density=comfortable],.bpu [data-density=comfortable] { --unit:5px; --control:44px; --pad:26px }
 }
 @layer bauplan_ui.base {
+  /* Standalone applications own the canvas. Embedded fragments stay transparent. */
+  body.bpu { margin:0; background:var(--canvas) }
   .bpu { color:var(--ink); font:400 14px/1.5 var(--font); font-feature-settings:'cv11','ss01'; -webkit-font-smoothing:antialiased }
   .bpu,.bpu *,.bpu *::before,.bpu *::after { box-sizing:border-box }
   .bpu :where(button,select,input) { color:inherit; font:inherit; letter-spacing:inherit; margin:0; accent-color:var(--accent) }
@@ -194,6 +196,13 @@
 }
 
 @layer bauplan_ui.patterns {
+  .bpu-conditional { border:0; padding:0; margin:0; min-width:0 }
+  .bpu-conditional > legend { padding:0; margin-block-end:calc(var(--unit) * 3); max-width:100%; overflow-wrap:anywhere; font-size:14px; font-weight:620; line-height:1.45; letter-spacing:-.018em }
+  /* A closed section takes its stack divider with it. */
+  .bpu-divider:has(+ .bpu-conditional[hidden]),.bpu-conditional[hidden]:first-child + .bpu-divider { display:none }
+}
+
+@layer bauplan_ui.patterns {
   /* Tables */
   .bpu-table { min-width:0; border:1px solid var(--line); border-radius:var(--corner); background:var(--paper); color:var(--ink); overflow:clip }
   /* Contain absolutely positioned captions, row actions and blank-value text.
@@ -228,6 +237,11 @@
 
   .bpu-data,.bpu-table[data-bpu-presentation=adaptive] { container-type:inline-size }
   .bpu-table [data-bpu-cell-label] { display:none }
+  /* A long record title must not push the comparison columns off the edge.
+     Keep a readable floor until the rows switch to their stacked layout. */
+  .bpu-table tbody :is(td,th)[data-bpu-priority=primary] {
+    white-space:normal; overflow-wrap:anywhere; min-width:min(12rem, 32cqi);
+  }
   /* Reflow the existing rows in a narrow pane. Keep the header controls, the
      original reading order and every authored value, including summaries. */
   @container (max-width:640px) {
@@ -274,6 +288,10 @@
   .bpu-data-bar > .bpu-field:first-child { flex:1 1 180px; max-width:300px }
   .bpu-data-bulk { background:color-mix(in srgb,var(--accent) 7%,var(--paper)); font-size:13px; font-weight:560 }
   .bpu-data-bulk > span { margin-inline-end:auto }
+  /* A selection can start many rows down. Keep its actions within reach
+     without covering the entire table if the buttons wrap. */
+  .bpu-data-bulk { position:sticky; top:0; z-index:2; max-height:35dvh; overflow:auto }
+  .bpu-data-bulk:not([hidden]) ~ .bpu-scroll :focus { scroll-margin-block-start:35dvh }
   .bpu-data-foot { border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; justify-content:space-between }
   .bpu-data-end { margin-inline-start:auto; min-width:0; max-width:100% }
   .bpu-data-foot .bpu-input select { height:max(28px,calc(var(--control) - 6px)); font-size:12.5px; box-shadow:none }

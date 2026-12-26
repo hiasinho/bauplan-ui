@@ -1,0 +1,557 @@
+{
+  "version": "2.1.0",
+  "form_binding": {
+    "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
+    "controls": [
+      "input",
+      "field",
+      "textarea",
+      "input_group",
+      "input_otp",
+      "select",
+      "native_select",
+      "combobox",
+      "radio_group",
+      "multi_select",
+      "checkbox",
+      "switch",
+      "date_picker",
+      "file_upload",
+      "hidden_field"
+    ],
+    "property": "attribute",
+    "inferred": [
+      "name",
+      "id",
+      "label",
+      "value",
+      "checked",
+      "values",
+      "hint",
+      "error",
+      "required"
+    ],
+    "options": {
+      "choices": [
+        "values",
+        "[label, value] pairs",
+        "value => label",
+        "option records",
+        "model collection"
+      ],
+      "records": {
+        "value_method": "id",
+        "label_method": "to_label, name or title"
+      }
+    },
+    "date_picker": {
+      "attribute_end": "second attribute for range mode"
+    },
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.",
+    "uploads": {
+      "direct_upload": "bool; use on bound file_upload or input with type file"
+    },
+    "rules": [
+      "Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.",
+      "A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.",
+      "Use direct_upload: true with Active Storage JS for direct uploads.",
+      "Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes."
+    ],
+    "example": {
+      "ui": "input",
+      "attribute": "name"
+    },
+    "fields_for": {
+      "association": "nested attributes association",
+      "children": "template repeated for each Rails child builder"
+    },
+    "error_summary": "Omit errors to show model errors when present. Optional title, focus and fields (attribute to DOM id)."
+  },
+  "interaction": {
+    "properties": {
+      "href": "href",
+      "action": "action",
+      "params": "attrs",
+      "method": [
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete"
+      ],
+      "confirm": "text",
+      "frame": "id",
+      "target": [
+        "_self",
+        "_blank",
+        "_parent",
+        "_top"
+      ],
+      "rel": "text",
+      "disabled": "bool"
+    },
+    "applies_when": "schema includes action: action",
+    "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
+    "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
+    "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
+    "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
+  },
+  "events": {
+    "bauplan-ui:select": {
+      "sources": [
+        "dropdown_menu",
+        "context_menu",
+        "menubar",
+        "command"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": true
+    },
+    "bauplan-ui:confirm": {
+      "sources": [
+        "alert_dialog"
+      ],
+      "detail": [],
+      "cancelable": true
+    },
+    "bauplan-ui:change": {
+      "sources": [
+        "tabs",
+        "sidebar",
+        "resizable",
+        "data_table",
+        "date_picker",
+        "calendar"
+      ],
+      "cancelable": false,
+      "detail": "component-specific state"
+    },
+    "bauplan-ui:dismiss": {
+      "sources": [
+        "alert"
+      ],
+      "cancelable": false
+    },
+    "bauplan-ui:copy": {
+      "sources": [
+        "code_block"
+      ],
+      "detail": [
+        "length"
+      ],
+      "cancelable": false
+    },
+    "bauplan-ui:otp-complete": {
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    },
+    "bpu:otp-complete": {
+      "alias_for": "bauplan-ui:otp-complete",
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    }
+  },
+  "theme": {
+    "version": "2.1.0",
+    "layer": "bauplan_ui.tokens",
+    "defaults": {
+      "accent": "#ff5526",
+      "radius": 16,
+      "density": "standard",
+      "surface": "neutral",
+      "font": "inter",
+      "shadow": "soft"
+    },
+    "tokens": {
+      "accent": {
+        "type": "hex",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#ff5526"
+      },
+      "radius": {
+        "type": "integer",
+        "min": 0,
+        "max": 30,
+        "unit": "px",
+        "default": 16
+      },
+      "density": {
+        "type": "enum",
+        "values": [
+          "compact",
+          "standard",
+          "comfortable"
+        ],
+        "default": "standard"
+      },
+      "surface": {
+        "type": "enum",
+        "values": [
+          "neutral",
+          "cool",
+          "warm"
+        ],
+        "default": "neutral"
+      },
+      "font": {
+        "type": "enum",
+        "values": [
+          "inter",
+          "system",
+          "mono"
+        ],
+        "default": "inter"
+      },
+      "shadow": {
+        "type": "enum",
+        "values": [
+          "none",
+          "soft",
+          "raised"
+        ],
+        "default": "soft"
+      }
+    }
+  },
+  "discriminator": "ui",
+  "reserved": {
+    "data": [
+      "ui",
+      "ratio",
+      "variant",
+      "size",
+      "square",
+      "full",
+      "tone",
+      "error",
+      "kind",
+      "role",
+      "gap",
+      "align",
+      "justify",
+      "columns",
+      "density",
+      "theme",
+      "state",
+      "bpu"
+    ],
+    "aria": [
+      "busy",
+      "invalid",
+      "describedby",
+      "label",
+      "hidden",
+      "pressed"
+    ]
+  },
+  "icons": [
+    "activity",
+    "arrow-down",
+    "arrow-down-left",
+    "arrow-down-right",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up",
+    "arrow-up-down",
+    "arrow-up-right",
+    "audio-lines",
+    "barcode",
+    "bell",
+    "bell-off",
+    "bookmark",
+    "bookmark-check",
+    "box",
+    "boxes",
+    "braces",
+    "calendar",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "chart-no-axes-column",
+    "chart-spline",
+    "check",
+    "check-check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevron-up",
+    "chevrons-down-up",
+    "chevrons-left",
+    "chevrons-right",
+    "chevrons-up-down",
+    "circle-check",
+    "circle-dashed",
+    "circle-dot",
+    "circle-exclamation-point",
+    "circle-minus",
+    "circle-plus",
+    "circle-question-mark",
+    "circle-x",
+    "clock",
+    "cloud",
+    "cloud-check",
+    "cloud-download",
+    "cloud-upload",
+    "code-xml",
+    "command",
+    "component",
+    "copy",
+    "credit-card",
+    "disc-3",
+    "download",
+    "ellipsis",
+    "ellipsis-vertical",
+    "external-link",
+    "eye",
+    "eye-off",
+    "fast-forward",
+    "file",
+    "file-archive",
+    "file-braces",
+    "file-music",
+    "file-text",
+    "folder",
+    "folder-open",
+    "folder-plus",
+    "git-branch",
+    "git-commit-horizontal",
+    "globe",
+    "grid-2x2",
+    "grip",
+    "grip-horizontal",
+    "grip-vertical",
+    "hard-drive",
+    "headphones",
+    "heart",
+    "highlighter",
+    "image",
+    "inbox",
+    "info",
+    "italic",
+    "laptop",
+    "layers",
+    "layers-2",
+    "layout-grid",
+    "library",
+    "link",
+    "list",
+    "list-checks",
+    "list-filter",
+    "list-music",
+    "list-ordered",
+    "list-restart",
+    "loader",
+    "loader-circle",
+    "lock",
+    "lock-keyhole",
+    "log-in",
+    "log-out",
+    "mail",
+    "maximize",
+    "maximize-2",
+    "menu",
+    "message-circle",
+    "message-square",
+    "messages-square",
+    "minimize",
+    "minimize-2",
+    "minus",
+    "monitor",
+    "moon",
+    "move-horizontal",
+    "move-vertical",
+    "package",
+    "palette",
+    "panel-bottom",
+    "panel-left",
+    "panel-left-close",
+    "panel-left-open",
+    "panel-right",
+    "panel-top",
+    "panels-top-left",
+    "paperclip",
+    "pause",
+    "pen-line",
+    "pencil",
+    "pin",
+    "play",
+    "plus",
+    "qr-code",
+    "radio",
+    "redo",
+    "redo-2",
+    "refresh-ccw",
+    "refresh-cw",
+    "repeat-2",
+    "rewind",
+    "rotate-ccw",
+    "rows-3",
+    "save",
+    "scan",
+    "scissors",
+    "search",
+    "send",
+    "send-horizontal",
+    "settings-2",
+    "share-2",
+    "shield",
+    "shuffle",
+    "skip-back",
+    "skip-forward",
+    "slash",
+    "sliders-horizontal",
+    "smartphone",
+    "sparkles",
+    "square-check",
+    "square-mouse-pointer",
+    "star",
+    "star-off",
+    "strikethrough",
+    "sun",
+    "sun-moon",
+    "table",
+    "table-2",
+    "terminal",
+    "text-align-center",
+    "text-align-end",
+    "text-align-start",
+    "text-cursor-input",
+    "toggle-left",
+    "trash",
+    "trending-down",
+    "trending-up",
+    "triangle-exclamation-point",
+    "underline",
+    "undo",
+    "undo-2",
+    "upload",
+    "user",
+    "user-plus",
+    "users",
+    "users-round",
+    "volume-2",
+    "volume-x",
+    "wallet",
+    "wand-sparkles",
+    "x",
+    "zoom-in",
+    "zoom-out"
+  ],
+  "components": {
+    "conditional": {
+      "kind": "group",
+      "required": {
+        "source": "id",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "checked": "bool",
+        "equals": "string",
+        "legend": "text",
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "rules": [
+        {
+          "any": [
+            "checked",
+            "equals"
+          ]
+        },
+        {
+          "when": {
+            "checked": true
+          },
+          "exclude": "equals"
+        },
+        {
+          "when": {
+            "checked": false
+          },
+          "exclude": "equals"
+        }
+      ],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Show related fields when a control matches a condition. Hide and disable them when it stops matching.",
+      "notes": "Set source to the ID of the controlling input or select. Use checked for a checkbox or switch, or equals for a value. With JavaScript, inactive fields keep their values but do not submit or block validation.\n\nWithout JavaScript the fields stay available. Apply the same rule on the server and ignore irrelevant parameters. If a field is required only sometimes, validate it on the server so it cannot block a submission without JavaScript.",
+      "example": {
+        "ui": "conditional",
+        "source": "site-visit",
+        "checked": true,
+        "legend": "Site visit",
+        "children": [
+          {
+            "ui": "input",
+            "type": "date",
+            "name": "visit[date]",
+            "label": "Visit date"
+          },
+          {
+            "ui": "input",
+            "name": "visit[contact]",
+            "label": "Site contact",
+            "placeholder": "Full name"
+          }
+        ]
+      }
+    }
+  },
+  "types": {
+    "integer": "integer, optionally bounded by [min, max]",
+    "href": "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
+    "action": "Stimulus controller#method (click)",
+    "row": "array of cells or interaction record with label and cells",
+    "date": "valid ISO 8601 date (YYYY-MM-DD)",
+    "list": "array with elements matching list; minimum length 1 unless min: 0",
+    "record": "object with exactly the specified fields",
+    "number": "finite number",
+    "labels": "nonempty array of strings",
+    "text": "nonblank string",
+    "string": "string",
+    "bool": "true or false",
+    "id": "HTML id, no whitespace",
+    "icon": "one of icons",
+    "attrs": "map of lowercase dashed names to strings",
+    "choices": "nonempty map of value => visible label",
+    "children": "array of UI nodes",
+    "slot": "array of nodes restricted to the listed kinds",
+    "node": "one node restricted to the listed kinds",
+    "src": "root-relative or HTTPS asset URL"
+  }
+}

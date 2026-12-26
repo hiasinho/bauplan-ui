@@ -173,9 +173,9 @@
   }
   // Sandbox request examples on the public documentation site.
   document.addEventListener('submit',e=>{
-    if(!e.target.matches('[data-bpu-submission]'))return;
+    if(!e.target.matches('[data-bpu-submission], .sample form'))return;
     e.preventDefault();
-    const verb=new FormData(e.target).get('_method')||'post';
+    const verb=new FormData(e.target).get('_method')||e.target.method;
     notify(verb.toUpperCase()+' '+new URL(e.target.action).pathname+' · preview');
   });
   $('#icon-search')?.addEventListener('input',e=>{
