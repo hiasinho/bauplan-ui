@@ -55,7 +55,18 @@ const fs=require('node:fs');
     const schedule=await exported('csv');assert.equal(schedule.name,'glass-pavilion-schedule.csv');assert.match(schedule.text,/Exhibition hall,12,7,84\r\n/);assert.match(schedule.text,/Total,,,170/);
     await p.selectOption('[data-example=export] select','50');
     const data=JSON.parse((await exported('json')).text);assert.equal(data.scale,'1:50');assert.equal(data.totalArea,170);assert.equal(data.rooms.length,5);
-    await cmd('kit');const kit=JSON.parse(await p.textContent('#code>pre'));assert(kit.components.dialog);await p.keyboard.press('Escape');
+    await cmd('kit');const kit=JSON.parse(await p.textContent('#code>pre'));assert(kit.components.dialog);
+    // The release adds a third button when the ZIP is embedded.
+    await p.locator('#code [data-cmd=source]').evaluate(el=>el.hidden=false);
+    for(const [width,height] of [[390,844],[320,640],[1250,900]]){
+      await p.setViewportSize({width,height});
+      assert(await p.locator('#code').evaluate(dialog=>{
+        const actions=dialog.querySelector('.dialog-actions'), contract=dialog.querySelector(':scope > pre');
+        return actions.getBoundingClientRect().bottom<=dialog.getBoundingClientRect().bottom &&
+          contract.clientHeight>=55 && dialog.scrollWidth<=dialog.clientWidth;
+      }), 'Agent kit must keep actions and a usable code pane visible at '+width);
+    }
+    await p.keyboard.press('Escape');
     await p.keyboard.press('Control+k');await p.fill('#query','Badges');await p.keyboard.press('Enter');assert(await p.isVisible('#primitives'));
     await click('#primitives [data-cmd=inspect]');assert.equal(JSON.parse(await p.textContent('#code>pre')).ui,'cluster');await p.keyboard.press('Escape');
     await navigate('components');
