@@ -1,6 +1,6 @@
 # Building Rails applications with BauplanUI
 
-For agents writing a new application with BauplanUI 2.1.0 or later; parts marked 2.2 need 2.2.0. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
+For agents writing a new application with BauplanUI 2.1.0 or later; parts marked 2.2, 2.3 or 2.4 need that release or later. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
 
 BauplanUI renders and validates interface trees. Your application owns routes, permissions, persistence, autosave and the words on screen. A valid tree says nothing about whether someone can do their job with it.
 
@@ -27,14 +27,18 @@ If a node or option in this guide is missing, your installed release does not ha
 | Fields that depend on one control | `{ui: :conditional, source:, checked:}` or `equals:` |
 | Keep input during a background Turbo morph | `data: {preserve_draft: true}` on the Rails form |
 | A pattern used twice | `BauplanUI.compose` with `description:` and `example:` |
+| A project component with its own markup (2.4) | [Project component guide](COMPONENTS.md), `bauplan-ui tokens` and `preview` |
 | A toggle or separate dialog from a menu (2.2) | Menu item `checked:` or `dialog:` |
+| Confirm a menu choice first (2.3) | Menu item `dialog:` naming an [`alert_dialog`](../README.md#menu-confirmations) |
+| A link or emphasis inside a sentence (2.3) | [Inline text](../README.md#inline-text); translated sentences with `BauplanUI.inline` |
+| Library strings in another language (2.3) | `bauplan_ui.` [I18n keys](../README.md#translations); English otherwise |
 | A project glyph (2.2) | `BauplanUI.register_icon` |
 | A renderer for an application object (2.2) | `register` with `{ruby: NamedClass}`; Ruby only, portable data first |
 
 - **`form`:** `method` is required: `get`, `post`, `put`, `patch` or `delete`. It also takes `data` and `aria`. Never nest forms, or put a `form` node inside `bauplan_ui_form`. Rails rendering supplies CSRF; standalone output is illustration only. Put `formnovalidate: true` on a submit button that should skip browser validation. The server still validates.
 - **`conditional`:** `source` is the rendered ID of one checkbox, switch, select, input or, from 2.2, radio group. Read it from the HTML rather than guessing. Inactive fields sit in a hidden, disabled fieldset, so they are not submitted. Without JavaScript they stay reachable and may arrive anyway. Enforce the rule on the server both ways. `legend:` is optional.
 
-Use a recipe to combine built-ins and a registered leaf for something like a scaled diagram. Register each once at boot. Supply a description and a runnable example. For a custom overlay button, project icons and the Ruby-object boundary, see [project components](../AGENT.md#project-components). Style only the leaf's own elements. In `.bpu`, use `--ink`, `--muted`, `--paper`, `--subtle`, `--line`, `--accent`, `--good`, `--warn`, `--bad`, `--focus`, `--unit` and `--corner` for project components. Change the theme once, not on individual screens.
+Use a recipe to combine built-ins and a registered leaf for something like a scaled diagram. Register each once at boot. Supply a description and a runnable example. For a custom overlay button, project icons and the Ruby-object boundary, see [project components](../AGENT.md#project-components). Style only elements the renderer owns. From 2.4, use `bundle exec bauplan-ui tokens` to choose public properties such as `var(--bpu-ink)` and `var(--bpu-space-md)` inside `.bpu`. Keep geometry in the app, derive local aliases from public tokens and never set `--bpu-*` yourself. Change the theme once, not on individual screens.
 
 ## 2. Specify the job
 
@@ -142,6 +146,8 @@ The edit view binds `lock_version` with `{ui: :hidden_field, attribute: :lock_ve
 
 ## 6. Prove it
 
+For project components (2.4), follow [the preview steps](COMPONENTS.md#4-preview-every-project-registration) first. Run `bundle exec bauplan-ui -r config/initializers/ui.rb preview` with project `--css` files and `--states` for open controls. Inspect the report and screenshots across themes, densities and input modes. The offline examples do not exercise app routes, permissions or persistence.
+
 Run the app with disposable records, never real ones.
 
 1. **Request tests:** each permission row, each status code, a foreign `room_id`, `visit_on` sent with `needs_visit=0`, and the exact permitted params.
@@ -152,7 +158,7 @@ Run the app with disposable records, never real ones.
 6. **JavaScript off:** complete the job.
 7. **Navigation:** Back, Turbo return, reload, and the draft rules above.
 
-`bauplan-ui check --all` and `lint` help with resolved JSON trees. They do not replace these steps. Automated checks do not replace a screen reader or a person doing the job.
+`bauplan-ui check --all` and `lint` help with resolved JSON trees. From 2.3, `lint` also flags an `equals:` that no option of its radio group or select has. They do not replace these steps. Automated checks do not replace a screen reader or a person doing the job.
 
 ## 7. Hand off
 

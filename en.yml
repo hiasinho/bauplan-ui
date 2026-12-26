@@ -1,0 +1,199 @@
+---
+en:
+  bauplan_ui:
+    accordion:
+      unavailable: Unavailable
+    alert:
+      dismiss: Dismiss
+      dismiss_label: Dismiss %{title}
+    alert_dialog:
+      cancel: Cancel
+    attachment:
+      download: Download
+      download_label: Download %{name}
+      uploading: Uploading %{name}
+    breadcrumb:
+      hidden_levels:
+        one: Show %{count} hidden level
+        other: Show %{count} hidden levels
+      label: Breadcrumb
+    bubble:
+      composing: Composing reply
+      failed: Failed
+      sending: Sending
+      streaming: Streaming
+    calendar:
+      clear: Clear
+      day: "%{weekday}, %{month} %{day}, %{year}"
+      end_before_start: The end date must be on or after the start date.
+      month: Month
+      next_month: Next month
+      nothing_scheduled: Nothing scheduled
+      previous_month: Previous month
+      select_date: Select a date to see what is scheduled
+      title: "%{month} %{year}"
+      unavailable: This date is unavailable. Choose another date.
+      year: Year
+    carousel:
+      named_slide: "%{label}, %{index} of %{total}"
+      next: Next slide
+      position: "%{index} of %{total}"
+      previous: Previous slide
+      range: "%{from}–%{to} of %{total}"
+      roledescription: carousel
+      slide: slide
+      slides: "%{label} slides"
+    chart:
+      axis: Label
+      billions: "%{number}B"
+      data: "%{label} data"
+      millions: "%{number}M"
+      percent: "%{number}%"
+      plot: "%{label}, use arrow keys to read values"
+      thousands: "%{number}K"
+      view_data: View data
+    code_block:
+      copied: Copied
+      copied_live: Copied to clipboard
+      copy: Copy
+      copy_label: Copy %{label}
+      language: "%{language} code"
+      snippet: Code snippet
+    collapsible:
+      unavailable: Unavailable
+    combobox:
+      no_matches: No matches
+      show_options: Show %{label} options
+    command:
+      close: Close
+      empty: No results
+    data_table:
+      any: "%{label}: Any"
+      columns: Columns
+      date: "%{month} %{day}, %{year}"
+      empty: No records yet
+      filter: Filter by %{label}
+      next_page: Next page
+      no_matches: No rows match these filters
+      no_value: No value
+      page_size: Rows per page
+      pages: Page %{page} of %{pages}
+      per_page:
+        one: "%{count} per page"
+        other: "%{count} per page"
+      placeholder: Search…
+      previous_page: Previous page
+      reset: Reset
+      search: Search %{label}
+      select_all: Select all rows on this page
+      select_row: Select %{value}
+      selected:
+        one: "%{count} selected"
+        other: "%{count} selected"
+      selected_rows: Selected rows
+      status: "%{from}–%{to} of %{total}"
+      status_filtered: "%{from}–%{to} of %{total} (%{all} total)"
+      visible_columns: Visible columns
+    date_picker:
+      choose: Choose %{label}
+      choose_from_calendar: Choose %{label} from calendar
+      end: "%{label}, end"
+      open_calendar: Open calendar
+      start: "%{label}, start"
+    dialog:
+      close: Close
+    drawer:
+      close: Close
+    error_summary: Check the following fields
+    file_upload:
+      current_files: Current files for %{label}
+      failed: Upload failed. Submit again to retry.
+      keep: Keep
+      keep_file: Keep %{name}
+      prompt_many: Choose files or drop them here
+      prompt_one: Choose a file or drop it here
+      remove: Remove
+      remove_file: Remove %{name}
+      selected_for: Selected for %{label}
+      size_b: "%{size} B"
+      size_gb: "%{size} GB"
+      size_kb: "%{size} KB"
+      size_mb: "%{size} MB"
+      size_tb: "%{size} TB"
+      uploading: Uploading %{name}
+    index:
+      empty: No records yet
+      loading: Loading…
+    input_group:
+      show: Show %{label}
+    marker:
+      label_detail: "%{label} — %{detail}"
+    message:
+      from: Message from %{author}
+    message_scroller:
+      jump_latest: Jump to latest messages
+      jump_unread:
+        one: Jump to %{count} new message
+        other: Jump to %{count} new messages
+      latest: Latest
+      unread:
+        one: "%{count} new"
+        other: "%{count} new"
+    multi_select:
+      clear: Clear
+      clear_label: Clear %{label}
+      list_separator: ", "
+      no_matches: No matches
+      no_options: No options available
+      placeholder: Select…
+      required: Select at least one option.
+      search: Search
+      search_label: Search %{label}
+      selected:
+        one: "%{count} selected"
+        other: "%{count} selected"
+    native_select:
+      no_options: No options available
+    number:
+      delimiter: ","
+      separator: "."
+    pagination:
+      label: Pagination
+      next: Next
+      page: Page %{page}
+      position: Page %{page} of %{total}
+      previous: Previous
+      skipped: Skipped pages
+    progress:
+      indeterminate: In progress
+      percent: "%{value}%"
+    questionnaire:
+      answered:
+        one: "%{count} / %{total} answered"
+        other: "%{count} / %{total} answered"
+      back: Back
+      next: Next
+      other_note: Other note
+      other_placeholder: Add custom detail
+      required: " (required)"
+      step: Step %{step} of %{total}
+      submit: Submit answers
+      submitted: Submitted
+    sheet:
+      close: Close
+    sidebar:
+      open: Open %{label}
+      shortcuts: "%{label} shortcuts"
+      skip: Skip to content
+    skeleton:
+      loading: Loading content
+    slider:
+      value_text: "%{value} %{unit}"
+    spinner:
+      loading: Loading
+    table:
+      empty: Nothing here yet
+    toast:
+      dismiss: Dismiss
+    typography:
+      citation: "— %{cite}"

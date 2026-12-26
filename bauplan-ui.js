@@ -1,3 +1,31 @@
+// Read templates from the current control on every call, including after a Turbo morph.
+(() => {
+  function plural(forms, locale, count) {
+    if (count === 0 && forms.zero != null) return forms.zero;
+    if ((count === 0 || count === 1) && forms[count] != null) return forms[count];
+    let category;
+    try { category = new Intl.PluralRules(forms.locale || locale || 'en').select(count); }
+    catch { category = count === 1 ? 'one' : 'other'; }
+    return forms[category] ?? forms.other ?? forms.fallback?.[count === 1 ? 'one' : 'other'];
+  }
+
+  (window.BauplanUI ??= {}).message ??= (el, key, values = {}) => {
+    const selector = '[data-bpu-i18n]';
+    for (let root = el?.closest(selector); root; root = root.parentElement?.closest(selector)) {
+      let data;
+      try { data = JSON.parse(root.dataset.bpuI18n); }
+      catch { continue; }
+      if (!data?.messages || !Object.hasOwn(data.messages, key)) continue;
+      let template = data.messages[key];
+      if (template && typeof template === 'object') template = plural(template, data.locale, values.count);
+      if (typeof template === 'string') {
+        return template.replace(/%\{(\w+)\}/g, (token, name) => Object.hasOwn(values, name) ? values[name] : token);
+      }
+    }
+    return '';
+  };
+})();
+
 // Progressive enhancement for native dialogs. Safe to evaluate again on Turbo visits.
 (() => {
   const key = Symbol.for('bauplan_ui.dialogs.v1');
@@ -262,6 +290,20 @@
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const announce = (el, detail) => el.dispatchEvent(new CustomEvent('bauplan-ui:change', {bubbles: true, detail}));
 
+  /* ---------- messages ---------- */
+  // The server sends translated templates on each root. These cover the module on its
+  // own and markup cached before it carried any; keep them equal to modules/data.rb.
+  const ENGLISH = {
+    status: '%{from}–%{to} of %{total}', status_filtered: '%{from}–%{to} of %{total} (%{all} total)',
+    pages: 'Page %{page} of %{pages}', selected: '%{count} selected',
+    title: '%{month} %{year}', day: '%{weekday}, %{month} %{day}, %{year}',
+    nothing_scheduled: 'Nothing scheduled', select_date: 'Select a date to see what is scheduled',
+    unavailable: 'This date is unavailable. Choose another date.',
+    end_before_start: 'The end date must be on or after the start date.'
+  };
+  const say = (root, name, values = {}) => window.BauplanUI?.message?.(root, name, values) ||
+    ENGLISH[name].replace(/%\{(\w+)\}/g, (_, part) => values[part]);
+
   /* ---------- data table ---------- */
   const compare = {
     number: (a, b) => Number(a) - Number(b),
@@ -337,8 +379,8 @@
     }
     const from = matches.length ? (page - 1) * size + 1 : 0;
     write(root.querySelector('[data-bpu-status]'),
-      `${from}–${Math.min(page * size, matches.length)} of ${matches.length}${narrowed ? ` (${rows.length} total)` : ''}`);
-    write(root.querySelector('[data-bpu-pages]'), `Page ${page} of ${pages}`);
+      say(root, narrowed ? 'status_filtered' : 'status', {from, to: Math.min(page * size, matches.length), total: matches.length, all: rows.length}));
+    write(root.querySelector('[data-bpu-pages]'), say(root, 'pages', {page, pages}));
     const steps = all(root, '[data-bpu-page]');
     steps.forEach(button => {
       const off = button.dataset.bpuPage < 0 ? page <= 1 : page >= pages;
@@ -361,7 +403,7 @@
     const chosen = picks.filter(box => box.checked).length;
     const bulk = root.querySelector('[data-bpu-bulk]');
     if (bulk) flag(bulk, 'hidden', chosen === 0);
-    write(root.querySelector('[data-bpu-selected]'), `${chosen} selected`);
+    write(root.querySelector('[data-bpu-selected]'), say(root, 'selected', {count: chosen}));
   }
 
   function tableChanged(root, page) {
@@ -388,8 +430,14 @@
     return iso(date);
   };
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
-  const long = new Intl.DateTimeFormat('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'});
-  const title = new Intl.DateTimeFormat('en-US', {year: 'numeric', month: 'long', timeZone: 'UTC'});
+  // Month and weekday names come from the server too, so repainting never changes language.
+  const englishNames = (count, at, options) => Array.from({length: count}, (_, i) =>
+    new Intl.DateTimeFormat('en-US', {...options, timeZone: 'UTC'}).format(at(i)));
+  const englishMonths = englishNames(12, i => Date.UTC(2026, i, 1), {month: 'long'});
+  const NAMES = {months: englishMonths, titles: englishMonths, days: englishNames(7, i => Date.UTC(2026, 1, 1 + i), {weekday: 'long'})};
+  const namesOf = cal => { try { return JSON.parse(cal.dataset.bpuNames ?? 'null') ?? NAMES; } catch { return NAMES; } };
+  const dayText = (cal, names, date) => say(cal, 'day', {weekday: names.days[date.getUTCDay()],
+    month: names.months[date.getUTCMonth()], day: date.getUTCDate(), year: date.getUTCFullYear()});
   const inputs = el => { const host = el.closest('[data-bpu-dates]'); return ['start', 'end'].map(part => host?.querySelector(`[data-bpu-date=${part}]`)); };
   const values = cal => inputs(cal).map(input => input?.value ?? '');
   const isRange = cal => cal.hasAttribute('data-bpu-range');
@@ -425,14 +473,15 @@
     // The served week start is recovered from the first column.
     const offset = parse(buttons[0].dataset.bpuDay).getUTCDay();
     const start = shift(first, -((parse(first).getUTCDay() - offset + 7) % 7));
-    const list = events(cal), off = cal.hasAttribute('data-bpu-off');
+    const list = events(cal), off = cal.hasAttribute('data-bpu-off'), names = namesOf(cal);
+    const heading = say(cal, 'title', {month: names.titles[parse(first).getUTCMonth()], year: parse(first).getUTCFullYear()});
     set(cal, 'data-bpu-cal', month);
     buttons.forEach((button, i) => {
       const day = shift(start, i), notes = list.filter(event => event.date === day);
       set(button, 'data-bpu-day', day);
       set(button, 'data-bpu-out', day.slice(0, 7) !== month ? '' : null);
       set(button, 'aria-disabled', off || blocked(cal, day) ? 'true' : null);
-      set(button, 'aria-label', [long.format(parse(day)), ...notes.map(event => event.label)].join(', '));
+      set(button, 'aria-label', [dayText(cal, names, parse(day)), ...notes.map(event => event.label)].join(', '));
       write(button.firstElementChild, String(parse(day).getUTCDate()));
       const dots = button.lastElementChild;
       if (dots.childElementCount || notes.length) dots.replaceChildren(...notes.slice(0, 3).map(event => {
@@ -443,8 +492,8 @@
     const wanted = [focus, from, to, today()].map(day => inside.find(button => button.dataset.bpuDay === day)).find(Boolean)
       ?? inside.find(button => !button.hasAttribute('aria-disabled')) ?? inside[0];
     buttons.forEach(button => set(button, 'tabindex', button === wanted ? 0 : -1));
-    write(cal.querySelector('[data-bpu-title]'), title.format(parse(first)));
-    set(cal.querySelector('table'), 'aria-label', title.format(parse(first)));
+    write(cal.querySelector('[data-bpu-title]'), heading);
+    set(cal.querySelector('table'), 'aria-label', heading);
     all(cal, '[data-bpu-jump]').forEach(select => {
       const part = select.dataset.bpuJump === 'year' ? month.slice(0, 4) : String(Number(month.slice(5)));
       if (![...select.options].some(option => option.value === part)) {
@@ -468,7 +517,7 @@
     const [from, to] = values(cal), list = events(cal).filter(event => from && event.date >= from && event.date <= (to || from));
     if (!list.length) {
       const p = document.createElement('p');
-      p.textContent = from ? 'Nothing scheduled' : 'Select a date to see what is scheduled';
+      p.textContent = say(cal, from ? 'nothing_scheduled' : 'select_date');
       return el.replaceChildren(p);
     }
     const ul = document.createElement('ul');
@@ -487,8 +536,8 @@
     [start, end].forEach(input => {
       if (!input) return;
       const taken = input.value && !input.validity.rangeUnderflow && !input.validity.rangeOverflow && parse(input.value) && blocked(cal, input.value);
-      input.setCustomValidity(taken ? 'This date is unavailable. Choose another date.' :
-        input === end && start.value && end.value && end.value < start.value ? 'The end date must be on or after the start date.' : '');
+      input.setCustomValidity(taken ? say(cal, 'unavailable') :
+        input === end && start.value && end.value && end.value < start.value ? say(cal, 'end_before_start') : '');
     });
   }
 
@@ -768,9 +817,17 @@
     }
     delete btn.dataset.state;
     const label = btn.querySelector('[data-bpu-copy-label]');
-    if (label) label.textContent = 'Copy';
+    if (label) label.textContent = window.BauplanUI?.message?.(btn, 'copy') || 'Copy';
     const live = btn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
     if (live) live.textContent = '';
+  }
+
+  function resetJump(scroller, jump) {
+    scroller.dataset.bpuUnread = '0';
+    const label = jump.querySelector('[data-bpu-scroller-label]');
+    if (label) label.textContent = window.BauplanUI?.message?.(scroller, 'latest') || 'Latest';
+    jump.setAttribute('aria-label', window.BauplanUI?.message?.(scroller, 'jump_latest') || 'Jump to latest messages');
+    jump.hidden = true;
   }
 
   function syncScroller(scroller) {
@@ -781,10 +838,7 @@
     const unread = parseInt(scroller.dataset.bpuUnread || '0', 10) || 0;
     const scrollable = viewport.scrollHeight > viewport.clientHeight + 8;
     if (distance <= 24) {
-      scroller.dataset.bpuUnread = '0';
-      const lbl = jump.querySelector('[data-bpu-scroller-label]');
-      if (lbl) lbl.textContent = 'Latest';
-      jump.hidden = true;
+      if (unread || !jump.hidden) resetJump(scroller, jump);
     } else if (distance > 48 && scrollable) {
       jump.hidden = false;
     } else if (unread > 0) {
@@ -811,13 +865,13 @@
     if (!status || root.dataset.state === 'submitted') return;
     if (root.dataset.bpuMode === 'stepped') {
       const step = parseInt(root.dataset.bpuStep || '0', 10) || 0;
-      status.textContent = `Step ${step + 1} of ${steps.length}`;
+      status.textContent = window.BauplanUI?.message?.(root, 'step', {step: step + 1, total: steps.length}) || `Step ${step + 1} of ${steps.length}`;
       return;
     }
     const answered = steps.filter(fs =>
       fs.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked')
     ).length;
-    status.textContent = `${answered} / ${steps.length} answered`;
+    status.textContent = window.BauplanUI?.message?.(root, 'answered', {count: answered, total: steps.length}) || `${answered} / ${steps.length} answered`;
   }
 
   function setQuestionnaireStep(root, nextIndex) {
@@ -861,9 +915,9 @@
         if (prev) clearTimeout(prev);
         copyBtn.dataset.state = 'copied';
         const label = copyBtn.querySelector('[data-bpu-copy-label]');
-        if (label) label.textContent = 'Copied';
+        if (label) label.textContent = window.BauplanUI?.message?.(copyBtn, 'copied') || 'Copied';
         const live = copyBtn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
-        if (live) live.textContent = 'Copied to clipboard';
+        if (live) live.textContent = window.BauplanUI?.message?.(copyBtn, 'copied_live') || 'Copied to clipboard';
         copyBtn.dispatchEvent(new CustomEvent('bauplan-ui:copy', {bubbles: true, detail: {length: text.length}}));
         copyTimers.set(copyBtn, setTimeout(() => resetCopyButton(copyBtn), 1800));
       });
@@ -880,10 +934,7 @@
         top: viewport.scrollHeight,
         behavior: prefersReducedMotion() ? 'auto' : 'smooth'
       });
-      scroller.dataset.bpuUnread = '0';
-      const lbl = jumpBtn.querySelector('[data-bpu-scroller-label]');
-      if (lbl) lbl.textContent = 'Latest';
-      jumpBtn.hidden = true;
+      resetJump(scroller, jumpBtn);
       viewport.focus({preventScroll: true});
       return;
     }
@@ -945,8 +996,8 @@
 
 ;
 // BauplanUI drafts: a form marked data-preserve-draft="true" keeps unsaved input while Turbo morphs the
-// page or its frame for an unrelated refresh. Everything the server sends on purpose still wins: a rejected
-// save, a stream, a replaced frame, a successful submission. State lives on the form (data-bpu-draft).
+// page or its frame for an unrelated refresh. Background morph streams must explicitly opt in too.
+// Ordinary streams, rejected saves and removal remain authoritative.
 (() => {
   const key = Symbol.for('bauplan_ui.drafts.v1');
   if (document[key]) return;
@@ -959,17 +1010,92 @@
 
   // edited: unsaved input. submitting: sent, outcome unknown. saved: accepted, the server owns it again.
   const STATE = 'data-bpu-draft';
+  // Only requests built from the current edit can settle it. A new edit invalidates
+  // the whole group, including requests paused before turbo:submit-start.
+  const requests = new WeakMap(), resets = new WeakMap(), lastInput = new WeakMap();
   const touched = event => {
     const form = event.target.form || event.target.closest?.('form');
-    if (marked(form)) form.setAttribute(STATE, 'edited');
+    if (marked(form)) {
+      const field = event.target;
+      // Blurring a text field fires change for the same value after an input
+      // autosave. Do not turn that already submitted edit into a new draft.
+      if (field instanceof HTMLTextAreaElement || (field instanceof HTMLInputElement &&
+          !['checkbox', 'radio', 'file'].includes(field.type))) {
+        const previous = lastInput.get(field);
+        if (event.type === 'input') lastInput.set(field, field.value);
+        else {
+          lastInput.delete(field);
+          if (previous === field.value) return;
+        }
+      }
+      resets.delete(form);
+      requests.delete(form);
+      form.setAttribute(STATE, 'edited');
+    }
   };
-  on('input', touched);
-  on('change', touched);
+  // Capture before a form-level autosave calls requestSubmit().
+  on('input', touched, true);
+  on('change', touched, true);
   on('reset', event => {
-    if (marked(event.target)) setTimeout(() => { if (!event.defaultPrevented) event.target.removeAttribute(STATE); });
+    const form = event.target;
+    if (!marked(form)) return;
+    resets.set(form, event);
+    setTimeout(() => {
+      if (resets.get(form) !== event) return;
+      resets.delete(form);
+      if (event.defaultPrevented) return;
+      requests.delete(form);
+      form.removeAttribute(STATE);
+      for (const field of form.elements) lastInput.delete(field);
+    });
+  }, true);
+  // A morph can reuse the same form for a different server revision. Skipped
+  // forms do not receive this event and keep their in-flight submissions.
+  on('turbo:morph-element', ({ target }) => {
+    requests.delete(target);
+    resets.delete(target);
+    lastInput.delete(target);
   });
-  on('turbo:submit-start', event => {
-    if (marked(event.target) && unsaved(event.target)) event.target.setAttribute(STATE, 'submitting');
+  // Turbo serializes on submit, before confirmation. A standalone FormData
+  // snapshot must never associate an older confirmation with a later edit.
+  on('submit', event => {
+    const form = event.target;
+    if (!marked(form)) return;
+    if (!requests.has(form)) requests.set(form, { pending: new WeakSet(), active: new Set() });
+    requests.get(form).submit = event;
+  }, true);
+  on('formdata', ({ target, formData }) => {
+    const group = requests.get(target);
+    // Only keep the serialization made during a submit that can await
+    // confirmation. Turbo appends the submitter to this same FormData.
+    if (group?.submit.eventPhase && (target.hasAttribute('data-turbo-confirm') ||
+        group.submit.submitter?.hasAttribute('data-turbo-confirm'))) group.confirmation = formData;
+  }, true);
+  on('turbo:before-fetch-request', ({ target, detail }) => {
+    const group = requests.get(target);
+    if (!group) return;
+    const { fetchOptions, url } = detail;
+    // Normally Turbo builds the request inside submit. A late confirmation
+    // can instead arrive after a second submit (even one vetoed locally).
+    // Only associate it if it carries this edit's serialized values.
+    if (!group.submit.eventPhase) {
+      const data = group.confirmation;
+      if (!data) return;
+      if (fetchOptions.body !== data) {
+        const sent = fetchOptions.body ?? url.searchParams;
+        const expected = new URLSearchParams([...data].filter(([, value]) => !(value instanceof File)));
+        if (!(sent instanceof URLSearchParams) || sent.toString() !== expected.toString()) return;
+      }
+    }
+    group.pending.add(fetchOptions);
+  }, true);
+  on('turbo:submit-start', ({ target, detail }) => {
+    const group = requests.get(target);
+    if (!group || !marked(target) || !unsaved(target)) return;
+    const { formSubmission } = detail;
+    if (!group.pending.delete(formSubmission.fetchRequest.fetchOptions)) return;
+    group.active.add(formSubmission);
+    target.setAttribute(STATE, 'submitting');
   });
   // Success saves the form, except through a formaction that answers in place: that may be a preview, so only
   // a redirect counts. data-preserve-draft on the submit button says it outright: true keeps, false settles.
@@ -977,11 +1103,15 @@
     const keep = submitter?.getAttribute('data-preserve-draft');
     return success && (keep ? keep !== 'true' : !submitter?.hasAttribute('formaction') || !!fetchResponse?.redirected);
   };
-  // Input typed while the request was running has already put the form back to edited.
-  on('turbo:submit-end', event => {
-    if (marked(event.target) && event.target.getAttribute(STATE) === 'submitting') {
-      event.target.setAttribute(STATE, settles(event.detail) ? 'saved' : 'edited');
-    }
+  // A cancelled or failed request must not disarm another save still in flight.
+  on('turbo:submit-end', ({ target, detail }) => {
+    const group = requests.get(target);
+    if (!group?.active.delete(detail.formSubmission)) return;
+    if (!marked(target) || target.getAttribute(STATE) !== 'submitting') return;
+    if (settles(detail)) {
+      requests.delete(target);
+      target.setAttribute(STATE, 'saved');
+    } else if (!group.active.size) target.setAttribute(STATE, 'edited');
   });
 
   // A rejected save is unsaved input that arrives in new markup, recognizable by its errors.
@@ -1014,12 +1144,15 @@
     return null;
   };
 
-  // Set only while Turbo morphs for a refresh, which is synchronous. Morphing streams run outside of it.
+  // Turbo performs the morph synchronously. Restrict protection to this one render.
   let refresh = null, sequence = 0;
-  function begin(current, next) {
+  function begin(current, next, streamAction = null) {
     const mine = forms(current), theirs = forms(next), aliases = [];
+    if (streamAction === 'replace' && marked(current)) mine.unshift(current);
     refresh = { kept: new Set(), frames: new Set(), drafts: [] };
     for (const form of mine) {
+      // A partial stream cannot prove that an anonymous form is unique across the page.
+      if (streamAction && (!form.id || !form.getAttribute('action'))) continue;
       const name = identity(form), match = only(mine, name) && only(theirs, name);
       const draft = unsaved(form);
       if (match) {
@@ -1031,7 +1164,7 @@
         }
         if (draft && !rejected(match)) refresh.kept.add(form);
       }
-      const frame = !match && draft && placeholderFor(form, next);
+      const frame = !streamAction && !match && draft && placeholderFor(form, next);
       if (frame) refresh.frames.add(frame);
       if (frame || refresh.kept.has(form)) refresh.drafts.push(form);
     }
@@ -1059,6 +1192,20 @@
       fields.forEach(el => el.removeAttribute('autofocus'));
       frame.addEventListener('turbo:frame-render', () => fields.forEach(el => el.setAttribute('autofocus', '')), { once: true });
     });
+  });
+
+  on('turbo:before-stream-render', event => {
+    const { newStream, render } = event.detail;
+    if (newStream?.getAttribute('data-preserve-draft') !== 'true' || !render) return;
+    const action = newStream.getAttribute('action');
+    if (newStream.getAttribute('method') !== 'morph' || !['replace', 'update'].includes(action)) return;
+    event.detail.render = stream => {
+      // Recheck identity and dirtiness at render time: a save may have settled since arrival.
+      const targets = stream.targetElements;
+      if (targets.length !== 1) return render(stream);
+      const end = begin(targets[0], stream.templateElement.content, action);
+      try { return render(stream); } finally { end(); }
+    };
   });
 
   on('turbo:before-morph-element', event => {
@@ -1098,6 +1245,8 @@
   const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const live = el => !el.matches(':disabled');
   const announce = el => ['input', 'change'].forEach(type => el.dispatchEvent(new Event(type, { bubbles: true })));
+  // Translations travel on the control's root; the English argument covers markup without them.
+  const say = (el, name, values, english) => window.BauplanUI?.message?.(el, name, values) || english;
 
   // Multi-select: real checkboxes. The script paints the summary, filters and places the popover.
   const MULTI = '[data-bpu-multi-select]';
@@ -1109,21 +1258,31 @@
     clear: root.querySelector('[data-bpu-clear]'), boxes: [...root.querySelectorAll('.bpu-multi-select-list input[type=checkbox]')]
   });
   const isOpen = panel => panel.matches('[popover]:popover-open');
+  // The number stays visible; the words may sit before or after it. The trigger's badge has no slot
+  // before the number, so a phrase that starts with words is read after it.
+  const paintTotal = (root, number, count) => {
+    const phrase = say(root, 'selected', { count: Number(count) }, `${count} selected`);
+    const at = phrase.indexOf(count), before = number.previousElementSibling;
+    write(before, at < 0 ? '' : phrase.slice(0, at));
+    write(number, count);
+    write(number.nextElementSibling, at < 0 || (at && !before) ? (before ? ` ${phrase}` : ` (${phrase})`) : phrase.slice(at + count.length));
+  };
   const paintMulti = root => {
     const { value, badge, totals, clear, boxes } = multi(root);
     const checked = boxes.filter(box => box.checked), count = String(checked.length);
     if (value) {
-      write(value, checked.length ? checked.map(box => box.dataset.bpuLabel).join(', ') : value.dataset.bpuPlaceholder);
+      const separator = say(root, 'list_separator', {}, ', ');
+      write(value, checked.length ? checked.map(box => box.dataset.bpuLabel).join(separator) : value.dataset.bpuPlaceholder);
       flag(value, 'data-bpu-empty', !checked.length);
       flag(badge, 'hidden', !checked.length);
     }
-    totals.forEach(total => write(total, count));
+    totals.forEach(total => paintTotal(root, total, count));
     const clearable = checked.some(live);
     if (clear.disabled === clearable) clear.disabled = !clearable;
     // "At least one" has no native constraint: the first usable box carries it for the group.
     const anchor = boxes.find(live), missing = root.hasAttribute('data-bpu-required') && !checked.some(live);
     boxes.forEach(box => {
-      const message = box === anchor && missing ? 'Select at least one option.' : '';
+      const message = box === anchor && missing ? say(root, 'required', {}, 'Select at least one option.') : '';
       if (box.validationMessage !== message) box.setCustomValidity(message);
     });
     flag(root, 'data-bpu-ready', true);
@@ -1171,11 +1330,19 @@
     kept: root.querySelector('.bpu-file-kept')
   });
   const stamp = file => `${file.name}/${file.size}/${file.lastModified}`;
-  const size = bytes => {
+  // The decimal mark follows the root's locale; an unknown tag falls back to a point.
+  const decimal = (root, value) => {
+    try {
+      const { locale } = JSON.parse(root.dataset.bpuI18n);
+      return value.toLocaleString(locale, { numberingSystem: 'latn', minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
+    } catch { return value.toFixed(1); }
+  };
+  const size = (root, bytes) => {
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let at = 0, value = bytes;
     while (value >= 1000 && at < units.length - 1) { value /= 1024; at += 1; }
-    return `${at && value < 100 ? value.toFixed(1) : Math.round(value)} ${units[at]}`;
+    const number = at && value < 100 ? decimal(root, value) : String(Math.round(value));
+    return say(root, `size_${units[at].toLowerCase()}`, { size: number }, `${number} ${units[at]}`);
   };
   const paintUpload = root => {
     const { input, list, row, kept } = upload(root);
@@ -1187,11 +1354,11 @@
         item.dataset.bpuFile = want[i];
         const label = item.querySelector('.bpu-file-name');
         label.textContent = label.title = file.name; // the title keeps a truncated name readable
-        item.querySelector('.bpu-file-size').textContent = size(file.size);
-        const name = `${remove.title} ${file.name}`;
+        item.querySelector('.bpu-file-size').textContent = size(root, file.size);
+        const name = say(root, 'remove_file', { name: file.name }, `Remove ${file.name}`);
         remove.title = name;
         remove.querySelector('.bpu-sr').textContent = name;
-        item.querySelector('progress').setAttribute('aria-label', `Uploading ${file.name}`);
+        item.querySelector('progress').setAttribute('aria-label', say(root, 'uploading', { name: file.name }, `Uploading ${file.name}`));
         return item;
       }));
     }
@@ -1509,15 +1676,20 @@
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const flag = (el, name, state) => { if (el.hasAttribute(name) !== state) el.toggleAttribute(name, state); };
   const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  // Translations travel on the control's root; the English argument covers markup without them.
+  const say = (el, name, values, english) => window.BauplanUI?.message?.(el, name, values) || english;
 
   // Slider: Firefox paints progress natively; elsewhere the track gradient reads --bpu-ratio.
   const paintSlider = range => {
     const min = Number(range.min || 0), max = Number(range.max || 100);
     const ratio = String(max > min ? (Number(range.value) - min) / (max - min) : 0);
     if (range.style.getPropertyValue('--bpu-ratio') !== ratio) range.style.setProperty('--bpu-ratio', ratio);
-    write(range.closest('.bpu-slider').querySelector('[data-bpu-value]'), range.value);
+    const root = range.closest('.bpu-slider');
+    write(root.querySelector('[data-bpu-value]'), range.value);
     const unit = range.dataset.bpuUnit;
-    if (unit && range.getAttribute('aria-valuetext') !== `${range.value} ${unit}`) range.setAttribute('aria-valuetext', `${range.value} ${unit}`);
+    if (!unit) return;
+    const text = say(root, 'value_text', { value: range.value, unit }, `${range.value} ${unit}`);
+    if (range.getAttribute('aria-valuetext') !== text) range.setAttribute('aria-valuetext', text);
   };
 
   const paintCount = control => {
@@ -2009,7 +2181,9 @@
       return x > -2 && x + slide.offsetWidth <= track.clientWidth + 2;
     }).length;
     const end = Math.min(slides.length, index + Math.max(1, seen));
-    const label = `${end > index + 1 ? `${index + 1}–${end}` : index + 1} of ${slides.length}`;
+    const total = slides.length;
+    const label = end > index + 1 ? window.BauplanUI?.message?.(root, 'range', {from: index + 1, to: end, total}) || `${index + 1}–${end} of ${total}`
+      : window.BauplanUI?.message?.(root, 'position', {index: index + 1, total}) || `${index + 1} of ${total}`;
     const count = root.querySelector('.bpu-carousel-count');
     if (count.textContent !== label) count.textContent = label;
     for (const [step, off] of [['prev', first], ['next', last]]) {
@@ -2265,6 +2439,27 @@
   let orphan;
   const lost = () => !document.activeElement || document.activeElement === document.body;
   const reveal = new ResizeObserver(entries => entries.forEach(entry => promote(entry.target)));
+  // Keep the question readable in a short viewport. The text area only
+  // needs a tab stop when a keyboard user has to scroll it.
+  const questions = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.scrollHeight > target.clientHeight) target.tabIndex = 0;
+      else target.removeAttribute('tabindex');
+    }
+  });
+  function showModal(box) {
+    if (box.matches('[role=alertdialog]')) {
+      // WebKit can otherwise focus the dialog itself on a second opening
+      // from another modal. Let native focus placement choose Cancel.
+      box.querySelector('[data-bpu-overlay-dismiss]')?.setAttribute('autofocus', '');
+      const question = box.querySelector(':scope > .bpu-stack');
+      if (question) {
+        question.scrollTop = 0;
+        questions.observe(question);
+      }
+    }
+    box.showModal();
+  }
   function promote(box) {
     if (!box.isConnected || !box.hasAttribute('open') || box.matches(':modal')) return reveal.unobserve(box);
     // Inside a closed tab, accordion or panel it would block the page unseen. Wait until it shows.
@@ -2274,7 +2469,7 @@
     const from = lost() || box.contains(document.activeElement) ? orphan : document.activeElement;
     if (from) returns.set(box, from);
     box.removeAttribute('open');
-    box.showModal();
+    showModal(box);
     if (box.matches('.bpu-modal')) expanded(owner(box), true);
   }
   // The browser returns focus only to an element it saw before the modal opened
@@ -2348,7 +2543,7 @@
         input.value = '';
         filter(input);
       }
-      if (!box.open) box.showModal();
+      if (!box.open) showModal(box);
       return;
     }
     floats.set(root, { box, point, preview });
@@ -2502,7 +2697,7 @@
       hide(root, true);
       if (!item.dataset.bpuDialog) return;
       const target = document.getElementById(item.dataset.bpuDialog);
-      if (!target?.matches('.bpu .bpu-dialog')) return;
+      if (!target?.matches('.bpu .bpu-dialog, .bpu [data-bpu-overlay=alert_dialog]')) return;
       const dialog = target.querySelector(':scope > dialog:not([open])');
       if (!dialog) return;
       // A triggerless wrapper uses display:contents. Check its first real box
@@ -2522,7 +2717,8 @@
         }
       }
       returns.set(dialog, from);
-      return dialog.showModal();
+      expanded(target, true);
+      return showModal(dialog);
     }
     if (e.target === box && box.matches('.bpu-modal:not([role=alertdialog])')) {
       const rect = box.getBoundingClientRect();
@@ -2532,6 +2728,8 @@
   on('close', e => {
     if (e.target.matches('.bpu dialog') && !e.target.open) {
       if (e.target.matches('.bpu-modal')) expanded(owner(e.target), false);
+      const question = e.target.querySelector(':scope[role=alertdialog] > .bpu-stack');
+      if (question) questions.unobserve(question);
       floats.forEach((_, child) => { if (e.target.contains(child)) hide(child); });
       notices.forEach((_, box) => { if (e.target.contains(box)) dismiss(box); });
       // A calendar or column menu opened by the browser would stay open, unseen.

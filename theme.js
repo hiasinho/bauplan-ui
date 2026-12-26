@@ -27,9 +27,18 @@
     },
     palette: {
       surfaces: {
-        neutral: ['#f7f7f5', '#ffffff', '#f3f3f1', '#e4e4e0', '#141513', '#1e1f1d', '#272825', '#363733'],
-        cool: ['#f2f5fa', '#ffffff', '#edf1f8', '#dce2ed', '#101420', '#191f2c', '#242c3d', '#30394c'],
-        warm: ['#f7f3eb', '#fffefa', '#f4f0e9', '#e8e1d5', '#191613', '#25211d', '#332e27', '#433c34']
+        neutral: {
+          light: ['#f7f7f5', '#ffffff', '#f3f3f1', '#ebebe8', '#e4e4e0', '#d5d6d1'],
+          dark: ['#141513', '#1e1f1d', '#272825', '#31322f', '#363733', '#50514b']
+        },
+        cool: {
+          light: ['#f2f5fa', '#ffffff', '#edf1f8', '#e3ecf8', '#dce2ed', '#cbd4e4'],
+          dark: ['#101420', '#191f2c', '#242c3d', '#2d3649', '#30394c', '#49566c']
+        },
+        warm: {
+          light: ['#f7f3eb', '#fffefa', '#f4f0e9', '#f2eadc', '#e8e1d5', '#d9cdbb'],
+          dark: ['#191613', '#25211d', '#332e27', '#3f3830', '#433c34', '#605447']
+        }
       },
       density: {
         compact: [3, 32, 16],
@@ -108,12 +117,13 @@
     const [stdUnit, stdControl, stdPad] = density.standard;
     const shared = `  .bpu {\n    --radius:${s.radius}px; --font:${fonts[s.font]};\n    --unit:${unit}px; --control:${control}px; --pad:${pad}px;\n    --panel-shadow:${shadow[s.shadow]};${s.shadow === 'none' ? ' --lift:none;' : ''}\n  }`;
     const colors = [false, true].map(dark => {
-      const [canvas, paper, subtle, line] = surfaces[s.surface].slice(dark ? 4 : 0);
-      const fg = dark ? onAccent.dark : onAccent.light;
+      const mode = dark ? 'dark' : 'light';
+      const [canvas, paper, subtle, hover, line, edge] = surfaces[s.surface][mode];
+      const fg = onAccent[mode];
       const accent = adjust(s.accent, dark ? paper : fg, dark, thresholds.accent);
       const signal = adjust(s.accent, paper, dark, thresholds.signal);
       const darkLift = dark && s.shadow === 'none' ? '\n    --lift:none;' : '';
-      return `  ${dark ? '.bpu[data-theme=dark],.bpu [data-theme=dark]' : '.bpu'} {\n    --canvas:${canvas}; --paper:${paper}; --subtle:${subtle}; --line:${line};\n    --signal:${signal}; --accent:${accent}; --focus:${accent}; --on-accent:${fg};${darkLift}\n  }`;
+      return `  ${dark ? '.bpu[data-theme=dark],.bpu [data-theme=dark]' : '.bpu'} {\n    --canvas:${canvas}; --paper:${paper}; --subtle:${subtle}; --hover:${hover}; --line:${line}; --edge:${edge};\n    --signal:${signal}; --accent:${accent}; --focus:${accent}; --on-accent:${fg};${darkLift}\n  }`;
     });
     const standardDensity = `  .bpu[data-density=standard],.bpu [data-density=standard] { --unit:${stdUnit}px; --control:${stdControl}px; --pad:${stdPad}px; }`;
     return `/* BauplanUI ${JSON.stringify(s)} */\n@layer ${layer} {\n${shared}\n${colors.join('\n')}\n${standardDensity}\n}\n`;

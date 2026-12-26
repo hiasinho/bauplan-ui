@@ -1,7 +1,7 @@
 Install BauplanUI in this Rails app. Check existing setup first. Keep current screens intact and ask before changing a version pin.
 
 1. Add this to the Gemfile if missing:
-   gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.2.0"
+   gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.4.0"
 
 2. Run `bundle install` and `bundle exec bauplan-ui install` from the Rails root. Read skills/bauplan-ui/SKILL.md in the directory returned by `bundle show bauplan_ui`. If the project uses agent skills, copy it there without overwriting local edits.
 

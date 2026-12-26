@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.4.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.2.0",
+    "version": "2.4.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -230,6 +230,355 @@
         ],
         "default": "soft"
       }
+    }
+  },
+  "component_tokens": {
+    "--bpu-canvas": {
+      "group": "color",
+      "value": "var(--canvas)",
+      "description": "Page background."
+    },
+    "--bpu-paper": {
+      "group": "color",
+      "value": "var(--paper)",
+      "description": "Cards and raised surfaces."
+    },
+    "--bpu-subtle": {
+      "group": "color",
+      "value": "var(--subtle)",
+      "description": "Recessed and grouped surfaces."
+    },
+    "--bpu-hover": {
+      "group": "color",
+      "value": "var(--hover)",
+      "description": "Background of a hovered row or control."
+    },
+    "--bpu-ink": {
+      "group": "color",
+      "value": "var(--ink)",
+      "description": "Primary text and icons."
+    },
+    "--bpu-muted": {
+      "group": "color",
+      "value": "var(--muted)",
+      "description": "Secondary text on paper."
+    },
+    "--bpu-faint": {
+      "group": "color",
+      "value": "var(--faint)",
+      "description": "Decorative marks, not body text."
+    },
+    "--bpu-line": {
+      "group": "color",
+      "value": "var(--line)",
+      "description": "Quiet dividers between adjacent regions."
+    },
+    "--bpu-edge": {
+      "group": "color",
+      "value": "var(--edge)",
+      "description": "Control edges and stronger separators."
+    },
+    "--bpu-signal": {
+      "group": "color",
+      "value": "var(--signal)",
+      "description": "Decorative brand marks. Use chart tokens for data."
+    },
+    "--bpu-accent": {
+      "group": "color",
+      "value": "var(--accent)",
+      "description": "Primary fills and links on paper."
+    },
+    "--bpu-on-accent": {
+      "group": "color",
+      "value": "var(--on-accent)",
+      "description": "Text on an accent fill."
+    },
+    "--bpu-focus": {
+      "group": "color",
+      "value": "var(--focus)",
+      "description": "Keyboard focus indicator."
+    },
+    "--bpu-good": {
+      "group": "color",
+      "value": "var(--good)",
+      "description": "Success and positive change."
+    },
+    "--bpu-on-good": {
+      "group": "color",
+      "value": "light-dark(#fff,#191a18)",
+      "description": "Text on a success fill."
+    },
+    "--bpu-warn": {
+      "group": "color",
+      "value": "var(--warn)",
+      "description": "Warning or attention needed."
+    },
+    "--bpu-on-warn": {
+      "group": "color",
+      "value": "light-dark(#fff,#191a18)",
+      "description": "Text on a warning fill."
+    },
+    "--bpu-bad": {
+      "group": "color",
+      "value": "var(--bad)",
+      "description": "Errors and destructive actions."
+    },
+    "--bpu-on-bad": {
+      "group": "color",
+      "value": "var(--on-bad)",
+      "description": "Text on a destructive fill."
+    },
+    "--bpu-solid": {
+      "group": "color",
+      "value": "var(--solid)",
+      "description": "High-emphasis neutral fill."
+    },
+    "--bpu-on-solid": {
+      "group": "color",
+      "value": "var(--on-solid)",
+      "description": "Text on a solid neutral fill."
+    },
+    "--bpu-chart-1": {
+      "group": "chart",
+      "value": "var(--chart-1,var(--accent))",
+      "description": "Series 1 (theme accent). Pair with a label or pattern."
+    },
+    "--bpu-chart-2": {
+      "group": "chart",
+      "value": "var(--chart-2,color-mix(in oklab,var(--ink) 74%,var(--paper)))",
+      "description": "Series 2. Pair with a label or pattern."
+    },
+    "--bpu-chart-3": {
+      "group": "chart",
+      "value": "var(--chart-3,light-dark(#27995a,#42a96f))",
+      "description": "Series 3. Pair with a label or pattern."
+    },
+    "--bpu-chart-4": {
+      "group": "chart",
+      "value": "var(--chart-4,light-dark(#0474c5,#308adc))",
+      "description": "Series 4. Pair with a label or pattern."
+    },
+    "--bpu-chart-5": {
+      "group": "chart",
+      "value": "var(--chart-5,light-dark(#bf7c00,#cd9130))",
+      "description": "Series 5. Pair with a label or pattern."
+    },
+    "--bpu-chart-6": {
+      "group": "chart",
+      "value": "var(--chart-6,light-dark(#ad2764,#ff88b7))",
+      "description": "Series 6. Pair with a label or pattern."
+    },
+    "--bpu-font": {
+      "group": "typography",
+      "value": "var(--font)",
+      "description": "Theme typeface."
+    },
+    "--bpu-mono": {
+      "group": "typography",
+      "value": "var(--mono)",
+      "description": "Code and fixed-width labels."
+    },
+    "--bpu-size-caption": {
+      "group": "typography",
+      "value": "12px",
+      "description": "Captions and small annotations."
+    },
+    "--bpu-size-muted": {
+      "group": "typography",
+      "value": "13px",
+      "description": "Secondary labels."
+    },
+    "--bpu-size-body": {
+      "group": "typography",
+      "value": "14px",
+      "description": "Default text."
+    },
+    "--bpu-size-heading": {
+      "group": "typography",
+      "value": "16px",
+      "description": "Section headings."
+    },
+    "--bpu-size-title": {
+      "group": "typography",
+      "value": "22px",
+      "description": "Page titles."
+    },
+    "--bpu-size-number": {
+      "group": "typography",
+      "value": "34px",
+      "description": "Headline metrics."
+    },
+    "--bpu-weight-normal": {
+      "group": "typography",
+      "value": "400",
+      "description": "Body text."
+    },
+    "--bpu-weight-medium": {
+      "group": "typography",
+      "value": "550",
+      "description": "Links and interactive labels."
+    },
+    "--bpu-weight-strong": {
+      "group": "typography",
+      "value": "600",
+      "description": "Emphasis and headline numbers."
+    },
+    "--bpu-weight-heading": {
+      "group": "typography",
+      "value": "640",
+      "description": "Section headings."
+    },
+    "--bpu-weight-title": {
+      "group": "typography",
+      "value": "650",
+      "description": "Titles."
+    },
+    "--bpu-leading-tight": {
+      "group": "typography",
+      "value": "1.22",
+      "description": "Short titles."
+    },
+    "--bpu-leading-body": {
+      "group": "typography",
+      "value": "1.5",
+      "description": "Default copy."
+    },
+    "--bpu-leading-text": {
+      "group": "typography",
+      "value": "1.45",
+      "description": "Text nodes."
+    },
+    "--bpu-leading-single": {
+      "group": "typography",
+      "value": "1",
+      "description": "Single digits or symbols, not wrapping text."
+    },
+    "--bpu-leading-compact": {
+      "group": "typography",
+      "value": "1.15",
+      "description": "Metrics."
+    },
+    "--bpu-tracking-normal": {
+      "group": "typography",
+      "value": "-.014em",
+      "description": "Text nodes."
+    },
+    "--bpu-tracking-heading": {
+      "group": "typography",
+      "value": "-.03em",
+      "description": "Section headings."
+    },
+    "--bpu-tracking-title": {
+      "group": "typography",
+      "value": "-.04em",
+      "description": "Titles."
+    },
+    "--bpu-tracking-number": {
+      "group": "typography",
+      "value": "-.055em",
+      "description": "Headline numbers."
+    },
+    "--bpu-unit": {
+      "group": "spacing",
+      "value": "var(--unit)",
+      "description": "Base spacing unit."
+    },
+    "--bpu-pad": {
+      "group": "spacing",
+      "value": "var(--pad)",
+      "description": "Panel padding."
+    },
+    "--bpu-control-height": {
+      "group": "spacing",
+      "value": "var(--control)",
+      "description": "Standard control height before touch adjustments."
+    },
+    "--bpu-space-xs": {
+      "group": "spacing",
+      "value": "var(--unit)",
+      "description": "Matches the xs layout gap."
+    },
+    "--bpu-space-sm": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 2)",
+      "description": "Matches the sm layout gap."
+    },
+    "--bpu-space-md": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 3)",
+      "description": "Matches the md layout gap."
+    },
+    "--bpu-space-lg": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 4)",
+      "description": "Matches the lg layout gap."
+    },
+    "--bpu-space-xl": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 6)",
+      "description": "Matches the xl layout gap."
+    },
+    "--bpu-radius": {
+      "group": "shape",
+      "value": "var(--radius)",
+      "description": "Outer panel radius."
+    },
+    "--bpu-corner": {
+      "group": "shape",
+      "value": "var(--corner)",
+      "description": "Inner control radius."
+    },
+    "--bpu-pill": {
+      "group": "shape",
+      "value": "9999px",
+      "description": "Fully rounded ends on a bar or pill."
+    },
+    "--bpu-stroke": {
+      "group": "shape",
+      "value": "1px",
+      "description": "Standard border width."
+    },
+    "--bpu-panel-shadow": {
+      "group": "shadow",
+      "value": "var(--panel-shadow)",
+      "description": "Card elevation."
+    },
+    "--bpu-lift": {
+      "group": "shadow",
+      "value": "var(--lift)",
+      "description": "Small lifted surfaces."
+    },
+    "--bpu-floating": {
+      "group": "shadow",
+      "value": "var(--floating)",
+      "description": "Transient overlays."
+    },
+    "--bpu-focus-ring": {
+      "group": "focus",
+      "value": "2px solid var(--focus)",
+      "description": "Full keyboard focus outline."
+    },
+    "--bpu-focus-offset": {
+      "group": "focus",
+      "value": "3px",
+      "description": "Distance from control to outline."
+    },
+    "--bpu-duration-fast": {
+      "group": "motion",
+      "value": "120ms",
+      "description": "Hover and press feedback.",
+      "reduced": "0ms"
+    },
+    "--bpu-duration-normal": {
+      "group": "motion",
+      "value": "180ms",
+      "description": "Panel and disclosure transitions.",
+      "reduced": "0ms"
+    },
+    "--bpu-ease": {
+      "group": "motion",
+      "value": "ease-out",
+      "description": "Easing for short state changes."
     }
   },
   "discriminator": "ui",
@@ -537,7 +886,7 @@
         ]
       },
       "description": "Group related navigation links or app actions behind one menu button.",
-      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
+      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
       "example": {
         "ui": "dropdown_menu",
         "trigger": {
@@ -588,6 +937,7 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

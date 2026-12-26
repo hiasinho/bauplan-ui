@@ -1597,7 +1597,14 @@
           "const": "text"
         },
         "text": {
-          "type": "string"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Inline"
+            },
+            {
+              "const": ""
+            }
+          ]
         },
         "id": {
           "$ref": "#/$defs/Id"
@@ -1629,36 +1636,99 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "anyOf": [
-            {
-              "properties": {
-                "text": {
-                  "$ref": "#/$defs/Text"
-                }
-              }
-            },
-            {
-              "required": [
-                "hidden"
-              ],
-              "properties": {
-                "hidden": {
-                  "const": true
-                },
-                "text": {
-                  "const": ""
-                },
-                "role": {
-                  "enum": [
-                    "body",
-                    "muted",
-                    "caption",
-                    "number"
-                  ]
-                }
+          "if": {
+            "properties": {
+              "text": {
+                "const": ""
               }
             }
-          ]
+          },
+          "then": {
+            "required": [
+              "hidden"
+            ],
+            "properties": {
+              "hidden": {
+                "const": true
+              },
+              "role": {
+                "enum": [
+                  "body",
+                  "muted",
+                  "caption",
+                  "number"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Inline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/Text"
+                  },
+                  "href": {
+                    "$ref": "#/$defs/Href"
+                  }
+                },
+                "required": [
+                  "label",
+                  "href"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "strong": {
+                    "$ref": "#/$defs/Text"
+                  }
+                },
+                "required": [
+                  "strong"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "em": {
+                    "$ref": "#/$defs/Text"
+                  }
+                },
+                "required": [
+                  "em"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "contains": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Text"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
         }
       ]
     },
@@ -4253,7 +4323,7 @@
           "$ref": "#/$defs/Aria"
         },
         "description": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "tone": {
           "enum": [
@@ -4310,7 +4380,7 @@
           "$ref": "#/$defs/Aria"
         },
         "description": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "icon": {
           "$ref": "#/$defs/Icon"
@@ -5612,7 +5682,7 @@
           "$ref": "#/$defs/Text"
         },
         "description": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "actions": {
           "type": "array",
@@ -7656,10 +7726,10 @@
                 "$ref": "#/$defs/Text"
               },
               "value": {
-                "$ref": "#/$defs/Text"
+                "$ref": "#/$defs/Inline"
               },
               "detail": {
-                "$ref": "#/$defs/Text"
+                "$ref": "#/$defs/Inline"
               },
               "content": {
                 "$ref": "#/$defs/Nodes-action-content-control-layout"
@@ -9188,7 +9258,7 @@
           "type": "boolean"
         },
         "description": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "meta": {
           "$ref": "#/$defs/Text"
@@ -10074,7 +10144,7 @@
           "$ref": "#/$defs/Aria"
         },
         "text": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "children": {
           "type": "array",
@@ -10170,7 +10240,7 @@
           "$ref": "#/$defs/Text"
         },
         "text": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "children": {
           "type": "array",
@@ -11061,9 +11131,6 @@
         "ui": {
           "const": "alert_dialog"
         },
-        "trigger": {
-          "$ref": "#/$defs/Nodes-action"
-        },
         "title": {
           "$ref": "#/$defs/Text"
         },
@@ -11081,6 +11148,12 @@
         },
         "aria": {
           "$ref": "#/$defs/Aria"
+        },
+        "trigger": {
+          "$ref": "#/$defs/Nodes-action"
+        },
+        "open": {
+          "type": "boolean"
         },
         "cancel": {
           "$ref": "#/$defs/Text"
@@ -11141,7 +11214,6 @@
       },
       "required": [
         "ui",
-        "trigger",
         "title",
         "description",
         "confirm"
@@ -11154,6 +11226,26 @@
               "$ref": "#/$defs/Opener"
             }
           }
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "trigger": true
+              },
+              "required": [
+                "trigger"
+              ]
+            },
+            {
+              "properties": {
+                "open": true
+              },
+              "required": [
+                "open"
+              ]
+            }
+          ]
         }
       ]
     },
