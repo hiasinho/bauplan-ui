@@ -32,6 +32,8 @@ assert.ok(!recipe({...card, actions: []}))
 
 const valid = [
   {ui:'dialog',title:'Save',open:true,children:[text]}, {ui:'sheet',title:'Edit',open:false,children:[text]},
+  {ui:'form',method:'patch',url:'/review',children:[{...button,type:'submit',formnovalidate:true}]},
+  {ui:'conditional',source:'review',checked:false,children:[text]},
   {...button,type:'submit',formaction:'/save'}, {ui:'page',main:[text],aside:[card]},
   wrap(screen), {ui: 'card', children: [wrap(text)]}, {...table, rows: []},
   {...table, rows: [[text], {cells: [text], label: 'Open', href: '/file'}]},
@@ -41,6 +43,9 @@ const valid = [
 ]
 const invalid = [
   {ui:'dialog',title:'Save',children:[text]}, {ui:'drawer',title:'Save',children:[text]},
+  {...button,formnovalidate:true}, {...button,type:'reset',formnovalidate:false},
+  {ui:'form',method:'patch',url:'https://example.com',children:[text]},
+  {ui:'conditional',source:'review',children:[text]},
   {...button,formaction:'/save'}, {...button,type:'submit',formaction:'https://example.com'},
   {}, {ui: 'unknown'}, {...text, class: 'big'}, {...text, text: ' \t\n'},
   {ui: 'card', children: [wrap(screen)]}, {ui: 'card', children: [], media: text},

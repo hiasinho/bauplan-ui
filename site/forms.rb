@@ -29,11 +29,26 @@ module Site
     ERB
   end
 
+  # Guide prose that already lives in the README, so it has one source.
+  def readme(heading)
+    body = File.read('README.md')[/^##+ #{Regexp.escape(heading)}\n(.*?)(?=^##+ |\z)/m, 1] or raise "README section missing: #{heading}"
+    body.split(/^```(\w*)\n(.*?)^```$/m).each_slice(3).map do |text, lang, source|
+      blocks = text.split(/\n{2,}|\n(?=- )/).map(&:strip).reject(&:empty?)
+      prose = blocks.map do |block|
+        html = h(block.delete_prefix('- ')).gsub(/`([^`]+)`/) { "<code>#{$1}</code>" }.gsub(/\*\*([^*]+)\*\*/) { "<strong>#{$1}</strong>" }
+        html = html.gsub(/\[([^\]]+)\]\(([^)]+)\)/) { %(<a href="#{$2.start_with?('https:') ? $2 : "#{REPO}/blob/main/#{$2}"}">#{$1}</a>) }
+        "<p>#{html}</p>"
+      end.join
+      prose + (source ? code(source, lang.upcase) : '')
+    end.join
+  end
+
   def form_guide
     page('forms.html', 'Rails forms', 'Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Rails · FormBuilder</div><h1>Rails forms</h1><p>Bind a control to a model attribute to display its value, label, hint and validation errors. Use the Rails form builder or describe the form in Ruby or JSON.</p></div>
-      <nav class="guide-nav"><a href="#builder">FormBuilder</a><a href="#tree">Agent trees</a><a href="#errors">Validation</a><a href="#nested">Associations</a><a href="#uploads">Uploads</a><a href="#turbo">Turbo</a></nav>
+      <nav class="guide-nav"><a href="#builder">FormBuilder</a><a href="#tree">Agent trees</a><a href="#independent">Independent forms</a><a href="#errors">Validation</a><a href="#nested">Associations</a><a href="#uploads">Uploads</a><a href="#turbo">Turbo</a><a href="#drafts">Drafts</a></nav>
+      <p>Planning a whole screen? Start with the <a href="#{PLAYBOOK}">application playbook</a>.</p>
       <h2>Try a submission</h2><p>Edit the project to see which parameters Rails would receive. This preview keeps your edits in the browser.</p>
       <section class="form-lab" aria-label="Form preview">#{project_preview}<div class="params" role="status" aria-live="polite">#{code('{}', 'params[:project]')}</div></section>
       <h2 id="builder">Use the Rails builder</h2><p><a href="docs.html#install">Install BauplanUI</a> and wrap the view in <code>.bpu</code>. You can keep your current default form builder. Rails supplies the route, method override, authenticity token and nested field names.</p>
@@ -66,6 +81,9 @@ module Site
         }, model: @project) %>
       ERB
       <p>Use <code>form_scope:</code> to change the Rails parameter root, <code>namespace:</code> to distinguish two copies of a form, and <code>scope:</code> for generated BauplanUI fragment IDs. Explicitly named, unbound nodes still work. See the <a href="contract.json">form_binding contract</a> for every supported control.</p>
+      <h2 id="independent">Independent forms and dependent fields</h2>
+      #{readme('Independent forms and dependent fields')}
+      <p>Try them: <a href="components/form.html">form</a> · <a href="components/conditional.html">conditional</a>.</p>
       <h2 id="errors">Validation and translations</h2><p>BauplanUI marks fields as required when the model has an unconditional presence validator. Use <code>required: false</code> to remove the browser check. Always validate on the server. If validation fails, render the same object so users can see their entries and errors. BauplanUI leaves password and file inputs blank.</p>
       <p>Errors appear next to controls. The optional summary links to Rails field IDs. When overriding an ID, pass a corresponding mapping such as <code>f.error_summary fields: { name: "custom_name" }</code>. Use a summary inside each nested builder for child errors.</p>
       #{code(<<~YAML, 'config/locales/en.yml')}
@@ -137,6 +155,8 @@ module Site
           render :edit, formats: [:html], status: 422
         end
       RUBY
+      <h2 id="drafts">Turbo drafts</h2>
+      #{readme('Turbo drafts')}
       <h2>Open an editor from the server</h2>
       <p>Return a sheet, dialog or drawer with <code>open: true</code> instead of a local trigger. If validation fails, return status 422 and render the same frame with the invalid object and <code>open: true</code>. Without JavaScript, the dialog remains visible but non-modal. Provide a normal navigation link back.</p>
       #{code(<<~ERB, 'Inside a Turbo Frame')}

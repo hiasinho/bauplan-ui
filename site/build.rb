@@ -16,7 +16,7 @@ module Site
   GITHUB = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>'
   CATEGORIES = {
     'Foundations'=>%w[button link button_group badge avatar text typography kbd label separator toggle toggle_group direction],
-    'Forms'=>%w[field hidden_field fieldset error_summary file_upload multi_select input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
+    'Forms'=>%w[form field hidden_field fieldset conditional error_summary file_upload multi_select input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
     'Application layouts'=>%w[app_shell page page_header columns master_detail settings_layout filter_bar action_bar],
     'Layout'=>%w[card grid stack split cluster aspect_ratio resizable scroll_area accordion collapsible tabs carousel],
     'Navigation'=>%w[breadcrumb navigation_menu pagination sidebar bottom_navigation toolbar menubar command],
@@ -28,6 +28,10 @@ module Site
   DEFINITIONS = BauplanUI.registry.dup
   NAMES = CATEGORIES.values.flatten.select { |id| CATALOG[id] }
   PAGES = {'Docs'=>'docs.html','Components'=>'components.html','Compositions'=>'compositions.html','Themes'=>'themes.html'}
+  PLAYBOOK = 'docs/APPLICATIONS.md'
+  SKILL = 'skills/bauplan-ui/SKILL.md'
+  # Served as written. AGENT.md and README.md come along because the playbook links to them.
+  SOURCES = [PLAYBOOK, SKILL, 'AGENT.md', 'README.md']
   def h(obj) = CGI.escapeHTML(obj.to_s)
   def slug(id) = id.tr('_','-')
   def title(id) = {'input_otp'=>'Input OTP','kbd'=>'Kbd','menubar'=>'Menubar','textarea'=>'Textarea','combobox'=>'Combobox','index'=>'Index screen'}.fetch(id){ id.tr('_',' ').capitalize }
@@ -99,7 +103,7 @@ module Site
     <script defer src="#{prefix}bauplan-ui.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
     <body class="bpu" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('bauplan_ui.mode')||'light'}catch{}</script>
     #{header(active)}<main id="content">#{body}</main>
-    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{Brand::LOGO}BauplanUI</a><span>v#{BauplanUI::VERSION}</span><div><a href="#{prefix}layouts.html">Layouts</a><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
+    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{Brand::LOGO}BauplanUI</a><span>v#{BauplanUI::VERSION}</span><div><a href="#{prefix}docs.html#new-app">New apps</a><a href="#{prefix}layouts.html">Layouts</a><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
     <dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head">#{icon('search')}<input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off">#{btn('Close','x','close','ghost',true)}</div><div class="results"></div></dialog>
     #{unless path=='themes.html' then %(<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2>#{btn('Close','x','close','ghost',true)}</div>#{controls}</dialog>) end}
     <div class="notice" role="status"></div></body></html>
@@ -146,6 +150,10 @@ module Site
     end
   end
   def sample(node,id,compact:false)
+    if node['ui'] == 'conditional'
+      source = {'ui'=>'checkbox', 'id'=>node.fetch('source'), 'label'=>'Schedule a site visit', 'checked'=>true}
+      node = {'ui'=>'stack', 'children'=>[source, node]}
+    end
     ruby=ruby_literal(node)
     json=JSON.pretty_generate(node)
     wide=%w[app_shell page page_header columns master_detail settings_layout filter_bar action_bar bottom_navigation description_list timeline pagination grid sidebar data_table index settings table navigation_menu resizable toolbar menubar message_scroller].include?(id)
@@ -208,7 +216,7 @@ module Site
       <div class="toolrow"><h1>#{title(id)}</h1>#{btn('Customize','sliders-horizontal','tune')}</div>
       <p class="lead">#{h meta['description']}</p><div id="preview">#{sample(meta.fetch('example'),id)}</div>
       <h2>Usage</h2>#{meta.fetch('notes').split("\n\n").map { |paragraph| "<p>#{h paragraph}</p>" }.join}
-      <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if BauplanUI::FORM_CONTROLS.include?(id) || %w[error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
+      <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if BauplanUI::FORM_CONTROLS.include?(id) || %w[form conditional error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
       #{if meta['adaptive']
         %(<p class="assist"><a href="../layouts.html">How the layout adapts to the available width</a></p>)
       end}
@@ -221,7 +229,7 @@ module Site
       #{unless definition[:rules].empty? && meta.fetch('defaults',{}).empty?
         %(<details class="schema"><summary>Defaults and validation rules</summary>#{code(JSON.pretty_generate({defaults:meta.fetch('defaults',{}),rules:definition[:rules]}),'JSON')}</details>)
       end}
-      #{code("bundle exec bauplan-ui contract #{id}\nbundle exec bauplan-ui example #{id} | bundle exec bauplan-ui check",'Agent CLI')}
+      #{code("bundle exec bauplan-ui contract #{id} --compact\nbundle exec bauplan-ui example #{id} | bundle exec bauplan-ui check",'Agent CLI')}
       <div class="inline-links"><a href="#{link(prev_id)}">#{icon('arrow-left')} #{title(prev_id)}</a><a href="#{link(next_id)}">#{title(next_id)} #{icon('arrow-right')}</a></div></article></div>
       HTML
     end
@@ -245,8 +253,13 @@ module Site
     write('.nojekyll','')
     write('contract.json',JSON.pretty_generate(BauplanUI.contract))
     write('schema.json', JSON.pretty_generate(BauplanUI.schema))
-    write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    SOURCES.each do |file|
+      FileUtils.mkdir_p(File.dirname("#{OUT}/#{file}"))
+      FileUtils.cp(file,"#{OUT}/#{file}")
+    end
+    start="## New Rails application\n\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
+    write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{start}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
+    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL).map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     write('search.js',"window.BauplanUIIndex=#{search.to_json};")
     home
     directory

@@ -1,7 +1,8 @@
 // A route-opened edit sheet in a real Rails app: a Turbo Frame loads a
 // model-bound bauplan_ui_form whose root is {ui: "sheet", open: true}. Covers the
 // rejected save (frame replacement and morph), focus, persistence, scope
-// stability, pointer and touch input, and the same route without JavaScript.
+// stability, pointer and touch input, the same route without JavaScript, and
+// drafts that survive a refresh caused by somebody else.
 // SHOTS=1 also writes review screenshots to build/14-rails/.
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -26,15 +27,17 @@ const SEED = {
 };
 
 // Scenarios share one server. Each starts from the seed, written through the real update route.
-async function reset(context, url) {
+async function write(context, url, records) {
   const token = (await (await context.request.get(url + '/objectives')).text()).match(/name="csrf-token" content="([^"]+)"/)[1];
-  for (const [id, record] of Object.entries(SEED)) {
+  for (const [id, record] of Object.entries(records)) {
     const form = { _method: 'patch', authenticity_token: token };
     for (const [key, value] of Object.entries(record)) form[`objective[${key}]`] = value;
     const response = await context.request.post(`${url}/objectives/${id}`, { form, maxRedirects: 0 });
-    assert.equal(response.status(), 303, 'seed objective ' + id);
+    assert.equal(response.status(), 303, 'write objective ' + id);
   }
 }
+const reset = (context, url) => write(context, url,
+  Object.fromEntries(Object.entries(SEED).map(([id, record]) => [id, { ...record, position: id }])));
 
 async function open(browser, url, route, options = {}) {
   const context = await browser.newContext({ reducedMotion: 'reduce', ...DESKTOP, ...options });
@@ -326,6 +329,223 @@ async function directVisit(browser, url) {
   await page.context().close();
 }
 
+const DRAFT = { title: 'Halve onboarding time by June', description: 'Ship the short path first.' };
+const inFrame = r => r.request().headers()['turbo-frame'] === 'sheet';
+const onPage = r => r.request().method() === 'GET' && !r.request().headers()['turbo-frame'] && /\/objectives/.test(r.url());
+const values = page => page.evaluate(() => Object.fromEntries(['title', 'description', 'status']
+  .map(name => [name, document.querySelector('#objective_' + name)?.value])));
+
+// Unsaved input in every field, with the caret in the middle of the second one.
+async function typeDraft(page) {
+  await page.fill('#objective_title', DRAFT.title);
+  await page.selectOption('#objective_status', 'done');
+  await page.fill('#objective_description', DRAFT.description);
+  await page.evaluate(() => {
+    document.querySelector('#sheet dialog').kept = true;
+    document.querySelectorAll('ul > li').forEach(row => { row.kept = row.id; });
+    document.querySelector('#objective_description').setSelectionRange(5, 14, 'backward');
+  });
+}
+
+async function assertDraft(page, label) {
+  await assertOpen(page, label);
+  // Turbo focuses autofocus fields a few frames after it rendered.
+  await page.evaluate(() => new Promise(done => setTimeout(done, 150)));
+  assert.deepEqual(await values(page), { ...DRAFT, status: 'done' }, `${label}: the draft survives`);
+  assert.deepEqual(await page.evaluate(() => {
+    const { id, selectionStart, selectionEnd } = document.activeElement;
+    return [id, selectionStart, selectionEnd, !!document.querySelector('#sheet dialog').kept];
+  }), ['objective_description', 5, 14, true], `${label}: focus, caret and dialog survive`);
+}
+
+// Somebody else renames, updates and reorders records while a draft is open.
+const ELSEWHERE = { 1: { status: 'at_risk', position: 9 }, 3: { title: 'Retire both importers', position: 0 } };
+async function assertRows(page, label) {
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('ul > li')].map(row => [row.id, row.kept])),
+    [3, 2, 1].map(id => ['objective_' + id, 'objective_' + id]), `${label}: rows are reordered, not rebuilt`);
+  assert(await page.locator('#objective_3').getByText('Retire both importers', { exact: true }).count(), `${label}: rows are fresh`);
+}
+
+// A draft typed before an unrelated refresh survives it, in each way a sheet can be on the page.
+async function draftFlow(browser, url, { route, query = '', matches }) {
+  const label = route + query;
+  const page = await open(browser, url, `${route}?draft=1${query}`);
+  if (route === '/objectives') await editLink(page, FIRST);
+  await assertOpen(page, label);
+  await typeDraft(page);
+  await write(page.context(), url, ELSEWHERE);
+  await refresh(page, matches);
+  await assertDraft(page, label);
+  await assertRows(page, label);
+  await refresh(page, matches);
+  await assertDraft(page, label + ' again');
+  await shot(page, 'draft' + (route + query).replace(/\W+/g, '-'));
+
+  // A rejected save is the server's answer: its errors and focus win, and its values are still unsaved.
+  await page.fill('#objective_title', 'A');
+  await save(page, 422);
+  await page.locator('#sheet dialog [role=alert]').waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'alert');
+  await refresh(page, matches);
+  await assertOpen(page, label + ' rejected');
+  assert(await page.locator('#sheet [role=alert]').isVisible(), 'the errors survive a refresh');
+  assert.equal((await values(page)).title, 'A', 'rejected values survive a refresh');
+
+  // A successful save closes the sheet for good and updates the row.
+  await page.fill('#objective_title', DRAFT.title);
+  await save(page, 200);
+  await page.locator('#result').getByText('Saved ' + DRAFT.title).waitFor();
+  assert.equal(await page.locator('dialog').count(), 0);
+  assert(await page.locator('#objective_1').getByText(DRAFT.title, { exact: true }).isVisible());
+  assert.equal((await persisted(page, url, 1)).description, DRAFT.description);
+  if (route === '/objectives') {
+    await refresh(page, onPage);
+    assert.equal(await page.locator('dialog').count(), 0, 'a refresh does not bring a saved sheet back');
+  }
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+}
+
+// What preservation must leave alone.
+async function draftLimits(browser, url) {
+  // Without the option the server's values win, as before.
+  let page = await open(browser, url, '/objectives');
+  await editLink(page, FIRST);
+  await assertOpen(page, 'unmarked');
+  await typeDraft(page);
+  await refresh(page, inFrame);
+  await page.waitForFunction(title => document.querySelector('#objective_title').value === title, FIRST);
+  assert.deepEqual(await values(page), { title: FIRST, description: SEED[1].description, status: 'on_track' });
+  await page.context().close();
+
+  // A marked form without unsaved input takes the new values, and its focus stays where it was.
+  page = await open(browser, url, '/objectives?draft=1');
+  await editLink(page, FIRST);
+  await assertOpen(page, 'clean');
+  await page.focus('#objective_description');
+  await write(page.context(), url, { 1: { title: 'Renamed elsewhere' } });
+  await refresh(page, inFrame);
+  await page.waitForFunction(() => document.querySelector('#objective_title').value === 'Renamed elsewhere');
+  await page.evaluate(() => new Promise(done => setTimeout(done, 150)));
+  assert.equal(await activeId(page), 'objective_description');
+
+  // Cancel abandons the draft. No refresh reopens the sheet, and opening it again starts from the record.
+  await typeDraft(page);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('#sheet dialog:not([open])').waitFor({ state: 'attached' });
+  await refresh(page, inFrame);
+  await page.waitForFunction(() => document.querySelector('#objective_title').value === 'Renamed elsewhere');
+  assert.equal(await page.locator('dialog[open]').count(), 0, 'a refresh does not reopen a cancelled sheet');
+  await editLink(page, 'Renamed elsewhere');
+  await assertOpen(page, 'after cancel');
+  assert.equal((await values(page)).title, 'Renamed elsewhere');
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+
+  // A preview is not a save. Input typed while a save runs is not part of it.
+  page = await open(browser, url, '/objectives/1/edit?draft=1&preview=1');
+  await assertOpen(page, 'preview');
+  await typeDraft(page);
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await page.locator('#result').getByText('Preview: ' + DRAFT.title).waitFor({ state: 'attached' });
+  await page.focus('#objective_description');
+  await page.evaluate(() => document.querySelector('#objective_description').setSelectionRange(5, 14));
+  await refresh(page, onPage);
+  await assertDraft(page, 'after a preview');
+  // An autosave answers without touching the form.
+  let release;
+  await page.route(/objectives\/1(\?|$)/, async handled => {
+    if (handled.request().method() !== 'POST') return handled.continue();
+    await new Promise(done => { release = done; });
+    await handled.fulfill({ contentType: 'text/vnd.turbo-stream.html',
+      body: '<turbo-stream action="update" target="result"><template>Autosaved</template></turbo-stream>' });
+  });
+  const autosave = async typed => {
+    const requested = page.waitForRequest(r => r.method() === 'POST');
+    await page.getByRole('button', { name: 'Save objective' }).click();
+    await requested;
+    if (typed) await page.fill('#objective_title', typed);
+    const ended = page.evaluate(() => new Promise(done => addEventListener('turbo:submit-end', () => done(), { once: true })));
+    release();
+    await ended;
+    await refresh(page, onPage);
+  };
+  await autosave('Typed during the save');
+  assert.equal((await values(page)).title, 'Typed during the save');
+  await autosave();
+  assert.equal((await values(page)).title, FIRST, 'after a save the server owns the form again');
+
+  // The submit button can say whether its success saves the form.
+  const mark = (name, value) => page.getByRole('button', { name, exact: true })
+    .evaluate((button, keep) => button.setAttribute('data-preserve-draft', keep), value);
+  await page.fill('#objective_title', 'Kept by the button');
+  await mark('Save objective', 'true');
+  await autosave();
+  assert.equal((await values(page)).title, 'Kept by the button');
+  await mark('Preview', 'false');
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await page.locator('#result').getByText('Preview: Kept by the button').waitFor({ state: 'attached' });
+  await refresh(page, onPage);
+  assert.equal((await values(page)).title, FIRST, 'a button marked false settles the draft');
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+}
+
+// Inline forms in a list that is reordered live. The draft follows its record, never its position.
+async function draftBoard(browser, url, anonymous) {
+  const page = await open(browser, url, '/objectives/board?draft=1' + (anonymous ? '&anonymous=1' : ''));
+  const label = anonymous ? 'board without IDs' : 'board';
+  const field = id => page.locator(`form[action^="/objectives/${id}?"] input[name="objective[title]"]`);
+  await field(2).fill('Forty  partners');
+  await field(2).evaluate(el => { el.kept = true; el.setSelectionRange(3, 5); });
+  const board = () => page.evaluate(() => [...document.querySelectorAll('ul form')].map(form =>
+    [form.getAttribute('action').match(/\d+/)[0], form.querySelector('[name="objective[title]"]').value, form.querySelector('button').textContent.trim()]));
+  for (const order of [[3, 1, 2], [2, 3, 1], [1, 2, 3]]) {
+    await write(page.context(), url, Object.fromEntries(order.map((id, position) => [id, { position }])));
+    await refresh(page, onPage);
+    const titles = { 1: FIRST, 2: 'Forty  partners', 3: SEED[3].title };
+    assert.deepEqual(await board(), order.map(id => [String(id), titles[id], `Save ${id}`]), `${label}: order ${order}`);
+    assert.deepEqual(await field(2).evaluate(el => [!!el.kept, el === document.activeElement, el.selectionStart, el.selectionEnd]),
+      [true, true, 3, 5], `${label}: focus and caret for order ${order}`);
+  }
+  assert.equal(await page.locator('[id^=bpu-draft-form]').count(), 0, 'no temporary IDs are left behind');
+  if (!anonymous) {
+    // The save redirects back to this page, which is a morph too. The stored value replaces the draft.
+    await page.getByRole('button', { name: 'Save 2' }).click();
+    await page.waitForFunction(() => document.querySelector('#inline_objective_2 input[name="objective[title]"]').value === 'Forty partners');
+    await write(page.context(), url, { 2: { title: 'Fifty partners' } });
+    await refresh(page, onPage);
+    assert.equal(await field(2).inputValue(), 'Fifty partners', 'a saved form follows the server again');
+
+    // So is publishing through another path: a redirected formaction is a success, not a preview.
+    await field(2).fill('Sixty  partners');
+    await page.getByRole('button', { name: 'Publish 2' }).click();
+    await page.waitForFunction(() => document.querySelector('#inline_objective_2 input[name="objective[title]"]').value === 'Sixty partners');
+    await write(page.context(), url, { 2: { title: 'Seventy partners' } });
+    await refresh(page, onPage);
+    assert.equal(await field(2).inputValue(), 'Seventy partners', 'a published form follows the server again');
+
+    // A sheet opened by its trigger is closed in the server's markup. It stays open around a draft only.
+    const trigger = page.getByRole('button', { name: 'Write notes' });
+    const notes = page.getByRole('dialog', { name: 'Review notes' });
+    await trigger.click();
+    await page.fill('#notes', 'Ask the labels first');
+    await refresh(page, onPage);
+    assert(await notes.locator('xpath=self::*').evaluate(el => el.matches(':modal')));
+    assert.equal(await page.inputValue('#notes'), 'Ask the labels first');
+    assert.equal(await page.locator('[data-bpu-opener]').getAttribute('aria-expanded'), 'true');
+    assert.equal(await activeId(page), 'notes');
+    await shot(page, 'draft-board-sheet');
+    await page.keyboard.press('Escape');
+    await notes.waitFor({ state: 'hidden' });
+    await refresh(page, onPage);
+    assert.equal(await page.inputValue('#notes'), '', 'closing the sheet abandons the draft');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+  }
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+}
+
 // Two independent requests for the same record produce the same markup. Only
 // the per-session authenticity token may differ.
 async function scopeStability(browser, url) {
@@ -456,6 +676,12 @@ async function withoutScript(browser, url) {
       morph: () => frameFlow(browser, url, { morph: true, theme: 'dark' }),
       direct: () => directVisit(browser, url),
       refresh: () => refreshFlow(browser, url),
+      draftFrame: () => draftFlow(browser, url, { route: '/objectives', matches: inFrame }),
+      draftPlain: () => draftFlow(browser, url, { route: '/objectives', query: '&plain=1', matches: onPage }),
+      draftDirect: () => draftFlow(browser, url, { route: '/objectives/1/edit', matches: onPage }),
+      draftLimits: () => draftLimits(browser, url),
+      draftBoard: () => draftBoard(browser, url),
+      draftAnonymous: () => draftBoard(browser, url, true),
       touch: () => touchFlow(browser, url),
       touchDark: () => touchFlow(browser, url, 'dark'),
       noscript: () => withoutScript(browser, url)

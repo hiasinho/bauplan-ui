@@ -1,0 +1,4 @@
+<%# Drop the sheet, then refresh the list, counts and message together. Without a request id,
+    because Turbo otherwise ignores a refresh caused by its own request. %>
+<%= turbo_stream.replace "editor", turbo_frame_tag("editor", refresh: "morph") %>
+<%= turbo_stream.refresh request_id: nil %>

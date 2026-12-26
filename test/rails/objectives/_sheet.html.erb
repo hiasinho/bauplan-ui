@@ -1,4 +1,4 @@
-<%= turbo_frame_tag "sheet", refresh: "morph" do %>
+<%= turbo_frame_tag "sheet", **frame_options do %>
   <%= bauplan_ui_form({
     ui: :sheet, open: true, title: "Edit objective", description: "Saved for everyone who follows this objective.",
     children: [
@@ -13,5 +13,5 @@
       { ui: :button, label: "Save objective", type: :submit, variant: :primary },
       ({ ui: :button, label: "Preview", type: :submit, formaction: preview_objective_path(@objective) } if params[:preview])
     ].compact
-  }, model: @objective, scope: sheet_scope, authenticity_token: (form_authenticity_token if params[:preview]), url: objective_path(@objective, options)) %>
+  }, model: @objective, scope: sheet_scope, data: draft_data, authenticity_token: (form_authenticity_token if params[:preview]), url: objective_path(@objective, options)) %>
 <% end %>

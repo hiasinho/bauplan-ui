@@ -5,11 +5,14 @@
 #
 #   /objectives                  index; each Edit link loads the "sheet" Turbo Frame
 #   /objectives/1/edit           the same sheet opened by the route (full page or frame)
+#   /objectives/board            one inline form per record, plus a sheet opened by its own trigger
 #   /objectives/1                persisted state as JSON
 #
 # Query options, carried through every request: theme=dark, morph=1 (a rejected
 # save answers with a morphing Turbo Stream instead of a frame document) and
 # scope=string|random (explicit string scope, or none as the unstable control).
+# draft=1 opts the forms into draft preservation, plain=1 drops refresh="morph"
+# from the sheet frame and anonymous=1 drops the row and form IDs on the board.
 ENV["RAILS_ENV"] = "test"
 require "tmpdir"
 require "rails"
@@ -43,6 +46,8 @@ AdaptiveFixture.routes.append do
   root to: redirect("/objectives")
   resources :objectives, only: [:index, :edit, :update, :show] do
     patch :preview, on: :member
+    patch :publish, on: :member, to: "objectives#update"
+    get :board, on: :collection
   end
 end
 AdaptiveFixture.initialize!
@@ -54,11 +59,13 @@ ActiveRecord::Schema.define do
     t.text :description
     t.integer :status
     t.boolean :shared
+    t.integer :position, default: 0
   end
 end
 
 class Objective < ActiveRecord::Base
   enum :status, on_track: 0, at_risk: 1, done: 2
+  normalizes :title, with: ->(title) { title.squish }
   validates :title, presence: true, length: { minimum: 3 }
   validates :description, length: { maximum: 240 }
 end
@@ -78,28 +85,38 @@ class ObjectivesController < ActionController::Base
   prepend_view_path __dir__
   layout -> { turbo_frame_request? ? "turbo_rails/frame" : "adaptive" }
   before_action { @objective = Objective.find(params[:id]) if params[:id] }
-  helper_method :options, :sheet_scope
+  helper_method :options, :sheet_scope, :draft_data, :frame_options
 
   def index
-    @objectives = Objective.order(:id)
+    @objectives = Objective.order(:position, :id)
   end
 
   def edit
-    @objectives = Objective.order(:id) unless turbo_frame_request?
+    @objectives = Objective.order(:position, :id) unless turbo_frame_request?
+  end
+
+  def board
+    @objectives = Objective.order(:position, :id)
   end
 
   def preview
-    render plain: "Preview: #{params.require(:objective)[:title]}"
+    text = "Preview: #{params.require(:objective)[:title]}"
+    respond_to do |format|
+      format.html { render plain: text }
+      format.turbo_stream { render turbo_stream: turbo_stream.update("result", text) }
+    end
   end
 
   def update
-    if @objective.update(params.require(:objective).permit(:title, :description, :status, :shared))
+    if @objective.update(params.require(:objective).permit(:title, :description, :status, :shared, :position))
+      return redirect_to board_objectives_path(options), status: :see_other if params[:board]
       respond_to do |format|
         format.html { redirect_to objectives_path(options), status: :see_other }
         format.turbo_stream do
           render turbo_stream: [
             turbo_stream.replace(@objective, partial: "objective", locals: { objective: @objective }, method: :morph),
-            turbo_stream.update("sheet", ""),
+            # A fresh frame forgets its src. An emptied one would load the sheet again on the next refresh.
+            turbo_stream.replace("sheet", helpers.turbo_frame_tag("sheet", **frame_options)),
             turbo_stream.update("result", "Saved #{@objective.title}")
           ]
         end
@@ -108,7 +125,7 @@ class ObjectivesController < ActionController::Base
       render turbo_stream: turbo_stream.replace("sheet", partial: "sheet", method: :morph),
              status: :unprocessable_content
     else
-      @objectives = Objective.order(:id) unless turbo_frame_request?
+      @objectives = Objective.order(:position, :id) unless turbo_frame_request?
       render :edit, formats: [:html], status: :unprocessable_content
     end
   end
@@ -119,7 +136,9 @@ class ObjectivesController < ActionController::Base
 
   private
 
-  def options = params.permit(:theme, :morph, :scope).to_h.symbolize_keys
+  def options = params.permit(:theme, :morph, :scope, :draft, :plain, :anonymous).to_h.symbolize_keys
+  def draft_data = params[:draft] ? { preserve_draft: true } : {}
+  def frame_options = params[:plain] ? {} : { refresh: "morph" }
 
   # The record scope is the default under test. An explicit string is the
   # documented alternative, and nil keeps the per-render random form scope.

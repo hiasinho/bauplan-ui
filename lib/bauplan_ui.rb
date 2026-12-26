@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.0.0"
+  VERSION = "2.1.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -15,7 +15,7 @@ module BauplanUI
   ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
     tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar app_shell
     combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
-    chart textarea input_group multi_select file_upload error_summary].freeze
+    chart textarea input_group multi_select file_upload error_summary conditional].freeze
   ROOT = File.expand_path("..", __dir__)
   class Invalid < ArgumentError
     attr_reader :path, :detail
@@ -35,22 +35,40 @@ module BauplanUI
   class << self
     def registry = (@registry ||= {})
     def recipes = (@recipes ||= {})
-    def register(name, kind:, required: {}, optional: {}, rules: [], &block)
+    def register(name, kind:, required: {}, optional: {}, rules: [], description: nil, example: nil, &block)
       raise ArgumentError, "use a snake_case name" unless /\A[a-z][a-z0-9_]*\z/.match?(name.to_s)
       raise ArgumentError, "duplicate #{name}" if registry.key?(name.to_s)
+      keys = required.keys + optional.keys
+      unless keys.all?(Symbol) && keys.uniq == keys && !keys.include?(:ui)
+        raise ArgumentError, "#{name} props must have distinct symbol keys other than ui"
+      end
+      required.merge(optional).slice(*BASE.keys).each do |key, type|
+        raise ArgumentError, "#{name}.#{key} must use #{BASE[key]}" unless type == BASE[key]
+      end
+      unless description.nil? || description.is_a?(String) && !description.strip.empty?
+        raise ArgumentError, "#{name} description must be nonblank text"
+      end
+      # A JSON copy: the same shape as catalog examples, detached from the caller.
+      example &&= JSON.parse(JSON.generate(example))
+      unless example.nil? || example.is_a?(Hash) && example["ui"] == name.to_s
+        raise ArgumentError, "#{name} example must be a node with ui: #{name}"
+      end
       registry[name.to_s] = {kind: kind, required: required, optional: optional, rules: rules}
+      own = {"description" => description&.dup, "example" => example}.compact
+      registry[name.to_s][:metadata] = own unless own.empty?
       View.define_method("draw_#{name}", &block) if block
     end
 
     # Recipes always return an ordinary tree, so slots and props are checked twice:
     # once at the extension boundary and again against the building blocks.
-    def compose(name, kind:, required: {}, optional: {}, slots: {}, required_slots: {}, rules: [], &recipe)
+    def compose(name, kind:, required: {}, optional: {}, slots: {}, required_slots: {}, rules: [], description: nil, example: nil, &recipe)
       raise ArgumentError, "recipe required" unless recipe
       keys = required.keys + optional.keys + slots.keys + required_slots.keys + BASE.keys + [:ui]
       raise ArgumentError, "overlapping slots or props" unless keys.uniq == keys
       fields = slots.transform_values { |kinds| {slot: kinds} }
       required_fields = required_slots.transform_values { |kinds| {slot: kinds, min: 1} }
-      register(name, kind: kind, required: required.merge(required_fields), optional: BASE.merge(optional).merge(fields), rules: rules)
+      register(name, kind: kind, required: required.merge(required_fields), optional: BASE.merge(optional).merge(fields), rules: rules,
+        description: description, example: example)
       recipes[name.to_s] = recipe
       registry[name.to_s][:recipe] = true
     end
@@ -61,12 +79,50 @@ module BauplanUI
       end
     end
 
-    def contract(component = nil)
+    # Shipped nodes are described by the catalog, extensions by register/compose.
+    # An extension's example is checked when read, after everything it uses has loaded.
+    def metadata(name, check: true, strict: false)
+      own = registry.fetch(name)[:metadata]
+      return catalog.fetch(name, {}).slice("description", "notes", "example", "defaults", "behavior", "adaptive") unless own
+      copy = JSON.parse(JSON.generate(own))
+      check_example(name, copy["example"]) if check && copy["example"]
+      copy
+    rescue Invalid => error
+      # An application-only renderer must not make unrelated nodes undiscoverable.
+      raise if strict
+      copy.except("example").merge("example_error" => error.message)
+    end
+
+    # A runnable tree for one node; the caller owns the returned copy.
+    def example(name)
+      name = name.to_s
+      unknown("$.ui", name, registry.keys) unless registry.key?(name)
+      tree = metadata(name, strict: true)["example"] || fail_at("$.ui", "#{name} has no example; pass example: to register or compose")
+      JSON.parse(JSON.generate(tree))
+    end
+
+    def summaries
+      registry.to_h { |name, spec| [name, {kind: spec[:kind], summary: metadata(name, check: false)["description"]}.compact] }
+    end
+
+    private def check_example(name, tree)
+      validate(tree)
+    rescue Invalid => e
+      fail_at(e.path, "in the #{name} example: #{e.detail}")
+    rescue StandardError => e
+      fail_at("$", "in the #{name} example: #{e.class}: #{e.message.lines.first.to_s.strip}")
+    end
+
+    # compact: one node's entry and name, without the shared reference sections.
+    def contract(component = nil, compact: false)
+      component = component&.to_s
+      fail_at("$", "a compact contract needs a node name") if compact && !component
       selected = component ? {component => registry.fetch(component) { unknown("$.ui", component, registry.keys) }} : registry
       definitions = selected.to_h do |name, spec|
-        metadata = catalog.fetch(name, {}).slice("description", "notes", "example", "defaults", "behavior", "adaptive")
-        [name, spec.merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec)).merge(metadata)]
+        entry = spec.except(:metadata).merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec))
+        [name, entry.merge(metadata(name))]
       end
+      return {name: component, **definitions[component].transform_keys(&:to_sym)} if compact
       {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
        types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
                action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
@@ -98,6 +154,7 @@ module BauplanUI
       fail_at(path, "keys must be names") unless node.keys.all? { |k| k.respond_to?(:to_sym) }
       h = node.transform_keys(&:to_sym)
       if form
+        fail_at(path, "forms cannot be nested") if h[:ui].to_s == "form"
         return form.nested(h, path, allowed) if h[:ui].to_s == "fields_for"
         h = form.bind(h, path)
         return nil unless h # A model summary with no errors has no markup.
@@ -137,7 +194,8 @@ module BauplanUI
         Array(rule[:exclude]).each { |k| fail_at("#{path}.#{k}", "incompatible with #{rule[:when]}") if out.key?(k) }
         if (key = rule[:opener]) && out.key?(key)
           trigger = out.fetch(key)
-          unless trigger[:ui] == "button" && trigger.fetch(:type, "button") == "button" && !trigger[:close] && !bound?(trigger)
+          unless BauplanUI.registry.dig(trigger[:ui], :opener) ||
+                 (trigger[:ui] == "button" && trigger.fetch(:type, "button") == "button" && !trigger[:close] && !bound?(trigger))
             fail_at("#{path}.#{key}", "expected a non-submitting button without close")
           end
         end
@@ -217,11 +275,10 @@ module BauplanUI
         # can legitimately produce zero visible children from a nonempty slot.
         # A recipe may forward a previously checked Rails slot on its second
         # validation pass. Keep the template count on that array, not globally.
-        count = (form && v.instance_variable_get(:@bauplan_ui_template_count)) || v.length
+        count = form && v.is_a?(TemplateSlot) ? v.template_count : v.length
         fail_at(path, "expected at least #{type[:min]} node(s)") if type.is_a?(Hash) && count < type.fetch(:min, 0)
         children = v.each_with_index.filter_map { |child, i| normalize(child, "#{path}[#{i}]", allowed: allowed, form: form) }
-        children.instance_variable_set(:@bauplan_ui_template_count, count) if form && count > children.size
-        return children
+        return form && count > children.size ? TemplateSlot.new(children, count) : children
       end
       ok = case type
       when :integer then v.is_a?(Integer)
@@ -328,13 +385,18 @@ module BauplanUI
     end
 
     # Authored IDs have priority, even for later siblings or nested recipe output.
-    def reserve_ids(value)
+    def reserve_ids(value, owner = nil)
       case value
       when Hash
         @reserved_ids[value[:id]] = value[:ui] || true if value[:id]
-        value.each_value { |item| reserve_ids(item) }
+        # An external submitter can precede or follow its form in the same tree.
+        owner = value[:id] || value.object_id if value[:ui] == "form"
+        if value[:ui] == "button" && value[:formaction]
+          (@alternate_forms ||= {})[value[:form] || owner] = true
+        end
+        value.each_value { |item| reserve_ids(item, owner) }
       when Array
-        value.each { |item| reserve_ids(item) }
+        value.each { |item| reserve_ids(item, owner) }
       end
     end
 

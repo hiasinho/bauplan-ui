@@ -13,6 +13,24 @@ module BauplanUI
     list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, value: :text, detail: :text)}
   }.freeze
 
+  # Project-specific visuals inside a single library-owned, non-submitting button.
+  # The block supplies phrasing content only, never the surrounding control.
+  def self.register_opener(name, required: {}, optional: {}, description: nil, example: nil, &content)
+    raise ArgumentError, "opener content required" unless content
+    keys = required.keys + optional.keys
+    reserved = BASE.keys + INTERACTION.keys + %i[ui label disabled type close command commandfor form name value formaction formnovalidate]
+    unless keys.all?(Symbol) && keys.uniq == keys && (keys & reserved).empty?
+      raise ArgumentError, "use unique, non-reserved symbol keys for opener props"
+    end
+    register(name, kind: :action, required: {label: :text}.merge(required),
+             optional: BASE.merge(disabled: :bool).merge(optional), description: description, example: example) do |n|
+      button(**attrs(n), type: "button", class: "bpu-btn", aria_label: n[:label], commandfor: n[:commandfor], command: n[:command]) do
+        span(class: "bpu-btn-body") { instance_exec(n.slice(:label, *keys), &content) }
+      end
+    end
+    registry.fetch(name.to_s)[:opener] = true
+  end
+
   class View
     def overlay(n, popup = "dialog")
       key = next_id
@@ -29,7 +47,7 @@ module BauplanUI
           end
           data = trigger.fetch(:data, {}).merge("bpu-opener" => "true")
           aria = trigger.fetch(:aria, {}).merge(aria.transform_keys(&:to_s))
-          draw_button(trigger.merge(aria: aria, data: data))
+          draw(trigger.merge(aria: aria, data: data))
         end
         yield key
       end

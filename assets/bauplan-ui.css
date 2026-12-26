@@ -20,6 +20,8 @@
   .bpu[data-density=comfortable],.bpu [data-density=comfortable] { --unit:5px; --control:44px; --pad:26px }
 }
 @layer bauplan_ui.base {
+  /* Standalone applications own the canvas. Embedded fragments stay transparent. */
+  body.bpu { margin:0; background:var(--canvas) }
   .bpu { color:var(--ink); font:400 14px/1.5 var(--font); font-feature-settings:'cv11','ss01'; -webkit-font-smoothing:antialiased }
   .bpu,.bpu *,.bpu *::before,.bpu *::after { box-sizing:border-box }
   .bpu :where(button,select,input) { color:inherit; font:inherit; letter-spacing:inherit; margin:0; accent-color:var(--accent) }

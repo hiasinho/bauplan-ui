@@ -18,6 +18,19 @@ module BauplanUIProperties
         .sort_by { |name| [leaf?(name) ? 0 : 1, REGISTRY[name][:required].length, name] }
     end
 
+    # Components whose catalog example holds (or is) the named one.
+    def holding(name)
+      (@holding ||= {})[name] ||= REGISTRY.keys.select do |key|
+        key == name || sites(BauplanUI.catalog.dig(key, "example")).any? { |site| site.kind == :node && site.spec.equal?(REGISTRY[name]) }
+      end
+    end
+
+    # How deeply the named component nests inside itself; 0 when the tree has none.
+    def nesting(value, name)
+      inner = (value.is_a?(Hash) ? value.values : value.is_a?(Array) ? value : []).map { |item| nesting(item, name) }.max.to_i
+      inner + (value.is_a?(Hash) && value["ui"] == name ? 1 : 0)
+    end
+
     def leaf?(name) = REGISTRY.fetch(name)[:required].each_value.none? { |type| needs_nodes?(type) }
 
     def needs_nodes?(type)
@@ -149,26 +162,108 @@ module BauplanUIProperties
             "A label long enough to wrap on a narrow screen and push its neighbours around"].freeze
     HREFS = ["/tracks/1", "?page=2", "#top", "https://example.com/a?b=c&d=e", "mailto:a@example.com", "tel:+15550100"].freeze
     SKIP = %i[attribute].freeze # Model bindings belong to the Rails differential suite.
+    LOCAL = ["/tracks", "/tracks/1", "/tracks?page=2", "/search#results"].freeze
+    VERBS = %w[get post put patch delete].freeze
+    SOURCES = %w[checkbox switch input select native_select].freeze
+    # Built by hand: their rules (no form in a form, a source that exists) are not in the types.
+    COMPOSED = %w[form conditional].freeze
+    NESTING = {"form" => 1, "conditional" => 2}.freeze
     attr_reader :crashes, :rejections
 
     # ids: true gives every node an id, which is what makes BauplanUI derive further ids from it.
     def initialize(draw, budget: 12, depth: 3, ids: false)
       @draw, @budget, @depth, @force_ids = draw, budget, depth, ids
       @ids, @serial, @crashes, @rejections = {}, 0, [], []
+      @within = Hash.new(0)
     end
 
     def node(allowed = nil, depth = 0)
       @budget -= 1
       tight = @budget <= 0 || depth >= @depth
-      pool = Schema.names(allowed)
+      pool = Schema.names(allowed).select { |name| fits?(name, allowed) }
       pool = pool.select { |name| Schema.leaf?(name) }.then { |leaves| leaves.empty? ? pool : leaves } if tight
       name = @draw.pick(pool)
+      return composed(name, allowed, depth) if COMPOSED.include?(name)
       mode = tight && !Schema.leaf?(name) ? 2 : @draw.int(0, 2)
       candidate = mode.zero? ? from_schema(name, allowed, depth) : (mode == 1 ? overridden(name, allowed, depth) : nil)
       (candidate && accept(candidate, allowed, mode)) || fallback(name, allowed)
     end
 
+    # A tree rooted at a composed node: the whole registry rarely draws one.
+    def rooted(name)
+      @budget -= 1
+      composed(name, nil, 0)
+    end
+
     private
+
+    def fits?(name, allowed)
+      return false if @within["form"].positive? && Schema.holding("form").include?(name)
+      return true unless name == "conditional"
+      # It comes as a stack holding the source control and the conditional, so all three must fit.
+      @within[name] < NESTING.fetch(name) &&
+        (!allowed || [:layout, :control, Schema::REGISTRY.fetch(name)[:kind]].all? { |kind| allowed.include?(kind) })
+    end
+
+    # Never replaced by a catalog example: valid_trees must see the implementation reject these.
+    def composed(name, allowed, depth)
+      Coverage.count(name, :override)
+      @within[name] += 1
+      name == "form" ? form(allowed, depth) : conditional(allowed, depth)
+    ensure
+      @within[name] -= 1
+    end
+
+    def form(allowed, depth)
+      spec = Schema::REGISTRY.fetch("form")
+      node = {"ui" => "form"}
+      Schema.props(spec).each do |key, type|
+        required = spec[:required].key?(key)
+        case key
+        when :url then node["url"] = @draw.pick(LOCAL)
+        when :method then node["method"] = @draw.pick(type.is_a?(Array) ? type : VERBS)
+        when :children then node["children"] = value(type, key, allowed, depth)
+        when :data then node["data"] = {"preserve-draft" => "true"} if @draw.rarely
+        when :id then node["id"] = uid if required || @force_ids || @draw.rarely
+        else node[key.to_s] = value(type, key, allowed, depth) if required || (!SKIP.include?(key) && @draw.rarely)
+        end
+      end
+      submit(node["children"]) if @draw.bool
+      node
+    end
+
+    # A named native control and the button that sends it.
+    def submit(children)
+      button = {"ui" => "button", "label" => text, "type" => "submit"}
+      button["formnovalidate"] = @draw.bool if Schema.props(Schema::REGISTRY.fetch("button")).key?(:formnovalidate)
+      children.push({"ui" => "input", "label" => text, "name" => "q-#{@serial += 1}"}, button)
+    end
+
+    def conditional(allowed, depth)
+      source = source_control
+      node = {"ui" => "conditional", "source" => source["id"]}
+      case source["ui"]
+      when "checkbox", "switch" then node["checked"] = @draw.bool
+      when "input" then node["equals"] = @draw.pick(TEXT - ["line\nbreak"])
+      else node["equals"] = @draw.pick(source["options"].is_a?(Hash) ? source["options"].keys : source["options"].map { |o| o["value"] })
+      end
+      node["legend"] = text if @draw.bool
+      type = Schema.props(Schema::REGISTRY.fetch("conditional")).fetch(:children)
+      node["children"] = value(type, :children, allowed, depth + 1)
+      node["children"] << {"ui" => "text", "text" => text} if node["children"].empty? && (!allowed || allowed.include?(:content))
+      @budget -= 1
+      {"ui" => "stack", "children" => @draw.rarely ? [node, source] : [source, node]}
+    end
+
+    def source_control
+      ui = @draw.pick(SOURCES)
+      node = {"ui" => ui, "label" => text, "id" => uid, "name" => "when-#{@serial += 1}"}
+      case ui
+      when "select" then node["options"] = {"draft" => text, "final" => text}
+      when "native_select" then node["options"] = [{"value" => "draft", "label" => text}, {"value" => "final", "label" => text}]
+      end
+      node
+    end
 
     # Only a layout depends on where it sits: its children must fit the slot it was put in.
     def fallback(name, allowed)
@@ -251,12 +346,15 @@ module BauplanUIProperties
       end
       # A bound target is neither a form control nor a closer (BauplanUI.validate_interaction).
       return unless out.key?("href") || out.key?("action")
-      (%w[type close] + (out.key?("href") ? %w[pressed form value name] : [])).each { |key| out.delete(key) }
+      (%w[type close formnovalidate] + (out.key?("href") ? %w[pressed form value name] : [])).each { |key| out.delete(key) }
     end
 
     # Satisfy the declarative rules in the registry; renderer-only rules are left to validation.
     def settle(node, spec, allowed, depth)
       props = Schema.props(spec)
+      if node.key?("formnovalidate") # Only a submit button may carry it.
+        node["href"] || node["action"] ? node.delete("formnovalidate") : node["type"] = "submit"
+      end
       spec[:rules].each do |rule|
         if rule[:when]&.all? { |key, expected| node[key.to_s] == expected }
           Array(rule[:require]).each { |key| node[key.to_s] = value(props[key], key, allowed, depth) unless node.key?(key.to_s) }
@@ -354,7 +452,10 @@ module BauplanUIProperties
       moves << :drop_required unless required.empty?
       # A page's main slot accepts every built-in kind.
       if site.allowed && site.container
-        outsiders = Schema::REGISTRY.reject { |_, spec| site.allowed.include?(spec[:kind]) }.keys.sort
+        # A swapped-in form could land inside a form, and a conditional without its source:
+        # either would be a second broken thing.
+        outsiders = Schema::REGISTRY.reject { |_, spec| site.allowed.include?(spec[:kind]) }.keys.sort -
+                    Schema.holding("form") - Schema.holding("conditional")
         moves << :wrong_kind unless outsiders.empty?
       end
       case draw.pick(moves)

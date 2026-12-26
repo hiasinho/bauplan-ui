@@ -11,20 +11,28 @@ begin
   end
   cmd = args.shift
   report = cmd == "lint" || (cmd == "check" && args.delete("--all"))
+  BauplanUI.fail_at("$", "place -r FILE before the command: bauplan-ui -r FILE list --details") if args.include?("-r")
   if cmd == "verify" && extensions.any?
     BauplanUI.fail_at("$", "verify checks the shipped registry only; use check --all for an extension")
   end
-  extensions.each { |file| require File.expand_path(file) }
+  extensions.each do |file|
+    require File.expand_path(file)
+  rescue BauplanUI::Invalid
+    raise
+  rescue ArgumentError => error
+    BauplanUI.fail_at("$", "loading #{file}: #{error.message}")
+  end
   case cmd
   when "schema"
     puts JSON.pretty_generate(BauplanUI.schema(args.shift))
   when "contract"
-    puts JSON.pretty_generate(BauplanUI.contract(args.shift))
+    compact = !!args.delete("--compact")
+    contract = BauplanUI.contract(args.shift, compact: compact)
+    puts compact ? JSON.generate(contract) : JSON.pretty_generate(contract)
   when "list"
-    puts JSON.generate(BauplanUI.registry.to_h { |name,spec| [name, spec[:kind]] })
+    puts JSON.generate(args.delete("--details") ? BauplanUI.summaries : BauplanUI.registry.transform_values { |spec| spec[:kind] })
   when "example"
-    name = args.shift
-    puts JSON.pretty_generate(BauplanUI.catalog.fetch(name) { BauplanUI.unknown("$.ui", name, BauplanUI.catalog.keys) }.fetch("example"))
+    puts JSON.pretty_generate(BauplanUI.example(args.shift))
   when "theme"
     if args.first == "--contract"
       puts JSON.pretty_generate(BauplanUI.theme_contract)
@@ -70,7 +78,7 @@ begin
     %w[css js].each { |kind| File.write(File.join(dest,"bauplan-ui.#{kind}"), BauplanUI.asset(kind)) }
     puts "Installed bauplan-ui.css and bauplan-ui.js in #{dest}"
   else
-    abort "Usage: bauplan-ui [-r extension.rb] list | contract [node] | example node | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory]"
+    abort "Usage: bauplan-ui [-r extension.rb] list [--details] | contract [node [--compact]] | example node | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory]"
   end
 rescue BauplanUI::Invalid, JSON::ParserError, SystemCallError, LoadError => e
   if report

@@ -1,0 +1,70 @@
+<%
+  view = Item::VIEWS.key?(filters[:view]) ? filters[:view] : "all"
+  icons = {"all" => :layers, "reorder" => :package, "count" => :"list-checks"}
+  narrowed = filters.slice(:q, :location).any?
+
+  links = Item::VIEWS.map do |key, label|
+    count = Item.in_view(key).count
+    {label: label, icon: icons.fetch(key), href: root_path(filters.merge(view: key)), current: key == view, primary: true, badge: count.to_s}
+  end
+
+  search = {ui: :form, id: "filters", url: root_path, method: :get, data: {"turbo-action" => "replace"}, children: [
+    *filters.slice(:view, :theme).map { |name, value| {ui: :hidden_field, name: name.to_s, value: value} },
+    {ui: :filter_bar, label: "Filter stock", filters: [
+      {ui: :input, id: "q", name: "q", type: :search, icon: :search, label: "Item, SKU or supplier", value: filters[:q].to_s},
+      {ui: :native_select, id: "location", name: "location", label: "Location", placeholder: "All locations",
+       options: Location.order(:name).map { |place| {value: place.id.to_s, label: place.name} }, value: filters[:location]}.compact,
+      {ui: :native_select, id: "sort", name: "sort", label: "Order by",
+       options: Item::SORTS.map { |value, label| {value: value, label: label} }, value: filters[:sort] || "name"}
+    ], secondary: [
+      ({ui: :button, label: "Clear", variant: :ghost, href: root_path(filters.except(:q, :location))} if narrowed),
+      {ui: :button, label: "Apply", type: :submit, variant: :primary}
+    ].compact}
+  ]}
+
+  rows = items.map do |item|
+    state, tone = item.state
+    badges = [({ui: :badge, label: state, tone: tone, dot: true} if tone),
+              ({ui: :badge, label: "Count requested", icon: :"list-checks"} if item.count_requested_at)].compact
+    # A visible link rather than a row action: it also works without JavaScript.
+    [
+      {value: item.name, content: {ui: :stack, gap: :xs, children: [
+        {ui: :link, id: dom_id(item), label: item.name, href: edit_item_path(item, filters), frame: "editor"},
+        {ui: :cluster, gap: :sm, children: [{ui: :text, role: :caption, text: "#{item.sku} · #{item.unit}"}, *badges]}
+      ]}},
+      {value: item.sku},
+      *[item.free, item.on_hand, item.reserved].map { |amount| {value: amount.to_s} },
+      {value: item.location.name}
+    ]
+  end
+
+  # Order is a filter so it persists and works on a phone; headers do not sort.
+  column = ->(key, label, **props) { {key: key, label: label, sortable: false, align: :end, **props} }
+  stock = {ui: :form, id: "stock", url: count_path(filters), method: :patch, children: [
+    {ui: :data_table, label: "Stock", id: "stock-table", presentation: :adaptive, search: false, page_size: 25,
+     select_name: "skus[]", row_key: "sku", message: narrowed ? "Nothing matches. Clear the filters or search for part of a name." : "Nothing here right now.",
+     columns: [
+       column.("item", "Item", align: :start, priority: :primary, hidden_label: true),
+       column.("sku", "SKU", hidden: true),
+       column.("free", "Free", type: :number),
+       column.("on_hand", "On hand", type: :number, priority: :detail),
+       column.("reserved", "Reserved", type: :number, priority: :detail),
+       column.("location", "Location", priority: :detail)
+     ],
+     rows: rows,
+     bulk_actions: [
+       {ui: :button, label: "Request count", type: :submit, name: "count", value: "request", variant: :primary, size: :sm},
+       {ui: :button, label: "Clear request", type: :submit, name: "count", value: "clear", size: :sm}
+     ]}
+  ]}
+%>
+<%= bauplan_ui({ui: :app_shell, id: "screen", label: "Stock views", width: :full,
+  brand: {title: "Material store", detail: "North Atelier", icon: :box},
+  groups: [{label: "Stock", links: links}],
+  main: [
+    {ui: :page_header, title: Item::VIEWS.fetch(view),
+     description: "#{pluralize(items.size, "item")}#{" matching these filters" if narrowed}. Free stock is on hand minus reserved."},
+    *capacity_summary,
+    search,
+    stock
+  ]}, scope: "inventory") %>

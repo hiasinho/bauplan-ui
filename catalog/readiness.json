@@ -1,0 +1,52 @@
+{
+  "form": {
+    "description": "Place an independent Rails form inside a larger layout. Give each action its own controls and submission path.",
+    "example": {
+      "ui": "form", "url": "/projects/42", "method": "patch",
+      "children": [
+        {"ui": "input", "label": "Project name", "name": "project[name]", "value": "West studio", "required": true},
+        {"ui": "cluster", "children": [
+          {"ui": "button", "type": "submit", "variant": "primary", "label": "Save project"},
+          {"ui": "button", "type": "reset", "label": "Reset"}
+        ]}
+      ]
+    },
+    "notes": "Use a path starting with / and name each control. In a Rails view, bauplan_ui calls form_with for each form. Rails supplies the authenticity token for protected requests. Standalone rendering has no Rails token. The previews here do not send requests.\n\nUse bauplan_ui_form or FormBuilder instead for model bindings. Never nest forms. Give destructive operations a separate form so Enter in a text field cannot trigger them. With Turbo, set data: { \"turbo-confirm\" => \"Remove access?\" } on that form for a prompt. If confirmation must work without JavaScript, use a server confirmation step.",
+    "variants": {
+      "Independent actions": {
+        "ui": "cluster", "children": [
+          {"ui": "form", "url": "/projects/42/bookmark", "method": "post", "children": [
+            {"ui": "button", "type": "submit", "label": "Bookmark project", "icon": "bookmark"}
+          ]},
+          {"ui": "form", "url": "/projects/42/subscription", "method": "delete", "children": [
+            {"ui": "button", "type": "submit", "label": "Stop notifications"}
+          ]}
+        ]
+      }
+    }
+  },
+  "conditional": {
+    "description": "Show related fields when a control matches a condition. Hide and disable them when it stops matching.",
+    "example": {
+      "ui": "conditional", "source": "site-visit", "checked": true, "legend": "Site visit",
+      "children": [
+        {"ui": "input", "type": "date", "name": "visit[date]", "label": "Visit date"},
+        {"ui": "input", "name": "visit[contact]", "label": "Site contact", "placeholder": "Full name"}
+      ]
+    },
+    "notes": "Set source to the ID of the controlling input or select. Use checked for a checkbox or switch, or equals for a value. With JavaScript, inactive fields keep their values but do not submit or block validation.\n\nWithout JavaScript the fields stay available. Apply the same rule on the server and ignore irrelevant parameters. If a field is required only sometimes, validate it on the server so it cannot block a submission without JavaScript.",
+    "variants": {
+      "Match a delivery option": {
+        "ui": "stack", "children": [
+          {"ui": "native_select", "id": "delivery", "name": "delivery", "label": "Send drawings by", "options": [
+            {"value": "email", "label": "Email"},
+            {"value": "post", "label": "Post"}
+          ], "value": "email"},
+          {"ui": "conditional", "source": "delivery", "equals": "post", "legend": "Printed copies", "children": [
+            {"ui": "textarea", "label": "Postal address", "name": "address"}
+          ]}
+        ]
+      }
+    }
+  }
+}

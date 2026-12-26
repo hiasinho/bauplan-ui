@@ -1,0 +1,65 @@
+/* capacity_meter. Serve after bauplan-ui.css. Public tokens only. */
+@layer bauplan_ui.patterns {
+  .bpu .bpu-capacity { margin:0; width:100%; min-width:180px; container-type:inline-size; color:var(--ink); overflow-wrap:anywhere }
+  .bpu .bpu-capacity [data-bpu-tone=accent] { --bpu-capacity-tone:var(--accent) }
+  .bpu .bpu-capacity [data-bpu-tone=neutral] { --bpu-capacity-tone:color-mix(in srgb,var(--ink) 72%,var(--paper)) }
+  .bpu .bpu-capacity [data-bpu-tone=positive] { --bpu-capacity-tone:var(--good) }
+  .bpu .bpu-capacity [data-bpu-tone=warning] { --bpu-capacity-tone:var(--warn) }
+  .bpu .bpu-capacity [data-bpu-tone=danger] { --bpu-capacity-tone:var(--bad) }
+
+  .bpu .bpu-capacity-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:calc(var(--unit)*2) calc(var(--unit)*4) }
+  .bpu .bpu-capacity-head > div:first-child { flex:1 1 180px; min-width:0 }
+  .bpu .bpu-capacity-head :is(strong,small) { display:block }
+  .bpu .bpu-capacity-head strong { font-size:14px; font-weight:620; letter-spacing:-.02em }
+  .bpu .bpu-capacity-head small { font-size:12.5px; color:var(--muted) }
+  .bpu .bpu-capacity-actions { display:flex; flex-wrap:wrap; gap:calc(var(--unit)*2); min-width:0 }
+
+  .bpu .bpu-capacity-reading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:calc(var(--unit)) calc(var(--unit)*4); margin:calc(var(--unit)*3) 0 calc(var(--unit)*2); color:var(--muted); font-variant-numeric:tabular-nums }
+  .bpu .bpu-capacity-reading b { margin-inline-end:2px; font-size:34px; font-weight:600; line-height:1.1; letter-spacing:-.055em; color:var(--ink) }
+  .bpu .bpu-capacity-of { display:inline-block }
+  .bpu .bpu-capacity-status { font-size:12.5px; font-weight:560 }
+  .bpu .bpu-capacity[data-bpu-state=limit] .bpu-capacity-status { color:var(--warn) }
+  .bpu .bpu-capacity[data-bpu-state=over] .bpu-capacity-status { color:var(--bad) }
+
+  .bpu .bpu-capacity svg { display:block; flex:none; overflow:visible; print-color-adjust:exact }
+  .bpu .bpu-capacity-rail rect[rx] { rx:calc(var(--corner)*.75) }
+  .bpu .bpu-capacity-rail:dir(rtl) { transform:scaleX(-1) }
+  .bpu .bpu-capacity-ink { fill:var(--bpu-capacity-tone) }
+  .bpu .bpu-capacity-mark { fill:none; stroke:var(--paper); stroke-width:1.5; opacity:.75 }
+  .bpu .bpu-capacity-dot { fill:var(--paper); opacity:.8 }
+  .bpu .bpu-capacity-empty { fill:var(--subtle); stroke:none }
+  .bpu .bpu-capacity-swatch .bpu-capacity-empty { stroke:var(--faint); stroke-width:1; stroke-dasharray:3 2 }
+  .bpu .bpu-capacity-gap { stroke:var(--paper); stroke-width:2 }
+  .bpu .bpu-capacity-sliver { stroke:var(--bpu-capacity-tone); stroke-width:2 }
+  .bpu .bpu-capacity-frame { fill:none; stroke:var(--edge); stroke-width:1 }
+  .bpu .bpu-capacity-tick { stroke:var(--faint); stroke-width:1; shape-rendering:crispEdges }
+  .bpu .bpu-capacity-threshold { stroke:var(--ink); stroke-width:2; stroke-dasharray:4 2 }
+  .bpu .bpu-capacity-full { stroke:var(--ink); stroke-width:2 }
+  .bpu .bpu-capacity-excess { fill:var(--bad) }
+
+  .bpu .bpu-capacity-scale { display:flex; justify-content:space-between; gap:calc(var(--unit)*2); margin-top:3px; color:var(--muted); font:11px/1.3 var(--mono); font-variant-numeric:tabular-nums }
+
+  .bpu .bpu-capacity-legend { display:grid; margin:calc(var(--unit)*4) 0 0; font-size:13px; font-variant-numeric:tabular-nums }
+  .bpu .bpu-capacity-legend > div { display:flex; justify-content:space-between; align-items:baseline; gap:calc(var(--unit)*3); padding-block:calc(var(--unit)*2); border-top:1px solid var(--line); min-width:0 }
+  .bpu .bpu-capacity-legend dt { display:flex; align-items:baseline; gap:8px; min-width:0; color:var(--muted) }
+  .bpu .bpu-capacity-legend dt svg { position:relative; top:1px }
+  .bpu .bpu-capacity-legend dd { display:flex; flex:none; align-items:baseline; gap:8px; margin:0 }
+  .bpu .bpu-capacity-legend b { font-weight:620 }
+  .bpu .bpu-capacity-legend small { min-width:34px; font-size:12px; color:var(--muted); text-align:end }
+
+  .bpu .bpu-capacity-limit { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; padding-top:calc(var(--unit)*2); border-top:1px solid var(--line); color:var(--muted); font-size:12.5px }
+  .bpu .bpu-capacity-limit strong { margin-inline-start:auto; font-weight:580; color:var(--ink) }
+  .bpu .bpu-capacity[data-bpu-state=limit] .bpu-capacity-limit strong { color:var(--warn) }
+  .bpu .bpu-capacity[data-bpu-state=over] .bpu-capacity-limit strong { color:var(--bad) }
+
+  @container (min-width:520px) {
+    .bpu .bpu-capacity-legend { grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); column-gap:calc(var(--unit)*4) }
+    .bpu .bpu-capacity-legend > div { display:block }
+    .bpu .bpu-capacity-legend dd { margin-top:2px }
+    .bpu .bpu-capacity-legend b { font-size:19px; letter-spacing:-.035em }
+  }
+  @media (forced-colors:active) {
+    .bpu .bpu-capacity svg { forced-color-adjust:none; --paper:Canvas; --subtle:Canvas; --line:CanvasText; --edge:CanvasText; --faint:CanvasText; --ink:CanvasText; --bad:CanvasText }
+    .bpu .bpu-capacity [data-bpu-tone] { --bpu-capacity-tone:CanvasText }
+  }
+}

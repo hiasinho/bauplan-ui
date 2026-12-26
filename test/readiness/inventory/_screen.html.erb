@@ -1,0 +1,10 @@
+<% content_for :title, @item ? "Edit #{@item.sku}" : Item::VIEWS.fetch(filters[:view], "All stock") %>
+<div id="notice">
+  <% if flash.any? %>
+    <%# Toasts need JavaScript. The same message stays readable without it. %>
+    <% message = {title: alert || notice, tone: alert ? :warning : :positive} %>
+    <%= bauplan_ui(ui: :toast, **message) %>
+    <noscript><%= bauplan_ui(ui: :alert, **message) %></noscript>
+  <% end %>
+</div>
+<%= render "shell" %>

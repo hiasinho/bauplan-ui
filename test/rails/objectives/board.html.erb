@@ -1,0 +1,20 @@
+<%# Every record edits in place. Reordering the records must not move a draft to another one. %>
+<%= bauplan_ui(ui: :text, text: "Objectives board", role: :title) %>
+<%= bauplan_ui({ ui: :sheet, title: "Review notes",
+  trigger: { ui: :button, label: "Write notes" },
+  children: [{ ui: :form, id: "notes-form", url: "/objectives/1", method: :patch, data: draft_data.transform_keys { "preserve-draft" }.transform_values(&:to_s),
+    children: [{ ui: :textarea, name: "objective[description]", id: "notes", label: "Notes", rows: 4 }] }]
+}, scope: "notes") %>
+<ul>
+  <% @objectives.each do |objective| %>
+    <li <%= tag.attributes(id: (dom_id(objective) unless params[:anonymous])) %>>
+      <%= bauplan_ui_form({ ui: :stack, children: [
+        { ui: :input, attribute: :title },
+        { ui: :button, label: "Save #{objective.id}", type: :submit },
+        { ui: :button, label: "Publish #{objective.id}", type: :submit, formaction: publish_objective_path(objective, options.merge(board: 1)) }
+      ] }, model: objective, scope: objective, namespace: (dom_id(objective) unless params[:anonymous]),
+        id: (dom_id(objective, :inline) unless params[:anonymous]), data: draft_data,
+        url: objective_path(objective, options.merge(board: 1))) %>
+    </li>
+  <% end %>
+</ul>

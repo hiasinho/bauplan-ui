@@ -315,6 +315,14 @@
     const root = up(event.target, MULTI);
     if (!root) return;
     const { panel, trigger } = multi(root);
+    // Let the first invalid control keep focus. Opening a later popover
+    // would immediately dismiss it again and leave an unfocusable target.
+    const first = event.target.form && Array.from(event.target.form.elements)
+      .find(el => el.willValidate && !el.validity.valid);
+    if (first && first !== event.target) {
+      event.preventDefault();
+      return;
+    }
     if (panel.hasAttribute('popover') && !isOpen(panel)) {
       // Give native dismissal a return target even when validation (not
       // the trigger) opened the panel. The browser then focuses the invalid box.

@@ -20,18 +20,66 @@ module BauplanUI
     error_summary: 'Omit errors to show model errors when present. Optional title, focus and fields (attribute to DOM id).'
   }.freeze
 
+  # Array#deep_dup normally maps into a plain Array. Preserve the authored
+  # count when a clean summary or empty association vanished before a recipe.
+  class TemplateSlot < Array
+    attr_reader :template_count
+
+    def initialize(nodes, count)
+      super(nodes)
+      @template_count = count
+    end
+
+    def deep_dup = dup.map!(&:deep_dup)
+  end
+  private_constant :TemplateSlot
+
   # Per render, never global. The same context follows slots, records and recipe
   # expansion, switching builders only at a Rails fields_for boundary.
   class FormContext
-    def initialize(builder, hidden_ids = [])
+    # The discriminator still compares as "stack". Its opaque token survives
+    # normalization (to_s) and Ruby copies; only this render holds Rails HTML.
+    class RecordStack < String
+      attr_reader :token
+
+      def initialize
+        super('stack')
+        @token = Object.new.freeze
+        freeze
+      end
+
+      def to_s = self
+      def as_json(*) = BauplanUI.fail_at('fields_for', 'cannot serialize bound records; use deep_dup instead')
+      alias to_json as_json
+    end
+    private_constant :RecordStack
+
+    class BoundView < View
+      def initialize(node, hidden_ids:, **options)
+        super(node, **options)
+        @hidden_ids = hidden_ids
+      end
+
+      def draw_stack(node)
+        ui = node[:ui]
+        return super unless ui.is_a?(RecordStack)
+        capture = @hidden_ids.delete(ui.token) do
+          BauplanUI.fail_at('stack', 'a fields_for record can only be rendered once in its original form')
+        end
+        super { raw safe(capture) if capture.present? }
+      end
+    end
+    private_constant :BoundView
+
+    def initialize(builder, hidden_ids = {}.compare_by_identity)
       @builder, @hidden_ids = builder, hidden_ids
     end
 
     def render(node, scope: nil, rails_view: nil)
       scope ||= "form-#{SecureRandom.hex(6)}"
       root = BauplanUI.normalize(node, form: self)
-      html = root ? View.new(root, scope: scope, rails_view: rails_view).call : ''
-      [html, *@hidden_ids].join.html_safe
+      return ''.html_safe unless root
+      BoundView.new(root, scope: scope, rails_view: rails_view, hidden_ids: @hidden_ids).call.html_safe
     end
 
     def bind(node, path)
@@ -58,15 +106,13 @@ module BauplanUI
       end
       stack = BauplanUI.normalize(node.slice(:gap).merge(ui: 'stack', children: []), path, allowed: allowed)
       groups = stack[:children]
-      # Rails owns child indices and emits hidden IDs for persisted records. Only
-      # that capture is appended to the form; no raw HTML enters the node tree.
-      ids = @builder.fields_for(name) do |child|
+      @builder.fields_for(name) do |child|
         context = self.class.new(child, @hidden_ids)
-        group = {ui: 'stack', children: node[:children]}
+        group = {ui: RecordStack.new, children: node[:children]}
         groups << BauplanUI.normalize(group, "#{path}[#{groups.length}]", allowed: allowed, form: context)
-        ''.html_safe
+        # Rails appends its hidden ID to the returned SafeBuffer after capture.
+        @hidden_ids[group[:ui].token] = ''.html_safe
       end
-      @hidden_ids << ids if ids.present?
       stack unless groups.empty?
     end
 

@@ -261,6 +261,7 @@
     }
   }, true);
   on('turbo:before-morph-attribute', e => {
+    if (e.defaultPrevented) return; // A preserved draft keeps the dialog around it open.
     const {attributeName: name, mutationType} = e.detail, el = e.target;
     if (!el.matches?.('.bpu *')) return;
     // A refresh that no longer renders the modal open has to close it, not strip

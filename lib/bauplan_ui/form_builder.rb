@@ -53,7 +53,8 @@ module BauplanUI
     def native_options?(control, props)
       # Rails accepts arbitrary HTML attributes; only opt back into that escape
       # hatch for conventional Rails options, not misspelled BauplanUI props.
-      (props.keys & %i[class style formnovalidate tabindex]).any? ||
+      (props.keys & %i[class style tabindex formmethod formtarget formenctype]).any? ||
+        (control == :button && props.key?(:name) && props[:name].nil?) ||
         # Before 1.4 autofocus dispatched to the native Rails helper. Only
         # opt into a wrapped textarea when a BauplanUI field option is explicit.
         (props.key?(:autofocus) && (control != :textarea || (props.keys & %i[label hint error]).empty?)) ||

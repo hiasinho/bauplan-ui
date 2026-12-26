@@ -2,13 +2,14 @@
   "name": "bauplan-ui-checks",
   "private": true,
   "scripts": {
+    "readiness": "node test/readiness/native_actions.cjs && node test/readiness/extension.cjs && node test/readiness/membership.cjs && node test/readiness/inventory.cjs",
     "engines": "RAILS=1 ENGINES=chromium,firefox,webkit node test/engines.cjs",
     "model": "node test/model.cjs",
     "adaptive": "node test/adaptive.cjs",
     "explore": "node test/bombadil/run.cjs",
     "diff": "node test/visual_diff.cjs",
     "visual": "VISUAL=1 node test/site.cjs && ruby test/visual_report.rb",
-    "test": "node test/schema.cjs && node test/visual_diff_test.cjs && node test/model.cjs && node test/theme.cjs && node test/adaptive.cjs && node test/browser.cjs && node test/site.cjs && for t in test/modules/*.cjs; do node \"$t\" || exit 1; done"
+    "test": "node test/schema.cjs && node test/visual_diff_test.cjs && node test/model.cjs && node test/theme.cjs && node test/adaptive.cjs && node test/browser.cjs && node test/site.cjs && for t in test/modules/*.cjs; do node \"$t\" || exit 1; done && npm run readiness"
   },
   "devDependencies": {
     "@hotwired/stimulus": "^3.2.2",

@@ -1,0 +1,5 @@
+<%# A direct visit shows the list behind the sheet; a frame request needs only the sheet. %>
+<%= render "screen" unless turbo_frame_request? %>
+<%= turbo_frame_tag "editor", refresh: "morph" do %>
+  <%= render "sheet" %>
+<% end %>

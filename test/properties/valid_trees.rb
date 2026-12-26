@@ -14,6 +14,11 @@ module BauplanUIProperties
 
   def self.rendered_ids(html) = html.scan(/\sid="([^"]*)"/).flatten
 
+  def self.form_depth(html)
+    depth = 0
+    html.scan(%r{<(/?)form\b}).map { |close,| depth += close.empty? ? 1 : -1 }.max.to_i
+  end
+
   # Ids are unique in a fragment and every reference BauplanUI wrote lands on one of them. A
   # reference the author wrote (label for:, button form:) may point outside the fragment.
   def self.check_ids(html, tree)
@@ -48,6 +53,7 @@ module BauplanUIProperties
     check: lambda { |input|
       tree = input.fetch("tree")
       input.fetch("crashes", []).each { |entry| probe(entry) }
+      TreeGen::NESTING.each { |name, limit| ensure!(Schema.nesting(tree, name) <= limit) { "generator bug: #{name} nests past #{limit}" } }
       html = begin
         BauplanUI.render(Schema.copy(tree))
       rescue BauplanUI::Invalid => e
@@ -62,6 +68,7 @@ module BauplanUIProperties
       ensure!(BauplanUI.render(JSON.parse(JSON.generate(BauplanUI.validate(Schema.copy(tree))))) == html, "a normalized tree does not render like its source")
 
       ids = check_ids(html, tree)
+      ensure!(form_depth(html) <= 1, "rendered markup nests one form in another")
 
       # The scope names generated ids and changes nothing else.
       other = BauplanUI.render(Schema.copy(tree), scope: "zzalt")
@@ -109,11 +116,14 @@ module BauplanUIProperties
       derived = (rendered_ids(BauplanUI.render(Schema.copy(tree))) - taken).reject { |id| id.start_with?("bpu-") }.uniq.sort
       unless derived.empty?
         victim, id = draw.pick(authored), draw.pick(derived)
-        previous, victim.container["id"] = victim.container["id"], id
+        previous = victim.container["id"]
+        sources = Schema.sites(tree).select { |site| site.key == "source" && site.container["ui"] == "conditional" && site.container["source"] == previous }
+        renamed = [victim, *sources]
+        renamed.each { |site| site.container[site.key] = id }
         begin
           BauplanUI.validate(Schema.copy(tree))
         rescue BauplanUI::Invalid
-          victim.container["id"] = previous
+          renamed.each { |site| site.container[site.key] = previous }
         end
       end
       {"tree" => tree}

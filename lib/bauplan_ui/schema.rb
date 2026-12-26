@@ -55,8 +55,15 @@ module BauplanUI
       spec = BauplanUI.registry.fetch(name) { BauplanUI.unknown("$.ui", name, BauplanUI.registry.keys) }
       key = group && group != "Nodes" ? "#{name}-#{group}" : name
       reference(key) do
-        object(spec[:required], spec[:optional], name, group, spec[:rules])
+        object(spec[:required], spec[:optional], name, group, spec[:rules]).merge(annotations(name, spec))
       end
+    end
+
+    # Extensions describe themselves; the shipped schema stays free of catalog prose.
+    def annotations(name, spec)
+      return {} unless spec[:metadata]
+      found = BauplanUI.metadata(name)
+      {"description" => found["description"], "examples" => found["example"] && [found["example"]]}.compact
     end
 
     def object(required, optional, name = nil, group = nil, rules = [])
@@ -71,6 +78,7 @@ module BauplanUI
           value(type)
         end
       end
+      props["url"] = {"allOf" => [props["url"], {"type" => "string", "pattern" => "^/"}]} if name == "form"
       keys = required.keys.map(&:to_s)
       keys.unshift("ui") if name
       schema = {"type" => "object", "properties" => props, "required" => keys, "additionalProperties" => false}
@@ -159,8 +167,10 @@ module BauplanUI
         button = {"properties" => {"ui" => {"const" => "button"}, "type" => {"const" => "button"},
           "close" => {"const" => false}, "href" => false, "action" => false}}
         options = [button]
-        recipes = BauplanUI.recipes.keys.select { |name| BauplanUI.registry.fetch(name)[:kind] == :action }
-        options << {"properties" => {"ui" => {"enum" => recipes}}} unless recipes.empty?
+        extensions = BauplanUI.registry.filter_map do |name, spec|
+          name if spec[:opener] || (spec[:recipe] && spec[:kind] == :action)
+        end
+        options << {"properties" => {"ui" => {"enum" => extensions}}} unless extensions.empty?
         {"type" => "object", "anyOf" => options}
       end
     end
@@ -182,6 +192,7 @@ module BauplanUI
           "else" => {"properties" => {"confirm" => false}}
         }
         if name == "button"
+          schema["dependentSchemas"]["formnovalidate"] = {"required" => ["type"], "properties" => {"type" => {"const" => "submit"}}}
           schema["dependentSchemas"]["formaction"] = {"required" => ["type"], "properties" => {
             "type" => {"const" => "submit"}, "formaction" => {"type" => "string", "pattern" => "^/"}}}
         end

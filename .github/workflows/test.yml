@@ -79,6 +79,7 @@ jobs:
             build/adaptive
             build/workspace
             build/14-rails
+            build/readiness
             build/14-actions/shots
             build/14-navigation/shots
             build/14-touch/gate

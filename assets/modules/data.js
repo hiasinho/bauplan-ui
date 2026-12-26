@@ -454,6 +454,15 @@
     }).observe(document.documentElement, {childList: true, subtree: true});
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
+  // A morphing stream can put hidden back on the served toolbar and footer
+  // without replacing any rows or dispatching a page-level turbo:morph.
+  document.addEventListener('turbo:morph-element', ({target}) => {
+    if (!target.matches?.('[data-bpu-live][hidden]')) return;
+    const table = target.closest('.bpu [data-bpu-data]');
+    queueMicrotask(() => {
+      if (table?.isConnected && target.hidden && table.contains(target)) refreshTable(table);
+    });
+  });
   ['turbo:morph', 'turbo:frame-render'].forEach(name => document.addEventListener(name, () => enhance(document)));
   document.addEventListener('turbo:before-cache', () => {
     all(document, '[data-bpu-pop]:popover-open').forEach(pop => pop.hidePopover());

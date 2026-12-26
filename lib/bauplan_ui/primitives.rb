@@ -8,10 +8,14 @@ module BauplanUI
   register :button, kind: :action, required: {label: :text},
     optional: CONTROL.merge(INTERACTION).merge(variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
       icon: :icon, icon_only: :bool, trailing: :icon, loading: :bool, type: %w[button submit reset],
-      value: :string, form: :id, formaction: :href, full: :bool, close: :bool, pressed: :bool),
+      value: :string, form: :id, formaction: :href, formnovalidate: :bool, full: :bool, close: :bool, pressed: :bool),
     rules: [{when: {icon_only: true}, require: :icon, exclude: :trailing},
             {when: {close: true, type: "submit"}, exclude: :close}, {when: {close: true, type: "reset"}, exclude: :close}] do |n|
-    action_tag(n, **attrs(n), commandfor: n[:commandfor], command: n[:command], value: n[:value], form: n[:form], formaction: n[:formaction],
+    if n.key?(:formnovalidate) && n[:type] != "submit"
+      BauplanUI.fail_at("button.formnovalidate", "requires type submit")
+    end
+    action_tag(n, **attrs(n), commandfor: n[:commandfor], command: n[:command], value: n[:value],
+      form: n[:form], formaction: n[:formaction], formnovalidate: n[:formnovalidate],
       class: "bpu-btn", data_variant: n.fetch(:variant, "outline"), data_size: n.fetch(:size, "md"),
       data_square: n[:icon_only], data_full: n[:full],
       data_bpu_close: n[:close], aria_pressed: n[:pressed]&.to_s,
@@ -127,7 +131,7 @@ module BauplanUI
       gap: GAP, align: %w[start center end stretch], justify: %w[start center end between],
       width: MEASURES, padding: GAP, indent: GAP, label: :text,
       **(kind == :grid ? {columns: %w[2 3 4 5 6], min_cell: %w[compact card wide]} : {}),
-      **(kind == :stack ? {dividers: :bool} : {})) do |n|
+      **(kind == :stack ? {dividers: :bool} : {})) do |n, &after_children|
       div(**attrs(n), class: "bpu-#{kind}", data_gap: n.fetch(:gap, "md"), data_align: n[:align],
           data_justify: n[:justify], data_columns: n[:columns], data_bpu_min_cell: n[:min_cell],
           data_bpu_width: n[:width], data_bpu_padding: n[:padding], data_bpu_indent: n[:indent],
@@ -144,6 +148,7 @@ module BauplanUI
         else
           nodes(n[:children])
         end
+        after_children&.call
       end
     end
   end

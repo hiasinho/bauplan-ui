@@ -1,0 +1,25 @@
+<%
+  back = root_path(filters)
+  in_frame = turbo_frame_request?
+%>
+<%= bauplan_ui_form({
+  ui: :sheet, open: true, title: "Edit #{@item.sku}", description: @item.name_was,
+  children: [
+    {ui: :error_summary, focus: true, title: "Not saved"},
+    {ui: :textarea, attribute: :name, rows: 3, maxlength: 160},
+    {ui: :input, attribute: :on_hand, type: :number, inputmode: :numeric,
+     hint: "#{@item.reserved} #{@item.unit} reserved for projects."},
+    {ui: :native_select, attribute: :location_id, options: Location.order(:name)},
+    {ui: :switch, attribute: :auto_reorder},
+    {ui: :conditional, source: "item_auto_reorder", checked: true, legend: "Reorder threshold", children: [
+      {ui: :input, attribute: :reorder_point, type: :number, inputmode: :numeric, hint: "Compared with free stock, in #{@item.unit}."},
+      {ui: :input, attribute: :reorder_quantity, type: :number, inputmode: :numeric}
+    ]},
+    {ui: :input, attribute: :note, placeholder: "Aisle, handling or condition"}
+  ],
+  footer: [
+    {ui: :button, label: "Cancel", **(in_frame ? {close: true} : {href: back})},
+    {ui: :button, label: "Save changes", type: :submit, variant: :primary}
+  ]
+}, model: @item, url: item_path(@item, filters), scope: [:edit, @item],
+   data: {preserve_draft: true, turbo_frame: ("_top" unless in_frame)}.compact) %>

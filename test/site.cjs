@@ -5,6 +5,17 @@ const path=require('node:path');
 const base=path.resolve('build/site');
 const urls=Object.keys(require('../contract.json').components).map(id=>'components/'+id.replaceAll('_','-')+'.html');
 urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
+// Served as written, so agents read the same text on Pages as in the gem.
+const playbook='docs/APPLICATIONS.md',skill='skills/bauplan-ui/SKILL.md';
+const text=file=>fs.readFileSync(path.join(base,file),'utf8');
+for(const file of [playbook,skill,'AGENT.md','README.md'])assert(fs.readFileSync(path.join(base,file)).equals(fs.readFileSync(file)),file+' is not published verbatim');
+for(const file of [playbook,skill,'AGENT.md','README.md','llms.txt']){
+  for(const [,href] of text(file).matchAll(/\]\(([^)\s]+)\)/g)){
+    if(/^(https?:|#)/.test(href))continue;
+    assert(fs.existsSync(path.resolve(base,path.dirname(file),href.split('#')[0])),file+' links to missing '+href);
+  }
+}
+for(const link of [playbook,skill,'contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const origin='https://bauplan-ui.test/';
@@ -139,6 +150,25 @@ urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html',
     await p.keyboard.press('Enter');
     assert(await p.locator('#repair .snippet').first().isVisible());
     assert.equal(JSON.parse(fs.readFileSync(path.join(base,'schema.json'))).$schema, 'https://json-schema.org/draft/2020-12/schema');
+    // Relative links keep working from disk and under the Pages subpath.
+    await p.goto(origin+'docs.html');
+    for(const file of [playbook,skill])assert(await p.locator(`article a[href="${file}"]`).count(),'docs.html does not link '+file);
+    await p.goto(origin+'components/form.html');
+    assert(await p.locator('article a[href="../forms.html"]').count());
+    assert.match(await p.locator('article').innerText(),/contract form --compact/);
+    for(const [term,file] of [['playbook',playbook],['agent skill',skill]]){
+      await p.keyboard.press('Control+k');await p.fill('#finder input',term);
+      assert.equal(await p.locator('.results a').first().getAttribute('href'),'../'+file);
+      await p.keyboard.press('Escape');
+    }
+    await p.goto(origin+'forms.html');
+    assert.match(await p.locator('#independent ~ .snippet').first().innerText(),/ui: :conditional/);
+    assert.match(await p.locator('article').innerText(),/does not store drafts across reload/);
+    await p.goto(origin+'components/conditional.html');
+    const visit=p.locator('#preview .bpu-conditional');
+    assert(await visit.isVisible());
+    await p.locator('#preview #site-visit').press('Space');
+    assert(!await visit.isVisible()&&await visit.evaluate(n=>n.disabled));
     await p.goto(origin+'icons.html');await p.fill('#icon-search','chevron left');
     assert(await p.locator('[data-glyph=chevron-left]').isVisible());
     assert(!await p.locator('[data-glyph=trash]').isVisible());

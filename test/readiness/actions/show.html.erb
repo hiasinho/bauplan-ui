@@ -1,0 +1,57 @@
+<%
+  errors = @drawing.errors.full_messages
+  submit = ->(label, **props) { {ui: :button, label: label, type: :submit}.merge(props) }
+
+  search = {ui: :form, url: '/', method: :get, id: 'search-form', children: [
+    {ui: :cluster, align: :end, children: [
+      {ui: :input, id: 'q', name: 'q', type: 'search', label: 'Find in notes', value: params[:q].to_s},
+      submit.('Search')
+    ]}
+  ]}
+
+  # A refused submission redisplays at the form's URL, so keep the chosen theme on it.
+  theme = params[:theme].presence_in(%w[dark auto])
+  drawing = {ui: :form, url: theme ? "/drawing?theme=#{theme}" : '/drawing', method: :patch, id: 'drawing-form', children: [
+    {ui: :stack, children: [
+      {ui: :input, id: 'title', name: 'drawing[title]', label: 'Drawing title', required: true,
+       value: @drawing.title, **(errors.any? ? {error: errors.to_sentence} : {})},
+      {ui: :textarea, id: 'note', name: 'drawing[note]', label: 'Note', value: @drawing.note.to_s},
+      {ui: :checkbox, id: 'notify', name: 'drawing[notify]', label: 'Notify the team', checked: @drawing.notify},
+      {ui: :cluster, children: [
+        # Deliberately first: Enter in a field must pick a submitter, never this.
+        {ui: :button, id: 'discard', label: 'Remove note', variant: :danger,
+         href: '/drawing/note', method: :delete, confirm: 'Remove the note?'},
+        submit.('Issue drawing', variant: :primary, name: 'intent', value: 'issue'),
+        submit.('Save draft', name: 'intent', value: 'draft', formnovalidate: true),
+        submit.('Preview', formaction: '/preview')
+      ]}
+    ]}
+  ]}
+
+  status = {ui: :form, url: '/status', method: :put, id: 'status-form', children: [
+    {ui: :cluster, align: :end, children: [
+      {ui: :native_select, id: 'status', name: 'status', label: 'Status', value: @drawing.status,
+       options: %w[draft review issued].map { |value| {value: value, label: value.humanize} }},
+      submit.('Set status')
+    ]}
+  ]}
+
+  comment = {ui: :form, url: '/comments', method: :post, id: 'comment-form', children: [
+    {ui: :cluster, align: :end, children: [
+      {ui: :input, id: 'comment', name: 'comment', label: 'Comment', required: true},
+      submit.('Add comment')
+    ]}
+  ]}
+
+  delete = {ui: :form, url: '/drawing', method: :delete, id: 'delete-form',
+            data: {'turbo-confirm' => 'Delete this drawing?'}, children: [submit.('Delete drawing', variant: :danger)]}
+
+  children = [{ui: :text, role: :title, text: 'Drawing actions'}]
+  children << {ui: :alert, tone: :positive, title: flash[:notice]} if flash[:notice]
+  children << {ui: :error_summary, title: 'The drawing was not issued', focus: true,
+               errors: errors.map { |message| {field: 'title', message: message} }} if errors.any?
+  children.push(search, drawing, status, comment, delete)
+%>
+<main>
+  <%= bauplan_ui({ui: :stack, gap: :lg, padding: :lg, width: :form, children: children}, scope: 'actions') %>
+</main>

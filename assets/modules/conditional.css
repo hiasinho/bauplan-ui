@@ -1,0 +1,6 @@
+@layer bauplan_ui.patterns {
+  .bpu-conditional { border:0; padding:0; margin:0; min-width:0 }
+  .bpu-conditional > legend { padding:0; margin-block-end:calc(var(--unit) * 3); max-width:100%; overflow-wrap:anywhere; font-size:14px; font-weight:620; line-height:1.45; letter-spacing:-.018em }
+  /* A closed section takes its stack divider with it. */
+  .bpu-divider:has(+ .bpu-conditional[hidden]),.bpu-conditional[hidden]:first-child + .bpu-divider { display:none }
+}

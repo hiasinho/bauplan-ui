@@ -1,0 +1,9 @@
+<%# Report the saved name in the team list without replacing a subsequent draft. %>
+<% if current_member.saved_change_to_name? && current_member.errors.empty? %>
+  <%= turbo_stream.replace "member-#{current_member.id}" do %><%= bauplan_ui(current_member_node) %><% end %>
+<% end %>
+<% if current_member.errors.any? || params[:correcting] %>
+  <%= turbo_stream.replace "preferences", method: :morph do %><%= bauplan_ui(preferences_node(autosaving: true)) %><% end %>
+<% else %>
+  <%= turbo_stream.update "save-status" do %><% save_status(@save_state).each do |node| %><%= bauplan_ui(node) %><% end %><% end %>
+<% end %>

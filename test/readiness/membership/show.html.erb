@@ -1,0 +1,6 @@
+<% content_for :title, "Studio settings" %>
+<main><%= bauplan_ui(screen_node) %></main>
+<%# Status states the browser can't get from the server: ready, in flight and unreachable. %>
+<% %w[ready saving failed].each do |state| %>
+  <template id="save-<%= state %>"><%= bauplan_ui({ui: :cluster, gap: :sm, children: save_status(state)}) %></template>
+<% end %>

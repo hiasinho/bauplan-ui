@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= content_for(:title) || controller_name.humanize %></title>
+  <%= csrf_meta_tags %>
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/turbo.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body class="bpu" data-theme="<%= params[:theme] %>">
+  <%= yield %>
+</body>
+</html>
