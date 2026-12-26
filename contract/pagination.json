@@ -1,7 +1,104 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "interaction": {
+    "properties": {
+      "href": "href",
+      "action": "action",
+      "params": "attrs",
+      "method": [
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete"
+      ],
+      "confirm": "text",
+      "frame": "id",
+      "target": [
+        "_self",
+        "_blank",
+        "_parent",
+        "_top"
+      ],
+      "rel": "text",
+      "disabled": "bool"
+    },
+    "applies_when": "schema includes action: action",
+    "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
+    "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
+    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
+  },
+  "events": {
+    "timbre:select": {
+      "sources": [
+        "dropdown_menu",
+        "context_menu",
+        "menubar",
+        "command"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": true
+    },
+    "timbre:confirm": {
+      "sources": [
+        "alert_dialog"
+      ],
+      "detail": [],
+      "cancelable": true
+    },
+    "timbre:change": {
+      "sources": [
+        "tabs",
+        "sidebar",
+        "resizable",
+        "data_table",
+        "date_picker",
+        "calendar"
+      ],
+      "cancelable": false,
+      "detail": "component-specific state"
+    },
+    "timbre:dismiss": {
+      "sources": [
+        "alert"
+      ],
+      "cancelable": false
+    },
+    "timbre:copy": {
+      "sources": [
+        "code_block"
+      ],
+      "detail": [
+        "length"
+      ],
+      "cancelable": false
+    },
+    "timbre:otp-complete": {
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    },
+    "tmb:otp-complete": {
+      "alias_for": "timbre:otp-complete",
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    }
+  },
   "theme": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -301,6 +398,16 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "disabled": "bool",
         "label": "text",
         "page": {
           "integer": [
@@ -314,7 +421,6 @@
             1000000
           ]
         },
-        "href": "href",
         "previous": "href",
         "next": "href",
         "siblings": {
@@ -332,8 +438,7 @@
           },
           "require": [
             "page",
-            "pages",
-            "href"
+            "pages"
           ],
           "exclude": [
             "previous",
@@ -348,13 +453,23 @@
             "page",
             "pages",
             "href",
+            "action",
             "siblings"
           ]
         }
       ],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "frame",
+          "target",
+          "disabled"
+        ]
+      },
       "description": "Use below an index that is split into pages by the server.",
-      "notes": "Real links, so pages can be bookmarked, opened in new tabs and driven by Turbo Frames. In pages mode, href must contain {page}, for example /tracks?page={page}. Cursor mode takes previous and next URLs; omit one at the end of the set. Numbers give way to a page count in narrow containers. page must fall between 1 and pages.",
+      "notes": "Real links by default, so pages can be bookmarked, opened in new tabs and driven by Turbo. In pages mode, href must contain {page}, for example ?page={page} or /tracks?page={page}; the escaped %7Bpage%7D produced by Rails URL helpers works too. Set frame to update a Turbo Frame, or replace href with action to handle clicks in Stimulus: event.params.page and data-page hold the target page. Cursor mode takes previous and next URLs; omit one at the end of the set. disabled turns every control off while a page loads. Numbers appear only when the container has room for their widest digits; narrower containers show a page count, then icon-only steps. page must fall between 1 and pages.",
       "example": {
         "ui": "pagination",
         "mode": "pages",
@@ -368,7 +483,9 @@
   },
   "types": {
     "integer": "integer, optionally bounded by [min, max]",
-    "href": "site-local path, #fragment or HTTPS URL",
+    "href": "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
+    "action": "Stimulus controller#method (click)",
+    "row": "array of cells or interaction record with label and cells",
     "date": "valid ISO 8601 date (YYYY-MM-DD)",
     "list": "array with elements matching list; minimum length 1 unless min: 0",
     "record": "object with exactly the specified fields",

@@ -1,0 +1,382 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Multi Select · Timbre UI</title>
+<meta name="description" content="Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to."><meta property="og:title" content="Multi Select · Timbre UI"><meta property="og:description" content="Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to."><meta property="og:image" content="https://hiasinho.github.io/timbre-ui/instrument.webp">
+<link rel="icon" href="../favicon.svg"><link rel="preload" as="font" href="../inter.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../timbre.css"><link rel="stylesheet" href="../site.css"><style id="live-theme"></style>
+<script defer src="../timbre.js"></script><script defer src="../theme.js"></script><script defer src="../search.js"></script><script defer src="../site.js"></script></head>
+<body class="tmb" data-root="../" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('timbre.mode')||'light'}catch{}</script>
+<a class="jump" href="#content">Skip to content</a>
+<header class="top"><div class="wrap top-inner"><a href="../index.html" class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.9" stroke-linecap="round"><path d="M4 15v7m7-13v19M18 5v26m7-22v18m7-13v7"/></svg>Timbre</a>
+<nav aria-label="Main"><a href="../docs.html">Docs</a><a href="../components.html" aria-current="page">Components</a><a href="../compositions.html">Compositions</a><a href="../themes.html">Themes</a></nav><div class="site-tools">
+<button class="find" type="button" data-site="search" aria-label="Search docs ⌘ K"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="repo" href="https://github.com/hiasinho/timbre-ui" aria-label="GitHub repository" title="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="site-square" type="button" data-site="mode" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
+<button class="site-square nav-open" type="button" data-site="navigation" aria-label="Navigation" aria-expanded="false"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header>
+<main id="content"><div class="wrap book"><aside class="catalog"><a href="../components.html">All components<span>86</span></a><section><h3>Foundations</h3><a href="../components/button.html">Button</a><a href="../components/link.html">Link</a><a href="../components/button-group.html">Button Group</a><a href="../components/badge.html">Badge</a><a href="../components/avatar.html">Avatar</a><a href="../components/text.html">Text</a><a href="../components/typography.html">Typography</a><a href="../components/kbd.html">Kbd</a><a href="../components/label.html">Label</a><a href="../components/separator.html">Separator</a><a href="../components/toggle.html">Toggle</a><a href="../components/toggle-group.html">Toggle Group</a><a href="../components/direction.html">Direction</a></section><section><h3>Forms</h3><a href="../components/field.html">Field</a><a href="../components/fieldset.html">Fieldset</a><a href="../components/error-summary.html">Error Summary</a><a href="../components/file-upload.html">File Upload</a><a href="../components/multi-select.html" aria-current="page">Multi Select</a><a href="../components/input.html">Input</a><a href="../components/input-group.html">Input Group</a><a href="../components/input-otp.html">Input OTP</a><a href="../components/textarea.html">Textarea</a><a href="../components/checkbox.html">Checkbox</a><a href="../components/switch.html">Switch</a><a href="../components/select.html">Select</a><a href="../components/native-select.html">Native Select</a><a href="../components/combobox.html">Combobox</a><a href="../components/radio-group.html">Radio Group</a><a href="../components/segments.html">Segments</a><a href="../components/slider.html">Slider</a><a href="../components/calendar.html">Calendar</a><a href="../components/date-picker.html">Date Picker</a><a href="../components/questionnaire.html">Questionnaire</a></section><section><h3>Layout</h3><a href="../components/card.html">Card</a><a href="../components/grid.html">Grid</a><a href="../components/stack.html">Stack</a><a href="../components/split.html">Split</a><a href="../components/cluster.html">Cluster</a><a href="../components/aspect-ratio.html">Aspect Ratio</a><a href="../components/resizable.html">Resizable</a><a href="../components/scroll-area.html">Scroll Area</a><a href="../components/accordion.html">Accordion</a><a href="../components/collapsible.html">Collapsible</a><a href="../components/tabs.html">Tabs</a><a href="../components/carousel.html">Carousel</a></section><section><h3>Navigation</h3><a href="../components/breadcrumb.html">Breadcrumb</a><a href="../components/navigation-menu.html">Navigation Menu</a><a href="../components/pagination.html">Pagination</a><a href="../components/sidebar.html">Sidebar</a><a href="../components/toolbar.html">Toolbar</a><a href="../components/menubar.html">Menubar</a><a href="../components/command.html">Command</a></section><section><h3>Overlays</h3><a href="../components/dialog.html">Dialog</a><a href="../components/alert-dialog.html">Alert Dialog</a><a href="../components/drawer.html">Drawer</a><a href="../components/sheet.html">Sheet</a><a href="../components/dropdown-menu.html">Dropdown Menu</a><a href="../components/context-menu.html">Context Menu</a><a href="../components/popover.html">Popover</a><a href="../components/hover-card.html">Hover Card</a><a href="../components/tooltip.html">Tooltip</a></section><section><h3>Feedback</h3><a href="../components/alert.html">Alert</a><a href="../components/toast.html">Toast</a><a href="../components/empty.html">Empty</a><a href="../components/progress.html">Progress</a><a href="../components/spinner.html">Spinner</a><a href="../components/skeleton.html">Skeleton</a></section><section><h3>Data &amp; media</h3><a href="../components/table.html">Table</a><a href="../components/data-table.html">Data Table</a><a href="../components/description-list.html">Description List</a><a href="../components/timeline.html">Timeline</a><a href="../components/index.html">Index screen</a><a href="../components/settings.html">Settings</a><a href="../components/chart.html">Chart</a><a href="../components/metric.html">Metric</a><a href="../components/item.html">Item</a><a href="../components/person.html">Person</a><a href="../components/artwork.html">Artwork</a><a href="../components/media-row.html">Media Row</a><a href="../components/attachment.html">Attachment</a><a href="../components/code-block.html">Code Block</a><a href="../components/marker.html">Marker</a><a href="../components/bubble.html">Bubble</a><a href="../components/message.html">Message</a><a href="../components/message-scroller.html">Message Scroller</a><a href="../components/trace.html">Trace</a></section></aside><article>
+<div class="crumb"><a href="../components.html">Components</a> <svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg> Forms</div>
+<div class="toolrow"><h1>Multi Select</h1><button data-site="tune" class="tmb-btn" data-variant="outline" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg><span>Customize</span></span></button></div>
+<p class="lead">Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.</p><div id="preview"><div class="sample" data-id="multi_select">
+  <div class="preview "><div class="mount"><fieldset id="tmb-demo-10-1" class="tmb-multi-select" data-tmb-multi-select data-variant="popover" aria-describedby="tmb-demo-10-1-hint"><legend id="tmb-demo-10-1-label">Genres</legend><input type="hidden" name="track[genre_ids][]" value="" autocomplete="off"><button type="button" id="tmb-demo-10-1-trigger" class="tmb-multi-select-trigger" popovertarget="tmb-demo-10-1-panel" aria-labelledby="tmb-demo-10-1-label tmb-demo-10-1-value tmb-demo-10-1-count" aria-describedby="tmb-demo-10-1-hint"><span id="tmb-demo-10-1-value" class="tmb-multi-select-value" data-tmb-placeholder="Choose genres">Downtempo, House</span> <span id="tmb-demo-10-1-count" class="tmb-multi-select-count"><span data-tmb-selected>2</span><span class="tmb-sr"> selected</span></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button><div id="tmb-demo-10-1-panel" class="tmb-multi-select-panel" popover="auto"><div class="tmb-multi-select-search"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search Genres" aria-controls="tmb-demo-10-1-list" placeholder="Search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div><div id="tmb-demo-10-1-list" class="tmb-multi-select-list"><div role="group" aria-labelledby="tmb-demo-10-1-group-1"><div id="tmb-demo-10-1-group-1" class="tmb-multi-select-heading">Electronic</div><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="track[genre_ids][]" value="ambient" data-tmb-label="Ambient"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Ambient</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="track[genre_ids][]" value="downtempo" checked data-tmb-label="Downtempo"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Downtempo</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="track[genre_ids][]" value="house" checked data-tmb-label="House"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>House<small>Deep, tech and progressive</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="track[genre_ids][]" value="techno" data-tmb-label="Techno"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Techno</span></label></div><div role="group" aria-labelledby="tmb-demo-10-1-group-2"><div id="tmb-demo-10-1-group-2" class="tmb-multi-select-heading">Acoustic</div><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="track[genre_ids][]" value="jazz" data-tmb-label="Jazz"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Jazz</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="track[genre_ids][]" value="folk" data-tmb-label="Folk"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Folk</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="track[genre_ids][]" value="classical" disabled data-tmb-label="Classical"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Classical<small>Needs composer credits</small></span></label></div></div><div class="tmb-multi-select-empty" role="status" hidden>No matches</div><div class="tmb-multi-select-foot"><span><span data-tmb-selected>2</span> selected</span><button type="button" class="tmb-btn" data-variant="ghost" data-size="sm" data-tmb-clear><span class="tmb-btn-body"><span>Clear<span class="tmb-sr"> Genres</span></span></span></button></div></div><span id="tmb-demo-10-1-hint" class="tmb-form-help">Up to three work best for store placement.</span></fieldset></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  ui: &quot;multi_select&quot;,
+  label: &quot;Genres&quot;,
+  name: &quot;track[genre_ids][]&quot;,
+  values: [&quot;house&quot;, &quot;downtempo&quot;],
+  placeholder: &quot;Choose genres&quot;,
+  hint: &quot;Up to three work best for store placement.&quot;,
+  options: [
+    {
+      value: &quot;ambient&quot;,
+      label: &quot;Ambient&quot;,
+      group: &quot;Electronic&quot;
+    },
+    {
+      value: &quot;downtempo&quot;,
+      label: &quot;Downtempo&quot;,
+      group: &quot;Electronic&quot;
+    },
+    {
+      value: &quot;house&quot;,
+      label: &quot;House&quot;,
+      hint: &quot;Deep, tech and progressive&quot;,
+      group: &quot;Electronic&quot;
+    },
+    {
+      value: &quot;techno&quot;,
+      label: &quot;Techno&quot;,
+      group: &quot;Electronic&quot;
+    },
+    {value: &quot;jazz&quot;, label: &quot;Jazz&quot;, group: &quot;Acoustic&quot;},
+    {value: &quot;folk&quot;, label: &quot;Folk&quot;, group: &quot;Acoustic&quot;},
+    {
+      value: &quot;classical&quot;,
+      label: &quot;Classical&quot;,
+      hint: &quot;Needs composer credits&quot;,
+      group: &quot;Acoustic&quot;,
+      disabled: true
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;multi_select&quot;,
+  &quot;label&quot;: &quot;Genres&quot;,
+  &quot;name&quot;: &quot;track[genre_ids][]&quot;,
+  &quot;values&quot;: [
+    &quot;house&quot;,
+    &quot;downtempo&quot;
+  ],
+  &quot;placeholder&quot;: &quot;Choose genres&quot;,
+  &quot;hint&quot;: &quot;Up to three work best for store placement.&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;value&quot;: &quot;ambient&quot;,
+      &quot;label&quot;: &quot;Ambient&quot;,
+      &quot;group&quot;: &quot;Electronic&quot;
+    },
+    {
+      &quot;value&quot;: &quot;downtempo&quot;,
+      &quot;label&quot;: &quot;Downtempo&quot;,
+      &quot;group&quot;: &quot;Electronic&quot;
+    },
+    {
+      &quot;value&quot;: &quot;house&quot;,
+      &quot;label&quot;: &quot;House&quot;,
+      &quot;hint&quot;: &quot;Deep, tech and progressive&quot;,
+      &quot;group&quot;: &quot;Electronic&quot;
+    },
+    {
+      &quot;value&quot;: &quot;techno&quot;,
+      &quot;label&quot;: &quot;Techno&quot;,
+      &quot;group&quot;: &quot;Electronic&quot;
+    },
+    {
+      &quot;value&quot;: &quot;jazz&quot;,
+      &quot;label&quot;: &quot;Jazz&quot;,
+      &quot;group&quot;: &quot;Acoustic&quot;
+    },
+    {
+      &quot;value&quot;: &quot;folk&quot;,
+      &quot;label&quot;: &quot;Folk&quot;,
+      &quot;group&quot;: &quot;Acoustic&quot;
+    },
+    {
+      &quot;value&quot;: &quot;classical&quot;,
+      &quot;label&quot;: &quot;Classical&quot;,
+      &quot;hint&quot;: &quot;Needs composer credits&quot;,
+      &quot;group&quot;: &quot;Acoustic&quot;,
+      &quot;disabled&quot;: true
+    }
+  ]
+}</code></pre></div>
+</div>
+</div>
+<h2>Usage</h2><p>Requires timbre.js and the Popover API for search, the summary and placement. Every option is a real checkbox sharing name, which must end in [] so Rails receives an array; values is the initial selection and is checked against the options. include_hidden adds an empty member first, the Rails convention that keeps the key in params when nothing is checked, so reject blank values on the server or turn it off. The popover variant shows the chosen labels and a count on a button and opens the list in the top layer, where cards and scroll areas never clip it; the inline variant keeps the list on the page. Typing in the search box filters on label and hint, ignoring case and accents, and never changes what is submitted: hidden options stay checked. Arrow keys move between the search box and the options, Home and End jump, Space toggles, Enter toggles inside the popover instead of submitting the form, Escape closes it and returns focus to the button, and Tab moves on and closes it. Clear unchecks every enabled option. Each checkbox fires its own bubbling input and change events. required asks for at least one checked option: timbre.js reports it through native validation and opens the popover to show the message, so validate on the server too. disabled disables the whole group and leaves it out of the submission; a disabled option that is checked is not submitted either. All options are rendered up front, so keep lists to a few hundred items. Use combobox to choose one, toggle_group for a handful of compact choices.</p>
+<p class="assist">Include timbre.js for full interaction · <a href="../contract/multi-select.json">Node contract ↗</a></p>
+
+<h2>Examples</h2><h3>Inline list</h3><div class="sample" data-id="multi_select">
+  <div class="preview "><div class="mount"><fieldset id="tmb-demo-1-1" class="tmb-multi-select" data-tmb-multi-select data-variant="inline"><legend id="tmb-demo-1-1-label">Deliver to</legend><input type="hidden" name="release[store_ids][]" value="" autocomplete="off"><div id="tmb-demo-1-1-panel" class="tmb-multi-select-panel"><div class="tmb-multi-select-search"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search Deliver to" aria-controls="tmb-demo-1-1-list" placeholder="Search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div><div id="tmb-demo-1-1-list" class="tmb-multi-select-list"><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[store_ids][]" value="streaming" checked data-tmb-label="Streaming services"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"></path><path d="M19.075 4.933a10 10 0 0 1 0 14.134"></path><path d="M4.925 19.067a10 10 0 0 1 0-14.134"></path><path d="M7.753 16.239a6 6 0 0 1 0-8.478"></path><circle cx="12" cy="12" r="2"></circle></svg><span>Streaming services<small>Spotify, Apple Music, Tidal and 40 more</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[store_ids][]" value="download" checked data-tmb-label="Download stores"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 18 3 3 3-3"></path></svg><span>Download stores<small>Bandcamp, Beatport, Qobuz</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[store_ids][]" value="social" data-tmb-label="Social video"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg><span>Social video<small>TikTok, Instagram and YouTube Shorts</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[store_ids][]" value="radio" data-tmb-label="Radio promotion"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg><span>Radio promotion<small>Sent to 600 stations on release day</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[store_ids][]" value="vinyl" disabled data-tmb-label="Vinyl pressing"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M6 12c0-1.7.7-3.2 1.8-4.2"></path><circle cx="12" cy="12" r="2"></circle><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"></path></svg><span>Vinyl pressing<small>Not available for singles</small></span></label></div><div class="tmb-multi-select-empty" role="status" hidden>No matches</div><div class="tmb-multi-select-foot"><span><span data-tmb-selected>2</span> selected</span><button type="button" class="tmb-btn" data-variant="ghost" data-size="sm" data-tmb-clear><span class="tmb-btn-body"><span>Clear<span class="tmb-sr"> Deliver to</span></span></span></button></div></div></fieldset></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  ui: &quot;multi_select&quot;,
+  label: &quot;Deliver to&quot;,
+  name: &quot;release[store_ids][]&quot;,
+  variant: &quot;inline&quot;,
+  values: [&quot;streaming&quot;, &quot;download&quot;],
+  options: [
+    {
+      value: &quot;streaming&quot;,
+      label: &quot;Streaming services&quot;,
+      hint: &quot;Spotify, Apple Music, Tidal and 40 more&quot;,
+      icon: &quot;radio&quot;
+    },
+    {
+      value: &quot;download&quot;,
+      label: &quot;Download stores&quot;,
+      hint: &quot;Bandcamp, Beatport, Qobuz&quot;,
+      icon: &quot;cloud-download&quot;
+    },
+    {
+      value: &quot;social&quot;,
+      label: &quot;Social video&quot;,
+      hint: &quot;TikTok, Instagram and YouTube Shorts&quot;,
+      icon: &quot;smartphone&quot;
+    },
+    {
+      value: &quot;radio&quot;,
+      label: &quot;Radio promotion&quot;,
+      hint: &quot;Sent to 600 stations on release day&quot;,
+      icon: &quot;audio-lines&quot;
+    },
+    {
+      value: &quot;vinyl&quot;,
+      label: &quot;Vinyl pressing&quot;,
+      hint: &quot;Not available for singles&quot;,
+      icon: &quot;disc-3&quot;,
+      disabled: true
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;multi_select&quot;,
+  &quot;label&quot;: &quot;Deliver to&quot;,
+  &quot;name&quot;: &quot;release[store_ids][]&quot;,
+  &quot;variant&quot;: &quot;inline&quot;,
+  &quot;values&quot;: [
+    &quot;streaming&quot;,
+    &quot;download&quot;
+  ],
+  &quot;options&quot;: [
+    {
+      &quot;value&quot;: &quot;streaming&quot;,
+      &quot;label&quot;: &quot;Streaming services&quot;,
+      &quot;hint&quot;: &quot;Spotify, Apple Music, Tidal and 40 more&quot;,
+      &quot;icon&quot;: &quot;radio&quot;
+    },
+    {
+      &quot;value&quot;: &quot;download&quot;,
+      &quot;label&quot;: &quot;Download stores&quot;,
+      &quot;hint&quot;: &quot;Bandcamp, Beatport, Qobuz&quot;,
+      &quot;icon&quot;: &quot;cloud-download&quot;
+    },
+    {
+      &quot;value&quot;: &quot;social&quot;,
+      &quot;label&quot;: &quot;Social video&quot;,
+      &quot;hint&quot;: &quot;TikTok, Instagram and YouTube Shorts&quot;,
+      &quot;icon&quot;: &quot;smartphone&quot;
+    },
+    {
+      &quot;value&quot;: &quot;radio&quot;,
+      &quot;label&quot;: &quot;Radio promotion&quot;,
+      &quot;hint&quot;: &quot;Sent to 600 stations on release day&quot;,
+      &quot;icon&quot;: &quot;audio-lines&quot;
+    },
+    {
+      &quot;value&quot;: &quot;vinyl&quot;,
+      &quot;label&quot;: &quot;Vinyl pressing&quot;,
+      &quot;hint&quot;: &quot;Not available for singles&quot;,
+      &quot;icon&quot;: &quot;disc-3&quot;,
+      &quot;disabled&quot;: true
+    }
+  ]
+}</code></pre></div>
+</div>
+<h3>Required, nothing chosen</h3><div class="sample" data-id="multi_select">
+  <div class="preview "><div class="mount"><fieldset id="tmb-demo-3-1" class="tmb-multi-select" data-tmb-multi-select data-variant="popover" data-tmb-required><legend id="tmb-demo-3-1-label">Collaborators<span class="tmb-form-req" aria-hidden="true">*</span></legend><input type="hidden" name="session[collaborator_ids][]" value="" autocomplete="off"><button type="button" id="tmb-demo-3-1-trigger" class="tmb-multi-select-trigger" popovertarget="tmb-demo-3-1-panel" aria-labelledby="tmb-demo-3-1-label tmb-demo-3-1-value tmb-demo-3-1-count"><span id="tmb-demo-3-1-value" class="tmb-multi-select-value" data-tmb-placeholder="Add people" data-tmb-empty>Add people</span> <span id="tmb-demo-3-1-count" class="tmb-multi-select-count" hidden><span data-tmb-selected>0</span><span class="tmb-sr"> selected</span></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button><div id="tmb-demo-3-1-panel" class="tmb-multi-select-panel" popover="auto"><div class="tmb-multi-select-search"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search Collaborators" aria-controls="tmb-demo-3-1-list" placeholder="Search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div><div id="tmb-demo-3-1-list" class="tmb-multi-select-list"><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="session[collaborator_ids][]" value="maya" data-tmb-label="Maya Okafor"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Maya Okafor<small>Mixing, mastering</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="session[collaborator_ids][]" value="leo" data-tmb-label="Leo Brandt"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Leo Brandt<small>Tracking</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="session[collaborator_ids][]" value="june" data-tmb-label="June Park"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>June Park<small>Mixing</small></span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="session[collaborator_ids][]" value="felix" data-tmb-label="Felix Amara"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Felix Amara<small>Session guitar</small></span></label></div><div class="tmb-multi-select-empty" role="status" hidden>No one by that name</div><div class="tmb-multi-select-foot"><span><span data-tmb-selected>0</span> selected</span><button type="button" class="tmb-btn" data-variant="ghost" data-size="sm" data-tmb-clear disabled><span class="tmb-btn-body"><span>Clear<span class="tmb-sr"> Collaborators</span></span></span></button></div></div></fieldset></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  ui: &quot;multi_select&quot;,
+  label: &quot;Collaborators&quot;,
+  name: &quot;session[collaborator_ids][]&quot;,
+  placeholder: &quot;Add people&quot;,
+  required: true,
+  empty: &quot;No one by that name&quot;,
+  options: [
+    {
+      value: &quot;maya&quot;,
+      label: &quot;Maya Okafor&quot;,
+      hint: &quot;Mixing, mastering&quot;,
+      icon: &quot;user&quot;
+    },
+    {
+      value: &quot;leo&quot;,
+      label: &quot;Leo Brandt&quot;,
+      hint: &quot;Tracking&quot;,
+      icon: &quot;user&quot;
+    },
+    {
+      value: &quot;june&quot;,
+      label: &quot;June Park&quot;,
+      hint: &quot;Mixing&quot;,
+      icon: &quot;user&quot;
+    },
+    {
+      value: &quot;felix&quot;,
+      label: &quot;Felix Amara&quot;,
+      hint: &quot;Session guitar&quot;,
+      icon: &quot;user&quot;
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;multi_select&quot;,
+  &quot;label&quot;: &quot;Collaborators&quot;,
+  &quot;name&quot;: &quot;session[collaborator_ids][]&quot;,
+  &quot;placeholder&quot;: &quot;Add people&quot;,
+  &quot;required&quot;: true,
+  &quot;empty&quot;: &quot;No one by that name&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;value&quot;: &quot;maya&quot;,
+      &quot;label&quot;: &quot;Maya Okafor&quot;,
+      &quot;hint&quot;: &quot;Mixing, mastering&quot;,
+      &quot;icon&quot;: &quot;user&quot;
+    },
+    {
+      &quot;value&quot;: &quot;leo&quot;,
+      &quot;label&quot;: &quot;Leo Brandt&quot;,
+      &quot;hint&quot;: &quot;Tracking&quot;,
+      &quot;icon&quot;: &quot;user&quot;
+    },
+    {
+      &quot;value&quot;: &quot;june&quot;,
+      &quot;label&quot;: &quot;June Park&quot;,
+      &quot;hint&quot;: &quot;Mixing&quot;,
+      &quot;icon&quot;: &quot;user&quot;
+    },
+    {
+      &quot;value&quot;: &quot;felix&quot;,
+      &quot;label&quot;: &quot;Felix Amara&quot;,
+      &quot;hint&quot;: &quot;Session guitar&quot;,
+      &quot;icon&quot;: &quot;user&quot;
+    }
+  ]
+}</code></pre></div>
+</div>
+<h3>Server error</h3><div class="sample" data-id="multi_select">
+  <div class="preview "><div class="mount"><fieldset id="tmb-demo-5-1" class="tmb-multi-select" data-tmb-multi-select data-variant="popover" data-size="sm" aria-describedby="tmb-demo-5-1-error" aria-invalid="true"><legend id="tmb-demo-5-1-label">Stems to export</legend><input type="hidden" name="export[stems][]" value="" autocomplete="off"><button type="button" id="tmb-demo-5-1-trigger" class="tmb-multi-select-trigger" popovertarget="tmb-demo-5-1-panel" aria-labelledby="tmb-demo-5-1-label tmb-demo-5-1-value tmb-demo-5-1-count" aria-describedby="tmb-demo-5-1-error"><span id="tmb-demo-5-1-value" class="tmb-multi-select-value" data-tmb-placeholder="Select…">Drums</span> <span id="tmb-demo-5-1-count" class="tmb-multi-select-count"><span data-tmb-selected>1</span><span class="tmb-sr"> selected</span></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button><div id="tmb-demo-5-1-panel" class="tmb-multi-select-panel" popover="auto"><div id="tmb-demo-5-1-list" class="tmb-multi-select-list"><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="export[stems][]" value="drums" checked data-tmb-label="Drums"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Drums</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="export[stems][]" value="bass" data-tmb-label="Bass"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Bass</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="export[stems][]" value="keys" data-tmb-label="Keys"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Keys</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="export[stems][]" value="vocals" data-tmb-label="Vocals"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Vocals</span></label></div><div class="tmb-multi-select-empty" role="status" hidden>No matches</div><div class="tmb-multi-select-foot"><span><span data-tmb-selected>1</span> selected</span><button type="button" class="tmb-btn" data-variant="ghost" data-size="sm" data-tmb-clear><span class="tmb-btn-body"><span>Clear<span class="tmb-sr"> Stems to export</span></span></span></button></div></div><span id="tmb-demo-5-1-error" class="tmb-form-help" data-error>Choose at least two stems for a stem export.</span></fieldset></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  ui: &quot;multi_select&quot;,
+  label: &quot;Stems to export&quot;,
+  name: &quot;export[stems][]&quot;,
+  values: [&quot;drums&quot;],
+  size: &quot;sm&quot;,
+  searchable: false,
+  error: &quot;Choose at least two stems for a stem export.&quot;,
+  options: [
+    {value: &quot;drums&quot;, label: &quot;Drums&quot;},
+    {value: &quot;bass&quot;, label: &quot;Bass&quot;},
+    {value: &quot;keys&quot;, label: &quot;Keys&quot;},
+    {value: &quot;vocals&quot;, label: &quot;Vocals&quot;}
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;multi_select&quot;,
+  &quot;label&quot;: &quot;Stems to export&quot;,
+  &quot;name&quot;: &quot;export[stems][]&quot;,
+  &quot;values&quot;: [
+    &quot;drums&quot;
+  ],
+  &quot;size&quot;: &quot;sm&quot;,
+  &quot;searchable&quot;: false,
+  &quot;error&quot;: &quot;Choose at least two stems for a stem export.&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;value&quot;: &quot;drums&quot;,
+      &quot;label&quot;: &quot;Drums&quot;
+    },
+    {
+      &quot;value&quot;: &quot;bass&quot;,
+      &quot;label&quot;: &quot;Bass&quot;
+    },
+    {
+      &quot;value&quot;: &quot;keys&quot;,
+      &quot;label&quot;: &quot;Keys&quot;
+    },
+    {
+      &quot;value&quot;: &quot;vocals&quot;,
+      &quot;label&quot;: &quot;Vocals&quot;
+    }
+  ]
+}</code></pre></div>
+</div>
+<h3>Disabled</h3><div class="sample" data-id="multi_select">
+  <div class="preview "><div class="mount"><fieldset disabled id="tmb-demo-7-1" class="tmb-multi-select" data-tmb-multi-select data-variant="popover" aria-describedby="tmb-demo-7-1-hint"><legend id="tmb-demo-7-1-label">Territories</legend><input type="hidden" name="release[territories][]" value="" autocomplete="off"><button type="button" id="tmb-demo-7-1-trigger" class="tmb-multi-select-trigger" popovertarget="tmb-demo-7-1-panel" aria-labelledby="tmb-demo-7-1-label tmb-demo-7-1-value tmb-demo-7-1-count" aria-describedby="tmb-demo-7-1-hint"><span id="tmb-demo-7-1-value" class="tmb-multi-select-value" data-tmb-placeholder="Select…">Europe, North America</span> <span id="tmb-demo-7-1-count" class="tmb-multi-select-count"><span data-tmb-selected>2</span><span class="tmb-sr"> selected</span></span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button><div id="tmb-demo-7-1-panel" class="tmb-multi-select-panel" popover="auto"><div class="tmb-multi-select-search"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search Territories" aria-controls="tmb-demo-7-1-list" placeholder="Search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div><div id="tmb-demo-7-1-list" class="tmb-multi-select-list"><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[territories][]" value="eu" checked data-tmb-label="Europe"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Europe</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[territories][]" value="na" checked data-tmb-label="North America"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>North America</span></label><label class="tmb-choice tmb-multi-select-option" data-kind="checkbox"><input type="checkbox" name="release[territories][]" value="apac" data-tmb-label="Asia Pacific"><span class="tmb-indicator"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Asia Pacific</span></label></div><div class="tmb-multi-select-empty" role="status" hidden>No matches</div><div class="tmb-multi-select-foot"><span><span data-tmb-selected>2</span> selected</span><button type="button" class="tmb-btn" data-variant="ghost" data-size="sm" data-tmb-clear><span class="tmb-btn-body"><span>Clear<span class="tmb-sr"> Territories</span></span></span></button></div></div><span id="tmb-demo-7-1-hint" class="tmb-form-help">Set by your distribution contract.</span></fieldset></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  ui: &quot;multi_select&quot;,
+  label: &quot;Territories&quot;,
+  name: &quot;release[territories][]&quot;,
+  values: [&quot;eu&quot;, &quot;na&quot;],
+  disabled: true,
+  hint: &quot;Set by your distribution contract.&quot;,
+  options: [
+    {value: &quot;eu&quot;, label: &quot;Europe&quot;},
+    {value: &quot;na&quot;, label: &quot;North America&quot;},
+    {value: &quot;apac&quot;, label: &quot;Asia Pacific&quot;}
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;multi_select&quot;,
+  &quot;label&quot;: &quot;Territories&quot;,
+  &quot;name&quot;: &quot;release[territories][]&quot;,
+  &quot;values&quot;: [
+    &quot;eu&quot;,
+    &quot;na&quot;
+  ],
+  &quot;disabled&quot;: true,
+  &quot;hint&quot;: &quot;Set by your distribution contract.&quot;,
+  &quot;options&quot;: [
+    {
+      &quot;value&quot;: &quot;eu&quot;,
+      &quot;label&quot;: &quot;Europe&quot;
+    },
+    {
+      &quot;value&quot;: &quot;na&quot;,
+      &quot;label&quot;: &quot;North America&quot;
+    },
+    {
+      &quot;value&quot;: &quot;apac&quot;,
+      &quot;label&quot;: &quot;Asia Pacific&quot;
+    }
+  ]
+}</code></pre></div>
+</div>
+
+<h2>Properties</h2><div class="props"><table><thead><tr><th>Name</th><th>Presence</th><th>Accepted values</th></tr></thead><tbody><tr><td><code>label</code></td><td>required</td><td>text</td></tr><tr><td><code>name</code></td><td>required</td><td>text</td></tr><tr><td><code>options</code></td><td>required</td><td>list of record: value, label, hint?, group?, icon?, src?, disabled?</td></tr><tr><td><code>id</code></td><td>optional</td><td>id</td></tr><tr><td><code>data</code></td><td>optional</td><td>attrs</td></tr><tr><td><code>aria</code></td><td>optional</td><td>attrs</td></tr><tr><td><code>values</code></td><td>optional</td><td>list of text</td></tr><tr><td><code>placeholder</code></td><td>optional</td><td>text</td></tr><tr><td><code>empty</code></td><td>optional</td><td>text</td></tr><tr><td><code>variant</code></td><td>optional</td><td>popover | inline</td></tr><tr><td><code>size</code></td><td>optional</td><td>sm | md | lg</td></tr><tr><td><code>searchable</code></td><td>optional</td><td>bool</td></tr><tr><td><code>include_hidden</code></td><td>optional</td><td>bool</td></tr><tr><td><code>hint</code></td><td>optional</td><td>text</td></tr><tr><td><code>error</code></td><td>optional</td><td>text</td></tr><tr><td><code>required</code></td><td>optional</td><td>bool</td></tr><tr><td><code>disabled</code></td><td>optional</td><td>bool</td></tr><tr><td><code>hidden_label</code></td><td>optional</td><td>bool</td></tr></tbody></table></div>
+<details class="schema"><summary>Defaults and validation rules</summary><div class="snippet"><div><span>JSON</span><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>{
+  &quot;defaults&quot;: {
+    &quot;variant&quot;: &quot;popover&quot;,
+    &quot;size&quot;: &quot;md&quot;,
+    &quot;searchable&quot;: true,
+    &quot;include_hidden&quot;: true,
+    &quot;placeholder&quot;: &quot;Select…&quot;,
+    &quot;empty&quot;: &quot;No matches&quot;
+  },
+  &quot;rules&quot;: []
+}</code></pre></div></details>
+<div class="snippet"><div><span>Agent CLI</span><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>bundle exec timbre contract multi_select
+bundle exec timbre example multi_select | bundle exec timbre check</code></pre></div>
+<div class="inline-links"><a href="../components/file-upload.html"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> File Upload</a><a href="../components/input.html">Input <svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></div></article></div>
+</main>
+<footer class="site-footer wrap"><a class="brand" href="../index.html"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.9" stroke-linecap="round"><path d="M4 15v7m7-13v19M18 5v26m7-22v18m7-13v7"/></svg>Timbre</a><span>v1.1.0</span><div><a href="../actions.html">Actions</a><a href="../icons.html">Icons</a><a href="../contract.json">JSON contract</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/hiasinho/timbre-ui">GitHub ↗</a></div></footer>
+<dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off"><button data-site="close" class="tmb-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="tmb-sr">Close</span></span></button></div><div class="results"></div></dialog>
+<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2><button data-site="close" class="tmb-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="tmb-sr">Close</span></span></button></div><div class="theme-set"><div class="palette"><button class="swatch" type="button" title="Ember" aria-label="Ember" aria-pressed="true" data-swatch="#ff5526" style="--swatch:#ff5526"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Cobalt" aria-label="Cobalt" aria-pressed="false" data-swatch="#3675e9" style="--swatch:#3675e9"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Violet" aria-label="Violet" aria-pressed="false" data-swatch="#8655df" style="--swatch:#8655df"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Jade" aria-label="Jade" aria-pressed="false" data-swatch="#008968" style="--swatch:#008968"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Carbon" aria-label="Carbon" aria-pressed="false" data-swatch="#353637" style="--swatch:#353637"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><input type="color" id="color" aria-label="Custom accent" value="#ff5526"></div>
+<label class="range-row">Radius <input type="range" id="corners" min="0" max="30" value="16"><output id="round">16px</output></label>
+<fieldset class="tmb-segments"><legend>Density</legend><div><label><input class="tmb-sr" type="radio" value="compact" name="theme-spacing"><span>Compact</span></label><label><input class="tmb-sr" type="radio" value="standard" name="theme-spacing" checked><span>Default</span></label><label><input class="tmb-sr" type="radio" value="comfortable" name="theme-spacing"><span>Roomy</span></label></div></fieldset>
+<div class="tmb-field"><label for="base">Surface</label><div class="tmb-input"><select id="base"><option value="neutral">Porcelain</option><option value="cool">Slate</option><option value="warm">Sand</option></select><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+<div class="tmb-field"><label for="face">Typeface</label><div class="tmb-input"><select id="face"><option value="inter">Inter</option><option value="system">System</option><option value="mono">Monospace</option></select><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+<fieldset class="tmb-segments"><legend>Elevation</legend><div><label><input class="tmb-sr" type="radio" value="none" name="theme-depth"><span>Flat</span></label><label><input class="tmb-sr" type="radio" value="soft" name="theme-depth" checked><span>Soft</span></label><label><input class="tmb-sr" type="radio" value="raised" name="theme-depth"><span>Raised</span></label></div></fieldset>
+<div class="toolrow"><button data-site="reset" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg><span>Reset</span></span></button><button data-site="export" class="tmb-btn" data-variant="solid" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg><span>Export CSS</span></span></button></div></div>
+</dialog>
+<div class="notice" role="status"></div></body></html>

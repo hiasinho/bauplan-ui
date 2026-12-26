@@ -1,7 +1,104 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "interaction": {
+    "properties": {
+      "href": "href",
+      "action": "action",
+      "params": "attrs",
+      "method": [
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete"
+      ],
+      "confirm": "text",
+      "frame": "id",
+      "target": [
+        "_self",
+        "_blank",
+        "_parent",
+        "_top"
+      ],
+      "rel": "text",
+      "disabled": "bool"
+    },
+    "applies_when": "schema includes action: action",
+    "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
+    "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
+    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
+  },
+  "events": {
+    "timbre:select": {
+      "sources": [
+        "dropdown_menu",
+        "context_menu",
+        "menubar",
+        "command"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": true
+    },
+    "timbre:confirm": {
+      "sources": [
+        "alert_dialog"
+      ],
+      "detail": [],
+      "cancelable": true
+    },
+    "timbre:change": {
+      "sources": [
+        "tabs",
+        "sidebar",
+        "resizable",
+        "data_table",
+        "date_picker",
+        "calendar"
+      ],
+      "cancelable": false,
+      "detail": "component-specific state"
+    },
+    "timbre:dismiss": {
+      "sources": [
+        "alert"
+      ],
+      "cancelable": false
+    },
+    "timbre:copy": {
+      "sources": [
+        "code_block"
+      ],
+      "detail": [
+        "length"
+      ],
+      "cancelable": false
+    },
+    "timbre:otp-complete": {
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    },
+    "tmb:otp-complete": {
+      "alias_for": "timbre:otp-complete",
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    }
+  },
   "theme": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -298,8 +395,27 @@
             "title": "text"
           },
           "optional": {
-            "detail": "text",
             "href": "href",
+            "action": "action",
+            "params": "attrs",
+            "method": [
+              "get",
+              "post",
+              "put",
+              "patch",
+              "delete"
+            ],
+            "confirm": "text",
+            "frame": "id",
+            "target": [
+              "_self",
+              "_blank",
+              "_parent",
+              "_top"
+            ],
+            "rel": "text",
+            "disabled": "bool",
+            "detail": "text",
             "icon": "icon",
             "src": "src"
           }
@@ -314,6 +430,25 @@
                   },
                   "optional": {
                     "href": "href",
+                    "action": "action",
+                    "params": "attrs",
+                    "method": [
+                      "get",
+                      "post",
+                      "put",
+                      "patch",
+                      "delete"
+                    ],
+                    "confirm": "text",
+                    "frame": "id",
+                    "target": [
+                      "_self",
+                      "_blank",
+                      "_parent",
+                      "_top"
+                    ],
+                    "rel": "text",
+                    "disabled": "bool",
                     "icon": "icon",
                     "badge": "text",
                     "current": "bool",
@@ -321,10 +456,29 @@
                     "links": {
                       "list": {
                         "record": {
-                          "label": "text",
-                          "href": "href"
+                          "label": "text"
                         },
                         "optional": {
+                          "href": "href",
+                          "action": "action",
+                          "params": "attrs",
+                          "method": [
+                            "get",
+                            "post",
+                            "put",
+                            "patch",
+                            "delete"
+                          ],
+                          "confirm": "text",
+                          "frame": "id",
+                          "target": [
+                            "_self",
+                            "_blank",
+                            "_parent",
+                            "_top"
+                          ],
+                          "rel": "text",
+                          "disabled": "bool",
                           "badge": "text",
                           "current": "bool"
                         }
@@ -382,8 +536,43 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {
+        "$.brand": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.groups[].links[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.groups[].links[].links[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Use as the application shell when a product has more destinations than a header can hold.",
-      "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href or links.",
+      "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
@@ -538,7 +727,9 @@
   },
   "types": {
     "integer": "integer, optionally bounded by [min, max]",
-    "href": "site-local path, #fragment or HTTPS URL",
+    "href": "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
+    "action": "Stimulus controller#method (click)",
+    "row": "array of cells or interaction record with label and cells",
     "date": "valid ISO 8601 date (YYYY-MM-DD)",
     "list": "array with elements matching list; minimum length 1 unless min: 0",
     "record": "object with exactly the specified fields",

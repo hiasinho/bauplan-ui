@@ -1,7 +1,104 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "interaction": {
+    "properties": {
+      "href": "href",
+      "action": "action",
+      "params": "attrs",
+      "method": [
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete"
+      ],
+      "confirm": "text",
+      "frame": "id",
+      "target": [
+        "_self",
+        "_blank",
+        "_parent",
+        "_top"
+      ],
+      "rel": "text",
+      "disabled": "bool"
+    },
+    "applies_when": "schema includes action: action",
+    "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
+    "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
+    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
+  },
+  "events": {
+    "timbre:select": {
+      "sources": [
+        "dropdown_menu",
+        "context_menu",
+        "menubar",
+        "command"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": true
+    },
+    "timbre:confirm": {
+      "sources": [
+        "alert_dialog"
+      ],
+      "detail": [],
+      "cancelable": true
+    },
+    "timbre:change": {
+      "sources": [
+        "tabs",
+        "sidebar",
+        "resizable",
+        "data_table",
+        "date_picker",
+        "calendar"
+      ],
+      "cancelable": false,
+      "detail": "component-specific state"
+    },
+    "timbre:dismiss": {
+      "sources": [
+        "alert"
+      ],
+      "cancelable": false
+    },
+    "timbre:copy": {
+      "sources": [
+        "code_block"
+      ],
+      "detail": [
+        "length"
+      ],
+      "cancelable": false
+    },
+    "timbre:otp-complete": {
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    },
+    "tmb:otp-complete": {
+      "alias_for": "timbre:otp-complete",
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    }
+  },
   "theme": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -300,6 +397,25 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
         "variant": [
           "primary",
           "solid",
@@ -351,8 +467,21 @@
         }
       ],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "disabled",
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel"
+        ]
+      },
       "description": "Trigger an action, submit a form, or dismiss a dialog.",
-      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form.",
+      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js.",
       "example": {
         "ui": "button",
         "label": "Publish track",
@@ -363,6 +492,64 @@
         "type": "button",
         "variant": "outline",
         "size": "md"
+      }
+    },
+    "link": {
+      "kind": "action",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
+        "disabled": "bool",
+        "icon": "icon",
+        "trailing": "icon",
+        "current": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
+      "description": "Navigate to another page, or offer a lightweight text action.",
+      "notes": "Use href for an anchor and action for a Stimulus button. Use button with href instead for a prominent call to action. Frame targets a Turbo Frame; a new tab receives noopener.",
+      "example": {
+        "ui": "link",
+        "label": "Explore Timbre on GitHub",
+        "href": "https://github.com/hiasinho/timbre-ui",
+        "target": "_blank",
+        "trailing": "external-link"
       }
     },
     "badge": {
@@ -386,6 +573,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Show a concise status without making it look actionable.",
       "notes": "Use text as well as color to distinguish states.",
       "example": {
@@ -423,6 +611,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Identify a person with a photo or their initials.",
       "notes": "Set label to the full name. Omit src for initials.",
       "example": {
@@ -467,6 +656,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Pair a native input with its label, hint and validation feedback.",
       "notes": "The error replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
       "example": {
@@ -506,6 +696,7 @@
         }
       ],
       "enhanced": false,
+      "interactions": {},
       "description": "Pick one value using the platform’s own selection UI.",
       "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning.",
       "example": {
@@ -541,6 +732,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Turn one setting on or off with a native checkbox.",
       "notes": "Space toggles the setting. The value is persisted only when your app saves it.",
       "example": {
@@ -576,6 +768,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Opt into a choice or select a member of a set.",
       "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box.",
       "example": {
@@ -610,6 +803,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Render a short heading, label, paragraph or tabular number.",
       "notes": "Use typography for editorial content. Pass plain strings rather than markup.",
       "example": {
@@ -653,6 +847,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Arrange children vertically with a tokenized gap.",
       "notes": "Use stacks for one-dimensional flow. Compose with cluster for rows of controls.",
       "example": {
@@ -712,6 +907,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Wrap related controls on a shared baseline.",
       "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
       "example": {
@@ -773,6 +969,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Push two groups apart while keeping them aligned.",
       "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing.",
       "example": {
@@ -833,6 +1030,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Arrange equal-width panels and collapse columns when space runs out.",
       "notes": "The intrinsic grid reduces the number of columns to keep cells usable. Choose two to four columns.",
       "example": {
@@ -887,6 +1085,27 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
+        "disabled": "bool",
+        "label": "text",
         "title": "text",
         "description": "text",
         "actions": {
@@ -915,8 +1134,21 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Group related information, media and actions in a single panel.",
-      "notes": "Use children for the main content, actions beside the title, and footer for the next step.",
+      "notes": "Use children for the main content, actions beside the title, and footer for the next step. A card with href or action needs a title or label. Its primary action is separate from controls inside it.",
       "example": {
         "ui": "card",
         "title": "Listening party",
@@ -959,6 +1191,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Give a work area a title and a small set of primary actions.",
       "notes": "Its actions slot accepts controls and buttons. Use a card when the heading belongs to a surface.",
       "example": {
@@ -984,6 +1217,26 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
+        "disabled": "bool",
         "src": "src",
         "detail": "text",
         "actions": {
@@ -1002,6 +1255,19 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Present an avatar, an identity and an optional row action.",
       "notes": "For rows with actions, keep labels short enough for small screens.",
       "example": {
@@ -1036,6 +1302,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Compose a page of grouped preferences with native form fields.",
       "notes": "Wrap this screen with timbre_form for Rails persistence. Each group owns its labels and controls.",
       "example": {
@@ -1093,7 +1360,7 @@
         "message": "text",
         "rows": {
           "list": {
-            "list": {
+            "row": {
               "node": [
                 "content",
                 "action",
@@ -1122,8 +1389,21 @@
         }
       ],
       "enhanced": false,
+      "interactions": {
+        "$.rows[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Build a record list with actions, typed cells and explicit data states.",
-      "notes": "Rows must contain a node for every header. Use data table for client-side sorting.",
+      "notes": "Rows must contain a node for every header. Use data table for client-side sorting. For clickable rows pass a record with cells, label and either href or action.",
       "example": {
         "ui": "index",
         "title": "Tracks",
@@ -1199,6 +1479,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Open a focused task in a native modal dialog.",
       "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal.",
       "example": {
@@ -1258,6 +1539,7 @@
         }
       ],
       "enhanced": false,
+      "interactions": {},
       "description": "Choose a value from a short row of mutually exclusive options.",
       "notes": "Uses a native radio group. Move between options with arrow keys. Give each group its own name.",
       "example": {
@@ -1301,6 +1583,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Show a headline number with a trend and a compact sparkline.",
       "notes": "Points are scaled to the visible range, not a zero baseline. Use chart to compare categories.",
       "example": {
@@ -1359,6 +1642,26 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
+        "disabled": "bool",
         "ratio": [
           "wide",
           "square",
@@ -1369,6 +1672,19 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Display cover art with a fixed aspect ratio and optional caption.",
       "notes": "Provide descriptive alt text, or an empty string when the adjacent title already conveys the content.",
       "example": {
@@ -1392,14 +1708,46 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
+        "disabled": "bool",
         "detail": "text",
-        "meta": "text",
-        "disabled": "bool"
+        "meta": "text"
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Make a compact, actionable row for a track or another media item.",
-      "notes": "Bind playback or navigation in your app through data-action. This is a button, not an audio engine.",
+      "notes": "Use action for playback or href for navigation. This is a button, not an audio engine.",
       "example": {
         "ui": "media_row",
         "src": "/art/violet.webp",
@@ -1436,7 +1784,7 @@
         "rows": {
           "min": 0,
           "list": {
-            "list": {
+            "row": {
               "node": [
                 "content",
                 "action",
@@ -1478,8 +1826,21 @@
         }
       ],
       "enhanced": false,
-      "description": "Use table for a short, readable set of records whose cells may hold any Timbre node.",
-      "notes": "Native table with caption, scoped headers and a row header in the first column (row_headers:false opts out). Every row and summary row must match headers. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view. Omit rows for the empty state. It sits directly in a card, stack or grid. For sorting and filtering use data_table.",
+      "interactions": {
+        "$.rows[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
+      "description": "Use table for a short set of records with formatted cells and optional row actions.",
+      "notes": "Each row is an array of cells. To make the row interactive, use an object with cells, a descriptive label and either href or action. Controls inside cells work independently. Summary rows always use arrays. Every row must match the headers. The first column is a row header unless row_headers is false. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view. Omit rows for the empty state. For sorting and filtering use data_table.",
       "example": {
         "ui": "table",
         "label": "Studio sessions",
@@ -1615,7 +1976,7 @@
         "rows": {
           "min": 0,
           "list": {
-            "list": {
+            "row": {
               "record": {
                 "value": "string"
               },
@@ -1677,8 +2038,21 @@
       },
       "rules": [],
       "enhanced": true,
-      "description": "Use data_table when people need to search, filter, sort, select and page through records in the browser.",
-      "notes": "Rows are arrays of {value, content?} cells. value is the plain key used to search, sort, filter and select; content optionally draws any node. Number and date columns validate and format value. Sorting cycles ascending, descending, served order, with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically; filter choices are fixed at render.",
+      "interactions": {
+        "$.rows[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
+      "description": "Use data_table to search, filter, sort, select and open records in the browser.",
+      "notes": "Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
       "example": {
         "ui": "data_table",
         "label": "Tracks",
@@ -2046,6 +2420,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Use chart to compare values, show change over time or break a total into parts.",
       "notes": "Types: bar, stacked, line, area, horizontal and donut. Server-rendered SVG that needs no charting library. Hover a category, or focus the plot and use Left, Right, Home and End, to read values; Escape hides the readout. View data gives the same numbers as a table. Every series needs one value per label, with five series at most. Horizontal and donut take one series; stacked, horizontal and donut reject negatives. Lines start at zero unless zero:false. Themes may set --chart-1 to --chart-5. Use metric for one headline number with a trend.",
       "example": {
@@ -2161,6 +2536,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Use calendar to keep dates in view while choosing a day or range, or to show a schedule.",
       "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling timbre:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
       "example": {
@@ -2257,6 +2633,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Use date_picker to enter a date or range in a form by typing or from a calendar.",
       "notes": "The value lives in a native date input, so typing, locale order, mobile pickers, required, min and max work without JavaScript. The calendar opens from its button or Alt+Down, closes on selection, Escape or an outside click, and returns focus. Disabled dates typed by hand are blocked through native validation. Date inputs display in the browser's locale. data and aria go to the wrapper, where input, change and timbre:change bubble. Firefox may also offer its own picker.",
       "example": {
@@ -2310,6 +2687,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Displays inline status, confirmation, warning, or error feedback with optional recovery actions and dismissal.",
       "notes": "Maps danger and warning tones to role=alert and neutral, accent, and positive tones to role=status. Server owns initial visibility; dismissible hides the banner client-side and dispatches a bubbling timbre:dismiss event for Stimulus or Turbo persistence.",
       "example": {
@@ -2368,6 +2746,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Communicates an empty collection, zero search matches, or uninitialized view with clear next actions.",
       "notes": "Server-owned state container rendered as a semantic section. Use variant=plain inside cards or dialogs to avoid nested borders, and pair with tone=danger for recoverable fetch failures.",
       "example": {
@@ -2399,6 +2778,26 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
+        "disabled": "bool",
         "description": "text",
         "meta": "text",
         "icon": "icon",
@@ -2420,7 +2819,6 @@
             "control"
           ]
         },
-        "href": "href",
         "tone": [
           "neutral",
           "accent",
@@ -2437,13 +2835,25 @@
           "sm",
           "md"
         ],
-        "selected": "bool",
-        "disabled": "bool"
+        "selected": "bool"
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Presents a structured row for tracks, settings, files, or navigation entries with leading media, metadata, badges, and trailing actions.",
-      "notes": "Renders as a native anchor when href is set without trailing actions, or scopes the anchor to the title when trailing actions exist so interactive controls never nest. Selected and disabled states are server-owned.",
+      "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel). Renders as a native anchor or button when bound without inner controls, or delegates surface clicks to the primary title control when trailing actions or interactive leading media coexist. Disabled bound items render a disabled button with no active link or bindings.",
       "example": {
         "ui": "item",
         "variant": "outline",
@@ -2478,6 +2888,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Displays keyboard shortcuts and multi-key chords using semantic native kbd elements.",
       "notes": "Purely presentational inline primitive. Provide label whenever glyph symbols like ⌘ or ⇧ are used so screen readers announce the shortcut clearly while hiding redundant symbols.",
       "example": {
@@ -2528,6 +2939,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Visualizes determinate completion or indeterminate background activity with a native progress element.",
       "notes": "Uses native HTML progress associated with a visible label and aria-valuetext with zero inline styles. Omit value to render an indeterminate bar; progress state is owned by the server or host controller.",
       "example": {
@@ -2564,6 +2976,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Indicates active background loading with an accessible status announcement.",
       "notes": "Renders role=status with aria-live=polite; when show_label is false, label remains available to assistive technology via visually hidden text. Animation disables automatically under prefers-reduced-motion.",
       "example": {
@@ -2609,6 +3022,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Reserves layout geometry while asynchronous content loads using reduced-motion-safe shimmer placeholders.",
       "notes": "Marks the container with role=status and aria-busy=true while hiding decorative shimmer bars from screen readers. Preset variants avoid inline styles and match Timbre spacing tokens.",
       "example": {
@@ -2640,6 +3054,7 @@
         }
       ],
       "enhanced": false,
+      "interactions": {},
       "description": "Divides adjacent sections or controls horizontally or vertically with optional inline labeling.",
       "notes": "Uses native hr when unlabeled and role=separator with aria-orientation for vertical dividers. Set decorative=true when the divider is purely visual and should not enter the accessibility tree.",
       "example": {
@@ -2800,6 +3215,7 @@
         }
       ],
       "enhanced": false,
+      "interactions": {},
       "description": "Renders editorial headings, lead copy, blockquotes, inline code, and structured lists with strict variant validation.",
       "notes": "Enforces variant-specific fields at validation time: ul and ol require items while text variants require text, and cite is allowed only on blockquote. Pure semantic HTML with no JS.",
       "example": {
@@ -2834,6 +3250,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Displays monospace code or command snippets with optional line numbers, line highlights, and clipboard copy.",
       "notes": "Scrollable pre/code region is keyboard-focusable (tabindex=0, role=region). Copy extracts raw lines without line numbers, announces status via an aria-live region, emits timbre:copy, and resets before Turbo cache.",
       "example": {
@@ -2857,6 +3274,26 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "params": "attrs",
+        "method": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "confirm": "text",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "rel": "text",
+        "disabled": "bool",
         "meta": "text",
         "file_type": [
           "file",
@@ -2867,7 +3304,6 @@
           "document"
         ],
         "src": "src",
-        "href": "href",
         "download": "bool",
         "status": [
           "ready",
@@ -2897,8 +3333,21 @@
         }
       ],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Represents an attached audio stem, image, archive, or document with preview thumbnail, upload progress, error state, and actions.",
-      "notes": "Server owns attachment status (ready, uploading, error). Uploading renders a native progress element; error requires an error message announced with role=alert and disables the download anchor.",
+      "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel) with surface-click delegation that never interferes with secondary actions. download requires a GET href and cannot be combined with non-GET methods or frame. Error status announces with role=alert and disables activation.",
       "example": {
         "ui": "attachment",
         "name": "Golden_Hour_Master_v4.wav",
@@ -2933,6 +3382,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Marks chronological boundaries, unread thresholds, or workflow milestones inside timelines and message streams.",
       "notes": "Rendered with role=separator and a descriptive aria-label combining label and detail. Use variant=line for low-contrast date dividers and tone=accent for unread boundaries.",
       "example": {
@@ -2988,6 +3438,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Frames conversational text or rich nested content with directional alignment, semantic tone, and delivery status.",
       "notes": "Supports plain text, rich child nodes, or both. When status=streaming with no content, renders an accessible typing indicator; delivery state (sent, pending, streaming, error) is server-owned.",
       "example": {
@@ -3056,6 +3507,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Combines speaker avatar, identity header, bubble content, attachments, and turn actions into a complete conversation turn.",
       "notes": "Reuses Timbre avatar, badge, and bubble renderers inside a semantic article. Set grouped=true on consecutive turns from the same speaker to suppress repeated avatar and author headers.",
       "example": {
@@ -3135,6 +3587,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Provides a keyboard-accessible scrollable conversation viewport with sticky-bottom tracking and a jump-to-latest control.",
       "notes": "Uses role=log with aria-live=polite and tabindex=0; Home and End keys scroll to top or bottom. Messages and initial unread_count are server-owned; scroll position and jump button visibility are client-owned and reset cleanly across Turbo visits.",
       "example": {
@@ -3251,6 +3704,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Collects structured single-choice, multi-choice, and optional freeform responses using native form inputs in list or stepped layouts.",
       "notes": "Built on native fieldset, legend, radio, and checkbox inputs so Rails timbre_form submits real params without JS. Stepped mode progressively enhances Next/Back navigation and moves focus to each step; preselected values are validated against options.",
       "example": {
@@ -3336,6 +3790,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Visualizes multi-step pipelines, tool calls, or agent execution logs with native expandable details per step.",
       "notes": "Uses native details and summary elements for zero-JS keyboard disclosure (Tab, Enter, Space). Overall status is inferred from step statuses unless explicitly provided; step statuses and open defaults are server-owned.",
       "example": {
@@ -3376,6 +3831,274 @@
         ]
       }
     },
+    "description_list": {
+      "kind": "group",
+      "required": {
+        "items": {
+          "list": {
+            "record": {
+              "term": "text"
+            },
+            "optional": {
+              "value": "text",
+              "detail": "text",
+              "content": {
+                "node": [
+                  "content",
+                  "action",
+                  "control",
+                  "layout"
+                ]
+              },
+              "actions": {
+                "slot": [
+                  "action",
+                  "control"
+                ]
+              },
+              "icon": "icon",
+              "span": [
+                "default",
+                "full"
+              ]
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "title": "text",
+        "description": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "layout": [
+          "rows",
+          "grid"
+        ],
+        "columns": [
+          "2",
+          "3"
+        ],
+        "variant": [
+          "plain",
+          "panel"
+        ],
+        "dividers": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Presents structured key-value metadata for show pages and record summaries with semantic definition list markup and link/action slots.",
+      "notes": "Uses native dl, dt, and dd markup so assistive technologies announce term-value pairs accurately. Each item requires value, content, or both; pass links and buttons through content or actions slots. Supports horizontal rows or intrinsic 2- and 3-column grid layouts with zero JS.",
+      "example": {
+        "ui": "description_list",
+        "variant": "panel",
+        "title": "Release metadata",
+        "description": "Verified distribution details for Golden Hour (EP).",
+        "actions": [
+          {
+            "ui": "button",
+            "label": "Edit",
+            "icon": "pencil",
+            "size": "sm",
+            "variant": "outline",
+            "href": "#preview"
+          }
+        ],
+        "items": [
+          {
+            "term": "Status",
+            "icon": "circle-check",
+            "content": {
+              "ui": "badge",
+              "label": "Master approved",
+              "tone": "positive",
+              "dot": true
+            }
+          },
+          {
+            "term": "ISRC",
+            "value": "US-TMB-26-00412",
+            "detail": "Assigned to 24-bit / 96 kHz stereo master",
+            "actions": [
+              {
+                "ui": "button",
+                "label": "Copy ISRC",
+                "icon": "copy",
+                "size": "sm",
+                "variant": "ghost"
+              }
+            ]
+          },
+          {
+            "term": "Mastering engineer",
+            "icon": "user",
+            "content": {
+              "ui": "link",
+              "label": "Maya Lin",
+              "href": "#preview"
+            },
+            "detail": "Room B · Analog chain"
+          },
+          {
+            "term": "Loudness",
+            "value": "-13.8 LUFS · -1.1 dBTP",
+            "detail": "Meets streaming and Apple Digital Masters targets"
+          }
+        ]
+      }
+    },
+    "timeline": {
+      "kind": "group",
+      "required": {
+        "items": {
+          "list": {
+            "record": {
+              "title": "text"
+            },
+            "optional": {
+              "description": "text",
+              "timestamp": "text",
+              "meta": "text",
+              "icon": "icon",
+              "tone": [
+                "neutral",
+                "accent",
+                "positive",
+                "warning",
+                "danger"
+              ],
+              "badge": {
+                "node": [
+                  "content"
+                ]
+              },
+              "content": {
+                "slot": [
+                  "layout",
+                  "action",
+                  "control",
+                  "content",
+                  "group"
+                ]
+              },
+              "actions": {
+                "slot": [
+                  "action",
+                  "control"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "title": "text",
+        "description": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        },
+        "variant": [
+          "plain",
+          "panel"
+        ],
+        "size": [
+          "sm",
+          "md"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Displays chronological history, release milestones, or audit events with toned rail markers, timestamps, nested content, and action slots.",
+      "notes": "Uses a semantic ordered list (ol) with native time elements and decorative rail markers hidden from assistive technology. Pass links, buttons, badges, or attachments through badge, content, and actions slots. Pure HTML/CSS with no JS and full Turbo compatibility.",
+      "example": {
+        "ui": "timeline",
+        "variant": "panel",
+        "title": "Mastering history",
+        "description": "Audit log for Golden Hour v4.",
+        "actions": [
+          {
+            "ui": "link",
+            "label": "Full log",
+            "href": "#preview",
+            "trailing": "arrow-right"
+          }
+        ],
+        "items": [
+          {
+            "title": "Final master approved",
+            "timestamp": "Today · 14:20",
+            "meta": "Maya Lin · Room B",
+            "tone": "positive",
+            "icon": "circle-check",
+            "badge": {
+              "ui": "badge",
+              "label": "v4",
+              "tone": "positive"
+            },
+            "description": "Passed loudness and true-peak checks across all streaming references.",
+            "content": [
+              {
+                "ui": "attachment",
+                "name": "Golden_Hour_Master_v4.wav",
+                "meta": "WAV · 64.2 MB · 24-bit / 96 kHz",
+                "file_type": "audio",
+                "href": "#preview",
+                "download": true
+              }
+            ],
+            "actions": [
+              {
+                "ui": "link",
+                "label": "View loudness report",
+                "href": "#preview"
+              },
+              {
+                "ui": "button",
+                "label": "Publish",
+                "size": "sm",
+                "variant": "solid",
+                "href": "#preview"
+              }
+            ]
+          },
+          {
+            "title": "Chorus vocal ride updated",
+            "timestamp": "Yesterday · 18:05",
+            "meta": "Leo Kim · Studio A",
+            "tone": "accent",
+            "icon": "sliders-horizontal",
+            "description": "Raised lead vocal bus 0.8 dB on the final chorus and tightened the 240 Hz shelf.",
+            "actions": [
+              {
+                "ui": "link",
+                "label": "Compare with v3",
+                "href": "#preview"
+              }
+            ]
+          },
+          {
+            "title": "Session opened",
+            "timestamp": "Dec 22 · 09:30",
+            "meta": "June Park",
+            "description": "Imported nine 24-bit stems from the autumn tracking session."
+          }
+        ]
+      }
+    },
     "label": {
       "kind": "content",
       "required": {
@@ -3392,6 +4115,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Name a control or a group of nodes that does not carry its own visible label.",
       "notes": "With for it renders a label element, so clicking it focuses the control with that id; give that control hidden_label so the name is not shown twice. Without for it renders a span that another node can reference through aria labelledby when it has an id. required adds a visual marker only; set required on the control itself. Form controls in this library already render their own label, so reach for this only when the label must sit apart from its control.",
       "example": {
@@ -3506,6 +4230,7 @@
         }
       ],
       "enhanced": false,
+      "interactions": {},
       "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
       "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list.",
       "example": {
@@ -3578,6 +4303,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Collect several lines of text such as liner notes, feedback or a release description.",
       "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid.",
       "example": {
@@ -3633,6 +4359,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Choose one value from a short or grouped list with the platform's own picker.",
       "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices.",
       "example": {
@@ -3749,6 +4476,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Attach a unit, a fixed prefix, an icon or inline actions to a single text input.",
       "notes": "One native input inside a shared frame; prefix and suffix are text, leading and trailing take action nodes such as ghost icon buttons or a submit button. At least one addon is required, otherwise use input. reveal works only with type password: it renders a built-in toggle button with aria-pressed that timbre.js uses to switch the input between masked and plain text, and the field is masked again before Turbo caches the page. Buttons you place in leading or trailing have no behavior of their own beyond their type: bind them with data action.",
       "example": {
@@ -3801,8 +4529,9 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Enter a short one-time code, such as a sign-in or device pairing code, one character per slot.",
-      "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling tmb:otp-complete event with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
+      "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling timbre:otp-complete event (also tmb:otp-complete for compatibility) with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
       "example": {
         "ui": "input_otp",
         "label": "Verification code",
@@ -3857,6 +4586,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Choose exactly one of a few options that should all stay visible, optionally with a description each.",
       "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group and hint and error are linked to it. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
       "example": {
@@ -3911,6 +4641,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Set a number within a range when the relative position matters more than the exact value, such as gain or pan.",
       "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. timbre.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
       "example": {
@@ -3970,6 +4701,7 @@
         }
       ],
       "enhanced": false,
+      "interactions": {},
       "description": "Switch a single view or editing option on and off with a button-shaped control, such as mute, solo or snap.",
       "notes": "The browser owns the state: it is a native checkbox wearing the button face, so Space toggles it, it submits under name with value (default 1) and fires change. A hidden field sends unchecked (default 0) first, as Rails expects, unless name ends in [] or include_hidden is false. pressed is the initial state. Assistive technology announces a checkbox. Use button with pressed instead when the server owns the state and re-renders it, and switch for settings that read as a sentence.",
       "example": {
@@ -4031,6 +4763,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.",
       "notes": "A fieldset of native inputs wearing the button face. type single uses radios: arrow keys move and select, exactly one value submits under name, and a chosen option cannot be cleared again. type multiple uses checkboxes: Space toggles, timbre.js adds arrow, Home and End movement, and each checked value submits under name, so give it a name ending in []. Set value for single and values for multiple; both are checked against the options when the node renders. icon_only needs an icon on every option and keeps the labels for assistive technology. Use segments for a text-only tray switcher.",
       "example": {
@@ -4086,6 +4819,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.",
       "notes": "Renders a group with label as its accessible name and joins the borders and corners of its action children. It adds no behavior: each child keeps its own type, value and data action wiring, and stays a separate Tab stop. It is an action node, so it fits footers, toolbars and other action slots. Children that wrap a button, such as overlay triggers, are joined too. Use toggle_group when the buttons hold a choice.",
       "example": {
@@ -4156,6 +4890,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Search a longer list and choose one of its options, such as a collaborator, an instrument or a key.",
       "notes": "Requires timbre.js and the Popover API. A text input with the ARIA combobox role filters a listbox shown in the top layer, so cards and scroll areas never clip it. Typing filters on label and hint, ignoring case and accents. Arrow keys open the list and move through it, Home and End jump, Enter chooses, Escape closes and restores the current choice; clicking an option chooses it. Only listed options can be chosen: leaving with unfinished text restores the choice, leaving with empty text clears it. The browser owns the state in a hidden input that submits under name and fires a bubbling change event, the only change event the node emits; value is the initial choice and is checked against the options when the node renders. All options are rendered up front, so keep lists to a few hundred items and filter larger sets on the server.",
       "example": {
@@ -4200,6 +4935,286 @@
       "defaults": {
         "empty": "No matches",
         "size": "md"
+      }
+    },
+    "fieldset": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "hint": "text",
+        "error": "text",
+        "disabled": "bool",
+        "required": "bool",
+        "hidden_label": "bool",
+        "variant": [
+          "plain",
+          "outline"
+        ],
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.",
+      "notes": "A native fieldset and legend, so assistive technology announces the group name before each control inside it. description, hint and error are linked to the group through aria-describedby; error also sets aria-invalid and is the place for a message about the group as a whole, such as an end date before a start date. disabled uses the native attribute: every control inside is disabled and left out of the submission. required only adds the marker to the legend; set required on the controls that need it. Children stack with gap; put a grid or cluster inside for columns. id lands on the fieldset, so an error_summary can link to the group. Use card for a visual panel that is not a form group, and radio_group or multi_select when the group is a single choice.",
+      "example": {
+        "ui": "fieldset",
+        "label": "Release window",
+        "description": "Stores publish the release at midnight in each listener's time zone.",
+        "children": [
+          {
+            "ui": "grid",
+            "children": [
+              {
+                "ui": "input",
+                "label": "Pre-save opens",
+                "name": "release[presave_on]",
+                "type": "date",
+                "value": "2027-02-12"
+              },
+              {
+                "ui": "input",
+                "label": "Release date",
+                "name": "release[released_on]",
+                "type": "date",
+                "value": "2027-03-05",
+                "required": true
+              }
+            ]
+          },
+          {
+            "ui": "checkbox",
+            "label": "Announce to followers on release day",
+            "name": "release[announce]",
+            "checked": true
+          }
+        ]
+      },
+      "defaults": {
+        "variant": "plain",
+        "gap": "md"
+      }
+    },
+    "error_summary": {
+      "kind": "content",
+      "required": {
+        "title": "text",
+        "errors": {
+          "list": {
+            "record": {
+              "message": "text"
+            },
+            "optional": {
+              "field": "id"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "focus": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.",
+      "notes": "Render it above the form when the server rejects a submission, and give each control the same id you pass as field: the id Rails generates (form.field_id(:title) gives release_title) or one you choose. Every Timbre control puts id on its focusable element, and radio_group, toggle_group, multi_select and fieldset put it on the group. Each message with a field is a link to #field, which works without JavaScript; with timbre.js the link also moves focus into the field, choosing the checked radio or the first usable control when the target is a group. Leave field out for a problem that belongs to no single control. The container has role alert, so a summary inserted by a Turbo Stream is announced, and tabindex -1, so it can take focus without becoming a tab stop. focus adds autofocus, which the browser honours on load and Turbo honours after each render; set it on one summary per page and on no other control. Keep the per-field error on each control as well: the summary tells people what is wrong, the field tells them where.",
+      "example": {
+        "ui": "error_summary",
+        "title": "3 problems are stopping this release",
+        "description": "Fix them and submit again. Nothing has been sent to stores.",
+        "errors": [
+          {
+            "message": "Enter a release title",
+            "field": "release_title"
+          },
+          {
+            "message": "Choose at least one genre",
+            "field": "release_genre_ids"
+          },
+          {
+            "message": "Upload cover art that is at least 3000 pixels wide",
+            "field": "release_cover"
+          }
+        ]
+      }
+    },
+    "multi_select": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "name": "text",
+        "options": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text"
+            },
+            "optional": {
+              "hint": "text",
+              "group": "text",
+              "icon": "icon",
+              "src": "src",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "values": {
+          "list": "text",
+          "min": 0
+        },
+        "placeholder": "text",
+        "empty": "text",
+        "variant": [
+          "popover",
+          "inline"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "searchable": "bool",
+        "include_hidden": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "disabled": "bool",
+        "hidden_label": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.",
+      "notes": "Requires timbre.js and the Popover API for search, the summary and placement. Every option is a real checkbox sharing name, which must end in [] so Rails receives an array; values is the initial selection and is checked against the options. include_hidden adds an empty member first, the Rails convention that keeps the key in params when nothing is checked, so reject blank values on the server or turn it off. The popover variant shows the chosen labels and a count on a button and opens the list in the top layer, where cards and scroll areas never clip it; the inline variant keeps the list on the page. Typing in the search box filters on label and hint, ignoring case and accents, and never changes what is submitted: hidden options stay checked. Arrow keys move between the search box and the options, Home and End jump, Space toggles, Enter toggles inside the popover instead of submitting the form, Escape closes it and returns focus to the button, and Tab moves on and closes it. Clear unchecks every enabled option. Each checkbox fires its own bubbling input and change events. required asks for at least one checked option: timbre.js reports it through native validation and opens the popover to show the message, so validate on the server too. disabled disables the whole group and leaves it out of the submission; a disabled option that is checked is not submitted either. All options are rendered up front, so keep lists to a few hundred items. Use combobox to choose one, toggle_group for a handful of compact choices.",
+      "example": {
+        "ui": "multi_select",
+        "label": "Genres",
+        "name": "track[genre_ids][]",
+        "values": [
+          "house",
+          "downtempo"
+        ],
+        "placeholder": "Choose genres",
+        "hint": "Up to three work best for store placement.",
+        "options": [
+          {
+            "value": "ambient",
+            "label": "Ambient",
+            "group": "Electronic"
+          },
+          {
+            "value": "downtempo",
+            "label": "Downtempo",
+            "group": "Electronic"
+          },
+          {
+            "value": "house",
+            "label": "House",
+            "hint": "Deep, tech and progressive",
+            "group": "Electronic"
+          },
+          {
+            "value": "techno",
+            "label": "Techno",
+            "group": "Electronic"
+          },
+          {
+            "value": "jazz",
+            "label": "Jazz",
+            "group": "Acoustic"
+          },
+          {
+            "value": "folk",
+            "label": "Folk",
+            "group": "Acoustic"
+          },
+          {
+            "value": "classical",
+            "label": "Classical",
+            "hint": "Needs composer credits",
+            "group": "Acoustic",
+            "disabled": true
+          }
+        ]
+      },
+      "defaults": {
+        "variant": "popover",
+        "size": "md",
+        "searchable": true,
+        "include_hidden": true,
+        "placeholder": "Select…",
+        "empty": "No matches"
+      }
+    },
+    "file_upload": {
+      "kind": "control",
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "name": "text",
+        "disabled": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "hidden_label": "bool",
+        "accept": "text",
+        "multiple": "bool",
+        "prompt": "text",
+        "description": "text",
+        "icon": "icon"
+      },
+      "rules": [],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Pick or drop one or more files and see exactly what will be sent before submitting.",
+      "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. Use input with type file for a compact single-line picker.",
+      "example": {
+        "ui": "file_upload",
+        "label": "Stems",
+        "name": "session[stems][]",
+        "multiple": true,
+        "accept": "audio/wav,audio/flac,.aiff",
+        "description": "WAV, FLAC or AIFF, up to 2 GB each",
+        "hint": "Files upload when you save the session."
+      },
+      "defaults": {
+        "icon": "upload"
       }
     },
     "accordion": {
@@ -4247,6 +5262,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Use for a short set of titled sections where readers usually need one answer at a time.",
       "notes": "Built on native details elements, so it works without JavaScript and browser find-in-page can open closed sections. Items share a generated name, which keeps one open at a time; set multiple to true to release that. Tab moves between headers and Enter or Space toggles. Disabled items render as plain text with their body omitted. The browser owns open state after render, and Turbo morphs preserve it.",
       "example": {
@@ -4369,6 +5385,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Use for one optional region, such as extra tracks or advanced settings, that should stay out of the way.",
       "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
       "example": {
@@ -4420,6 +5437,25 @@
             },
             "optional": {
               "href": "href",
+              "action": "action",
+              "params": "attrs",
+              "method": [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ],
+              "confirm": "text",
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
+              "disabled": "bool",
               "icon": "icon"
             }
           }
@@ -4439,8 +5475,21 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {
+        "$.items[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Use above a page title to show where a record sits and offer a way back up.",
-      "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href render as text.",
+      "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href or action render as text. Each destination takes href or action, plus method, confirm, frame, target, rel and disabled as described in the interaction contract.",
       "example": {
         "ui": "breadcrumb",
         "max": 4,
@@ -4487,16 +5536,54 @@
             },
             "optional": {
               "href": "href",
+              "action": "action",
+              "params": "attrs",
+              "method": [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ],
+              "confirm": "text",
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
+              "disabled": "bool",
               "icon": "icon",
               "current": "bool",
               "intro": "text",
               "links": {
                 "list": {
                   "record": {
-                    "label": "text",
-                    "href": "href"
+                    "label": "text"
                   },
                   "optional": {
+                    "href": "href",
+                    "action": "action",
+                    "params": "attrs",
+                    "method": [
+                      "get",
+                      "post",
+                      "put",
+                      "patch",
+                      "delete"
+                    ],
+                    "confirm": "text",
+                    "frame": "id",
+                    "target": [
+                      "_self",
+                      "_blank",
+                      "_parent",
+                      "_top"
+                    ],
+                    "rel": "text",
+                    "disabled": "bool",
                     "detail": "text",
                     "icon": "icon",
                     "current": "bool"
@@ -4506,10 +5593,29 @@
               "feature": {
                 "record": {
                   "title": "text",
-                  "href": "href",
                   "src": "src"
                 },
                 "optional": {
+                  "href": "href",
+                  "action": "action",
+                  "params": "attrs",
+                  "method": [
+                    "get",
+                    "post",
+                    "put",
+                    "patch",
+                    "delete"
+                  ],
+                  "confirm": "text",
+                  "frame": "id",
+                  "target": [
+                    "_self",
+                    "_blank",
+                    "_parent",
+                    "_top"
+                  ],
+                  "rel": "text",
+                  "disabled": "bool",
                   "detail": "text"
                 }
               }
@@ -4524,8 +5630,43 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {
+        "$.items[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.items[].links[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.items[].feature": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Use for a product or site header whose top-level areas need described destinations.",
-      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href or links. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport.",
+      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href.",
       "example": {
         "ui": "navigation_menu",
         "label": "Main navigation",
@@ -4601,6 +5742,16 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "href": "href",
+        "action": "action",
+        "frame": "id",
+        "target": [
+          "_self",
+          "_blank",
+          "_parent",
+          "_top"
+        ],
+        "disabled": "bool",
         "label": "text",
         "page": {
           "integer": [
@@ -4614,7 +5765,6 @@
             1000000
           ]
         },
-        "href": "href",
         "previous": "href",
         "next": "href",
         "siblings": {
@@ -4632,8 +5782,7 @@
           },
           "require": [
             "page",
-            "pages",
-            "href"
+            "pages"
           ],
           "exclude": [
             "previous",
@@ -4648,13 +5797,23 @@
             "page",
             "pages",
             "href",
+            "action",
             "siblings"
           ]
         }
       ],
       "enhanced": false,
+      "interactions": {
+        "$": [
+          "href",
+          "action",
+          "frame",
+          "target",
+          "disabled"
+        ]
+      },
       "description": "Use below an index that is split into pages by the server.",
-      "notes": "Real links, so pages can be bookmarked, opened in new tabs and driven by Turbo Frames. In pages mode, href must contain {page}, for example /tracks?page={page}. Cursor mode takes previous and next URLs; omit one at the end of the set. Numbers give way to a page count in narrow containers. page must fall between 1 and pages.",
+      "notes": "Real links by default, so pages can be bookmarked, opened in new tabs and driven by Turbo. In pages mode, href must contain {page}, for example ?page={page} or /tracks?page={page}; the escaped %7Bpage%7D produced by Rails URL helpers works too. Set frame to update a Turbo Frame, or replace href with action to handle clicks in Stimulus: event.params.page and data-page hold the target page. Cursor mode takes previous and next URLs; omit one at the end of the set. disabled turns every control off while a page loads. Numbers appear only when the container has room for their widest digits; narrower containers show a page count, then icon-only steps. page must fall between 1 and pages.",
       "example": {
         "ui": "pagination",
         "mode": "pages",
@@ -4674,8 +5833,27 @@
             "title": "text"
           },
           "optional": {
-            "detail": "text",
             "href": "href",
+            "action": "action",
+            "params": "attrs",
+            "method": [
+              "get",
+              "post",
+              "put",
+              "patch",
+              "delete"
+            ],
+            "confirm": "text",
+            "frame": "id",
+            "target": [
+              "_self",
+              "_blank",
+              "_parent",
+              "_top"
+            ],
+            "rel": "text",
+            "disabled": "bool",
+            "detail": "text",
             "icon": "icon",
             "src": "src"
           }
@@ -4690,6 +5868,25 @@
                   },
                   "optional": {
                     "href": "href",
+                    "action": "action",
+                    "params": "attrs",
+                    "method": [
+                      "get",
+                      "post",
+                      "put",
+                      "patch",
+                      "delete"
+                    ],
+                    "confirm": "text",
+                    "frame": "id",
+                    "target": [
+                      "_self",
+                      "_blank",
+                      "_parent",
+                      "_top"
+                    ],
+                    "rel": "text",
+                    "disabled": "bool",
                     "icon": "icon",
                     "badge": "text",
                     "current": "bool",
@@ -4697,10 +5894,29 @@
                     "links": {
                       "list": {
                         "record": {
-                          "label": "text",
-                          "href": "href"
+                          "label": "text"
                         },
                         "optional": {
+                          "href": "href",
+                          "action": "action",
+                          "params": "attrs",
+                          "method": [
+                            "get",
+                            "post",
+                            "put",
+                            "patch",
+                            "delete"
+                          ],
+                          "confirm": "text",
+                          "frame": "id",
+                          "target": [
+                            "_self",
+                            "_blank",
+                            "_parent",
+                            "_top"
+                          ],
+                          "rel": "text",
+                          "disabled": "bool",
                           "badge": "text",
                           "current": "bool"
                         }
@@ -4758,8 +5974,43 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {
+        "$.brand": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.groups[].links[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.groups[].links[].links[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Use as the application shell when a product has more destinations than a header can hold.",
-      "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href or links.",
+      "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
@@ -4935,6 +6186,7 @@
             "optional": {
               "icon": "icon",
               "badge": "text",
+              "action": "action",
               "disabled": "bool"
             }
           }
@@ -4960,8 +6212,14 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {
+        "$.items[]": [
+          "action",
+          "disabled"
+        ]
+      },
       "description": "Use to switch between peer views of the same record without leaving the page.",
-      "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. If scripting is off, all panels are shown.",
+      "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
       "example": {
         "ui": "tabs",
         "label": "Golden Hour",
@@ -5094,6 +6352,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Use to browse a small visual set, such as releases or photos, when seeing every item at once is not essential.",
       "notes": "Native scrolling with snap points, so touch, trackpad and keyboard all work; buttons, the count and arrow keys are layered on top. show is the maximum per view and drops in narrow containers. Focus the track and use Left, Right, Home or End. It never autoplays or loops. Keep essential content out of later slides.",
       "example": {
@@ -5308,6 +6567,7 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {},
       "description": "Use for two working areas whose balance depends on the task, such as a list beside a detail.",
       "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
       "example": {
@@ -5430,6 +6690,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Use when a long list must stay inside a fixed region while the rest of the page remains in view.",
       "notes": "Uses the native scrollbar and scrolling, with CSS edge shadows that show when more content is available. No JavaScript is involved. The region is focusable and labelled so arrow keys, Page Up and Page Down can scroll it. height is a maximum, so short content does not leave a gap. Prefer page scrolling when nothing else needs to stay visible.",
       "example": {
@@ -5518,6 +6779,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.",
       "notes": "Sets the native dir and lang attributes; Timbre layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
       "example": {
@@ -5606,6 +6868,7 @@
       },
       "rules": [],
       "enhanced": false,
+      "interactions": {},
       "description": "Use to reserve a stable frame for artwork, video or an empty media slot before its content loads.",
       "notes": "The frame holds its shape before the image loads, which prevents layout shift. Artwork fills the frame; fit chooses cover or contain. It is a media node, so card accepts it as media and it meets the card edges. Other content can grow the frame rather than being clipped.",
       "example": {
@@ -5641,7 +6904,31 @@
         "tone": [
           "danger",
           "neutral"
-        ]
+        ],
+        "accept": {
+          "record": {},
+          "optional": {
+            "href": "href",
+            "action": "action",
+            "params": "attrs",
+            "method": [
+              "get",
+              "post",
+              "put",
+              "patch",
+              "delete"
+            ],
+            "frame": "id",
+            "target": [
+              "_self",
+              "_blank",
+              "_parent",
+              "_top"
+            ],
+            "rel": "text",
+            "disabled": "bool"
+          }
+        }
       },
       "rules": [
         {
@@ -5649,8 +6936,20 @@
         }
       ],
       "enhanced": true,
+      "interactions": {
+        "$.accept": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Ask for an explicit decision before a consequential studio action.",
-      "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Listen for timbre:confirm on the root to perform the action. Prevent the event to keep the dialog open.",
+      "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for timbre:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
       "example": {
         "ui": "alert_dialog",
         "trigger": {
@@ -5707,6 +7006,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Bring a short task up from the bottom edge while keeping the session in view.",
       "notes": "Drag the handle down, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it.",
       "example": {
@@ -5795,6 +7095,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Open a side panel for related details or controls without navigating away.",
       "notes": "The native modal opens at the logical end by default and fills a narrow viewport. Escape, a backdrop click or a close button returns focus to the trigger.",
       "example": {
@@ -5876,6 +7177,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Place a small group of interactive controls beside the button that opens them.",
       "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll.",
       "example": {
@@ -5945,6 +7247,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Preview a person or recording on hover, keyboard focus or touch.",
       "notes": "Hover briefly or focus with Tab for a preview. Activate the trigger to keep it open and move focus inside. Escape dismisses it. Keep essential information available outside the preview.",
       "example": {
@@ -6005,6 +7308,7 @@
         }
       ],
       "enhanced": true,
+      "interactions": {},
       "description": "Explain a short label with supplemental text on focus or hover.",
       "notes": "The button references plain text through aria-describedby. Hover, focus or tap reveals the tip without moving focus. Escape hides it. Use a popover for interactive content.",
       "example": {
@@ -6035,10 +7339,28 @@
               "label": "text"
             },
             "optional": {
-              "icon": "icon",
               "href": "href",
-              "value": "text",
+              "action": "action",
+              "params": "attrs",
+              "method": [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ],
+              "confirm": "text",
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
               "disabled": "bool",
+              "icon": "icon",
+              "value": "text",
               "detail": "text"
             }
           }
@@ -6060,6 +7382,19 @@
         }
       ],
       "enhanced": true,
+      "interactions": {
+        "$.items[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Group related navigation links or app actions behind one menu button.",
       "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable timbre:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
       "example": {
@@ -6112,10 +7447,28 @@
               "label": "text"
             },
             "optional": {
-              "icon": "icon",
               "href": "href",
-              "value": "text",
+              "action": "action",
+              "params": "attrs",
+              "method": [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ],
+              "confirm": "text",
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
               "disabled": "bool",
+              "icon": "icon",
+              "value": "text",
               "detail": "text"
             }
           }
@@ -6137,6 +7490,19 @@
         }
       ],
       "enhanced": true,
+      "interactions": {
+        "$.items[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Offer contextual actions from a right click with a visible keyboard and touch alternative.",
       "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable timbre:select with detail.value before link navigation.",
       "example": {
@@ -6183,10 +7549,28 @@
                     "label": "text"
                   },
                   "optional": {
-                    "icon": "icon",
                     "href": "href",
-                    "value": "text",
+                    "action": "action",
+                    "params": "attrs",
+                    "method": [
+                      "get",
+                      "post",
+                      "put",
+                      "patch",
+                      "delete"
+                    ],
+                    "confirm": "text",
+                    "frame": "id",
+                    "target": [
+                      "_self",
+                      "_blank",
+                      "_parent",
+                      "_top"
+                    ],
+                    "rel": "text",
                     "disabled": "bool",
+                    "icon": "icon",
+                    "value": "text",
                     "detail": "text"
                   }
                 }
@@ -6202,6 +7586,19 @@
       },
       "rules": [],
       "enhanced": true,
+      "interactions": {
+        "$.menus[].items[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Keep several related application menus in one keyboard tab stop.",
       "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable timbre:select with detail.value.",
       "example": {
@@ -6272,10 +7669,28 @@
               "label": "text"
             },
             "optional": {
-              "icon": "icon",
               "href": "href",
-              "value": "text",
+              "action": "action",
+              "params": "attrs",
+              "method": [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ],
+              "confirm": "text",
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
               "disabled": "bool",
+              "icon": "icon",
+              "value": "text",
               "detail": "text"
             }
           }
@@ -6294,6 +7709,19 @@
         }
       ],
       "enhanced": true,
+      "interactions": {
+        "$.items[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Search a local list of destinations or app actions in a keyboard-driven palette.",
       "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable timbre:select with detail.value or supply href.",
       "example": {
@@ -6368,8 +7796,29 @@
         },
         "link": {
           "record": {
-            "href": "href",
             "label": "text"
+          },
+          "optional": {
+            "href": "href",
+            "action": "action",
+            "params": "attrs",
+            "method": [
+              "get",
+              "post",
+              "put",
+              "patch",
+              "delete"
+            ],
+            "confirm": "text",
+            "frame": "id",
+            "target": [
+              "_self",
+              "_blank",
+              "_parent",
+              "_top"
+            ],
+            "rel": "text",
+            "disabled": "bool"
           }
         }
       },
@@ -6379,6 +7828,19 @@
         }
       ],
       "enhanced": true,
+      "interactions": {
+        "$.link": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
       "description": "Announce a brief update without taking focus away from the task.",
       "notes": "Omit trigger to show a flash on insertion. Duration defaults to 6000 ms and pauses on hover, focus or a hidden tab. Zero keeps it open. Danger uses an alert and other tones use a polite status.",
       "example": {
@@ -6404,7 +7866,9 @@
   },
   "types": {
     "integer": "integer, optionally bounded by [min, max]",
-    "href": "site-local path, #fragment or HTTPS URL",
+    "href": "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
+    "action": "Stimulus controller#method (click)",
+    "row": "array of cells or interaction record with label and cells",
     "date": "valid ISO 8601 date (YYYY-MM-DD)",
     "list": "array with elements matching list; minimum length 1 unless min: 0",
     "record": "object with exactly the specified fields",

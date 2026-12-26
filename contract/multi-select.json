@@ -1,0 +1,525 @@
+{
+  "version": "1.1.0",
+  "interaction": {
+    "properties": {
+      "href": "href",
+      "action": "action",
+      "params": "attrs",
+      "method": [
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete"
+      ],
+      "confirm": "text",
+      "frame": "id",
+      "target": [
+        "_self",
+        "_blank",
+        "_parent",
+        "_top"
+      ],
+      "rel": "text",
+      "disabled": "bool"
+    },
+    "applies_when": "schema includes action: action",
+    "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
+    "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
+    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
+  },
+  "events": {
+    "timbre:select": {
+      "sources": [
+        "dropdown_menu",
+        "context_menu",
+        "menubar",
+        "command"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": true
+    },
+    "timbre:confirm": {
+      "sources": [
+        "alert_dialog"
+      ],
+      "detail": [],
+      "cancelable": true
+    },
+    "timbre:change": {
+      "sources": [
+        "tabs",
+        "sidebar",
+        "resizable",
+        "data_table",
+        "date_picker",
+        "calendar"
+      ],
+      "cancelable": false,
+      "detail": "component-specific state"
+    },
+    "timbre:dismiss": {
+      "sources": [
+        "alert"
+      ],
+      "cancelable": false
+    },
+    "timbre:copy": {
+      "sources": [
+        "code_block"
+      ],
+      "detail": [
+        "length"
+      ],
+      "cancelable": false
+    },
+    "timbre:otp-complete": {
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    },
+    "tmb:otp-complete": {
+      "alias_for": "timbre:otp-complete",
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    }
+  },
+  "theme": {
+    "version": "1.1.0",
+    "layer": "timbre.tokens",
+    "defaults": {
+      "accent": "#ff5526",
+      "radius": 16,
+      "density": "standard",
+      "surface": "neutral",
+      "font": "inter",
+      "shadow": "soft"
+    },
+    "tokens": {
+      "accent": {
+        "type": "hex",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#ff5526"
+      },
+      "radius": {
+        "type": "integer",
+        "min": 0,
+        "max": 30,
+        "unit": "px",
+        "default": 16
+      },
+      "density": {
+        "type": "enum",
+        "values": [
+          "compact",
+          "standard",
+          "comfortable"
+        ],
+        "default": "standard"
+      },
+      "surface": {
+        "type": "enum",
+        "values": [
+          "neutral",
+          "cool",
+          "warm"
+        ],
+        "default": "neutral"
+      },
+      "font": {
+        "type": "enum",
+        "values": [
+          "inter",
+          "system",
+          "mono"
+        ],
+        "default": "inter"
+      },
+      "shadow": {
+        "type": "enum",
+        "values": [
+          "none",
+          "soft",
+          "raised"
+        ],
+        "default": "soft"
+      }
+    }
+  },
+  "discriminator": "ui",
+  "reserved": {
+    "data": [
+      "ui",
+      "ratio",
+      "variant",
+      "size",
+      "square",
+      "full",
+      "tone",
+      "error",
+      "kind",
+      "role",
+      "gap",
+      "align",
+      "justify",
+      "columns",
+      "density",
+      "theme",
+      "state",
+      "tmb"
+    ],
+    "aria": [
+      "busy",
+      "invalid",
+      "describedby",
+      "label",
+      "hidden",
+      "pressed"
+    ]
+  },
+  "icons": [
+    "activity",
+    "arrow-down",
+    "arrow-down-left",
+    "arrow-down-right",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up",
+    "arrow-up-down",
+    "arrow-up-right",
+    "audio-lines",
+    "barcode",
+    "bell",
+    "bell-off",
+    "bookmark",
+    "bookmark-check",
+    "box",
+    "boxes",
+    "braces",
+    "calendar",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "chart-no-axes-column",
+    "chart-spline",
+    "check",
+    "check-check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevron-up",
+    "chevrons-down-up",
+    "chevrons-left",
+    "chevrons-right",
+    "chevrons-up-down",
+    "circle-check",
+    "circle-dashed",
+    "circle-dot",
+    "circle-exclamation-point",
+    "circle-minus",
+    "circle-plus",
+    "circle-question-mark",
+    "circle-x",
+    "clock",
+    "cloud",
+    "cloud-check",
+    "cloud-download",
+    "cloud-upload",
+    "code-xml",
+    "command",
+    "component",
+    "copy",
+    "credit-card",
+    "disc-3",
+    "download",
+    "ellipsis",
+    "ellipsis-vertical",
+    "external-link",
+    "eye",
+    "eye-off",
+    "fast-forward",
+    "file",
+    "file-archive",
+    "file-braces",
+    "file-music",
+    "file-text",
+    "folder",
+    "folder-open",
+    "folder-plus",
+    "git-branch",
+    "git-commit-horizontal",
+    "globe",
+    "grid-2x2",
+    "grip",
+    "grip-horizontal",
+    "grip-vertical",
+    "hard-drive",
+    "headphones",
+    "heart",
+    "highlighter",
+    "image",
+    "inbox",
+    "info",
+    "italic",
+    "laptop",
+    "layers",
+    "layers-2",
+    "layout-grid",
+    "library",
+    "link",
+    "list",
+    "list-checks",
+    "list-filter",
+    "list-music",
+    "list-ordered",
+    "list-restart",
+    "loader",
+    "loader-circle",
+    "lock",
+    "lock-keyhole",
+    "log-in",
+    "log-out",
+    "mail",
+    "maximize",
+    "maximize-2",
+    "menu",
+    "message-circle",
+    "message-square",
+    "messages-square",
+    "minimize",
+    "minimize-2",
+    "minus",
+    "monitor",
+    "moon",
+    "move-horizontal",
+    "move-vertical",
+    "package",
+    "palette",
+    "panel-bottom",
+    "panel-left",
+    "panel-left-close",
+    "panel-left-open",
+    "panel-right",
+    "panel-top",
+    "panels-top-left",
+    "paperclip",
+    "pause",
+    "pen-line",
+    "pencil",
+    "pin",
+    "play",
+    "plus",
+    "qr-code",
+    "radio",
+    "redo",
+    "redo-2",
+    "refresh-ccw",
+    "refresh-cw",
+    "repeat-2",
+    "rewind",
+    "rotate-ccw",
+    "rows-3",
+    "save",
+    "scan",
+    "scissors",
+    "search",
+    "send",
+    "send-horizontal",
+    "settings-2",
+    "share-2",
+    "shield",
+    "shuffle",
+    "skip-back",
+    "skip-forward",
+    "slash",
+    "sliders-horizontal",
+    "smartphone",
+    "sparkles",
+    "square-check",
+    "square-mouse-pointer",
+    "star",
+    "star-off",
+    "strikethrough",
+    "sun",
+    "sun-moon",
+    "table",
+    "table-2",
+    "terminal",
+    "text-align-center",
+    "text-align-end",
+    "text-align-start",
+    "text-cursor-input",
+    "toggle-left",
+    "trash",
+    "trending-down",
+    "trending-up",
+    "triangle-exclamation-point",
+    "underline",
+    "undo",
+    "undo-2",
+    "upload",
+    "user",
+    "user-plus",
+    "users",
+    "users-round",
+    "volume-2",
+    "volume-x",
+    "wallet",
+    "wand-sparkles",
+    "x",
+    "zoom-in",
+    "zoom-out"
+  ],
+  "components": {
+    "multi_select": {
+      "kind": "control",
+      "required": {
+        "label": "text",
+        "name": "text",
+        "options": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text"
+            },
+            "optional": {
+              "hint": "text",
+              "group": "text",
+              "icon": "icon",
+              "src": "src",
+              "disabled": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "values": {
+          "list": "text",
+          "min": 0
+        },
+        "placeholder": "text",
+        "empty": "text",
+        "variant": [
+          "popover",
+          "inline"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "searchable": "bool",
+        "include_hidden": "bool",
+        "hint": "text",
+        "error": "text",
+        "required": "bool",
+        "disabled": "bool",
+        "hidden_label": "bool"
+      },
+      "rules": [],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.",
+      "notes": "Requires timbre.js and the Popover API for search, the summary and placement. Every option is a real checkbox sharing name, which must end in [] so Rails receives an array; values is the initial selection and is checked against the options. include_hidden adds an empty member first, the Rails convention that keeps the key in params when nothing is checked, so reject blank values on the server or turn it off. The popover variant shows the chosen labels and a count on a button and opens the list in the top layer, where cards and scroll areas never clip it; the inline variant keeps the list on the page. Typing in the search box filters on label and hint, ignoring case and accents, and never changes what is submitted: hidden options stay checked. Arrow keys move between the search box and the options, Home and End jump, Space toggles, Enter toggles inside the popover instead of submitting the form, Escape closes it and returns focus to the button, and Tab moves on and closes it. Clear unchecks every enabled option. Each checkbox fires its own bubbling input and change events. required asks for at least one checked option: timbre.js reports it through native validation and opens the popover to show the message, so validate on the server too. disabled disables the whole group and leaves it out of the submission; a disabled option that is checked is not submitted either. All options are rendered up front, so keep lists to a few hundred items. Use combobox to choose one, toggle_group for a handful of compact choices.",
+      "example": {
+        "ui": "multi_select",
+        "label": "Genres",
+        "name": "track[genre_ids][]",
+        "values": [
+          "house",
+          "downtempo"
+        ],
+        "placeholder": "Choose genres",
+        "hint": "Up to three work best for store placement.",
+        "options": [
+          {
+            "value": "ambient",
+            "label": "Ambient",
+            "group": "Electronic"
+          },
+          {
+            "value": "downtempo",
+            "label": "Downtempo",
+            "group": "Electronic"
+          },
+          {
+            "value": "house",
+            "label": "House",
+            "hint": "Deep, tech and progressive",
+            "group": "Electronic"
+          },
+          {
+            "value": "techno",
+            "label": "Techno",
+            "group": "Electronic"
+          },
+          {
+            "value": "jazz",
+            "label": "Jazz",
+            "group": "Acoustic"
+          },
+          {
+            "value": "folk",
+            "label": "Folk",
+            "group": "Acoustic"
+          },
+          {
+            "value": "classical",
+            "label": "Classical",
+            "hint": "Needs composer credits",
+            "group": "Acoustic",
+            "disabled": true
+          }
+        ]
+      },
+      "defaults": {
+        "variant": "popover",
+        "size": "md",
+        "searchable": true,
+        "include_hidden": true,
+        "placeholder": "Select…",
+        "empty": "No matches"
+      }
+    }
+  },
+  "types": {
+    "integer": "integer, optionally bounded by [min, max]",
+    "href": "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
+    "action": "Stimulus controller#method (click)",
+    "row": "array of cells or interaction record with label and cells",
+    "date": "valid ISO 8601 date (YYYY-MM-DD)",
+    "list": "array with elements matching list; minimum length 1 unless min: 0",
+    "record": "object with exactly the specified fields",
+    "number": "finite number",
+    "labels": "nonempty array of strings",
+    "text": "nonblank string",
+    "string": "string",
+    "bool": "true or false",
+    "id": "HTML id, no whitespace",
+    "icon": "one of icons",
+    "attrs": "map of lowercase dashed names to strings",
+    "choices": "nonempty map of value => visible label",
+    "children": "array of UI nodes",
+    "slot": "array of nodes restricted to the listed kinds",
+    "node": "one node restricted to the listed kinds",
+    "src": "root-relative or HTTPS asset URL"
+  }
+}

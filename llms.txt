@@ -1,4 +1,4 @@
-# Timbre UI v1.0.0
+# Timbre UI v1.1.0
 
 # Timbre UI · Authoring protocol
 
@@ -8,12 +8,17 @@ In a Rails app run `bundle exec timbre list`, `bundle exec timbre contract NODE`
 2. Start from `index` for records, `settings` for grouped forms, `card` for one decision. Put related controls in a cluster, text in a stack, and equal-weight panels in a responsive grid. Use `split` for opposite edges. One primary action per region. Choose an explicit empty/loading/error state for incomplete indexes. Read examples/catalog.json and examples/settings.json.
 3. Give every control a meaningful label, even icon-only buttons. Set button type to submit explicitly; otherwise it is inert by default. Use close:true for a dialog's cancel button. pressed: is a rendered state: bind updates to Rails/Stimulus. Use explicit stable IDs for Turbo-morphed records, or pass scope: "record_42" to timbre. Standalone Timbre.render defaults to deterministic scope "root"; use unique scopes for multiple fragments on the same page. Rails helpers automatically sequence scopes within a view.
 4. Compose before extending. Copy examples/extension.rb. Call Timbre.compose with a unique snake_case name, kind, typed required/optional maps and slot kinds. required_slots rejects absent and empty lists. The recipe receives normalized props (symbol keys, string enum values); return a tree of the same kind. id, data, aria forward to the root. Collisions raise. Register once at boot. Rerun the contract command; never hand-edit JSON metadata. Only if a native element is missing use Timbre.register with a Phlex block; pass attrs(n) and declare BASE where appropriate. Render untrusted labels via plain, not raw. Use tmb- prefixed classes only for new leaf renderers.
-5. Check with `timbre check page.json` or `timbre -r my_recipes.rb check page.json`. Fix the first path given on stderr; repeat. Render a JSON object with `<%= timbre(node) %>` inside .tmb. Keep application behavior outside the node tree using data-action and Turbo. Treat authored trees and Ruby extensions as trusted application code, not end-user input: arbitrary data hooks can invoke host behavior.
-6. Verify narrow and desktop widths, dark scheme, all densities, long text and keyboard focus. Export a global theme rather than applying one-off styling. The installer combines all CSS and JS modules. Load the installed timbre.css, then your theme override. Defer timbre.js. Nodes marked enhanced need it for full interaction. Generate CSS with `bundle exec timbre theme tokens.json` (see `theme --contract`). Examples with /art/ or /people/ need your own media paths.
+5. Check with `timbre check page.json` or `timbre -r my_recipes.rb check page.json`. Fix the first path given on stderr; repeat. Render a JSON object with `<%= timbre(node) %>` inside .tmb. Use the shared interaction contract below, keeping application behavior in Stimulus and Rails. Treat authored trees and Ruby extensions as trusted application code, not end-user input: arbitrary data hooks can invoke host behavior.
+6. Inspect actual browser screenshots, not only DOM measurements. Verify narrow and desktop widths, dark scheme, all densities, long text and keyboard focus. Export a global theme rather than applying one-off styling. The installer combines all CSS and JS modules. Load the installed timbre.css, then your theme override. Defer timbre.js. Nodes marked enhanced need it for full interaction. Generate CSS with `bundle exec timbre theme tokens.json` (see `theme --contract`). Examples with /art/ or /people/ need your own media paths.
+
+## Interaction protocol
+
+Read the interaction and events sections of the contract, including nested record types. Use one binding per target: href for navigation, action: "controller#method" for a Stimulus click, or a root-relative href with method and optional confirm for mutations. Set params to dashed names with string values. Install timbre.js, mount your controller and include Rails csrf_meta_tags. Never put mutations in GET links; use timbre_form for no-JS submissions. Do not mix bindings with data.action, submit, reset, close or overlay triggers. Use accept for an alert dialog's action. Pagination is read-only. Rows accept either an array of cells or {cells, label, href or action}. Leave a non-link current breadcrumb unbound. See https://hiasinho.github.io/timbre-ui/actions.html and https://hiasinho.github.io/timbre-ui/icons.html.
 
 
 ## Components
 - [Button](https://hiasinho.github.io/timbre-ui/contract/button.json): Trigger an action, submit a form, or dismiss a dialog.
+- [Link](https://hiasinho.github.io/timbre-ui/contract/link.json): Navigate to another page, or offer a lightweight text action.
 - [Button Group](https://hiasinho.github.io/timbre-ui/contract/button-group.json): Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.
 - [Badge](https://hiasinho.github.io/timbre-ui/contract/badge.json): Show a concise status without making it look actionable.
 - [Avatar](https://hiasinho.github.io/timbre-ui/contract/avatar.json): Identify a person with a photo or their initials.
@@ -26,6 +31,10 @@ In a Rails app run `bundle exec timbre list`, `bundle exec timbre contract NODE`
 - [Toggle Group](https://hiasinho.github.io/timbre-ui/contract/toggle-group.json): Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.
 - [Direction](https://hiasinho.github.io/timbre-ui/contract/direction.json): Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.
 - [Field](https://hiasinho.github.io/timbre-ui/contract/field.json): Pair a native input with its label, hint and validation feedback.
+- [Fieldset](https://hiasinho.github.io/timbre-ui/contract/fieldset.json): Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.
+- [Error Summary](https://hiasinho.github.io/timbre-ui/contract/error-summary.json): List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.
+- [File Upload](https://hiasinho.github.io/timbre-ui/contract/file-upload.json): Pick or drop one or more files and see exactly what will be sent before submitting.
+- [Multi Select](https://hiasinho.github.io/timbre-ui/contract/multi-select.json): Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.
 - [Input](https://hiasinho.github.io/timbre-ui/contract/input.json): Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.
 - [Input Group](https://hiasinho.github.io/timbre-ui/contract/input-group.json): Attach a unit, a fixed prefix, an icon or inline actions to a single text input.
 - [Input OTP](https://hiasinho.github.io/timbre-ui/contract/input-otp.json): Enter a short one-time code, such as a sign-in or device pairing code, one character per slot.
@@ -75,8 +84,10 @@ In a Rails app run `bundle exec timbre list`, `bundle exec timbre contract NODE`
 - [Progress](https://hiasinho.github.io/timbre-ui/contract/progress.json): Visualizes determinate completion or indeterminate background activity with a native progress element.
 - [Spinner](https://hiasinho.github.io/timbre-ui/contract/spinner.json): Indicates active background loading with an accessible status announcement.
 - [Skeleton](https://hiasinho.github.io/timbre-ui/contract/skeleton.json): Reserves layout geometry while asynchronous content loads using reduced-motion-safe shimmer placeholders.
-- [Table](https://hiasinho.github.io/timbre-ui/contract/table.json): Use table for a short, readable set of records whose cells may hold any Timbre node.
-- [Data Table](https://hiasinho.github.io/timbre-ui/contract/data-table.json): Use data_table when people need to search, filter, sort, select and page through records in the browser.
+- [Table](https://hiasinho.github.io/timbre-ui/contract/table.json): Use table for a short set of records with formatted cells and optional row actions.
+- [Data Table](https://hiasinho.github.io/timbre-ui/contract/data-table.json): Use data_table to search, filter, sort, select and open records in the browser.
+- [Description List](https://hiasinho.github.io/timbre-ui/contract/description-list.json): Presents structured key-value metadata for show pages and record summaries with semantic definition list markup and link/action slots.
+- [Timeline](https://hiasinho.github.io/timbre-ui/contract/timeline.json): Displays chronological history, release milestones, or audit events with toned rail markers, timestamps, nested content, and action slots.
 - [Index screen](https://hiasinho.github.io/timbre-ui/contract/index.json): Build a record list with actions, typed cells and explicit data states.
 - [Settings](https://hiasinho.github.io/timbre-ui/contract/settings.json): Compose a page of grouped preferences with native form fields.
 - [Chart](https://hiasinho.github.io/timbre-ui/contract/chart.json): Use chart to compare values, show change over time or break a total into parts.
