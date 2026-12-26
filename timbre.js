@@ -29,6 +29,8 @@
   const key = Symbol.for('timbre.actions.v1');
   if (document[key]) return;
   document[key] = true;
+  // window.Timbre.config.confirm may be set before or after this file loads.
+  (window.Timbre ??= {}).config ??= {};
   const interactive = 'a,button,input,select,textarea,label,summary,details,dialog,[popover],audio,video,[contenteditable],[tabindex],[role=button],[role=link],[role=checkbox],[aria-disabled=true],[data-action]';
   function surface(event) {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
@@ -50,6 +52,14 @@
     Object.assign(input, {type: 'hidden', name, value});
     form.append(input);
   }
+  // Timbre's own handler, then the one Turbo already uses, then the browser's.
+  // All share Turbo's signature: (message, form, submitter) => boolean or promise.
+  function ask(question, form, button) {
+    const custom = [window.Timbre?.config?.confirm, window.Turbo?.config?.forms?.confirm].find(fn => typeof fn === 'function');
+    return custom ? custom(question, form, button) : window.confirm(question);
+  }
+  const report = error => (window.reportError || console.error)(error);
+  const asking = new Map();
   const pending = new Map();
   // Allow menu selection cancellation and host click handlers to run first.
   window.addEventListener('click', event => {
@@ -58,7 +68,8 @@
     event.preventDefault();
     const {tmbUrl: url, tmbMethod: method, tmbQuestion: question, tmbFrame: frame} = button.dataset;
     if (!['post','patch','put','delete'].includes(method) || !url?.startsWith('/') || new URL(url, document.baseURI).origin !== location.origin) return;
-    if (question && !window.confirm(question)) return;
+    // Everything is read now: a morph may reuse this button for another record,
+    // or a toast may remove it, while the question is still open.
     const form = document.createElement('form');
     form.hidden = true;
     form.method = 'post';
@@ -69,6 +80,30 @@
     if (target) form.dataset.turboFrame = target;
     if (button.closest('[data-turbo]')?.dataset.turbo === 'false') form.dataset.turbo = 'false';
     if (method !== 'post') field(form, '_method', method);
+    if (!question) return send(button, form);
+
+    // One open question per request, even if the button is replaced meanwhile.
+    // A new page body abandons its questions, so a late answer sends nothing.
+    const request = `${method} ${url}`;
+    const page = document.body;
+    if (asking.get(request)?.page === page) return;
+    const ticket = {page};
+    asking.set(request, ticket);
+    const settle = answer => {
+      if (asking.get(request) !== ticket) return;
+      asking.delete(request);
+      // The page may have disabled the action in the meantime.
+      if (answer && document.body === page && !button.matches(':disabled')) send(button, form);
+    };
+    // A failed question is never consent. Report it and allow another attempt.
+    const fail = error => { settle(false); report(error); };
+    let answer;
+    try { answer = ask(question, form, button); } catch (error) { return fail(error); }
+    if (typeof answer?.then === 'function') Promise.resolve(answer).then(settle).catch(fail);
+    else settle(answer);
+  });
+  function send(button, form) {
+    // The token may have rotated while the question was open.
     const token = document.querySelector('meta[name=csrf-token]')?.content;
     if (token) field(form, document.querySelector('meta[name=csrf-param]')?.content || 'authenticity_token', token);
     document.body.append(form);
@@ -80,16 +115,23 @@
       form.remove();
     };
     pending.set(form, finish);
-    let managed = false;
-    form.addEventListener('turbo:submit-start', () => { managed = true; }, {once:true});
+    let managed = false, submission;
+    const claim = () => { managed = true; };
+    form.addEventListener('submit', event => { submission = event; }, {once:true});
+    // A host may pause Turbo's request here, long before submit-start.
+    form.addEventListener('turbo:before-fetch-request', claim, {once:true});
+    form.addEventListener('turbo:submit-start', claim, {once:true});
     form.addEventListener('turbo:submit-end', finish, {once:true});
     try {
       form.requestSubmit();
     } finally {
-      // Give Turbo time to claim it. Canceled and native submissions have no submit-end.
-      setTimeout(() => { if (!managed) finish(); }, 1000);
+      // Canceled submissions have no submit-end, so give Turbo time to claim it.
+      // A native one normally leaves the page. Hold the lock for a slow response,
+      // but release it eventually because a download or 204 stays here.
+      const native = submission && !submission.defaultPrevented;
+      setTimeout(() => { if (!managed) finish(); }, native ? 10000 : 1000);
     }
-  });
+  }
   const clean = () => pending.forEach(finish => finish());
   document.addEventListener('turbo:before-cache', clean);
   window.addEventListener('pageshow', clean);
@@ -392,8 +434,31 @@
   addEventListener('resize', placeOpen, {passive: true});
 
   /* ---------- delegated events ---------- */
+  // Use click so a finger scrolling across the plot never selects a point.
+  function focusPoint(point) {
+    const active = point.parentElement.querySelector('[data-tmb-point][tabindex="0"]');
+    if (active && active !== point) active.tabIndex = -1;
+    point.tabIndex = 0;
+    point.removeAttribute('data-tmb-quiet');
+    point.focus();
+  }
+  function dismissPoint(point) {
+    point.removeAttribute('data-tmb-inspect');
+    point.setAttribute('data-tmb-quiet', '');
+  }
+  document.addEventListener('pointerdown', event => {
+    const point = document.activeElement;
+    if (point?.matches('.tmb [data-tmb-inspect]') && !point.contains(event.target)) dismissPoint(point);
+  });
   document.addEventListener('click', event => {
     const hit = selector => event.target.closest?.(`.tmb ${selector}`);
+    const point = hit('[data-tmb-point]');
+    if (point && (event.pointerType === 'touch' || event.pointerType === 'pen' || matchMedia('(hover:none)').matches)) {
+      if (point.hasAttribute('data-tmb-inspect')) return dismissPoint(point);
+      focusPoint(point);
+      point.setAttribute('data-tmb-inspect', '');
+      return;
+    }
     const root = hit('[data-tmb-data]');
     if (root) {
       const sort = hit('[data-tmb-sort]'), step = hit('[data-tmb-page]');
@@ -415,7 +480,7 @@
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
     if (button.dataset.tmbDay) choose(cal, button.dataset.tmbDay);
     else if (button.dataset.tmbStep) fill(cal, months(`${cal.dataset.tmbCal}-01`, Number(button.dataset.tmbStep)));
-    else if (button.hasAttribute('data-tmb-clear')) { assign(cal, ''); fill(cal, `${cal.dataset.tmbCal}-01`); }
+    else if (button.hasAttribute('data-tmb-clear-date')) { assign(cal, ''); fill(cal, `${cal.dataset.tmbCal}-01`); }
     else if (button.dataset.tmbPreset) {
       const {tmbPreset: from, tmbPresetEnd: to} = button.dataset;
       assign(cal, from, to);
@@ -465,14 +530,13 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const back = getComputedStyle(el).direction === 'rtl' ? 1 : -1;
     if (el.matches('[data-tmb-point]')) {
-      if (event.key === 'Escape') return el.setAttribute('data-tmb-quiet', '');
+      if (event.key === 'Escape') return dismissPoint(el);
       const points = all(el.parentElement, '[data-tmb-point]'), i = points.indexOf(el);
       const to = {ArrowLeft: i + back, ArrowRight: i - back, Home: 0, End: points.length - 1}[event.key];
       if (to === undefined) return;
       event.preventDefault();
       const next = points[Math.max(0, Math.min(points.length - 1, to))];
-      points.forEach(point => { point.tabIndex = point === next ? 0 : -1; });
-      return next.focus();
+      return focusPoint(next);
     }
     if (!el.matches('[data-tmb-day]')) return;
     const cal = el.closest('[data-tmb-cal]'), day = el.dataset.tmbDay;
@@ -495,7 +559,11 @@
     const cal = !day && event.target.closest?.('.tmb [data-tmb-cal][data-tmb-range]');
     if (cal) paintDays(cal);
   });
-  document.addEventListener('focusout', event => event.target.matches?.('[data-tmb-point]') && event.target.removeAttribute('data-tmb-quiet'));
+  function clearPoint(point) {
+    point.removeAttribute('data-tmb-quiet');
+    point.removeAttribute('data-tmb-inspect');
+  }
+  document.addEventListener('focusout', event => event.target.matches?.('[data-tmb-point]') && clearPoint(event.target));
 
   document.addEventListener('reset', event => setTimeout(() => {
     all(event.target, 'input[type=hidden][data-tmb-initial]').forEach(input => { input.value = input.dataset.tmbInitial; });
@@ -527,7 +595,10 @@
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
   ['turbo:morph', 'turbo:frame-render'].forEach(name => document.addEventListener(name, () => enhance(document)));
-  document.addEventListener('turbo:before-cache', () => all(document, '[data-tmb-pop]:popover-open').forEach(pop => pop.hidePopover()));
+  document.addEventListener('turbo:before-cache', () => {
+    all(document, '[data-tmb-pop]:popover-open').forEach(pop => pop.hidePopover());
+    all(document, '[data-tmb-point]:is([data-tmb-inspect],[data-tmb-quiet])').forEach(clearPoint);
+  });
 })();
 
 ;
@@ -1061,6 +1132,9 @@
   on('focusout', event => {
     const root = up(event.target, MULTI);
     if (!root || !event.relatedTarget || root.contains(event.relatedTarget)) return;
+    // A native dialog temporarily takes focus between a tap on the label
+    // and its forwarded checkbox click. Outside taps still light-dismiss.
+    if (event.relatedTarget === root.closest('dialog')) return;
     const { panel } = multi(root);
     if (isOpen(panel)) panel.hidePopover();
   });
@@ -1450,16 +1524,16 @@
 })();
 
 ;
-// Tabs, flyout placement, sidebar state, carousel controls and splitter input.
+// Tabs, flyout placement, compact menus, sidebar state, carousel controls and splitter input.
 // Disclosure, popover toggling, dismissal and scrolling stay native.
 (() => {
   const key = Symbol.for('timbre.navigation.v1');
   if (document[key]) return;
   document[key] = true;
 
-  const WATCH = '.tmb-carousel-track,.tmb-resizable-pane,.tmb-sidebar,.tmb-tabs-list';
-  const ACTIVE = 'button:is(.tmb-nav-link,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand)';
-  const WIDE = 720;
+  const WATCH = '.tmb-carousel-track,.tmb-resizable-pane,.tmb-sidebar,.tmb-tabs-list,.tmb-navmenu';
+  const ACTIVE = 'button:is(.tmb-nav-link,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-navmenu-top:not([popovertarget],[aria-expanded]),.tmb-sidebar-brand)';
+  const NARROW = 720;
   const rtl = el => getComputedStyle(el).direction === 'rtl';
   const emit = (el, detail) => el.dispatchEvent(new CustomEvent('timbre:change', {bubbles: true, detail}));
   const within = (event, selector) => {
@@ -1467,12 +1541,37 @@
     return el?.closest('.tmb') ? el : null;
   };
 
+  // Work that changes an observed size waits a frame, so observers never loop.
+  const queue = new Map();
+  function soon(el, fn) {
+    if (!queue.size) requestAnimationFrame(() => {
+      const work = [...queue];
+      queue.clear();
+      for (const [target, run] of work) if (target.isConnected) run(target);
+    });
+    queue.set(el, fn);
+  }
+
   // Tabs -----------------------------------------------------------------
   const tabsIn = list => [...list.querySelectorAll('[role=tab]')].filter(tab => tab.closest('[role=tablist]') === list);
   function reveal(list, tab) {
     const box = list.getBoundingClientRect(), item = tab.getBoundingClientRect();
-    if (item.left < box.left) list.scrollLeft -= box.left - item.left + 20;
-    else if (item.right > box.right) list.scrollLeft += item.right - box.right + 20;
+    // Clear the faded edge, so the neighbour stays visible as a hint.
+    const cue = list.scrollWidth > list.clientWidth + 1 ? Math.min(40, Math.max(0, (box.width - item.width) / 2)) : 0;
+    if (item.left < box.left + cue) list.scrollLeft -= box.left + cue - item.left;
+    else if (item.right > box.right - cue) list.scrollLeft += item.right - box.right + cue;
+  }
+  const stacked = list => getComputedStyle(list).flexDirection === 'column';
+  function cues(list) {
+    if (!list.clientWidth) return;
+    const room = list.scrollWidth - list.clientWidth;
+    const left = rtl(list) ? room + list.scrollLeft : list.scrollLeft;
+    const more = room < 2 || stacked(list) ? '' : left < 2 ? 'right' : left > room - 2 ? 'left' : 'both';
+    if (more) list.dataset.tmbMore = more;
+    else delete list.dataset.tmbMore;
+    // Vertical tabs become a row in a narrow container; arrows and ARIA follow.
+    if (stacked(list)) list.setAttribute('aria-orientation', 'vertical');
+    else list.removeAttribute('aria-orientation');
   }
   function select(tab, notify = true) {
     if (!tab || tab.disabled) return;
@@ -1492,10 +1591,18 @@
   let flyout = null;
   function place() {
     if (!flyout?.isConnected) return flyout = null;
+    const list = flyout.matches('.tmb-navmenu-list');
+    if (list) flyout.style.maxHeight = '';
     const opener = document.querySelector(`[popovertarget="${CSS.escape(flyout.id)}"]`);
     if (!opener) return;
-    const at = opener.getBoundingClientRect(), box = {width: flyout.offsetWidth, height: flyout.offsetHeight};
+    const at = opener.getBoundingClientRect();
     const width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+    // A long menu scrolls beside its button, on the roomier side, instead of covering it.
+    if (list) {
+      const below = height - at.bottom - 14, room = below >= 260 ? below : Math.max(below, at.top - 14);
+      flyout.style.maxHeight = `${Math.max(120, room)}px`;
+    }
+    const box = {width: flyout.offsetWidth, height: flyout.offsetHeight};
     const wanted = rtl(opener) ? at.right - box.width : at.left;
     const above = at.bottom + 6 + box.height > height - 8 && at.top - 6 - box.height >= 8;
     flyout.style.left = `${Math.max(8, Math.min(wanted, width - box.width - 8))}px`;
@@ -1510,7 +1617,105 @@
   }, true);
   addEventListener('resize', () => flyout && place());
 
+  // Compact navigation menu ------------------------------------------------
+  // The markup is the wide form: a row whose panels are popovers. When the row no
+  // longer fits, the list becomes the popover and its panels plain disclosures.
+  const topsIn = nav => [...nav.querySelectorAll(':scope > ul > li > .tmb-navmenu-top')];
+  const panelOf = top => top.nextElementSibling?.matches('.tmb-navmenu-panel') ? top.nextElementSibling : null;
+  function expand(nav, top) {
+    for (const item of topsIn(nav)) {
+      const panel = panelOf(item);
+      if (!panel) continue;
+      item.setAttribute('aria-expanded', String(item === top));
+      panel.hidden = item !== top;
+    }
+  }
+  function compact(nav, on) {
+    const list = nav.querySelector(':scope > .tmb-navmenu-list'), toggle = nav.querySelector(':scope > .tmb-navmenu-toggle');
+    const was = nav.dataset.tmbState === 'compact', focus = nav.contains(document.activeElement) ? document.activeElement : null;
+    const wide = topsIn(nav).filter(top => panelOf(top)?.popover);
+    if (on === was && !(on ? wide.length || !list.popover : list.popover)) return;
+    if (on) {
+      const open = topsIn(nav).find(top => top.getAttribute('aria-expanded') === 'true');
+      for (const top of wide) {
+        const panel = panelOf(top);
+        if (panel.matches(':popover-open')) panel.hidePopover();
+        panel.removeAttribute('style');
+        panel.popover = null;
+        top.removeAttribute('popovertarget');
+        top.setAttribute('aria-controls', panel.id);
+      }
+      nav.dataset.tmbState = 'compact';
+      if (!list.popover) list.popover = 'auto';
+      toggle.setAttribute('popovertarget', list.id);
+      expand(nav, open || topsIn(nav).find(top => 'tmbInside' in top.dataset));
+      if (focus && !was) toggle.focus({preventScroll: true});
+    } else {
+      if (list.matches(':popover-open')) list.hidePopover();
+      delete nav.dataset.tmbState;
+      list.popover = null;
+      toggle.removeAttribute('popovertarget');
+      list.removeAttribute('style');
+      for (const top of topsIn(nav)) {
+        const panel = panelOf(top);
+        if (!panel) continue;
+        panel.hidden = false;
+        panel.popover = 'auto';
+        top.removeAttribute('aria-expanded');
+        top.removeAttribute('aria-controls');
+        top.setAttribute('popovertarget', panel.id);
+      }
+      if (focus) {
+        const tops = topsIn(nav).filter(top => !top.disabled);
+        (tops.find(top => top.parentElement.contains(focus)) || tops[0])?.focus({preventScroll: true});
+      }
+    }
+  }
+  const needs = new WeakMap(), caching = new WeakSet();
+  function fit(nav) {
+    // Turbo clones on the next event-loop tick. A queued resize must not
+    // restore compact markup between before-cache and that clone.
+    if (caching.has(nav)) return;
+    const list = nav.querySelector(':scope > .tmb-navmenu-list');
+    if (!list || !nav.getClientRects().length) return;
+    const was = nav.dataset.tmbState;
+    // An open list keeps its scroll position; its last measurement still holds.
+    if (!list.matches(':popover-open') || !needs.has(nav)) {
+      nav.dataset.tmbState = 'measure';
+      needs.set(nav, Math.ceil(list.getBoundingClientRect().width));
+      if (was) nav.dataset.tmbState = was; else delete nav.dataset.tmbState;
+    }
+    // Ask for that width and see what the parent, a block or a flex row, really gives.
+    const need = needs.get(nav), style = nav.getAttribute('style');
+    nav.style.width = `${need}px`;
+    const room = nav.getBoundingClientRect().width;
+    nav.setAttribute('style', style || ''); // Written out first: Chrome otherwise keeps an empty attribute.
+    if (style === null) nav.removeAttribute('style');
+    compact(nav, room < need - 1 && room < NARROW);
+  }
+
   // Sidebar ----------------------------------------------------------------
+  // CSS alone decides when the column fits. The visible toggle tells which form is on.
+  const toggles = root => ['drawer', 'rail'].map(kind => root.querySelector(`:scope > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-sidebar-bar > [data-tmb-toggle=${kind}]`));
+  const inline = root => getComputedStyle(toggles(root)[1]).display !== 'none';
+  const layouts = new WeakMap();
+  let sidebarFocus = null;
+  document.addEventListener('focusin', event => {
+    sidebarFocus = event.target.closest?.('.tmb-sidebar-panel,.tmb-sidebar-toggle') ? event.target : null;
+  });
+  function settle(root) {
+    if (!root.clientWidth) return;
+    const now = inline(root), before = layouts.get(root), [drawer, rail] = toggles(root);
+    layouts.set(root, now);
+    if (before === undefined || before === now) return;
+    const panel = root.querySelector(':scope > .tmb-sidebar-frame > .tmb-sidebar-panel');
+    const active = document.activeElement;
+    const held = active && active !== document.body ? active : sidebarFocus;
+    if (now && panel.matches(':popover-open')) panel.hidePopover();
+    // Do not lose keyboard focus with the control that just disappeared.
+    if (held === drawer || held === rail) (now ? rail : drawer).focus({preventScroll: true});
+    else if (held && panel.contains(held)) (now ? held : drawer).focus({preventScroll: true});
+  }
   function rail(root, collapsed) {
     root.dataset.tmbCollapsed = String(collapsed);
     root.querySelector('[data-tmb-toggle=rail]')?.setAttribute('aria-expanded', String(!collapsed));
@@ -1556,13 +1761,11 @@
     const by = atStart(track, slide);
     track.scrollBy({left: rtl(track) ? -by : by});
   }
-  const pending = new Set();
   document.addEventListener('scroll', event => {
     if (flyout && event.target !== flyout) place();
     const track = event.target;
-    if (!track.matches?.('.tmb .tmb-carousel-track') || pending.has(track)) return;
-    pending.add(track);
-    requestAnimationFrame(() => { pending.delete(track); sync(track); });
+    if (track.matches?.('.tmb .tmb-carousel-track')) soon(track, sync);
+    else if (track.matches?.('.tmb .tmb-tabs-list')) soon(track, cues);
   }, {capture: true, passive: true});
 
   // Resizable --------------------------------------------------------------
@@ -1621,12 +1824,17 @@
     }
     const summary = within(event, '.tmb-sidebar-panel summary');
     const root = summary?.closest('.tmb-sidebar');
-    if (root?.dataset.tmbCollapsed === 'true' && root.clientWidth >= WIDE) {
+    if (root?.dataset.tmbCollapsed === 'true' && inline(root)) {
       event.preventDefault();
       summary.parentElement.open = true;
       return rail(root, false);
     }
-    if (within(event, `a[href],${ACTIVE}`)) event.target.closest(':is(.tmb-flyout,.tmb-sidebar-panel):popover-open')?.hidePopover();
+    const top = within(event, '.tmb-navmenu-top[aria-expanded]');
+    if (top) {
+      expand(top.closest('.tmb-navmenu'), top.getAttribute('aria-expanded') === 'true' ? null : top);
+      return place();
+    }
+    if (within(event, `a[href],${ACTIVE}`)) event.target.closest(':is([data-tmb-flyout],.tmb-sidebar-panel):popover-open')?.hidePopover();
   });
 
   document.addEventListener('keydown', event => {
@@ -1637,7 +1845,7 @@
     const flip = () => rtl(el) ? -1 : 1;
 
     if (el.matches('.tmb-tab')) {
-      const list = el.closest('.tmb-tabs-list'), vertical = list.getAttribute('aria-orientation') === 'vertical';
+      const list = el.closest('.tmb-tabs-list'), vertical = stacked(list);
       const tabs = tabsIn(list).filter(tab => !tab.disabled), at = tabs.indexOf(el);
       const step = vertical ? {ArrowDown: 1, ArrowUp: -1}[event.key] : ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
       const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : step ? tabs.at((at + step) % tabs.length) : null;
@@ -1646,6 +1854,16 @@
       next.focus();
       if (list.dataset.tmbActivation === 'automatic' && next.getAttribute('aria-selected') !== 'true') next.click(); // A real click also runs the tab's action.
       else reveal(list, next);
+    } else if (el.matches('.tmb-navmenu-toggle') || el.closest('.tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list')) {
+      // One vertical menu: Up, Down, Home and End move through what is shown.
+      const list = el.closest('.tmb-navmenu').querySelector('.tmb-navmenu-list'), open = list.matches(':popover-open');
+      if (event.key === 'ArrowDown' && !open) el.click();
+      else if (!open || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const items = [...list.querySelectorAll('a[href],button:not(:disabled)')].filter(item => item.getClientRects().length);
+      const at = items.indexOf(el);
+      const to = event.key === 'Home' ? 0 : event.key === 'End' ? -1 : event.key === 'ArrowDown' ? (at + 1) % items.length : at < 0 ? -1 : at - 1;
+      items.at(to)?.focus();
     } else if (el.matches('.tmb-navmenu-top')) {
       const tops = [...el.closest('.tmb-navmenu-list').querySelectorAll('.tmb-navmenu-top:not(:disabled)')];
       const step = ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
@@ -1681,11 +1899,15 @@
       else if (target.matches('.tmb-tabs-list')) {
         const on = tabsIn(target).find(tab => tab.getAttribute('aria-selected') === 'true');
         if (on) reveal(target, on);
+        soon(target, cues);
       } else if (target.matches('.tmb-resizable-pane')) {
         // Only panes that really scroll earn a tab stop.
         if (target.scrollHeight > target.clientHeight + 1 || target.scrollWidth > target.clientWidth + 1) target.tabIndex = 0;
         else target.removeAttribute('tabindex');
-      } else if (target.clientWidth >= WIDE) target.querySelector('.tmb-sidebar-panel:popover-open')?.hidePopover();
+      } else if (target.matches('.tmb-sidebar')) settle(target);
+      // A menu may also be observed through its parent, which is what limits it.
+      if (target.matches('.tmb-navmenu')) soon(target, fit);
+      target.querySelectorAll(':scope > .tmb-navmenu').forEach(nav => soon(nav, fit));
     }
   });
   const each = (node, fn) => {
@@ -1693,27 +1915,49 @@
     if (node.matches(WATCH)) fn(node);
     node.querySelectorAll(WATCH).forEach(fn);
   };
+  const watch = el => {
+    sizes.observe(el);
+    if (!el.matches('.tmb-navmenu')) return;
+    fit(el); // Before first paint where possible, so the row does not flash.
+    if (el.parentElement) sizes.observe(el.parentElement);
+  };
   const nodes = new MutationObserver(records => {
     for (const record of records) {
       record.removedNodes.forEach(node => each(node, el => el.isConnected || sizes.unobserve(el)));
-      record.addedNodes.forEach(node => each(node, el => el.isConnected && sizes.observe(el)));
+      record.addedNodes.forEach(node => each(node, el => el.isConnected && watch(el)));
     }
   });
-  each(document.documentElement, el => sizes.observe(el));
+  each(document.documentElement, watch);
   nodes.observe(document.documentElement, {childList: true, subtree: true});
 
   document.addEventListener('turbo:before-cache', () => {
     drop(true);
-    document.querySelectorAll('.tmb :is(.tmb-flyout,.tmb-sidebar-panel):popover-open').forEach(el => el.hidePopover());
+    document.querySelectorAll('.tmb :is([data-tmb-flyout],.tmb-sidebar-panel):popover-open').forEach(el => el.hidePopover());
+    document.querySelectorAll('.tmb .tmb-navmenu').forEach(nav => {
+      caching.add(nav);
+      compact(nav, false);
+    });
   });
+  function resumeMenus() {
+    document.querySelectorAll('.tmb .tmb-navmenu').forEach(nav => {
+      caching.delete(nav);
+      fit(nav);
+    });
+  }
+  document.addEventListener('turbo:render', resumeMenus);
+  document.addEventListener('turbo:load', resumeMenus);
   // The server owns initial state; the browser owns it afterwards. Morphs keep the
   // reader's place, while Turbo replace (or a new id) resets it.
   const OWNED = [
-    ['.tmb-tab', ['aria-selected', 'tabindex']], ['.tmb-tabs-panel', ['hidden']],
+    ['.tmb-tab', ['aria-selected', 'tabindex']], ['.tmb-tabs-list', ['data-tmb-more', 'aria-orientation']], ['.tmb-tabs-panel', ['hidden']],
     ['.tmb-disclosure,.tmb-collapsible > details,.tmb-sidebar-panel details', ['open']],
     ['.tmb-sidebar', ['data-tmb-collapsed']], ['.tmb-sidebar-toggle', ['aria-expanded']], ['.tmb-sidebar-panel .tmb-nav-link', ['title']],
     ['.tmb-resizable-frame', ['style']], ['.tmb-resizable-handle', ['aria-valuenow']], ['.tmb-resizable-pane', ['tabindex']],
-    ['.tmb-carousel-step', ['disabled']], ['.tmb-flyout', ['style']]
+    ['.tmb-carousel-step', ['disabled']], ['[data-tmb-flyout]', ['style']],
+    ['.tmb-navmenu', ['data-tmb-state']], ['.tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list', ['popover']],
+    ['.tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-toggle', ['popovertarget']],
+    ['.tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-top', ['popovertarget', 'aria-controls', 'aria-expanded']],
+    ['.tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-panel', ['popover', 'hidden']]
   ];
   document.addEventListener('turbo:before-morph-attribute', event => {
     const {attributeName} = event.detail;
@@ -1725,6 +1969,8 @@
       const tabs = tabsIn(list).filter(tab => !tab.disabled);
       select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0], false);
     });
+    document.querySelectorAll('.tmb .tmb-tabs-list').forEach(cues);
+    resumeMenus();
     document.querySelectorAll('.tmb .tmb-carousel-track').forEach(sync);
   });
 })();
@@ -1748,6 +1994,40 @@
     const button = trigger(root);
     if (button?.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', String(value));
   };
+  // The server may render a modal with a bare open attribute, which a browser
+  // shows without a backdrop or focus trap. Promote it once; :modal marks it done.
+  const opened = '.tmb .tmb-modal[open], .tmb .tmb-dialog > dialog[open]';
+  // The control that asked for a server-opened modal, and the one a removed modal leaves behind.
+  const returns = new WeakMap();
+  let orphan;
+  const lost = () => !document.activeElement || document.activeElement === document.body;
+  const reveal = new ResizeObserver(entries => entries.forEach(entry => promote(entry.target)));
+  function promote(box) {
+    if (!box.isConnected || !box.hasAttribute('open') || box.matches(':modal')) return reveal.unobserve(box);
+    // Inside a closed tab, accordion or panel it would block the page unseen. Wait until it shows.
+    if (!box.getClientRects().length || box.checkVisibility?.() === false) return reveal.observe(box);
+    reveal.unobserve(box);
+    // Autofocus may already be inside, and a redisplay drops focus with the old modal.
+    const from = lost() || box.contains(document.activeElement) ? orphan : document.activeElement;
+    if (from) returns.set(box, from);
+    box.removeAttribute('open');
+    box.showModal();
+    if (box.matches('.tmb-modal')) expanded(owner(box), true);
+  }
+  // The browser returns focus only to an element it saw before the modal opened
+  // and that still exists. Otherwise use the remembered opener, then the trigger.
+  function refocus(box) {
+    const from = returns.get(box);
+    returns.delete(box);
+    if (!box.isConnected || document.querySelector(':modal')) return;
+    // With nothing to return to, some engines leave focus on a control inside the closed panel.
+    if (box.contains(document.activeElement)) document.activeElement.blur();
+    else if (!lost()) return;
+    for (const target of [from, box.parentElement.querySelector(':scope > button:not(:disabled)')]) {
+      target?.focus({ preventScroll: true });
+      if (!lost()) return;
+    }
+  }
   const emit = (root, name, detail = {}) => root.dispatchEvent(new CustomEvent('timbre:' + name,
     { bubbles: true, cancelable: true, detail }));
 
@@ -1953,8 +2233,25 @@
       if (e.target.matches('.tmb-modal')) expanded(owner(e.target), false);
       floats.forEach((_, child) => { if (e.target.contains(child)) hide(child); });
       notices.forEach((_, box) => { if (e.target.contains(box)) dismiss(box); });
+      // A calendar or column menu opened by the browser would stay open, unseen.
+      e.target.querySelectorAll('[popover]:popover-open').forEach(el => el.hidePopover());
+      refocus(e.target);
     }
   }, true);
+  on('turbo:before-morph-attribute', e => {
+    const {attributeName: name, mutationType} = e.detail, el = e.target;
+    if (!el.matches?.('.tmb *')) return;
+    // A refresh that no longer renders the modal open has to close it, not strip
+    // the attribute: that would skip the close event and the focus return.
+    if (name === 'open' && mutationType === 'remove' && el.matches(opened) && el.matches(':modal')) {
+      e.preventDefault();
+      return el.close();
+    }
+    // The server never renders a float open, so its place and its trigger's state are ours to keep.
+    const float = name === 'style' ? el : name === 'aria-expanded' && document.getElementById(el.getAttribute('aria-controls'));
+    if (float && float.matches('[popover]:popover-open')) e.preventDefault();
+  });
+  for (const name of ['turbo:morph', 'turbo:morph-element']) on(name, () => { reposition(); stackNotices(); });
   on('contextmenu', e => {
     const button = e.target.closest(opener);
     if (!button || kind(owner(button)) !== 'context_menu' || button.disabled) return;
@@ -1963,20 +2260,32 @@
     show(owner(button), { point: {left, top, right: left, bottom: top, width: 0} });
   });
 
+  // The drawer follows the finger. A long pull or a short flick dismisses it,
+  // anything else settles back.
   let drag;
+  function release(e) {
+    const {box, start, time} = drag;
+    drag = null;
+    box.removeAttribute('data-tmb-dragging');
+    box.style.translate = '';
+    if (!e) return;
+    const pull = e.clientY - start;
+    if (pull > 60 || (pull > 24 && pull / (e.timeStamp - time) > .5)) box.close();
+  }
   on('pointerdown', e => {
     outside(e.target);
     if (e.target.matches('.tmb .tmb-drawer-handle')) {
       e.target.setPointerCapture(e.pointerId);
-      drag = {target: e.target, start: e.clientY, id: e.pointerId};
+      drag = {box: e.target.closest('.tmb-drawer'), start: e.clientY, id: e.pointerId, time: e.timeStamp};
     }
   }, true);
-  on('pointerup', e => {
+  on('pointermove', e => {
     if (drag?.id !== e.pointerId) return;
-    if (e.clientY - drag.start > 60) drag.target.closest('.tmb-drawer')?.close();
-    drag = null;
+    drag.box.setAttribute('data-tmb-dragging', '');
+    drag.box.style.translate = '0 ' + Math.max(0, e.clientY - drag.start) + 'px';
   });
-  on('pointercancel', () => { drag = null; });
+  on('pointerup', e => { if (drag?.id === e.pointerId) release(e); });
+  on('pointercancel', e => { if (drag?.id === e.pointerId) release(); });
   for (const name of ['pointerover', 'pointerout']) {
     on(name, e => {
       if (e.pointerType === 'touch') return;
@@ -2087,21 +2396,46 @@
     if (!el.isConnected || el.nodeType !== 1) return;
     if (el.matches(autoToast)) flash(el);
     el.querySelectorAll(autoToast).forEach(flash);
+    if (el.matches(opened)) promote(el);
+    el.querySelectorAll(opened).forEach(promote);
+  }
+  // A morph changes the attribute on a live element instead of inserting one.
+  function settle(box) {
+    if (!box.matches('.tmb .tmb-modal, .tmb .tmb-dialog > dialog')) return;
+    if (box.hasAttribute('open')) return promote(box);
+    if (box.matches('.tmb-modal')) expanded(owner(box), false);
+    if (!box.matches(':modal')) return;
+    // Removing the attribute leaves the modal in the top layer and the page inert.
+    box.setAttribute('open', '');
+    box.close();
   }
   const observer = new MutationObserver(changes => {
     floats.forEach(({box}, root) => { if (!box.isConnected || box !== panel(root) || !trigger(root)) hide(root); });
     notices.forEach((_, box) => { if (!box.isConnected) dismiss(box); });
     previews.forEach((_, root) => { if (!root.isConnected) cancelPreview(root); });
-    changes.forEach(change => change.addedNodes.forEach(mount));
+    // A removed modal hands its opener to the one that replaces it, or focus goes back there.
+    changes.forEach(change => change.removedNodes.forEach(node => {
+      if (node.nodeType !== 1 || node.isConnected) return;
+      for (const box of [node, ...node.querySelectorAll('dialog[open]')]) {
+        if (box.hasAttribute('open')) orphan = returns.get(box) || orphan;
+      }
+    }));
+    changes.forEach(change => {
+      if (change.type === 'attributes') settle(change.target);
+      else change.addedNodes.forEach(mount);
+    });
+    if (orphan && lost() && !document.querySelector(':modal')) orphan.focus({ preventScroll: true });
+    orphan = null;
   });
   function start() {
-    observer.observe(document.documentElement, {subtree: true, childList: true});
+    observer.observe(document.documentElement, {subtree: true, childList: true, attributeFilter: ['open']});
     document.querySelectorAll(autoToast).forEach(flash);
+    document.querySelectorAll(opened).forEach(promote);
   }
   if (document.readyState === 'loading') on('DOMContentLoaded', start, {once:true});
   else start();
   on('turbo:before-cache', () => {
-    drag = null;
+    if (drag) release();
     previews.forEach((_, root) => cancelPreview(root));
     floats.forEach((_, root) => hide(root));
     notices.forEach((_, box) => dismiss(box));

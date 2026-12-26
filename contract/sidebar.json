@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "form_binding": {
     "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
     "controls": [
@@ -16,7 +16,8 @@
       "checkbox",
       "switch",
       "date_picker",
-      "file_upload"
+      "file_upload",
+      "hidden_field"
     ],
     "property": "attribute",
     "inferred": [
@@ -46,6 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -92,6 +94,8 @@
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
     "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -163,7 +167,7 @@
     }
   },
   "theme": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -518,6 +522,7 @@
                     "badge": "text",
                     "current": "bool",
                     "open": "bool",
+                    "primary": "bool",
                     "links": {
                       "list": {
                         "record": {
@@ -579,6 +584,10 @@
           "page",
           "embedded"
         ],
+        "content": [
+          "wide",
+          "compact"
+        ],
         "collapsed": "bool",
         "header": {
           "slot": [
@@ -637,7 +646,7 @@
         ]
       },
       "description": "Use as the application shell when a product has more destinations than a header can hold.",
-      "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
+      "notes": "Responds to its container, not the window, and protects the main area first. content says what the main area holds. wide, the default, suits grids, tables and dashboards: the column appears only from 992 px, so main keeps at least 748 px beside it. compact suits forms, lists and reading: the column appears from 720 px and main keeps at least 476 px. Below that the same element is a popover drawer with Escape and outside-press dismissal, and main uses the full width. The column can collapse to an icon rail. Mark 2 to 5 top-level links primary to repeat them in a bottom bar while the drawer is in use; each needs an icon and a destination. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
@@ -787,6 +796,14 @@
             ]
           }
         ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "navigation drawer, plus a bottom bar of primary links",
+        "wide": {
+          "wide": "inline column at 992px",
+          "compact": "inline column at 720px"
+        }
       }
     }
   },

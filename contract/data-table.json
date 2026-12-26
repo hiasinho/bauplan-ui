@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "form_binding": {
     "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
     "controls": [
@@ -16,7 +16,8 @@
       "checkbox",
       "switch",
       "date_picker",
-      "file_upload"
+      "file_upload",
+      "hidden_field"
     ],
     "property": "attribute",
     "inferred": [
@@ -46,6 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -92,6 +94,8 @@
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
     "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -163,7 +167,7 @@
     }
   },
   "theme": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -475,7 +479,12 @@
               "sortable": "bool",
               "filter": "bool",
               "hidden": "bool",
-              "hidden_label": "bool"
+              "hidden_label": "bool",
+              "priority": [
+                "primary",
+                "secondary",
+                "detail"
+              ]
             }
           }
         },
@@ -540,7 +549,11 @@
             "control"
           ]
         },
-        "message": "text"
+        "message": "text",
+        "presentation": [
+          "scroll",
+          "adaptive"
+        ]
       },
       "rules": [],
       "enhanced": true,
@@ -558,7 +571,7 @@
         ]
       },
       "description": "Use data_table to search, filter, sort, select and open records in the browser.",
-      "notes": "Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
+      "notes": "Use the default scroll presentation to compare columns. Set presentation to adaptive for labeled rows in narrow spaces. Only adaptive columns accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column starts as primary unless overridden. Priorities preserve reading order and never hide values. Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
       "example": {
         "ui": "data_table",
         "label": "Tracks",
@@ -881,6 +894,16 @@
             "icon": "folder-plus"
           }
         ]
+      },
+      "defaults": {
+        "presentation": "scroll"
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": "source",
+        "wide": "table",
+        "narrow": "scroll by default, labeled rows with adaptive",
+        "priority": "emphasis only, all visible values retained"
       }
     }
   },

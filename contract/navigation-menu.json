@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "form_binding": {
     "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
     "controls": [
@@ -16,7 +16,8 @@
       "checkbox",
       "switch",
       "date_picker",
-      "file_upload"
+      "file_upload",
+      "hidden_field"
     ],
     "property": "attribute",
     "inferred": [
@@ -46,6 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -92,6 +94,8 @@
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
     "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -163,7 +167,7 @@
     }
   },
   "theme": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -592,7 +596,7 @@
         ]
       },
       "description": "Use for a product or site header whose top-level areas need described destinations.",
-      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href.",
+      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href. When the row no longer fits a narrow space, one button named by label shows the current item and opens the same list; sections expand in place, the current one first. Escape and outside press close it. In that form Up, Down, Home and End move through the visible items. Without JavaScript the row wraps.",
       "example": {
         "ui": "navigation_menu",
         "label": "Main navigation",
@@ -654,6 +658,11 @@
             "href": "#preview"
           }
         ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "one menu button once the row no longer fits and has under 720px",
+        "wide": "row with popover panels"
       }
     }
   },

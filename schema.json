@@ -382,6 +382,9 @@
         "form": {
           "$ref": "#/$defs/Id"
         },
+        "formaction": {
+          "$ref": "#/$defs/Href"
+        },
         "full": {
           "type": "boolean"
         },
@@ -815,6 +818,20 @@
               }
             }
           }
+        },
+        "formaction": {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "submit"
+            },
+            "formaction": {
+              "type": "string",
+              "pattern": "^/"
+            }
+          }
         }
       },
       "if": {
@@ -1018,9 +1035,6 @@
         "title": {
           "$ref": "#/$defs/Text"
         },
-        "trigger": {
-          "$ref": "#/$defs/Nodes-action"
-        },
         "children": {
           "type": "array",
           "items": {
@@ -1037,6 +1051,12 @@
         "aria": {
           "$ref": "#/$defs/Aria"
         },
+        "trigger": {
+          "$ref": "#/$defs/Nodes-action"
+        },
+        "open": {
+          "type": "boolean"
+        },
         "description": {
           "$ref": "#/$defs/Text"
         },
@@ -1051,7 +1071,6 @@
       "required": [
         "ui",
         "title",
-        "trigger",
         "children"
       ],
       "additionalProperties": false,
@@ -1062,13 +1081,26 @@
               "$ref": "#/$defs/Opener"
             }
           }
-        }
-      ]
-    },
-    "Nodes-action": {
-      "anyOf": [
+        },
         {
-          "$ref": "#/$defs/Kind-action"
+          "anyOf": [
+            {
+              "properties": {
+                "trigger": true
+              },
+              "required": [
+                "trigger"
+              ]
+            },
+            {
+              "properties": {
+                "open": true
+              },
+              "required": [
+                "open"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1695,6 +1727,7 @@
             "segments",
             "calendar",
             "date_picker",
+            "hidden_field",
             "input",
             "textarea",
             "native_select",
@@ -1815,6 +1848,21 @@
           },
           "then": {
             "$ref": "#/$defs/date_picker"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "hidden_field"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/hidden_field"
           }
         },
         {
@@ -2545,6 +2593,35 @@
       ],
       "additionalProperties": false
     },
+    "hidden_field": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "hidden_field"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "value": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "disabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ui",
+        "name",
+        "value"
+      ],
+      "additionalProperties": false
+    },
     "input": {
       "type": "object",
       "properties": {
@@ -2607,6 +2684,9 @@
         },
         "autocomplete": {
           "$ref": "#/$defs/Text"
+        },
+        "autofocus": {
+          "type": "boolean"
         },
         "inputmode": {
           "enum": [
@@ -2812,6 +2892,9 @@
         },
         "autocomplete": {
           "$ref": "#/$defs/Text"
+        },
+        "autofocus": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -2922,6 +3005,9 @@
         },
         "autocomplete": {
           "$ref": "#/$defs/Text"
+        },
+        "autofocus": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -3074,6 +3160,13 @@
               "type": true
             }
           }
+        }
+      ]
+    },
+    "Nodes-action": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Kind-action"
         }
       ]
     },
@@ -4557,6 +4650,40 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "dividers": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -4612,6 +4739,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -4667,6 +4825,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -4723,14 +4912,56 @@
             "between"
           ]
         },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
         "columns": {
           "enum": [
             "2",
             "3",
             "4",
+            "5",
+            "6",
             2,
             3,
-            4
+            4,
+            5,
+            6
+          ]
+        },
+        "min_cell": {
+          "enum": [
+            "compact",
+            "card",
+            "wide"
           ]
         }
       },
@@ -4812,11 +5043,18 @@
             "accordion",
             "collapsible",
             "navigation_menu",
+            "bottom_navigation",
             "tabs",
             "carousel",
             "resizable",
             "scroll_area",
-            "menubar"
+            "menubar",
+            "columns",
+            "page_header",
+            "settings_layout",
+            "master_detail",
+            "filter_bar",
+            "action_bar"
           ]
         }
       },
@@ -5038,6 +5276,21 @@
             ],
             "properties": {
               "ui": {
+                "const": "bottom_navigation"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/bottom_navigation"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
                 "const": "tabs"
               }
             }
@@ -5104,6 +5357,96 @@
           },
           "then": {
             "$ref": "#/$defs/menubar"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "columns"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/columns"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "page_header"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/page_header"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "settings_layout"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/settings_layout"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "master_detail"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/master_detail"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "filter_bar"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/filter_bar"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "action_bar"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/action_bar"
           }
         }
       ]
@@ -5337,6 +5680,13 @@
               },
               "hidden_label": {
                 "type": "boolean"
+              },
+              "priority": {
+                "enum": [
+                  "primary",
+                  "secondary",
+                  "detail"
+                ]
               }
             },
             "required": [
@@ -5483,6 +5833,12 @@
         },
         "row_headers": {
           "type": "boolean"
+        },
+        "presentation": {
+          "enum": [
+            "scroll",
+            "adaptive"
+          ]
         }
       },
       "required": [
@@ -5649,6 +6005,40 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "dividers": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -5704,6 +6094,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -5759,6 +6180,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -5815,14 +6267,56 @@
             "between"
           ]
         },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
         "columns": {
           "enum": [
             "2",
             "3",
             "4",
+            "5",
+            "6",
             2,
             3,
-            4
+            4,
+            5,
+            6
+          ]
+        },
+        "min_cell": {
+          "enum": [
+            "compact",
+            "card",
+            "wide"
           ]
         }
       },
@@ -5927,6 +6421,13 @@
               },
               "hidden_label": {
                 "type": "boolean"
+              },
+              "priority": {
+                "enum": [
+                  "primary",
+                  "secondary",
+                  "detail"
+                ]
               }
             },
             "required": [
@@ -6120,6 +6621,12 @@
         },
         "message": {
           "$ref": "#/$defs/Text"
+        },
+        "presentation": {
+          "enum": [
+            "scroll",
+            "adaptive"
+          ]
         }
       },
       "required": [
@@ -6339,6 +6846,40 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "dividers": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -6394,6 +6935,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -6449,6 +7021,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -6505,14 +7108,56 @@
             "between"
           ]
         },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
         "columns": {
           "enum": [
             "2",
             "3",
             "4",
+            "5",
+            "6",
             2,
             3,
-            4
+            4,
+            5,
+            6
+          ]
+        },
+        "min_cell": {
+          "enum": [
+            "compact",
+            "card",
+            "wide"
           ]
         }
       },
@@ -7400,6 +8045,107 @@
       ],
       "additionalProperties": false
     },
+    "bottom_navigation": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "bottom_navigation"
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/Text"
+              },
+              "icon": {
+                "$ref": "#/$defs/Icon"
+              },
+              "href": {
+                "$ref": "#/$defs/Href"
+              },
+              "action": {
+                "$ref": "#/$defs/Action"
+              },
+              "params": {
+                "$ref": "#/$defs/Attrs"
+              },
+              "method": {
+                "enum": [
+                  "get",
+                  "post",
+                  "put",
+                  "patch",
+                  "delete"
+                ]
+              },
+              "confirm": {
+                "$ref": "#/$defs/Text"
+              },
+              "frame": {
+                "$ref": "#/$defs/Id"
+              },
+              "target": {
+                "enum": [
+                  "_self",
+                  "_blank",
+                  "_parent",
+                  "_top"
+                ]
+              },
+              "rel": {
+                "$ref": "#/$defs/Text"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "badge": {
+                "$ref": "#/$defs/Text"
+              },
+              "current": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "label",
+              "icon"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "$ref": "#/$defs/Interaction"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "mode": {
+          "enum": [
+            "page",
+            "embedded"
+          ]
+        }
+      },
+      "required": [
+        "ui",
+        "label",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "tabs": {
       "type": "object",
       "properties": {
@@ -7812,6 +8558,268 @@
         "ui",
         "label",
         "menus"
+      ],
+      "additionalProperties": false
+    },
+    "columns": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "columns"
+        },
+        "first": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        },
+        "second": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "ratio": {
+          "enum": [
+            "1:1",
+            "2:1",
+            "1:2"
+          ]
+        },
+        "gap": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        }
+      },
+      "required": [
+        "ui",
+        "first",
+        "second"
+      ],
+      "additionalProperties": false
+    },
+    "page_header": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "page_header"
+        },
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-control"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "ui",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "settings_layout": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "settings_layout"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/Text"
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+                },
+                "minItems": 1
+              },
+              "description": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "title",
+              "children"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "footer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-control"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "ui",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "master_detail": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "master_detail"
+        },
+        "master": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        },
+        "detail": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        }
+      },
+      "required": [
+        "ui",
+        "master",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "filter_bar": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "filter_bar"
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-control"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-control"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "ui",
+        "label",
+        "filters"
+      ],
+      "additionalProperties": false
+    },
+    "action_bar": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "action_bar"
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-control"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-control"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "ui",
+        "label",
+        "actions"
       ],
       "additionalProperties": false
     },
@@ -9216,6 +10224,40 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "dividers": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -9271,6 +10313,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -9326,6 +10399,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -9382,14 +10486,56 @@
             "between"
           ]
         },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
         "columns": {
           "enum": [
             "2",
             "3",
             "4",
+            "5",
+            "6",
             2,
             3,
-            4
+            4,
+            5,
+            6
+          ]
+        },
+        "min_cell": {
+          "enum": [
+            "compact",
+            "card",
+            "wide"
           ]
         }
       },
@@ -9697,9 +10843,6 @@
         "ui": {
           "const": "drawer"
         },
-        "trigger": {
-          "$ref": "#/$defs/Nodes-action"
-        },
         "title": {
           "$ref": "#/$defs/Text"
         },
@@ -9718,6 +10861,12 @@
         },
         "aria": {
           "$ref": "#/$defs/Aria"
+        },
+        "trigger": {
+          "$ref": "#/$defs/Nodes-action"
+        },
+        "open": {
+          "type": "boolean"
         },
         "description": {
           "$ref": "#/$defs/Text"
@@ -9732,7 +10881,6 @@
       },
       "required": [
         "ui",
-        "trigger",
         "title",
         "children"
       ],
@@ -9744,6 +10892,26 @@
               "$ref": "#/$defs/Opener"
             }
           }
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "trigger": true
+              },
+              "required": [
+                "trigger"
+              ]
+            },
+            {
+              "properties": {
+                "open": true
+              },
+              "required": [
+                "open"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -9752,9 +10920,6 @@
       "properties": {
         "ui": {
           "const": "sheet"
-        },
-        "trigger": {
-          "$ref": "#/$defs/Nodes-action"
         },
         "title": {
           "$ref": "#/$defs/Text"
@@ -9774,6 +10939,12 @@
         },
         "aria": {
           "$ref": "#/$defs/Aria"
+        },
+        "trigger": {
+          "$ref": "#/$defs/Nodes-action"
+        },
+        "open": {
+          "type": "boolean"
         },
         "description": {
           "$ref": "#/$defs/Text"
@@ -9794,7 +10965,6 @@
       },
       "required": [
         "ui",
-        "trigger",
         "title",
         "children"
       ],
@@ -9806,6 +10976,26 @@
               "$ref": "#/$defs/Opener"
             }
           }
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "trigger": true
+              },
+              "required": [
+                "trigger"
+              ]
+            },
+            {
+              "properties": {
+                "open": true
+              },
+              "required": [
+                "open"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -10541,6 +11731,40 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "dividers": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -10596,6 +11820,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -10651,6 +11906,37 @@
             "end",
             "between"
           ]
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
         }
       },
       "required": [
@@ -10707,14 +11993,56 @@
             "between"
           ]
         },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "indent": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
         "columns": {
           "enum": [
             "2",
             "3",
             "4",
+            "5",
+            "6",
             2,
             3,
-            4
+            4,
+            5,
+            6
+          ]
+        },
+        "min_cell": {
+          "enum": [
+            "compact",
+            "card",
+            "wide"
           ]
         }
       },
@@ -10784,7 +12112,9 @@
           "enum": [
             "settings",
             "index",
-            "sidebar"
+            "sidebar",
+            "page",
+            "app_shell"
           ]
         }
       },
@@ -10832,6 +12162,36 @@
           },
           "then": {
             "$ref": "#/$defs/sidebar"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "page"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/page"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "app_shell"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/app_shell"
           }
         }
       ]
@@ -11221,6 +12581,9 @@
                     "open": {
                       "type": "boolean"
                     },
+                    "primary": {
+                      "type": "boolean"
+                    },
                     "links": {
                       "type": "array",
                       "items": {
@@ -11332,6 +12695,12 @@
             "embedded"
           ]
         },
+        "content": {
+          "enum": [
+            "wide",
+            "compact"
+          ]
+        },
         "collapsed": {
           "type": "boolean"
         },
@@ -11356,6 +12725,372 @@
         "brand",
         "groups",
         "children"
+      ],
+      "additionalProperties": false
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "page"
+        },
+        "main": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "header": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 0
+        },
+        "aside": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        },
+        "footer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "ui",
+        "main"
+      ],
+      "additionalProperties": false
+    },
+    "app_shell": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "app_shell"
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "brand": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/Text"
+            },
+            "href": {
+              "$ref": "#/$defs/Href"
+            },
+            "action": {
+              "$ref": "#/$defs/Action"
+            },
+            "params": {
+              "$ref": "#/$defs/Attrs"
+            },
+            "method": {
+              "enum": [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ]
+            },
+            "confirm": {
+              "$ref": "#/$defs/Text"
+            },
+            "frame": {
+              "$ref": "#/$defs/Id"
+            },
+            "target": {
+              "enum": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ]
+            },
+            "rel": {
+              "$ref": "#/$defs/Text"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "detail": {
+              "$ref": "#/$defs/Text"
+            },
+            "icon": {
+              "$ref": "#/$defs/Icon"
+            },
+            "src": {
+              "$ref": "#/$defs/Src"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "$ref": "#/$defs/Interaction"
+            }
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "$ref": "#/$defs/Text"
+                    },
+                    "href": {
+                      "$ref": "#/$defs/Href"
+                    },
+                    "action": {
+                      "$ref": "#/$defs/Action"
+                    },
+                    "params": {
+                      "$ref": "#/$defs/Attrs"
+                    },
+                    "method": {
+                      "enum": [
+                        "get",
+                        "post",
+                        "put",
+                        "patch",
+                        "delete"
+                      ]
+                    },
+                    "confirm": {
+                      "$ref": "#/$defs/Text"
+                    },
+                    "frame": {
+                      "$ref": "#/$defs/Id"
+                    },
+                    "target": {
+                      "enum": [
+                        "_self",
+                        "_blank",
+                        "_parent",
+                        "_top"
+                      ]
+                    },
+                    "rel": {
+                      "$ref": "#/$defs/Text"
+                    },
+                    "disabled": {
+                      "type": "boolean"
+                    },
+                    "icon": {
+                      "$ref": "#/$defs/Icon"
+                    },
+                    "badge": {
+                      "$ref": "#/$defs/Text"
+                    },
+                    "current": {
+                      "type": "boolean"
+                    },
+                    "open": {
+                      "type": "boolean"
+                    },
+                    "primary": {
+                      "type": "boolean"
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "$ref": "#/$defs/Text"
+                          },
+                          "href": {
+                            "$ref": "#/$defs/Href"
+                          },
+                          "action": {
+                            "$ref": "#/$defs/Action"
+                          },
+                          "params": {
+                            "$ref": "#/$defs/Attrs"
+                          },
+                          "method": {
+                            "enum": [
+                              "get",
+                              "post",
+                              "put",
+                              "patch",
+                              "delete"
+                            ]
+                          },
+                          "confirm": {
+                            "$ref": "#/$defs/Text"
+                          },
+                          "frame": {
+                            "$ref": "#/$defs/Id"
+                          },
+                          "target": {
+                            "enum": [
+                              "_self",
+                              "_blank",
+                              "_parent",
+                              "_top"
+                            ]
+                          },
+                          "rel": {
+                            "$ref": "#/$defs/Text"
+                          },
+                          "disabled": {
+                            "type": "boolean"
+                          },
+                          "badge": {
+                            "$ref": "#/$defs/Text"
+                          },
+                          "current": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "label"
+                        ],
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "$ref": "#/$defs/Interaction"
+                          }
+                        ]
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/Interaction"
+                    }
+                  ]
+                },
+                "minItems": 1
+              },
+              "label": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "links"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "main": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "mode": {
+          "enum": [
+            "page",
+            "embedded"
+          ]
+        },
+        "content": {
+          "enum": [
+            "wide",
+            "compact"
+          ]
+        },
+        "collapsed": {
+          "type": "boolean"
+        },
+        "header": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 0
+        },
+        "footer": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 0
+        },
+        "width": {
+          "enum": [
+            "prose",
+            "form",
+            "wide",
+            "full"
+          ]
+        },
+        "aside": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "ui",
+        "label",
+        "brand",
+        "groups",
+        "main"
       ],
       "additionalProperties": false
     }

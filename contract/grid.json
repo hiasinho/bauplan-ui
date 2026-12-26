@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "form_binding": {
     "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
     "controls": [
@@ -16,7 +16,8 @@
       "checkbox",
       "switch",
       "date_picker",
-      "file_upload"
+      "file_upload",
+      "hidden_field"
     ],
     "property": "attribute",
     "inferred": [
@@ -46,6 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -92,6 +94,8 @@
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
     "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -163,7 +167,7 @@
     }
   },
   "theme": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -480,17 +484,47 @@
           "end",
           "between"
         ],
+        "width": [
+          "prose",
+          "form",
+          "wide",
+          "full"
+        ],
+        "padding": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "indent": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "label": "text",
         "columns": [
           "2",
           "3",
-          "4"
+          "4",
+          "5",
+          "6"
+        ],
+        "min_cell": [
+          "compact",
+          "card",
+          "wide"
         ]
       },
       "rules": [],
       "enhanced": false,
       "interactions": {},
       "description": "Arrange equal-width panels and collapse columns when space runs out.",
-      "notes": "The intrinsic grid reduces the number of columns to keep cells usable. Choose two to four columns.",
+      "notes": "Columns is a maximum, from two to six. Set min_cell to compact for small statistics, card for ordinary content, wide for larger forms. Cells always fit the parent, including narrow panels.",
       "example": {
         "ui": "grid",
         "columns": "2",
@@ -524,6 +558,17 @@
       "defaults": {
         "columns": "2",
         "gap": "md"
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": "source",
+        "min_cell": {
+          "compact": 140,
+          "card": 210,
+          "wide": 300
+        },
+        "unit": "px",
+        "narrow": "reduce columns to one if needed"
       }
     }
   },

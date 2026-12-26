@@ -1,4 +1,4 @@
-# Timbre UI v1.3.0
+# Timbre UI v1.4.0
 
 # Timbre UI · Authoring protocol
 
@@ -11,9 +11,17 @@ In a Rails app run `bundle exec timbre list`, `bundle exec timbre contract NODE`
 5. Use `timbre schema [node]` for JSON Schema (2020-12), then `timbre check --all page.json` or `timbre -r my_recipes.rb check --all page.json`. Read stdout even on exit 1. Fix independent issues by code and path; repeat for dependent rules. Run `timbre lint --document page.json` on a complete tree (requires Nokogiri); use `lint` without `--document` for fragments with external references. Keep authored IDs unique across separate renders. Old `check` still reports the first error on stderr. See https://hiasinho.github.io/timbre-ui/verify.html. Render a JSON object with `<%= timbre(node) %>` inside .tmb. Use the shared interaction contract below, keeping application behavior in Stimulus and Rails. Treat authored trees and Ruby extensions as trusted application code, not end-user input: arbitrary data hooks can invoke host behavior.
 6. Inspect actual browser screenshots, not only DOM measurements. Verify narrow and desktop widths, dark scheme, all densities, long text and keyboard focus. Export a global theme rather than applying one-off styling. The installer combines all CSS and JS modules. Load the installed timbre.css, then your theme override. Defer timbre.js. Nodes marked enhanced need it for full interaction. Generate CSS with `bundle exec timbre theme tokens.json` (see `theme --contract`). Examples with /art/ or /people/ need your own media paths.
 
+## Layout protocol
+
+Read https://hiasinho.github.io/timbre-ui/layouts.html and the component's adaptive metadata. Express intent, not viewport maps. Use page (main, optional header/aside/footer) inside an existing main; use app_shell (brand, label, groups, main) for a whole application or mode: embedded in a panel. Wide navigation reserves room for dashboards; compact is for reading. Mark 2–5 top-level links primary with icon and destination for mobile navigation. Do not duplicate desktop and mobile controls.
+
+Choose width: prose, form, wide or full. Grid columns is a ceiling of 2–6; min_cell: compact, card or wide. Use columns (first, second, ratio) for unequal regions; master_detail and settings_layout encode common tasks. Keep source order meaningful. Use adaptive presentation on table/data_table for labeled narrow rows, with column priority for emphasis. Preserve default scrolling for comparisons. Sweep the actual container, not just the viewport; test a narrow panel on desktop, an open sheet, a failed submit and a real coarse-pointer browser context.
+
 ## Rails forms
 
 Read the form_binding section of the contract and https://hiasinho.github.io/timbre-ui/forms.html. In trusted app templates use form_with model: record, builder: Timbre::FormBuilder for ERB or timbre_form(tree, model: record) for data. Bind a control with attribute instead of name, e.g. {"ui":"input","attribute":"name"}. Rails supplies scoped names, IDs, values, messages and model labels. Use options: for selects, authorized collections only. With accepts_nested_attributes_for, repeat children using {"ui":"fields_for","association":"tracks","children":[{"ui":"input","attribute":"title"}]}. Use an error_summary without errors for a model summary. Test bound trees in a Rails view with the real model and invalid redisplay; standalone check/render is for resolved nodes only. Never accept a tree or method name from request params. Permit each submitted attribute explicitly.
+
+For a server-opened dialog, drawer or sheet set open: true on initial render and invalid redisplay. Set a stable scope on timbre, timbre_form or f.timbre: a record or [frame_prefix, record] uses Rails dom_id; use distinct prefixes for repeated records. Explicitly identify stateful nodes that may move. Use hidden_field for bound scalars; use formaction on submit only for an alternate local path. Trusted registered renderers can use rails_view (nil in standalone views).
 
 ## Interaction protocol
 
@@ -35,6 +43,7 @@ Read the interaction and events sections of the contract, including nested recor
 - [Toggle Group](https://hiasinho.github.io/timbre-ui/contract/toggle-group.json): Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.
 - [Direction](https://hiasinho.github.io/timbre-ui/contract/direction.json): Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.
 - [Field](https://hiasinho.github.io/timbre-ui/contract/field.json): Pair a native input with its label, hint and validation feedback.
+- [Hidden Field](https://hiasinho.github.io/timbre-ui/contract/hidden-field.json): Submit a value with a form without displaying a control or taking up layout space.
 - [Fieldset](https://hiasinho.github.io/timbre-ui/contract/fieldset.json): Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.
 - [Error Summary](https://hiasinho.github.io/timbre-ui/contract/error-summary.json): List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.
 - [File Upload](https://hiasinho.github.io/timbre-ui/contract/file-upload.json): Pick or drop one or more files and see exactly what will be sent before submitting.
@@ -54,6 +63,14 @@ Read the interaction and events sections of the contract, including nested recor
 - [Calendar](https://hiasinho.github.io/timbre-ui/contract/calendar.json): Use calendar to keep dates in view while choosing a day or range, or to show a schedule.
 - [Date Picker](https://hiasinho.github.io/timbre-ui/contract/date-picker.json): Use date_picker to enter a date or range in a form by typing or from a calendar.
 - [Questionnaire](https://hiasinho.github.io/timbre-ui/contract/questionnaire.json): Collects structured single-choice, multi-choice, and optional freeform responses using native form inputs in list or stepped layouts.
+- [App Shell](https://hiasinho.github.io/timbre-ui/contract/app-shell.json): Combine application navigation with a measured page.
+- [Page](https://hiasinho.github.io/timbre-ui/contract/page.json): Frame a whole screen around its primary task.
+- [Page Header](https://hiasinho.github.io/timbre-ui/contract/page-header.json): Introduce the screen with a title and its primary actions.
+- [Columns](https://hiasinho.github.io/timbre-ui/contract/columns.json): Place two regions side by side when both have room.
+- [Master Detail](https://hiasinho.github.io/timbre-ui/contract/master-detail.json): Keep a collection and the current selection together.
+- [Settings Layout](https://hiasinho.github.io/timbre-ui/contract/settings-layout.json): Pair settings descriptions with labeled controls.
+- [Filter Bar](https://hiasinho.github.io/timbre-ui/contract/filter-bar.json): Group search and filter controls with an optional action.
+- [Action Bar](https://hiasinho.github.io/timbre-ui/contract/action-bar.json): Separate a primary action group from secondary actions.
 - [Card](https://hiasinho.github.io/timbre-ui/contract/card.json): Group related information, media and actions in a single panel.
 - [Grid](https://hiasinho.github.io/timbre-ui/contract/grid.json): Arrange equal-width panels and collapse columns when space runs out.
 - [Stack](https://hiasinho.github.io/timbre-ui/contract/stack.json): Arrange children vertically with a tokenized gap.
@@ -70,6 +87,7 @@ Read the interaction and events sections of the contract, including nested recor
 - [Navigation Menu](https://hiasinho.github.io/timbre-ui/contract/navigation-menu.json): Use for a product or site header whose top-level areas need described destinations.
 - [Pagination](https://hiasinho.github.io/timbre-ui/contract/pagination.json): Use below an index that is split into pages by the server.
 - [Sidebar](https://hiasinho.github.io/timbre-ui/contract/sidebar.json): Use as the application shell when a product has more destinations than a header can hold.
+- [Bottom Navigation](https://hiasinho.github.io/timbre-ui/contract/bottom-navigation.json): Use for the 2 to 5 main destinations of a phone app that has no sidebar.
 - [Toolbar](https://hiasinho.github.io/timbre-ui/contract/toolbar.json): Give a work area a title and a small set of primary actions.
 - [Menubar](https://hiasinho.github.io/timbre-ui/contract/menubar.json): Keep several related application menus in one keyboard tab stop.
 - [Command](https://hiasinho.github.io/timbre-ui/contract/command.json): Search a local list of destinations or app actions in a keyboard-driven palette.
