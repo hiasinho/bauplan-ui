@@ -195,7 +195,7 @@
   .bpu a:is(.bpu-btn,.bpu-media-row) { text-decoration:none }
   .bpu .bpu-link { display:inline-flex; align-items:center; gap:5px; max-width:100%; overflow-wrap:anywhere; color:var(--ink); text-decoration:underline; text-decoration-color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1.5px; font-weight:550; --icon:15px }
   /* Links within a sentence wrap with its words, even on touch screens. */
-  .bpu :is(.bpu-text,.bpu-panel-head p,.bpu-empty-desc,.bpu-item-desc,.bpu-alert-desc,.bpu-dl-value,.bpu-dl-detail,.bpu-bubble-text) > a.bpu-link {
+  .bpu a.bpu-inline-link {
     display:inline; min-height:0; padding:0; color:inherit; text-decoration-color:currentColor;
   }
   .bpu .bpu-text:is([data-role=heading],[data-role=title]) > a.bpu-link { font-weight:inherit }
@@ -2114,7 +2114,7 @@
   /* Shared field frame */
   .bpu-form-head { display:flex; align-items:baseline; justify-content:space-between; gap:calc(var(--unit) * 3); min-width:0 }
   .bpu-form-head:has(> .bpu-sr:only-child) { display:contents }
-  .bpu-form-head label { overflow-wrap:anywhere }
+  .bpu-form-head label,.bpu-field > span { overflow-wrap:anywhere }
   .bpu-form-req { color:var(--bad); margin-inline-start:3px; font-weight:600 }
   .bpu-form-count { color:var(--muted); font-size:12px; font-weight:420; font-variant-numeric:tabular-nums; flex:none }
   .bpu-form-help { display:block; font-size:12px; font-weight:420; line-height:1.45; color:var(--muted); overflow-wrap:anywhere }
@@ -2262,6 +2262,15 @@
   .bpu-button-group > :is(.bpu-btn[data-variant=primary],.bpu-btn[data-variant=solid],.bpu-btn[data-variant=danger]):not(:first-child) { border-inline-start-color:color-mix(in srgb,var(--label) 28%,var(--fill)) }
   .bpu-button-group[data-orientation=vertical] > .bpu-btn:not([data-square]) { width:100% }
   .bpu-button-group[data-orientation=vertical] > .bpu-btn[data-square] { min-width:var(--h) }
+
+  /* A marker has no adjoining border. Separate the group rather than
+     flattening the corners of the controls next to it. */
+  .bpu-button-group:has(> .bpu-opener, > * > .bpu-opener) {
+    gap:calc(var(--unit) * 2);
+    &:not([data-orientation=vertical]) { align-items:center }
+    & > :not(:first-child) { margin:0 }
+    & > .bpu-btn:not(:only-child), & > :not(:only-child) > .bpu-btn { border-radius:revert-layer }
+  }
 
   /* combobox */
   .bpu-combobox { position:relative; min-width:0 }
@@ -2644,10 +2653,22 @@
 }
 
 @layer bauplan_ui.patterns {
-  .bpu-overlay { max-width:100%; min-width:0; width:fit-content }
+  .bpu-overlay,.bpu-dialog:has(> .bpu-opener[data-bpu-appearance=bare]) { max-width:100%; min-width:0; width:fit-content }
   .bpu-overlay > .bpu-btn[aria-expanded=true]:is([data-variant=outline],[data-variant=ghost]) {
     background:var(--subtle); border-color:var(--edge)
   }
+  /* A registered opener without the button face. Block layout keeps line-box space out of the wrapper. */
+  .bpu-opener {
+    appearance:none; display:block; flex:none; width:fit-content; min-width:24px; max-width:100%; min-height:24px;
+    margin:0; padding:0; border:0; border-radius:var(--corner); background:none; box-shadow:none;
+    color:inherit; font:inherit; letter-spacing:inherit; text-align:start; touch-action:manipulation
+  }
+  .bpu-opener[data-bpu-appearance=bare] { display:flex; align-items:center; justify-content:center }
+  .bpu-opener-body { display:block; min-width:0; overflow-wrap:anywhere }
+  .bpu-opener[data-bpu-appearance=block],
+  :is(.bpu-overlay,.bpu-dialog):has(> .bpu-opener[data-bpu-appearance=block]) { width:100% }
+  .bpu .bpu-opener:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+  .bpu-opener:disabled { opacity:.62 }
   .bpu .bpu-modal,.bpu-float,.bpu-toast {
     color:var(--ink); background:var(--paper); box-shadow:var(--floating);
     border:1px solid var(--line); border-radius:var(--radius);
@@ -2770,11 +2791,13 @@
   .bpu-toast-link { width:fit-content; color:var(--ink); font-size:13px; text-underline-offset:3px; font-weight:550 }
 
   @media (pointer:coarse) {
+    .bpu-opener { min-width:44px; min-height:44px; -webkit-tap-highlight-color:transparent }
     .bpu-drawer-handle { padding:20px 0 }
     .bpu-menu-trigger,.bpu-menu-item { min-height:44px }
     .bpu-command-input { font-size:16px }
   }
   @media (forced-colors:active) {
+    .bpu-opener:disabled { color:GrayText; opacity:1 }
     .bpu-menu-item[aria-selected=true] { outline:2px solid Highlight; outline-offset:-2px }
     .bpu-menu-item[aria-disabled=true] { color:GrayText; opacity:1 }
   }
@@ -3082,6 +3105,10 @@
     .bpu .bpu-choice-field[data-kind=checkbox] > .bpu-choice,
     .bpu .bpu-radio-group .bpu-choice {
       padding-block: 10px;
+    }
+    /* Keep the tap area above the linked help, not between it and the label. */
+    .bpu .bpu-choice-field[data-kind]:has(> small > a) > .bpu-choice {
+      padding-block: 18px 2px;
     }
     .bpu .bpu-file-keep {
       padding-inline: 8px;

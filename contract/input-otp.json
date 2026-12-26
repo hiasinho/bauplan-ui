@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -819,7 +819,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -846,7 +846,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Enter a one-time code with a separate space for each character.",
-      "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
+      "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error. hint accepts inline runs as described for text; error stays plain text.",
       "example": {
         "ui": "input_otp",
         "label": "Verification code",
@@ -875,7 +875,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

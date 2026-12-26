@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -819,7 +819,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -885,7 +885,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Add a unit, prefix, icon or action to a text field.",
-      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
+      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead. hint accepts inline runs as described for text; error stays plain text.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
       "example": {
         "ui": "input_group",
         "label": "Practice page",
@@ -914,7 +914,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

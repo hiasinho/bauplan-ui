@@ -1,10 +1,10 @@
-# Building project components with BauplanUI 2.4
+# Building project components with BauplanUI 2.5
 
 Start with `bundle exec bauplan-ui list --details`. Use a built-in if it fits. **Compose** a repeated pattern of existing nodes. **Register** only the part that needs new markup, such as the lanes of a drawing board. Keep cards, actions and dialogs as nodes so they retain the same keyboard behaviour, density and theme as the rest of the app.
 
 ## 1. Start with a recipe, no CSS
 
-In a new Rails app add `gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.4.0"` to the Gemfile. Run `bundle install` and `bundle exec bauplan-ui install` from the app root. Include `BauplanUI::Helper` in `ApplicationHelper`. Load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js` in the layout [as shown here](../README.md#rails). Repeat the installer on upgrades.
+In a new Rails app add `gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.5.0"` to the Gemfile. Run `bundle install` and `bundle exec bauplan-ui install` from the app root. Include `BauplanUI::Helper` in `ApplicationHelper`. Load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js` in the layout [as shown here](../README.md#rails). Repeat the installer on upgrades.
 
 ```ruby
 # config/initializers/ui.rb
@@ -54,6 +54,12 @@ Load `<link rel="stylesheet" href="/revision_board.css">` after the library and 
 Give every portable registration a short `description:` and an `example:` rooted at its own `ui:`. Include realistic labels and controls. Keep the file standalone for `-r`; pass authorized data from Rails at render time. Never load registrations, state hooks or trees from request input. See the [extension protocol](../AGENT.md#project-components) for custom openers, icons and Ruby-only props.
 
 A list such as `{list: {record: {title: :text}, optional: {note: :text}}, min: 2}` requires two or more records. Each needs a title and may have a note. Lists default to at least one entry. Use `{slot: [:group], min: 1}` for an array of child groups (slots default to zero), or `{node: [:group]}` for one. Inside a renderer call `nodes(n[:cards])` for several, `draw(n[:card])` for one.
+
+### Project openers and Phlex components
+
+For a clickable note, register the note with `BauplanUI.register_opener :review_note, appearance: :block`. For a small marker choose `:bare`. Both omit the button face. The default `:button` keeps it. Use the registration as an overlay trigger and style only your noninteractive phrasing content. Check touch, focus, open and disabled states. See [custom openers](../README.md#custom-openers).
+
+To reuse a trusted Phlex component in a renderer, call `render_phlex PlanCard.new(...)`. A Rails component with `render_in` receives the host view. Use its helper adapters or `view_context` with phlex-rails. Create a fresh instance each time. Do not pass HTML strings, component classes or a block to `render_phlex`. See [Phlex components](../README.md#phlex-components).
 
 ## 3. Use public tokens for design, project CSS for geometry
 

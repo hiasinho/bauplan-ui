@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -1073,7 +1073,7 @@
         "autocomplete": "text",
         "icon": "icon",
         "value": "string",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool"
@@ -1082,7 +1082,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Show an input with its label, hint and validation error.",
-      "notes": "The error replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
+      "notes": "hint accepts inline runs as described for text; error stays plain text, replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
       "example": {
         "ui": "field",
         "label": "Email address",
@@ -1109,7 +1109,7 @@
         "name": "text",
         "disabled": "bool",
         "value": "string",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool"
@@ -1122,7 +1122,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Choose one option with the browser's built-in picker.",
-      "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning. An empty string is a valid option value, for a choice such as All or Not listed. A conditional can match it with equals: \"\".",
+      "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning. An empty string is a valid option value, for a choice such as All or Not listed. A conditional can match it with equals: \"\". hint accepts inline runs as described for text; error stays plain text and replaces the hint.",
       "example": {
         "ui": "select",
         "label": "Drawing quality",
@@ -1148,7 +1148,7 @@
         "name": "text",
         "disabled": "bool",
         "checked": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "value": "string",
         "required": "bool",
@@ -1159,7 +1159,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Turn one setting on or off with a native checkbox.",
-      "notes": "Space toggles the setting. The value is persisted only when your app saves it. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
+      "notes": "Space toggles the setting. The value is persisted only when your app saves it. hint accepts inline runs as described for text and moves outside the label when it includes a link so the link stays independently focusable. required adds a marker and error stays plain text, linked through aria-invalid and aria-describedby.",
       "example": {
         "ui": "switch",
         "label": "Autosave",
@@ -1185,7 +1185,7 @@
         "name": "text",
         "disabled": "bool",
         "checked": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "value": "string",
         "required": "bool",
@@ -1196,7 +1196,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Let users select several items or opt into a setting.",
-      "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
+      "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. hint accepts inline runs as described for text; when it includes a link, BauplanUI renders the hint outside the label (still wired with aria-describedby) so clicking the link does not toggle the box. required adds a marker and error stays plain text, linked through aria-invalid and aria-describedby.",
       "example": {
         "ui": "checkbox",
         "label": "Allow downloads",
@@ -1232,7 +1232,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Render a short heading, label, paragraph or tabular number.",
-      "notes": "Use typography for editorial content. Pass plain strings rather than markup. Set hidden: true for display only, for example to reveal a message from your script. Hidden body, muted, caption or number text may use text: \"\" as a placeholder to fill before showing it. Visible text, titles and headings need words.\n\nFor emphasis or a link within a sentence, make text a list of runs: strings, {strong: \"…\"}, {em: \"…\"} and {label: \"…\", href: \"…\"}. Include the spaces between runs in the strings. In Ruby, BauplanUI.inline fills %{named} placeholders with runs, so each translation can order them: BauplanUI.inline(t(\".issued\"), author: {strong: author.name}).",
+      "notes": "Use typography for editorial content. Pass plain strings rather than markup. Set hidden: true for display only, for example to reveal a message from your script. Hidden body, muted, caption or number text may use text: \"\" as a placeholder to fill before showing it. Visible text, titles and headings need words.\n\nFor emphasis or a link within a sentence, make text a list of runs: strings, {strong: \"…\"}, {em: \"…\"} and {label: \"…\", href: \"…\"}. A link's label may also be a list of strings and {strong:} or {em:} runs, without nested links. Include the spaces between runs in the strings. In Ruby, BauplanUI.inline fills %{named} placeholders with individual runs (not arrays), so each translation can order them: BauplanUI.inline(t(\".issued\"), author: {strong: author.name}).",
       "example": {
         "ui": "text",
         "text": "Project details",
@@ -3314,7 +3314,7 @@
             }
           }
         },
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool"
@@ -3623,7 +3623,7 @@
         ],
         "show_value": "bool",
         "value_text": "text",
-        "hint": "text"
+        "hint": "inline"
       },
       "rules": [],
       "enhanced": false,
@@ -4848,7 +4848,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -4943,7 +4943,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
-      "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
+      "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid. hint accepts inline runs (strong, em and links with optional emphasis in label), as described for text; error stays plain text.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
       "example": {
         "ui": "input",
         "label": "Project title",
@@ -4972,7 +4972,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -5017,7 +5017,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Collect several lines of text such as design notes, feedback or a project description.",
-      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
+      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
       "example": {
         "ui": "textarea",
         "label": "Design notes",
@@ -5057,7 +5057,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -5076,7 +5076,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Choose one value from a short or grouped list with the platform's own picker.",
-      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
+      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "native_select",
         "label": "Scale",
@@ -5127,7 +5127,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -5193,7 +5193,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Add a unit, prefix, icon or action to a text field.",
-      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
+      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead. hint accepts inline runs as described for text; error stays plain text.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
       "example": {
         "ui": "input_group",
         "label": "Practice page",
@@ -5219,7 +5219,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -5246,7 +5246,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Enter a one-time code with a separate space for each character.",
-      "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
+      "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error. hint accepts inline runs as described for text; error stays plain text.",
       "example": {
         "ui": "input_otp",
         "label": "Verification code",
@@ -5293,7 +5293,7 @@
           "plain",
           "card"
         ],
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "disabled": "bool",
@@ -5303,7 +5303,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Show all the options and let users choose one.",
-      "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group and hint and error are linked to it. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
+      "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group; the group hint accepts inline runs as described for text, while option hints and error stay plain text. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
       "example": {
         "ui": "radio_group",
         "label": "Export format",
@@ -5350,7 +5350,7 @@
         "value": "number",
         "unit": "text",
         "marks": "labels",
-        "hint": "text",
+        "hint": "inline",
         "hidden_label": "bool",
         "hide_value": "bool"
       },
@@ -5358,7 +5358,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Adjust a number within a range, such as rotation or offset.",
-      "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. bauplan-ui.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
+      "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. bauplan-ui.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. hint accepts inline runs as described for text. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
       "example": {
         "ui": "slider",
         "label": "Facade rotation",
@@ -5590,7 +5590,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -5607,7 +5607,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Search a list and choose one result.",
-      "notes": "Load bauplan-ui.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. BauplanUI checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
+      "notes": "Load bauplan-ui.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. The field hint accepts inline runs as described for text, while option hints and error stay plain text. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. BauplanUI checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
       "example": {
         "ui": "combobox",
         "label": "Lead architect",
@@ -5672,7 +5672,7 @@
         "data": "attrs",
         "aria": "attrs",
         "description": "text",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "disabled": "bool",
         "required": "bool",
@@ -5823,7 +5823,7 @@
         ],
         "searchable": "bool",
         "include_hidden": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "disabled": "bool",
@@ -5905,7 +5905,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -9742,7 +9742,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

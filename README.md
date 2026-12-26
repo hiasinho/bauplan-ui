@@ -15,7 +15,7 @@ For a complete Rails application, see [Toolroom](https://github.com/hiasinho/bau
 Requires Ruby 3.2 or later. The Rails integration is tested on Rails 8.1. Add the tagged source to the host app's Gemfile:
 
 ```ruby
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.4.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.5.0"
 ```
 
 Run `bundle install`, then `bundle exec bauplan-ui install` from the Rails root. This writes `public/bauplan-ui/bauplan-ui.css` and `bauplan-ui.js`; re-run after updates. Alternatively, feed `BauplanUI.asset('css')` and `BauplanUI.asset('js')` into your own asset pipeline. Serve Inter separately if required; otherwise system fonts fall back automatically.
@@ -45,16 +45,25 @@ end
 
 Use standard Rails routes and strong params. `bauplan_ui_form` delegates routing, CSRF, method overrides and Turbo to Rails `form_with`. Inside an existing form use `bauplan_ui` instead. A named checkbox or switch posts 0 when off and 1 when on. Use `include_hidden: false` for repeated array fields (automatic for names ending in []). Include the JS bundle for enhanced controls and Turbo cleanup. Use a unique explicit scope for fragments reused in the same document. For native forms, placeholders and plain layout there is no hydration step.
 
+### Upgrade from 2.4.0
+
+Pin the core gem and optional RuboCop plugin to `v2.5.0`. Run `bundle install` and `bundle exec bauplan-ui install`. Rebuild bundled assets and refresh the agent skill.
+
+- Refresh the JavaScript for input-triggered autosave. The matching change event on a checkbox, radio or select no longer marks the saved choice as a new draft.
+- Control hints now take [inline text](#inline-text). Existing strings work. Update any code that reads the contract and assumes every hint is a string.
+- Custom openers keep their button styling by default. If a project opener declared its own `appearance` prop, rename that prop before upgrading. The new [opener setting](#custom-openers) belongs to the registration.
+- Project renderers can [embed Phlex components](#phlex-components) without copying HTML between buffers. No new runtime dependency is required.
+
 ### Upgrade from 2.3.0
 
-Pin the core gem and optional RuboCop plugin to the same `v2.4.0` tag. Run `bundle install` and `bundle exec bauplan-ui install`. Rebuild any bundled assets. No component names or theme inputs changed.
+Pin the core gem and optional RuboCop plugin to the same `v2.5.0` tag. Run `bundle install` and `bundle exec bauplan-ui install`. Rebuild any bundled assets. No component names or theme inputs changed.
 
 - [Project components](#component-styles) can now use public CSS tokens, optional Stylelint checks and a browser preview matrix. Existing theme variables still work.
 - Charts share the new series tokens. Check your charts: the first series uses the contrast-adjusted accent and two light colors are darker. Existing `--chart-1` through `--chart-5` overrides still apply.
 
 ### Upgrade from 2.2.0
 
-Change the tag to `v2.4.0`, then:
+Change the tag to `v2.5.0`, then:
 
 ```sh
 bundle install
@@ -72,7 +81,7 @@ New in 2.3.0: [optional RuboCop checks](#rubocop), [inline text](#inline-text), 
 
 ### Upgrade from 2.1.0
 
-Change the tag to `v2.4.0`, then:
+Change the tag to `v2.5.0`, then:
 
 ```sh
 bundle install
@@ -88,7 +97,7 @@ New in 2.2.0: [application objects in project renderers](#application-objects), 
 
 ### Upgrade from 2.0.0
 
-Change the tag to `v2.4.0`, then:
+Change the tag to `v2.5.0`, then:
 
 ```sh
 bundle install
@@ -106,7 +115,7 @@ New in 2.1.0: the [`form` and `conditional` nodes](#independent-forms-and-depend
 
 ### Upgrade from 1.x
 
-Version 2.0.0 renamed the gem, Ruby API, CLI, CSS and JavaScript with no compatibility aliases. Follow [MIGRATING.md](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/MIGRATING.md), using the `v2.4.0` tag, then check the notes above.
+Version 2.0.0 renamed the gem, Ruby API, CLI, CSS and JavaScript with no compatibility aliases. Follow [MIGRATING.md](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/MIGRATING.md), using the `v2.5.0` tag, then check the notes above.
 
 ## Adaptive layouts
 
@@ -204,7 +213,7 @@ With `BauplanUI::Helper`, bind an agent-authored tree to the same model:
 
 Rails supplies names, namespaces, nested indices and hidden IDs. Use `accepts_nested_attributes_for :rooms` and permit the corresponding `rooms_attributes: [:id, :title]`. Supply authorized collections and permit `tag_ids: []`. Bound controls infer values, errors, translations (`helpers.label.project.name`, `helpers.hint.project.name`) and unconditional presence validations. Explicit props win. Use `namespace:` to distinguish copies of a form, `form_scope:` to change the parameter root in `bauplan_ui_form`, and `scope:` for generated fragment IDs.
 
-For Active Storage, use `file_upload` to retain or remove saved files. For direct uploads, also start Rails' Active Storage JS and set `direct_upload: true`. A Turbo Frame failure should return the same frame and invalid model with status 422. On success redirect with 303 or render a Turbo Stream. [Full guide and interactive preview](https://hiasinho.github.io/bauplan-ui/forms.html) · [Runnable Rails test app](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/test/rails/server.rb).
+For Active Storage, use `file_upload` to retain or remove saved files. For direct uploads, also start Rails' Active Storage JS and set `direct_upload: true`. A Turbo Frame failure should return the same frame and invalid model with status 422. On success redirect with 303 or render a Turbo Stream. [Full guide and interactive preview](https://hiasinho.github.io/bauplan-ui/forms.html) · [Runnable Rails test app](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/test/rails/server.rb).
 
 ### Server-open editors
 
@@ -229,7 +238,7 @@ For an unrelated **morph refresh**, opt in on the Rails form with `data: {preser
 - A clean form takes the server values. An edited form keeps its controls, including hidden fields such as `lock_version`. Handle stale writes in Rails. This is not a conflict resolver.
 - A 422 response can replace the form. Use `error_summary` or `aria-invalid="true"` so the rejected values survive the next background refresh. Navigation and unmarked streams still take effect.
 - A successful submission settles only the submitted edit. New input after Turbo captures the form stays dirty, even if the request paused before it was sent. An authoritative replacement can still overwrite those edits. For an alternate `formaction`, a redirect means saved and an in-place response means preview. Override that inference with `data: {"preserve-draft" => "true"}` (keep) or `"false"` (settle) on the submitter.
-- Closing the editor abandons protection. After saving a frame-loaded sheet, replace its frame with an empty frame without `src`; clearing the contents alone can reload the sheet.
+- Closing a dialog abandons protection for the fields inside it. After saving a frame-loaded sheet, replace its frame with an empty frame without `src`; clearing the contents alone can reload the sheet.
 
 For a **background Turbo Stream**, also mark the stream. Use a single-target `replace` or `update` with `method="morph"`. Return the marked form with the same unique ID and action. The form itself can be the target of `replace`, but `update` must target a container around it. Turbo can then change the surrounding content without replacing the dirty editor.
 
@@ -246,7 +255,11 @@ broadcast_replace_to board, target: dom_id(card), partial: "cards/card",
 
 With turbo-rails 2.0.23, `turbo_stream.replace(..., data: ...)` drops the stream attribute. Check the rendered tag. Do not mark validation or save responses. Removal, a missing or ambiguous editor, changed identity and incoming validation errors let the server win. Multiple targets and custom asynchronous renderers are outside this guarantee. A kept editor retains its old lock version, so return fresh markup on save and handle conflicts.
 
-Draft protection needs bauplan-ui.js and covers Turbo morphs only. It does not store drafts across reload, Back, navigation, tab close or a deleted record. See the [Rails examples](https://github.com/hiasinho/bauplan-ui/tree/v2.4.0/test/rails/objectives/) and [refresh tests](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/test/modules/adaptive_rails.cjs).
+The application chooses when to save. The [live drawing review](https://github.com/hiasinho/bauplan-ui/tree/v2.5.0/test/readiness/live) tests both blur and popover close in two independent Rails sessions. A save broadcasts a Turbo refresh over Action Cable. The other session updates its saved title but keeps any unsent edit and its original lock version. Rails rejects stale writes and shows both titles for comparison. When editing can continue during a save, update the saved summary and lock version on success rather than replacing the entire form.
+
+Serialize writes per editor. A click on Save can also blur the field. A Turbo refresh can interrupt a pending request, so show the unsaved state and let the user compare before retrying. Do not rely on one page refresh per broadcast: Turbo can skip a refresh while a visit is in progress.
+
+Draft protection needs bauplan-ui.js and covers Turbo morphs only. It does not store drafts across reload, Back, navigation, tab close or a deleted record. See the [Rails examples](https://github.com/hiasinho/bauplan-ui/tree/v2.5.0/test/rails/objectives/) and [refresh tests](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/test/modules/adaptive_rails.cjs).
 
 ## Actions and links
 
@@ -326,15 +339,22 @@ This needs bauplan-ui.js. Where confirmation must work without JavaScript, link 
 
 ## Inline text
 
-A few props take a link or emphasis inside a sentence. Pass a string as before, or a flat list of strings and `{strong: "text"}`, `{em: "text"}` or `{label: "text", href: "/path"}` records:
+Props typed `inline` take a plain string or a list of strings and `{strong: "text"}`, `{em: "text"}` or `{label: "text", href: "/path"}` records:
 
 ```ruby
 {ui: :text, text: ["Read the ", {label: "site plan", href: "/plans"}, " before ", {strong: "Friday"}, "."]}
 ```
 
-The props are `text.text`, `message.text`, `bubble.text`, `description` on `empty`, `item`, `alert` and `card`, and each `description_list` item's `value` and `detail`. Titles, labels, names and other props stay plain strings.
+The props are `text.text`, `message.text`, `bubble.text`, `description` on `empty`, `item`, `alert` and `card`, and each `description_list` item's `value` and `detail`. The top-level `hint` on controls, `fieldset` and `progress` also accepts inline text. Option hints, errors, control labels and names stay plain strings.
 
-Spaces in string runs are kept, so write them where words meet. The list cannot be empty or all blank, record text cannot be blank, and `href:` follows the same rules as any other `href:`. There is no HTML or Markdown to parse, and records cannot nest or carry other keys. A link in an `item` description sits beside the item's own action, not inside it.
+```ruby
+{ui: :input, label: "Sheet number",
+ hint: ["Use the ", {label: ["studio ", {strong: "numbering guide"}], href: "/guide"}, "."]}
+```
+
+Inside a link record, `label` accepts a string or a list of strings and `strong` or `em` records. A link cannot contain another link. A linked checkbox or switch hint sits outside the label so following it does not change the choice.
+
+Spaces in string runs are kept, so write them where words meet. The list cannot be empty or all blank, record text cannot be blank, and `href:` follows the same rules as any other `href:`. There is no HTML or Markdown to parse, and records cannot carry extra keys. A link in an `item` description sits beside the item's own action, not inside it.
 
 In a project renderer, type a prop `:inline` and render it with `inline_text(value)`. `BauplanUI.inline_link?(value)` says whether it holds a link, so you can avoid wrapping it in another control.
 
@@ -354,7 +374,7 @@ en:
   lead: {strong: person.name}, plan: {label: "plan", href: "/plans"})) %>
 ```
 
-Call `I18n.t` without interpolation arguments, so the placeholders survive. A record makes that part bold, emphasized or linked; a string substitutes plain text. Every placeholder needs a part and every part needs a placeholder.
+Call `I18n.t` without interpolation arguments, so the placeholders survive. Pass a string or one record per placeholder. To translate a formatted link label, use a second `BauplanUI.inline` call inside `label:`. Do not pass an array directly as a placeholder value. Every placeholder needs a part and every part needs a placeholder.
 
 ## Translations
 
@@ -461,7 +481,7 @@ curl -fsSL --create-dirs -o .claude/skills/bauplan-ui/SKILL.md \
 
 ### Extensions
 
-Load the [sample extension](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/examples/extension.rb) once in a Rails initializer to register `release_card`; no core edits:
+Load the [sample extension](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/examples/extension.rb) once in a Rails initializer to register `release_card`; no core edits:
 
 ```sh
 bin/bauplan-ui -r examples/extension.rb list --details
@@ -473,6 +493,37 @@ bin/bauplan-ui -r examples/extension.rb render examples/extension.json
 
 Supply `description:` and `example:` when registering project recipes and renderers that take portable data. The contract, schema and CLI discover them at boot. The example must work outside Rails. A broken example returns `example_error` in the contract and fails `example NAME`, without blocking discovery of other nodes. See [project components and custom overlay openers](AGENT.md#project-components).
 
+#### Custom openers
+
+Use `register_opener` when a project marker or note opens an overlay. Choose `appearance:` once at registration: `:button` keeps the standard button, `:bare` fits the content without a button face, and `:block` fills the available width without one.
+
+```ruby
+BauplanUI.register_opener :sheet_reference, appearance: :bare,
+  description: "Sheet reference that opens its notes",
+  example: {ui: :sheet_reference, label: "A-101 notes"} do |n|
+  strong { plain n[:label] }
+end
+
+{ui: :popover, trigger: {ui: :sheet_reference, label: "A-101 notes"},
+ children: [{ui: :text, text: "Check the north entrance."}]}
+```
+
+Supply only phrasing content, never a link, button or other control. Keep the visible wording in the accessible label. BauplanUI owns the button, keyboard focus, disabled state and overlay behavior. Style only your own content and make it clear that it opens something.
+
+#### Phlex components
+
+Inside a trusted project renderer, pass a fresh `Phlex::HTML` instance to `render_phlex`:
+
+```ruby
+BauplanUI.register :plan_card, kind: :content, required: {title: :text, url: :href} do |n|
+  render_phlex PlanCard.new(title: n[:title], url: n[:url])
+end
+```
+
+With a Rails host, a component that implements `render_in` gets the current view, including the helper adapters provided by the optional `phlex-rails` gem. Return safe markup, not direct writes to the Rails buffer. Otherwise, plain Phlex components can read `context[:rails_view]` (nil outside Rails). Preview components that require helpers inside Rails.
+
+Pass content to the component constructor using its block argument, not to `render_phlex`. The component owns its markup and escaping. Keep forms separate and supply unique IDs: BauplanUI cannot inspect the component for nested controls or reserve its IDs.
+
 #### Project icons
 
 Register a glyph once at boot, then use its name wherever a node takes `icon:`.
@@ -482,7 +533,7 @@ BauplanUI.register_icon "section-mark",
   path: "M12 6a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M2 13h20 M8.5 7 12 2l3.5 5"
 ```
 
-The name is kebab-case and cannot replace an existing icon. `path:` is SVG path data on a 24×24 grid, not markup. It is drawn as a monochrome stroke in the text color, without fill. The [icon example](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/examples/project_icon.rb) also composes a node that uses it.
+The name is kebab-case and cannot replace an existing icon. `path:` is SVG path data on a 24×24 grid, not markup. It is drawn as a monochrome stroke in the text color, without fill. The [icon example](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/examples/project_icon.rb) also composes a node that uses it.
 
 #### Application objects
 
@@ -543,7 +594,7 @@ For optional checks while writing Ruby, add this line alongside the matching `ba
 
 ```ruby
 gem "rubocop-bauplan_ui", github: "hiasinho/bauplan-ui",
-    tag: "v2.4.0", group: :development, require: false
+    tag: "v2.5.0", group: :development, require: false
 ```
 
 Run `bundle exec rubocop --only BauplanUI app`. The plugin checks literal component names, properties, enum values and booleans at rendering and validation calls without booting Rails. List project components in `BauplanUI/UnknownComponent: AllowedComponents`. It skips dynamic trees and does not parse ERB or autocorrect. See [configuration and examples](rubocop/README.md). Keep view tests and document lint.
@@ -573,11 +624,11 @@ BOMBADIL=/path/to/bombadil npm run explore -- --time 20s
 3. **Review pixels.** CI captures the approved v1.4.0 baseline, built with its own tools, and the candidate on the same machine and uploads an advisory comparison. For a strict local comparison use clean capture directories, the same browser, fonts and clock, and the command above. Exit 1 means differences; 2 means invalid input. Inspect `build/visual-diff/index.html`, including additions and resizing. Never approve a baseline by regenerating it from the candidate. Keep visual review a human release decision.
 4. **Explore separately.** Nightly and manual workflows run larger rotating cases and [Bombadil 0.9.0](https://github.com/antithesishq/bombadil/releases/tag/v0.9.0). The runner verifies the binary digest, accepts only the local targets `forms`, `declarative`, `docs`, and starts fresh fixtures. Use no production data, credentials or services. 422 is expected only for a rejected project edit with errors. See `build/bombadil/summary.json`, logs and traces; exit 2 is a violation, 1 is a runner failure. Replay is best-effort. Minimize confirmed findings and add deterministic tests before treating them as release blockers. Exploratory failures never veto a release on their own.
 
-The [paired authoring benchmark](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/test/benchmark/README.md) provides 12 assignments with follow-up edits and independent review criteria for BauplanUI and RubyUI + Tailwind. It is an evaluation protocol, not a claim that one stack wins. Keep the two Rails starters and reviewer observations separate from library CI.
+The [paired authoring benchmark](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/test/benchmark/README.md) provides 12 assignments with follow-up edits and independent review criteria for BauplanUI and RubyUI + Tailwind. It is an evaluation protocol, not a claim that one stack wins. Keep the two Rails starters and reviewer observations separate from library CI.
 
 ## Build and verify
 
-- Ruby + Phlex 2.4. `bundle install`, then `bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'`. Tests exercise Rails ActionView, form behavior, validation and coverage. Run `bin/bauplan-ui verify` for the packaged contract and every catalog example.
+- Ruby + Phlex 2.4. `bundle install`, then `bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'`. Tests exercise Rails ActionView, form behavior, validation and coverage. Run `BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/phlex_integration_test.rb` separately to test the optional adapter. Run `bin/bauplan-ui verify` for the packaged contract and every catalog example.
 - `ruby bin/build` rebuilds the two contracts, examples, and offline `build/index.html`. This runs from disk without a server. Next, `ruby site/build.rb` generates the public static site under `build/site/`, with independent, deep-linkable HTML pages for all 98 nodes.
 - `npm install --ignore-scripts` then `CHROME=/path/to/chrome npm test` runs the browser tests against the build. Default Chrome: /usr/bin/google-chrome. The actions fixture runs real Turbo and Stimulus against intercepted HTTPS requests. The Rails integration test starts an isolated Rails 8.1 server with SQLite, Disk storage and Turbo on a random loopback port. It exercises both builder and declarative forms, including JS-off submissions. Standalone rendering still requires only Phlex. Run `npm run visual` to capture desktop and phone component previews in `build/visual/` and an offline sheet at `build/visual.html`. CI also attaches the sheet as `component-previews`. Inspect the screenshots before release.
 - `ruby bin/release` builds the core and optional RuboCop gems separately, packages a source ZIP and embeds the ZIP in the gallery. Requires the development gem rubyzip.
@@ -586,7 +637,7 @@ The [paired authoring benchmark](https://github.com/hiasinho/bauplan-ui/blob/v2.
 
 ## Scope
 
-[Design decisions](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/DESIGN.md) · [Migrating from 1.x](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/MIGRATING.md) · [Coverage checklist](https://github.com/hiasinho/bauplan-ui/blob/v2.4.0/test/reference.json)
+[Design decisions](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/DESIGN.md) · [Migrating from 1.x](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/MIGRATING.md) · [Coverage checklist](https://github.com/hiasinho/bauplan-ui/blob/v2.5.0/test/reference.json)
 
 This is an independent Rails implementation covering the 66 jobs in the referenced shadcn component index, not a React port or an API-compatible replacement. The 32 additional primitives and patterns support layout, media and full screens. Use server-side paging for large data sets. Calendar text is English unless [translated](#translations); a range can span blocked days. Automated browser coverage targets Chromium and does not replace full assistive-technology testing. The documentation site adds its own sample actions, not server-side persistence.
 

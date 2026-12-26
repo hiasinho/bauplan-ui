@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -831,7 +831,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Render a short heading, label, paragraph or tabular number.",
-      "notes": "Use typography for editorial content. Pass plain strings rather than markup. Set hidden: true for display only, for example to reveal a message from your script. Hidden body, muted, caption or number text may use text: \"\" as a placeholder to fill before showing it. Visible text, titles and headings need words.\n\nFor emphasis or a link within a sentence, make text a list of runs: strings, {strong: \"…\"}, {em: \"…\"} and {label: \"…\", href: \"…\"}. Include the spaces between runs in the strings. In Ruby, BauplanUI.inline fills %{named} placeholders with runs, so each translation can order them: BauplanUI.inline(t(\".issued\"), author: {strong: author.name}).",
+      "notes": "Use typography for editorial content. Pass plain strings rather than markup. Set hidden: true for display only, for example to reveal a message from your script. Hidden body, muted, caption or number text may use text: \"\" as a placeholder to fill before showing it. Visible text, titles and headings need words.\n\nFor emphasis or a link within a sentence, make text a list of runs: strings, {strong: \"…\"}, {em: \"…\"} and {label: \"…\", href: \"…\"}. A link's label may also be a list of strings and {strong:} or {em:} runs, without nested links. Include the spaces between runs in the strings. In Ruby, BauplanUI.inline fills %{named} placeholders with individual runs (not arrays), so each translation can order them: BauplanUI.inline(t(\".issued\"), author: {strong: author.name}).",
       "example": {
         "ui": "text",
         "text": "Project details",
@@ -855,7 +855,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -819,7 +819,7 @@
         "aria": "attrs",
         "name": "text",
         "disabled": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
@@ -864,7 +864,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Collect several lines of text such as design notes, feedback or a project description.",
-      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
+      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
       "example": {
         "ui": "textarea",
         "label": "Design notes",
@@ -894,7 +894,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

@@ -1,6 +1,6 @@
 # Building Rails applications with BauplanUI
 
-For agents writing a new application with BauplanUI 2.1.0 or later; parts marked 2.2, 2.3 or 2.4 need that release or later. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
+For agents writing a new application with BauplanUI 2.1.0 or later; parts marked 2.2, 2.3, 2.4 or 2.5 need that release or later. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
 
 BauplanUI renders and validates interface trees. Your application owns routes, permissions, persistence, autosave and the words on screen. A valid tree says nothing about whether someone can do their job with it.
 
@@ -30,6 +30,7 @@ If a node or option in this guide is missing, your installed release does not ha
 | A project component with its own markup (2.4) | [Project component guide](COMPONENTS.md), `bauplan-ui tokens` and `preview` |
 | A toggle or separate dialog from a menu (2.2) | Menu item `checked:` or `dialog:` |
 | Confirm a menu choice first (2.3) | Menu item `dialog:` naming an [`alert_dialog`](../README.md#menu-confirmations) |
+| A linked field hint or emphasis inside a link (2.5) | [Inline text](../README.md#inline-text); keep option hints and control labels plain |
 | A link or emphasis inside a sentence (2.3) | [Inline text](../README.md#inline-text); translated sentences with `BauplanUI.inline` |
 | Library strings in another language (2.3) | `bauplan_ui.` [I18n keys](../README.md#translations); English otherwise |
 | A project glyph (2.2) | `BauplanUI.register_icon` |
@@ -38,7 +39,7 @@ If a node or option in this guide is missing, your installed release does not ha
 - **`form`:** `method` is required: `get`, `post`, `put`, `patch` or `delete`. It also takes `data` and `aria`. Never nest forms, or put a `form` node inside `bauplan_ui_form`. Rails rendering supplies CSRF; standalone output is illustration only. Put `formnovalidate: true` on a submit button that should skip browser validation. The server still validates.
 - **`conditional`:** `source` is the rendered ID of one checkbox, switch, select, input or, from 2.2, radio group. Read it from the HTML rather than guessing. Inactive fields sit in a hidden, disabled fieldset, so they are not submitted. Without JavaScript they stay reachable and may arrive anyway. Enforce the rule on the server both ways. `legend:` is optional.
 
-Use a recipe to combine built-ins and a registered leaf for something like a scaled diagram. Register each once at boot. Supply a description and a runnable example. For a custom overlay button, project icons and the Ruby-object boundary, see [project components](../AGENT.md#project-components). Style only elements the renderer owns. From 2.4, use `bundle exec bauplan-ui tokens` to choose public properties such as `var(--bpu-ink)` and `var(--bpu-space-md)` inside `.bpu`. Keep geometry in the app, derive local aliases from public tokens and never set `--bpu-*` yourself. Change the theme once, not on individual screens.
+Use a recipe to combine built-ins and a registered leaf for something like a scaled diagram. Register each once at boot. Supply a description and a runnable example. From 2.5 use [custom openers](../README.md#custom-openers) for a marker or note that opens an overlay and [render_phlex](../README.md#phlex-components) for an existing Phlex component. For a custom overlay button, project icons and the Ruby-object boundary, see [project components](../AGENT.md#project-components). Style only elements the renderer owns. From 2.4, use `bundle exec bauplan-ui tokens` to choose public properties such as `var(--bpu-ink)` and `var(--bpu-space-md)` inside `.bpu`. Keep geometry in the app, derive local aliases from public tokens and never set `--bpu-*` yourself. Change the theme once, not on individual screens.
 
 ## 2. Specify the job
 

@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -821,7 +821,7 @@
         "name": "text",
         "disabled": "bool",
         "value": "string",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "required": "bool",
         "hidden_label": "bool"
@@ -834,7 +834,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Choose one option with the browser's built-in picker.",
-      "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning. An empty string is a valid option value, for a choice such as All or Not listed. A conditional can match it with equals: \"\".",
+      "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning. An empty string is a valid option value, for a choice such as All or Not listed. A conditional can match it with equals: \"\". hint accepts inline runs as described for text; error stays plain text and replaces the hint.",
       "example": {
         "ui": "select",
         "label": "Drawing quality",
@@ -862,7 +862,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

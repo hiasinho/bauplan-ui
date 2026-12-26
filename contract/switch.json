@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -820,7 +820,7 @@
         "name": "text",
         "disabled": "bool",
         "checked": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "value": "string",
         "required": "bool",
@@ -831,7 +831,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Turn one setting on or off with a native checkbox.",
-      "notes": "Space toggles the setting. The value is persisted only when your app saves it. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
+      "notes": "Space toggles the setting. The value is persisted only when your app saves it. hint accepts inline runs as described for text and moves outside the label when it includes a link so the link stays independently focusable. required adds a marker and error stays plain text, linked through aria-invalid and aria-describedby.",
       "example": {
         "ui": "switch",
         "label": "Autosave",
@@ -859,7 +859,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",

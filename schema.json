@@ -1680,7 +1680,7 @@
                 "type": "object",
                 "properties": {
                   "label": {
-                    "$ref": "#/$defs/Text"
+                    "$ref": "#/$defs/InlineLabel"
                   },
                   "href": {
                     "$ref": "#/$defs/Href"
@@ -1691,6 +1691,58 @@
                   "href"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "strong": {
+                    "$ref": "#/$defs/Text"
+                  }
+                },
+                "required": [
+                  "strong"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "em": {
+                    "$ref": "#/$defs/Text"
+                  }
+                },
+                "required": [
+                  "em"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "contains": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Text"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "InlineLabel": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "object",
@@ -2230,7 +2282,7 @@
           "type": "string"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -2283,7 +2335,7 @@
           "type": "string"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -2330,7 +2382,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -2382,7 +2434,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -2695,7 +2747,7 @@
           "minItems": 1
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -2767,7 +2819,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -2965,7 +3017,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -3096,7 +3148,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -3162,7 +3214,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -3315,7 +3367,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -3421,7 +3473,7 @@
           ]
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -3491,7 +3543,7 @@
           "minItems": 1
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "hidden_label": {
           "type": "boolean"
@@ -3750,7 +3802,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -3874,7 +3926,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -3922,7 +3974,7 @@
           "type": "boolean"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -7947,7 +7999,7 @@
           "$ref": "#/$defs/Text"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         },
         "error": {
           "$ref": "#/$defs/Text"
@@ -9421,7 +9473,7 @@
           "$ref": "#/$defs/Text"
         },
         "hint": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/Inline"
         }
       },
       "required": [

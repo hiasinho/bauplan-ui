@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.4.0",
+    "version": "2.5.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -820,7 +820,7 @@
         "name": "text",
         "disabled": "bool",
         "checked": "bool",
-        "hint": "text",
+        "hint": "inline",
         "error": "text",
         "value": "string",
         "required": "bool",
@@ -831,7 +831,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Let users select several items or opt into a setting.",
-      "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
+      "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. hint accepts inline runs as described for text; when it includes a link, BauplanUI renders the hint outside the label (still wired with aria-describedby) so clicking the link does not toggle the box. required adds a marker and error stays plain text, linked through aria-invalid and aria-describedby.",
       "example": {
         "ui": "checkbox",
         "label": "Allow downloads",
@@ -858,7 +858,8 @@
     "text": "nonblank string",
     "string": "string",
     "bool": "true or false",
-    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
     "id": "HTML id, no whitespace",
     "icon": "one of icons",
     "attrs": "map of lowercase dashed names to strings",
