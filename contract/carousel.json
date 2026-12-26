@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "2.0.0",
   "form_binding": {
-    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
       "input",
       "field",
@@ -47,7 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
-    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -93,14 +93,14 @@
     "applies_when": "schema includes action: action",
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
-    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
-    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
-    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
+    "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
+    "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
-    "timbre:select": {
+    "bauplan-ui:select": {
       "sources": [
         "dropdown_menu",
         "context_menu",
@@ -112,14 +112,14 @@
       ],
       "cancelable": true
     },
-    "timbre:confirm": {
+    "bauplan-ui:confirm": {
       "sources": [
         "alert_dialog"
       ],
       "detail": [],
       "cancelable": true
     },
-    "timbre:change": {
+    "bauplan-ui:change": {
       "sources": [
         "tabs",
         "sidebar",
@@ -131,13 +131,13 @@
       "cancelable": false,
       "detail": "component-specific state"
     },
-    "timbre:dismiss": {
+    "bauplan-ui:dismiss": {
       "sources": [
         "alert"
       ],
       "cancelable": false
     },
-    "timbre:copy": {
+    "bauplan-ui:copy": {
       "sources": [
         "code_block"
       ],
@@ -146,7 +146,7 @@
       ],
       "cancelable": false
     },
-    "timbre:otp-complete": {
+    "bauplan-ui:otp-complete": {
       "sources": [
         "input_otp"
       ],
@@ -155,8 +155,8 @@
       ],
       "cancelable": false
     },
-    "tmb:otp-complete": {
-      "alias_for": "timbre:otp-complete",
+    "bpu:otp-complete": {
+      "alias_for": "bauplan-ui:otp-complete",
       "sources": [
         "input_otp"
       ],
@@ -167,8 +167,8 @@
     }
   },
   "theme": {
-    "version": "1.4.0",
-    "layer": "timbre.tokens",
+    "version": "2.0.0",
+    "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
       "radius": 16,
@@ -248,7 +248,7 @@
       "density",
       "theme",
       "state",
-      "tmb"
+      "bpu"
     ],
     "aria": [
       "busy",
@@ -494,19 +494,19 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Browse a set of images or releases one slide at a time.",
+      "description": "Browse a set of images or projects one slide at a time.",
       "notes": "Native scrolling with snap points, so touch, trackpad and keyboard all work; buttons, the count and arrow keys are layered on top. show is the maximum per view and drops in narrow containers. Focus the track and use Left, Right, Home or End. It never autoplays or loops. Keep essential content out of later slides.",
       "example": {
         "ui": "carousel",
-        "label": "New releases",
+        "label": "New projects",
         "show": "3",
         "slides": [
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/sunset.webp",
-                "alt": "Golden Hour cover",
+                "src": "/art/studio.webp",
+                "alt": "West studio model",
                 "ratio": "landscape"
               },
               {
@@ -515,25 +515,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Golden Hour",
+                    "text": "West studio",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Maya Chen · Album",
+                    "text": "Maya Chen · Studio",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Golden Hour"
+            "label": "West studio"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/ocean.webp",
-                "alt": "Blue Meridian cover",
+                "src": "/art/court.webp",
+                "alt": "Garden court model",
                 "ratio": "landscape"
               },
               {
@@ -542,25 +542,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Blue Meridian",
+                    "text": "Garden court",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Leo Martins · EP",
+                    "text": "Leo Martins · Landscape",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Blue Meridian"
+            "label": "Garden court"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/violet.webp",
-                "alt": "Night Signal cover",
+                "src": "/art/pavilion.webp",
+                "alt": "Glass pavilion model",
                 "ratio": "landscape"
               },
               {
@@ -569,25 +569,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Night Signal",
+                    "text": "Glass pavilion",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "June Park · Single",
+                    "text": "June Park · Competition",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Night Signal"
+            "label": "Glass pavilion"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/sunset.webp",
-                "alt": "Afterglow cover",
+                "src": "/art/studio.webp",
+                "alt": "Atrium house model",
                 "ratio": "landscape"
               },
               {
@@ -596,25 +596,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Afterglow",
+                    "text": "Atrium house",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Maya Chen · Single",
+                    "text": "Maya Chen · Residence",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Afterglow"
+            "label": "Atrium house"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/ocean.webp",
-                "alt": "Low Tide cover",
+                "src": "/art/court.webp",
+                "alt": "Canal house model",
                 "ratio": "landscape"
               },
               {
@@ -623,18 +623,18 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Low Tide",
+                    "text": "Canal house",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Felix Braun · Album",
+                    "text": "Felix Braun · Residence",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Low Tide"
+            "label": "Canal house"
           }
         ]
       }

@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "2.0.0",
   "form_binding": {
-    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
       "input",
       "field",
@@ -47,7 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
-    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -93,14 +93,14 @@
     "applies_when": "schema includes action: action",
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
-    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
-    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
-    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
+    "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
+    "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
-    "timbre:select": {
+    "bauplan-ui:select": {
       "sources": [
         "dropdown_menu",
         "context_menu",
@@ -112,14 +112,14 @@
       ],
       "cancelable": true
     },
-    "timbre:confirm": {
+    "bauplan-ui:confirm": {
       "sources": [
         "alert_dialog"
       ],
       "detail": [],
       "cancelable": true
     },
-    "timbre:change": {
+    "bauplan-ui:change": {
       "sources": [
         "tabs",
         "sidebar",
@@ -131,13 +131,13 @@
       "cancelable": false,
       "detail": "component-specific state"
     },
-    "timbre:dismiss": {
+    "bauplan-ui:dismiss": {
       "sources": [
         "alert"
       ],
       "cancelable": false
     },
-    "timbre:copy": {
+    "bauplan-ui:copy": {
       "sources": [
         "code_block"
       ],
@@ -146,7 +146,7 @@
       ],
       "cancelable": false
     },
-    "timbre:otp-complete": {
+    "bauplan-ui:otp-complete": {
       "sources": [
         "input_otp"
       ],
@@ -155,8 +155,8 @@
       ],
       "cancelable": false
     },
-    "tmb:otp-complete": {
-      "alias_for": "timbre:otp-complete",
+    "bpu:otp-complete": {
+      "alias_for": "bauplan-ui:otp-complete",
       "sources": [
         "input_otp"
       ],
@@ -167,8 +167,8 @@
     }
   },
   "theme": {
-    "version": "1.4.0",
-    "layer": "timbre.tokens",
+    "version": "2.0.0",
+    "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
       "radius": 16,
@@ -248,7 +248,7 @@
       "density",
       "theme",
       "state",
-      "tmb"
+      "bpu"
     ],
     "aria": [
       "busy",
@@ -646,15 +646,15 @@
         ]
       },
       "description": "Show navigation beside the page when space allows and in a drawer on narrow screens.",
-      "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for timbre:change and read component and collapsed from event.detail.",
+      "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
         "label": "Studio navigation",
         "brand": {
-          "title": "North Room",
-          "detail": "Recording studio",
-          "icon": "audio-lines",
+          "title": "North Atelier",
+          "detail": "Design workshop",
+          "icon": "layers",
           "href": "#preview"
         },
         "groups": [
@@ -669,7 +669,7 @@
               {
                 "label": "Sessions",
                 "href": "#preview",
-                "icon": "audio-lines",
+                "icon": "pencil",
                 "badge": "4",
                 "current": true
               },
@@ -678,16 +678,16 @@
                 "icon": "library",
                 "links": [
                   {
-                    "label": "Masters",
+                    "label": "Drawings",
                     "href": "#preview"
                   },
                   {
-                    "label": "Stems",
+                    "label": "Models",
                     "href": "#preview",
                     "badge": "128"
                   },
                   {
-                    "label": "Samples",
+                    "label": "Materials",
                     "href": "#preview"
                   }
                 ]
@@ -695,12 +695,12 @@
             ]
           },
           {
-            "label": "Release",
+            "label": "Delivery",
             "links": [
               {
                 "label": "Catalog",
                 "href": "#preview",
-                "icon": "disc-3"
+                "icon": "layers"
               },
               {
                 "label": "Calendar",
@@ -708,7 +708,7 @@
                 "icon": "calendar-days"
               },
               {
-                "label": "Audience",
+                "label": "Clients",
                 "href": "#preview",
                 "icon": "chart-spline"
               }
@@ -755,7 +755,7 @@
               },
               {
                 "ui": "badge",
-                "label": "2 recording",
+                "label": "2 in review",
                 "tone": "positive",
                 "dot": true
               }
@@ -767,29 +767,29 @@
             "children": [
               {
                 "ui": "card",
-                "title": "Golden Hour",
-                "description": "Room A · Maya Chen",
+                "title": "West studio",
+                "description": "Concept · Maya Chen",
                 "children": [
                   {
                     "ui": "media_row",
-                    "src": "/art/sunset.webp",
-                    "label": "Vocal take 14",
-                    "detail": "24-bit WAV",
-                    "meta": "3:42"
+                    "src": "/art/studio.webp",
+                    "label": "Ground floor plan",
+                    "detail": "A1 PDF",
+                    "meta": "1:100"
                   }
                 ]
               },
               {
                 "ui": "card",
-                "title": "Blue Meridian",
-                "description": "Room B · Leo Martins",
+                "title": "Garden court",
+                "description": "Detail · Leo Martins",
                 "children": [
                   {
                     "ui": "media_row",
-                    "src": "/art/ocean.webp",
-                    "label": "Bass overdub",
-                    "detail": "24-bit WAV",
-                    "meta": "4:08"
+                    "src": "/art/court.webp",
+                    "label": "Stair section",
+                    "detail": "A1 PDF",
+                    "meta": "1:20"
                   }
                 ]
               }

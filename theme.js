@@ -8,7 +8,7 @@
     return value;
   };
   const schema = freeze({
-    layer: 'timbre.tokens',
+    layer: 'bauplan_ui.tokens',
     defaults: {
       accent: '#ff5526',
       radius: 16,
@@ -106,20 +106,20 @@
     };
     const [unit, control, pad] = density[s.density];
     const [stdUnit, stdControl, stdPad] = density.standard;
-    const shared = `  .tmb {\n    --radius:${s.radius}px; --font:${fonts[s.font]};\n    --unit:${unit}px; --control:${control}px; --pad:${pad}px;\n    --panel-shadow:${shadow[s.shadow]};${s.shadow === 'none' ? ' --lift:none;' : ''}\n  }`;
+    const shared = `  .bpu {\n    --radius:${s.radius}px; --font:${fonts[s.font]};\n    --unit:${unit}px; --control:${control}px; --pad:${pad}px;\n    --panel-shadow:${shadow[s.shadow]};${s.shadow === 'none' ? ' --lift:none;' : ''}\n  }`;
     const colors = [false, true].map(dark => {
       const [canvas, paper, subtle, line] = surfaces[s.surface].slice(dark ? 4 : 0);
       const fg = dark ? onAccent.dark : onAccent.light;
       const accent = adjust(s.accent, dark ? paper : fg, dark, thresholds.accent);
       const signal = adjust(s.accent, paper, dark, thresholds.signal);
       const darkLift = dark && s.shadow === 'none' ? '\n    --lift:none;' : '';
-      return `  ${dark ? '.tmb[data-theme=dark],.tmb [data-theme=dark]' : '.tmb'} {\n    --canvas:${canvas}; --paper:${paper}; --subtle:${subtle}; --line:${line};\n    --signal:${signal}; --accent:${accent}; --focus:${accent}; --on-accent:${fg};${darkLift}\n  }`;
+      return `  ${dark ? '.bpu[data-theme=dark],.bpu [data-theme=dark]' : '.bpu'} {\n    --canvas:${canvas}; --paper:${paper}; --subtle:${subtle}; --line:${line};\n    --signal:${signal}; --accent:${accent}; --focus:${accent}; --on-accent:${fg};${darkLift}\n  }`;
     });
-    const standardDensity = `  .tmb[data-density=standard],.tmb [data-density=standard] { --unit:${stdUnit}px; --control:${stdControl}px; --pad:${stdPad}px; }`;
-    return `/* Timbre ${JSON.stringify(s)} */\n@layer ${layer} {\n${shared}\n${colors.join('\n')}\n${standardDensity}\n}\n`;
+    const standardDensity = `  .bpu[data-density=standard],.bpu [data-density=standard] { --unit:${stdUnit}px; --control:${stdControl}px; --pad:${stdPad}px; }`;
+    return `/* BauplanUI ${JSON.stringify(s)} */\n@layer ${layer} {\n${shared}\n${colors.join('\n')}\n${standardDensity}\n}\n`;
   }
   const contract = freeze({ layer, defaults, tokens });
   const api = Object.freeze({ compile, defaults, contrast, contract });
-  globalThis.TimbreTheme = api;
+  globalThis.BauplanUITheme = api;
   if (typeof module === 'object' && module && module.exports) module.exports = api;
 })();

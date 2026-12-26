@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "2.0.0",
   "form_binding": {
-    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
       "input",
       "field",
@@ -47,7 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
-    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -93,14 +93,14 @@
     "applies_when": "schema includes action: action",
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
-    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
-    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
-    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
+    "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
+    "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
-    "timbre:select": {
+    "bauplan-ui:select": {
       "sources": [
         "dropdown_menu",
         "context_menu",
@@ -112,14 +112,14 @@
       ],
       "cancelable": true
     },
-    "timbre:confirm": {
+    "bauplan-ui:confirm": {
       "sources": [
         "alert_dialog"
       ],
       "detail": [],
       "cancelable": true
     },
-    "timbre:change": {
+    "bauplan-ui:change": {
       "sources": [
         "tabs",
         "sidebar",
@@ -131,13 +131,13 @@
       "cancelable": false,
       "detail": "component-specific state"
     },
-    "timbre:dismiss": {
+    "bauplan-ui:dismiss": {
       "sources": [
         "alert"
       ],
       "cancelable": false
     },
-    "timbre:copy": {
+    "bauplan-ui:copy": {
       "sources": [
         "code_block"
       ],
@@ -146,7 +146,7 @@
       ],
       "cancelable": false
     },
-    "timbre:otp-complete": {
+    "bauplan-ui:otp-complete": {
       "sources": [
         "input_otp"
       ],
@@ -155,8 +155,8 @@
       ],
       "cancelable": false
     },
-    "tmb:otp-complete": {
-      "alias_for": "timbre:otp-complete",
+    "bpu:otp-complete": {
+      "alias_for": "bauplan-ui:otp-complete",
       "sources": [
         "input_otp"
       ],
@@ -167,8 +167,8 @@
     }
   },
   "theme": {
-    "version": "1.4.0",
-    "layer": "timbre.tokens",
+    "version": "2.0.0",
+    "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
       "radius": 16,
@@ -248,7 +248,7 @@
       "density",
       "theme",
       "state",
-      "tmb"
+      "bpu"
     ],
     "aria": [
       "busy",
@@ -551,10 +551,10 @@
         ]
       },
       "description": "Trigger an action, submit a form, or dismiss a dialog.",
-      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js. On a submit button, formaction sends the surrounding form to another local path. Set window.Timbre.config.confirm to replace the browser's confirmation dialog.",
+      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
       "example": {
         "ui": "button",
-        "label": "Publish track",
+        "label": "Publish project",
         "variant": "primary",
         "icon": "upload"
       },
@@ -613,11 +613,11 @@
         ]
       },
       "description": "Link to another page or run an action from a line of text.",
-      "notes": "Set href to render an anchor or action to call Stimulus from a button. For a more prominent link, use button with href. Use frame to target a Turbo Frame. Timbre adds noopener to links that open a new tab.",
+      "notes": "Set href to render an anchor or action to call Stimulus from a button. For a more prominent link, use button with href. Use frame to target a Turbo Frame. BauplanUI adds noopener to links that open a new tab.",
       "example": {
         "ui": "link",
-        "label": "Explore Timbre on GitHub",
-        "href": "https://github.com/hiasinho/timbre-ui",
+        "label": "Explore BauplanUI on GitHub",
+        "href": "https://github.com/hiasinho/bauplan-ui",
         "target": "_blank",
         "trailing": "external-link"
       }
@@ -735,7 +735,7 @@
         "name": "user[email]",
         "icon": "mail",
         "type": "email",
-        "placeholder": "you@studio.fm",
+        "placeholder": "you@studio.example",
         "hint": "Use your work email."
       },
       "defaults": {
@@ -771,12 +771,12 @@
       "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning.",
       "example": {
         "ui": "select",
-        "label": "Track quality",
+        "label": "Drawing quality",
         "name": "quality",
         "options": {
           "low": "Standard",
           "high": "High",
-          "max": "Lossless"
+          "max": "Print"
         },
         "value": "high"
       },
@@ -808,10 +808,10 @@
       "notes": "Space toggles the setting. The value is persisted only when your app saves it. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
       "example": {
         "ui": "switch",
-        "label": "Autoplay",
+        "label": "Autosave",
         "checked": true,
-        "hint": "Continue with the next track.",
-        "name": "player[autoplay]"
+        "hint": "Save changes as you draw.",
+        "name": "drawing[autosave]"
       },
       "defaults": {
         "checked": false,
@@ -846,7 +846,7 @@
       "example": {
         "ui": "checkbox",
         "label": "Allow downloads",
-        "name": "track[downloads]",
+        "name": "drawing[downloads]",
         "hint": "Applies to everyone with access."
       },
       "defaults": {
@@ -880,7 +880,7 @@
       "notes": "Use typography for editorial content. Pass plain strings rather than markup.",
       "example": {
         "ui": "text",
-        "text": "Track details",
+        "text": "Project details",
         "role": "title"
       },
       "defaults": {
@@ -952,17 +952,17 @@
         "children": [
           {
             "ui": "text",
-            "text": "Now playing",
+            "text": "Now reviewing",
             "role": "muted"
           },
           {
             "ui": "text",
-            "text": "Blue Meridian",
+            "text": "Garden court",
             "role": "title"
           },
           {
             "ui": "text",
-            "text": "Kaito Sato · 4:12",
+            "text": "Kaito Sato · Revision C",
             "role": "body"
           }
         ]
@@ -1134,7 +1134,7 @@
           {
             "ui": "person",
             "label": "Maya Chen",
-            "detail": "Audio engineer",
+            "detail": "Project architect",
             "src": "/people/maya.jpg"
           },
           {
@@ -1229,7 +1229,7 @@
         "children": [
           {
             "ui": "card",
-            "title": "Studio A",
+            "title": "Model room",
             "children": [
               {
                 "ui": "badge",
@@ -1241,7 +1241,7 @@
           },
           {
             "ui": "card",
-            "title": "Studio B",
+            "title": "Review room",
             "children": [
               {
                 "ui": "badge",
@@ -1352,13 +1352,13 @@
       "notes": "Use children for the main content, actions beside the title, and footer for the next step. A card with href or action needs a title or label. Its primary action is separate from controls inside it.",
       "example": {
         "ui": "card",
-        "title": "Listening party",
-        "description": "Friday · Studio A",
+        "title": "Design review",
+        "description": "Friday · Review room",
         "children": [
           {
             "ui": "person",
             "label": "Maya Chen",
-            "detail": "Audio engineer",
+            "detail": "Project architect",
             "src": "/people/maya.jpg"
           }
         ],
@@ -1474,7 +1474,7 @@
       "example": {
         "ui": "person",
         "label": "Maya Chen",
-        "detail": "Audio engineer",
+        "detail": "Project architect",
         "src": "/people/maya.jpg"
       },
       "defaults": {}
@@ -1505,23 +1505,23 @@
       "enhanced": false,
       "interactions": {},
       "description": "Group related preferences on a page of form controls.",
-      "notes": "Wrap the settings in timbre_form to save them in Rails. Give each group its own labels and controls.",
+      "notes": "Wrap the settings in bauplan_ui_form to save them in Rails. Give each group its own labels and controls.",
       "example": {
         "ui": "settings",
-        "title": "Playback settings",
+        "title": "Workshop settings",
         "groups": [
           {
             "ui": "card",
-            "title": "Queue",
+            "title": "Drawing defaults",
             "children": [
               {
                 "ui": "switch",
-                "label": "Autoplay",
+                "label": "Autosave",
                 "checked": true
               },
               {
                 "ui": "switch",
-                "label": "Shuffle"
+                "label": "Snap to grid"
               }
             ]
           }
@@ -1607,7 +1607,7 @@
       "notes": "Rows must contain a node for every header. Use data table for client-side sorting. For clickable rows pass a record with cells, label and either href or action.",
       "example": {
         "ui": "index",
-        "title": "Tracks",
+        "title": "Drawings",
         "headers": [
           "Name",
           "State"
@@ -1616,7 +1616,7 @@
           [
             {
               "ui": "text",
-              "text": "Afterimage",
+              "text": "Glass pavilion",
               "role": "body"
             },
             {
@@ -1629,7 +1629,7 @@
           [
             {
               "ui": "text",
-              "text": "Golden Hour",
+              "text": "West studio",
               "role": "body"
             },
             {
@@ -1706,7 +1706,7 @@
             "name": "user[email]",
             "icon": "mail",
             "type": "email",
-            "placeholder": "you@studio.fm",
+            "placeholder": "you@studio.example",
             "hint": "Use your work email."
           }
         ],
@@ -1754,12 +1754,12 @@
       "notes": "Use the arrow keys to select a radio button. Give each group its own name.",
       "example": {
         "ui": "segments",
-        "label": "Track quality",
+        "label": "Drawing quality",
         "name": "quality",
         "options": {
           "low": "Standard",
           "high": "High",
-          "max": "Lossless"
+          "max": "Print"
         },
         "value": "high"
       },
@@ -1798,7 +1798,7 @@
       "notes": "Points are scaled to the visible range, not a zero baseline. Use chart to compare categories.",
       "example": {
         "ui": "metric",
-        "title": "Total streams",
+        "title": "Model views",
         "value": "128,430",
         "delta": "18.6%",
         "points": [
@@ -1895,14 +1895,14 @@
           "disabled"
         ]
       },
-      "description": "Display cover art with a fixed aspect ratio and optional caption.",
+      "description": "Display a project image with a fixed aspect ratio and optional caption.",
       "notes": "Provide descriptive alt text, or an empty string when the adjacent title already conveys the content.",
       "example": {
         "ui": "artwork",
-        "src": "/art/sunset.webp",
-        "alt": "A coral sun above the hills",
-        "label": "Golden Hour",
-        "icon": "audio-lines"
+        "src": "/art/studio.webp",
+        "alt": "The West studio exterior",
+        "label": "West studio",
+        "icon": "layers"
       },
       "defaults": {
         "ratio": "wide"
@@ -1956,12 +1956,12 @@
           "disabled"
         ]
       },
-      "description": "Put a track and its actions in one row.",
-      "notes": "Set href to open a page or action to call your playback controller. Your app supplies the audio.",
+      "description": "Put a recording and its actions in one row.",
+      "notes": "Set href to open a page or action to call your playback controller. Your app supplies the audio or video.",
       "example": {
         "ui": "media_row",
-        "src": "/art/violet.webp",
-        "label": "Afterimage",
+        "src": "/art/pavilion.webp",
+        "label": "Glass pavilion",
         "detail": "Nova Lane",
         "meta": "3:28"
       },
@@ -2062,13 +2062,13 @@
       "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nPass an array of cells for each row. For an interactive row, supply cells, a descriptive label and either href or action. Controls inside the row work independently. Summary rows always take arrays. Each row needs one cell per header. The first column identifies the row unless you set row_headers to false.\n\nTab moves focus to the scroll area. Set height to sm, md or lg to keep the headers and summary visible in the column layout. Omit rows to show the empty state. Use data_table for sorting and filtering.",
       "example": {
         "ui": "table",
-        "label": "Studio sessions",
+        "label": "Workshop hours",
         "headers": [
           {
             "label": "Collaborator"
           },
           {
-            "label": "Track"
+            "label": "Project"
           },
           {
             "label": "Hours",
@@ -2084,12 +2084,12 @@
             {
               "ui": "person",
               "label": "Maya Chen",
-              "detail": "Vocals",
+              "detail": "Architect",
               "src": "/people/maya.jpg"
             },
             {
               "ui": "text",
-              "text": "Blue Meridian"
+              "text": "Garden court"
             },
             {
               "ui": "text",
@@ -2104,12 +2104,12 @@
             {
               "ui": "person",
               "label": "Leo Kim",
-              "detail": "Mix engineer",
+              "detail": "Model maker",
               "src": "/people/leo.jpg"
             },
             {
               "ui": "text",
-              "text": "Night Swim"
+              "text": "Glass pavilion"
             },
             {
               "ui": "text",
@@ -2124,12 +2124,12 @@
             {
               "ui": "person",
               "label": "June Park",
-              "detail": "Strings",
+              "detail": "Landscape architect",
               "src": "/people/june.jpg"
             },
             {
               "ui": "text",
-              "text": "Paper Suns"
+              "text": "Reading room"
             },
             {
               "ui": "text",
@@ -2149,7 +2149,7 @@
             },
             {
               "ui": "text",
-              "text": "3 tracks",
+              "text": "3 projects",
               "role": "muted"
             },
             {
@@ -2290,19 +2290,19 @@
         ]
       },
       "description": "Let users search, filter, sort and select records in the browser.",
-      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nTimbre uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The timbre:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
+      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nBauplanUI uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The bauplan-ui:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
       "example": {
         "ui": "data_table",
-        "label": "Tracks",
-        "placeholder": "Search tracks or artists",
+        "label": "Projects",
+        "placeholder": "Search projects or leads",
         "columns": [
           {
-            "key": "track",
-            "label": "Track"
+            "key": "project",
+            "label": "Project"
           },
           {
-            "key": "artist",
-            "label": "Artist",
+            "key": "lead",
+            "label": "Lead",
             "filter": true
           },
           {
@@ -2311,20 +2311,20 @@
             "filter": true
           },
           {
-            "key": "streams",
-            "label": "Streams",
+            "key": "views",
+            "label": "Views",
             "type": "number"
           },
           {
             "key": "updated",
-            "label": "Released",
+            "label": "Issued",
             "type": "date"
           }
         ],
         "rows": [
           [
             {
-              "value": "Blue Meridian"
+              "value": "Garden court"
             },
             {
               "value": "Maya Chen"
@@ -2347,7 +2347,7 @@
           ],
           [
             {
-              "value": "Night Swim"
+              "value": "Glass pavilion"
             },
             {
               "value": "Leo Kim"
@@ -2370,7 +2370,7 @@
           ],
           [
             {
-              "value": "Paper Suns"
+              "value": "Reading room"
             },
             {
               "value": "June Park"
@@ -2393,7 +2393,7 @@
           ],
           [
             {
-              "value": "Afterglow"
+              "value": "Atrium house"
             },
             {
               "value": "Maya Chen"
@@ -2416,16 +2416,16 @@
           ],
           [
             {
-              "value": "Low Tide"
+              "value": "Canal house"
             },
             {
               "value": "Felix Moreau"
             },
             {
-              "value": "Mastering",
+              "value": "Detailing",
               "content": {
                 "ui": "badge",
-                "label": "Mastering",
+                "label": "Detailing",
                 "tone": "accent",
                 "dot": true
               }
@@ -2439,7 +2439,7 @@
           ],
           [
             {
-              "value": "Glass Hours"
+              "value": "Stair hall"
             },
             {
               "value": "Leo Kim"
@@ -2462,7 +2462,7 @@
           ],
           [
             {
-              "value": "Second Sun"
+              "value": "Timber annex"
             },
             {
               "value": "June Park"
@@ -2485,7 +2485,7 @@
           ],
           [
             {
-              "value": "Copper Rain"
+              "value": "Brick gallery"
             },
             {
               "value": "Felix Moreau"
@@ -2508,7 +2508,7 @@
           ],
           [
             {
-              "value": "Halcyon"
+              "value": "Corner library"
             },
             {
               "value": "Maya Chen"
@@ -2531,7 +2531,7 @@
           ],
           [
             {
-              "value": "Static Bloom"
+              "value": "Orchard shed"
             },
             {
               "value": "Leo Kim"
@@ -2554,16 +2554,16 @@
           ],
           [
             {
-              "value": "Northbound"
+              "value": "North entrance"
             },
             {
               "value": "June Park"
             },
             {
-              "value": "Mastering",
+              "value": "Detailing",
               "content": {
                 "ui": "badge",
-                "label": "Mastering",
+                "label": "Detailing",
                 "tone": "accent",
                 "dot": true
               }
@@ -2577,7 +2577,7 @@
           ],
           [
             {
-              "value": "Velvet Drift"
+              "value": "Linen workshop"
             },
             {
               "value": "Felix Moreau"
@@ -2600,15 +2600,15 @@
           ]
         ],
         "page_size": 5,
-        "sort": "streams",
+        "sort": "views",
         "direction": "desc",
         "column_menu": true,
-        "select_name": "track_ids[]",
-        "row_key": "track",
+        "select_name": "project_ids[]",
+        "row_key": "project",
         "bulk_actions": [
           {
             "ui": "button",
-            "label": "Add to release",
+            "label": "Add to drawing set",
             "size": "sm",
             "icon": "folder-plus"
           }
@@ -2673,8 +2673,8 @@
       "notes": "Bar, stacked, line and area charts let you hover or tap a category to inspect values. Tap again or outside to dismiss. With the keyboard, focus the plot and use Left, Right, Home and End. Escape hides the readout. View data gives the same numbers as a table without JavaScript. Supply one value per label for each of up to five series. Horizontal and donut charts take one series and show values directly. Stacked, horizontal and donut charts reject negatives. Lines start at zero by default. Set zero to false to fit the line to the data. Themes may set --chart-1 to --chart-5. Use metric for a single headline number with a trend.",
       "example": {
         "ui": "chart",
-        "label": "Plays this week",
-        "description": "Streams and saves across the catalog",
+        "label": "Project views this week",
+        "description": "Views and saves across published projects",
         "type": "bar",
         "axis": "Day",
         "labels": [
@@ -2688,7 +2688,7 @@
         ],
         "series": [
           {
-            "name": "Streams",
+            "name": "Views",
             "values": [
               4200,
               5100,
@@ -2791,7 +2791,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Keep the calendar visible while users choose dates or check a schedule.",
-      "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling timbre:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
+      "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling bauplan-ui:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
       "example": {
         "ui": "calendar",
         "label": "Studio schedule",
@@ -2805,26 +2805,26 @@
         "events": [
           {
             "date": "2026-12-18",
-            "label": "Vocal session",
-            "detail": "Room A, 14:00 with Maya",
+            "label": "Model session",
+            "detail": "West studio, 14:00 with Maya",
             "tone": "accent"
           },
           {
             "date": "2026-12-18",
-            "label": "Mix review",
+            "label": "Design review",
             "detail": "17:30 with Leo",
             "tone": "positive"
           },
           {
             "date": "2026-12-22",
-            "label": "String overdubs",
-            "detail": "Room B, 10:00",
+            "label": "Daylight study",
+            "detail": "Garden court, 10:00",
             "tone": "accent"
           },
           {
             "date": "2026-12-29",
-            "label": "Master due",
-            "detail": "Paper Suns",
+            "label": "Drawings due",
+            "detail": "Reading room",
             "tone": "warning"
           }
         ]
@@ -2888,14 +2888,14 @@
       "enhanced": true,
       "interactions": {},
       "description": "Enter a date or date range by typing or using a calendar.",
-      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and timbre:change events bubble to it.",
+      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and bauplan-ui:change events bubble to it.",
       "example": {
         "ui": "date_picker",
-        "label": "Release date",
-        "name": "release_on",
+        "label": "Issue date",
+        "name": "issue_on",
         "value": "2027-01-15",
         "min": "2026-12-28",
-        "hint": "Allow two weeks for stores to process the release.",
+        "hint": "Allow two weeks for the permit office to check the drawings.",
         "disabled_weekdays": [
           0,
           6
@@ -2942,17 +2942,17 @@
       "enhanced": true,
       "interactions": {},
       "description": "Show a status or error message and give users a way to respond.",
-      "notes": "Use danger or warning for role=alert. Neutral, accent and positive use role=status. The server sets initial visibility. When users dismiss an alert, Timbre hides it and sends a bubbling timbre:dismiss event. Handle that event in Stimulus or Turbo to save the preference.",
+      "notes": "Use danger or warning for role=alert. Neutral, accent and positive use role=status. The server sets initial visibility. When users dismiss an alert, BauplanUI hides it and sends a bubbling bauplan-ui:dismiss event. Handle that event in Stimulus or Turbo to save the preference.",
       "example": {
         "ui": "alert",
         "tone": "positive",
-        "title": "Master bounced to 24-bit WAV",
-        "description": "Golden Hour (v4) passed loudness checks at -13.8 LUFS and is ready for distribution.",
+        "title": "Drawing set exported to PDF",
+        "description": "West studio (rev D) passed the stair headroom check at 2.1 m and is ready for planning.",
         "dismissible": true,
         "actions": [
           {
             "ui": "button",
-            "label": "Download WAV",
+            "label": "Download PDF",
             "icon": "download",
             "size": "sm"
           }
@@ -3004,13 +3004,13 @@
       "notes": "The server decides when to show this section. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
       "example": {
         "ui": "empty",
-        "icon": "list-music",
-        "title": "No stems uploaded yet",
-        "description": "Drop 24-bit WAV or FLAC stems to start a collaborative mix review with your studio team.",
+        "icon": "folder-open",
+        "title": "No drawings uploaded yet",
+        "description": "Drop PDF or DWG drawings to start a shared design review with your workshop team.",
         "actions": [
           {
             "ui": "button",
-            "label": "Upload stems",
+            "label": "Upload drawings",
             "icon": "upload",
             "variant": "primary"
           },
@@ -3105,15 +3105,15 @@
           "disabled"
         ]
       },
-      "description": "Show a file, track or setting in a row with an icon and actions.",
+      "description": "Show a file, drawing or setting in a row with an icon and actions.",
       "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.",
       "example": {
         "ui": "item",
         "variant": "outline",
-        "src": "/art/sunset.webp",
-        "title": "Golden Hour — Final Master",
-        "description": "24-bit / 96 kHz · Mixed by Maya Lin",
-        "meta": "3:44",
+        "src": "/art/studio.webp",
+        "title": "West studio — Planning set",
+        "description": "A1 sheets · Drawn by Maya Lin",
+        "meta": "12 sheets",
         "badge": {
           "ui": "badge",
           "label": "Approved",
@@ -3194,15 +3194,15 @@
       "enhanced": false,
       "interactions": {},
       "description": "Show how much work is complete or that a task is still running.",
-      "notes": "Timbre renders a progress element with a visible label and aria-valuetext. Update value on the server or in your controller. Omit value if you do not know how much work remains.",
+      "notes": "BauplanUI renders a progress element with a visible label and aria-valuetext. Update value on the server or in your controller. Omit value if you do not know how much work remains.",
       "example": {
         "ui": "progress",
-        "label": "Exporting Golden Hour stems",
+        "label": "Exporting West studio drawings",
         "value": 68,
         "max": 100,
         "show_value": true,
         "tone": "accent",
-        "hint": "6 of 9 tracks rendered · ~18s remaining"
+        "hint": "6 of 9 sheets rendered · ~18s remaining"
       }
     },
     "spinner": {
@@ -3234,7 +3234,7 @@
       "notes": "The spinner uses role=status and aria-live=polite. Screen readers can still read the label when show_label is false. The animation stops for users who prefer reduced motion.",
       "example": {
         "ui": "spinner",
-        "label": "Syncing project stems",
+        "label": "Syncing project drawings",
         "show_label": true,
         "tone": "accent"
       }
@@ -3277,11 +3277,11 @@
       "enhanced": false,
       "interactions": {},
       "description": "Reserve space for content while it loads.",
-      "notes": "Timbre sets role=status and aria-busy=true on the container. Screen readers ignore the placeholder bars. Each preset uses the theme spacing without inline styles.",
+      "notes": "BauplanUI sets role=status and aria-busy=true on the container. Screen readers ignore the placeholder bars. Each preset uses the theme spacing without inline styles.",
       "example": {
         "ui": "skeleton",
         "variant": "row",
-        "label": "Loading track row"
+        "label": "Loading drawing row"
       }
     },
     "separator": {
@@ -3312,7 +3312,7 @@
       "notes": "An unlabeled divider uses an hr element. Vertical dividers use role=separator and aria-orientation. Set decorative=true to hide a purely visual divider from screen readers.",
       "example": {
         "ui": "separator",
-        "label": "Mastering chain"
+        "label": "Material schedule"
       }
     },
     "typography": {
@@ -3470,12 +3470,12 @@
       "enhanced": false,
       "interactions": {},
       "description": "Format headings, paragraphs, quotations, lists and inline code.",
-      "notes": "Pass items for ul and ol, and text for text variants. Only blockquote accepts cite. Timbre checks these rules before rendering HTML. No JavaScript is required.",
+      "notes": "Pass items for ul and ol, and text for text variants. Only blockquote accepts cite. BauplanUI checks these rules before rendering HTML. No JavaScript is required.",
       "example": {
         "ui": "typography",
         "variant": "blockquote",
-        "text": "Leave two decibels of headroom on the drum bus before printing the final stereo stem.",
-        "cite": "Maya Lin, Mastering Notes — Room B"
+        "text": "Leave two hundred millimetres of headroom above the stair before fixing the ceiling height.",
+        "cite": "Maya Lin, Design Notes — Model room"
       }
     },
     "code_block": {
@@ -3505,17 +3505,17 @@
       "enhanced": true,
       "interactions": {},
       "description": "Show code with optional line numbers, highlighted lines and a copy button.",
-      "notes": "Press Tab to focus the scrollable code region. Copy skips the line numbers, announces the result and sends timbre:copy. Timbre clears the copy status before Turbo caches the page.",
+      "notes": "Press Tab to focus the scrollable code region. Copy skips the line numbers, announces the result and sends bauplan-ui:copy. BauplanUI clears the copy status before Turbo caches the page.",
       "example": {
         "ui": "code_block",
-        "filename": "scripts/master_check.sh",
+        "filename": "scripts/export_sheets.sh",
         "language": "bash",
         "line_numbers": true,
         "highlight_lines": [
           2
         ],
-        "code": "ffmpeg -i golden_hour_v4.wav \\\n  -af loudnorm=I=-14:TP=-1.0:print_format=json \\\n  -f null -",
-        "caption": "Measures integrated loudness and true peak without re-encoding."
+        "code": "bin/rails drawings:export \\\n  PROJECT=west-studio SHEET=A1 SCALE=50 \\\n  FORMAT=pdf",
+        "caption": "Exports the West studio sheets without changing the model."
       }
     },
     "attachment": {
@@ -3603,9 +3603,9 @@
       "notes": "Use href or action for the file and separate buttons for other actions. The file accepts method, confirm, frame, target and rel. A download requires a GET link without a frame. An error disables the file action and announces the failure with role=alert.",
       "example": {
         "ui": "attachment",
-        "name": "Golden_Hour_Master_v4.wav",
-        "meta": "WAV · 64.2 MB · 24-bit / 96 kHz",
-        "file_type": "audio",
+        "name": "West_Studio_Plan_revD.pdf",
+        "meta": "PDF · 4.2 MB · A1",
+        "file_type": "document",
         "href": "#preview",
         "download": true
       }
@@ -3637,7 +3637,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Mark a date or the first unread message in a conversation.",
-      "notes": "Timbre combines label and detail in the accessible name of the separator. Use variant=line for a date and tone=accent for the first unread message.",
+      "notes": "BauplanUI combines label and detail in the accessible name of the separator. Use variant=line for a date and tone=accent for the first unread message.",
       "example": {
         "ui": "marker",
         "label": "Today",
@@ -3693,14 +3693,14 @@
       "enhanced": false,
       "interactions": {},
       "description": "Show the contents and delivery status of a message.",
-      "notes": "Pass text, child components or both. The server sets status to sent, pending, streaming or error. If status is streaming and the bubble has no content, Timbre shows a typing indicator that screen readers can announce.",
+      "notes": "Pass text, child components or both. The server sets status to sent, pending, streaming or error. If status is streaming and the bubble has no content, BauplanUI shows a typing indicator that screen readers can announce.",
       "example": {
         "ui": "bubble",
-        "text": "Pulled the vocal bus up 0.8 dB in the final chorus and tightened the low-mid shelf at 240 Hz.",
+        "text": "Moved the stair 300 mm north and widened the landing beside the tall west window by 240 mm.",
         "align": "start",
         "variant": "subtle",
         "timestamp": "14:18",
-        "meta": "Room B"
+        "meta": "Model room"
       }
     },
     "message": {
@@ -3768,14 +3768,14 @@
         "role": "assistant",
         "author": "Maya Lin",
         "avatar_src": "/people/maya.jpg",
-        "badge": "Mastering",
+        "badge": "Architecture",
         "timestamp": "14:18",
-        "text": "Uploaded the v4 stereo master for Golden Hour. Low end sits cleanly around 60 Hz now.",
+        "text": "Recorded a site walk note for West studio. The stair now clears 2.1 m on every step.",
         "attachments": [
           {
             "ui": "attachment",
-            "name": "Golden_Hour_Master_v4.wav",
-            "meta": "WAV · 64.2 MB",
+            "name": "West_Studio_SiteWalk.m4a",
+            "meta": "M4A · 2.1 MB",
             "file_type": "audio",
             "href": "#preview",
             "download": true
@@ -3845,7 +3845,7 @@
       "notes": "Press Tab to focus the conversation. Home and End scroll to the first and last messages. The log uses aria-live=polite. The server supplies messages and the initial unread_count. The browser manages the scroll position and jump button and resets them on Turbo visits.",
       "example": {
         "ui": "message_scroller",
-        "label": "Golden Hour mix review thread",
+        "label": "West studio design review thread",
         "height": "sm",
         "unread_count": 2,
         "children": [
@@ -3860,7 +3860,7 @@
             "author": "Maya Lin",
             "avatar_src": "/people/maya.jpg",
             "timestamp": "14:12",
-            "text": "Checked the synth pad against the vocal reverb tail — carved 1.5 dB at 1.2 kHz."
+            "text": "Checked the west window against the shading study — moved the fin 150 mm out."
           },
           {
             "ui": "message",
@@ -3868,7 +3868,7 @@
             "author": "Leo Kim",
             "avatar_src": "/people/leo.jpg",
             "timestamp": "14:15",
-            "text": "Can we keep the intro tape hiss intact for the first four bars?"
+            "text": "Can we keep the old brick wall intact for the first four metres?"
           },
           {
             "ui": "marker",
@@ -3883,7 +3883,7 @@
             "author": "Maya Lin",
             "avatar_src": "/people/maya.jpg",
             "timestamp": "14:18",
-            "text": "Kept the intro hiss untouched and automated the de-esser to engage at bar 5."
+            "text": "Kept the brickwork untouched and moved the new opening to start at grid line 5."
           },
           {
             "ui": "message",
@@ -3897,7 +3897,7 @@
         "footer": [
           {
             "ui": "text",
-            "text": "Connected to Room B notes",
+            "text": "Connected to model room notes",
             "role": "muted"
           },
           {
@@ -3959,11 +3959,11 @@
       "enhanced": true,
       "interactions": {},
       "description": "Collect answers on one page or ask one question at a time.",
-      "notes": "Rails can receive answers without JavaScript because each question uses native form controls. Timbre checks initial selections against the available options. In stepped mode, JavaScript moves focus when you choose Next or Back.",
+      "notes": "Rails can receive answers without JavaScript because each question uses native form controls. BauplanUI checks initial selections against the available options. In stepped mode, JavaScript moves focus when you choose Next or Back.",
       "example": {
         "ui": "questionnaire",
-        "title": "Mastering delivery brief",
-        "description": "Confirm target formats before Maya begins the final bounce.",
+        "title": "Drawing delivery brief",
+        "description": "Confirm target formats before Maya begins the final export.",
         "name": "brief",
         "mode": "stepped",
         "submit_type": "button",
@@ -3971,14 +3971,14 @@
         "questions": [
           {
             "id": "target",
-            "prompt": "Primary distribution target",
-            "description": "Sets integrated loudness and true-peak ceiling.",
+            "prompt": "Primary delivery target",
+            "description": "Sets the drawing scale and level of detail.",
             "required": true,
-            "value": "streaming",
+            "value": "planning",
             "options": {
-              "streaming": "Streaming (-14 LUFS / -1.0 dBTP)",
-              "vinyl": "Vinyl pre-master (de-essed, mono bass < 120 Hz)",
-              "club": "Club master (-9 LUFS / tight transient clip)"
+              "planning": "Planning (1:100 plans and elevations)",
+              "tender": "Tender (1:50 with a material schedule)",
+              "construction": "Construction (1:20 details with dimensions)"
             }
           },
           {
@@ -3986,15 +3986,15 @@
             "prompt": "Included deliverables",
             "multiple": true,
             "selected": [
-              "wav24",
-              "instrumental"
+              "plans",
+              "model"
             ],
             "allow_other": true,
-            "other_placeholder": "e.g. TV mix or radio edit",
+            "other_placeholder": "e.g. daylight study or site photos",
             "options": {
-              "wav24": "24-bit / 96 kHz WAV master",
-              "instrumental": "Instrumental pass",
-              "acapella": "Vocal-only stem"
+              "plans": "A1 plan set (PDF)",
+              "model": "3D model (IFC)",
+              "schedule": "Door and window schedule"
             }
           }
         ]
@@ -4045,39 +4045,39 @@
       "enhanced": false,
       "interactions": {},
       "description": "List the steps in a task and let users expand each step for details.",
-      "notes": "Press Tab to focus a step, then Enter or Space to expand it. Each step uses details and summary, so it works without JavaScript. The server sets each status and which steps start open. Timbre calculates the overall status unless you supply one.",
+      "notes": "Press Tab to focus a step, then Enter or Space to expand it. Each step uses details and summary, so it works without JavaScript. The server sets each status and which steps start open. BauplanUI calculates the overall status unless you supply one.",
       "example": {
         "ui": "trace",
-        "title": "Audio render pipeline",
-        "summary": "Golden Hour v4 · 3 of 4 steps complete",
+        "title": "Drawing export pipeline",
+        "summary": "West studio rev D · 3 of 4 steps complete",
         "duration": "4.8s",
         "collapsible": true,
         "open": true,
         "steps": [
           {
-            "label": "Validate 24-bit stem headers",
+            "label": "Validate drawing title blocks",
             "status": "done",
-            "meta": "9 files",
+            "meta": "9 sheets",
             "duration": "0.4s",
-            "detail": "All stems matched 96 kHz sample rate with zero clipped samples."
+            "detail": "All sheets use the A1 title block with no missing references."
           },
           {
-            "label": "Run loudness normalization pass",
+            "label": "Run room area calculation pass",
             "status": "done",
-            "meta": "loudnorm",
+            "meta": "areas",
             "duration": "2.9s",
             "open": true,
-            "detail": "Measured integrated loudness before limiting.",
-            "code": "input_i: -14.2 LUFS\ninput_tp: -1.3 dBTP\ntarget_offset: +0.4 dB"
+            "detail": "Measured room areas before rounding.",
+            "code": "gross_area: 184.2 m²\nnet_area: 156.8 m²\nrounding: +0.4 m²"
           },
           {
-            "label": "Encode lossless FLAC archive",
+            "label": "Export the IFC model archive",
             "status": "running",
-            "meta": "flac -8",
+            "meta": "ifc4",
             "duration": "1.5s"
           },
           {
-            "label": "Publish distribution checksums",
+            "label": "Publish drawing checksums",
             "status": "pending",
             "meta": "sha256"
           }
@@ -4148,12 +4148,12 @@
       "enhanced": false,
       "interactions": {},
       "description": "Show record details as pairs of labels and values.",
-      "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. Timbre renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
+      "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. BauplanUI renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
       "example": {
         "ui": "description_list",
         "variant": "panel",
-        "title": "Release metadata",
-        "description": "Verified distribution details for Golden Hour (EP).",
+        "title": "Project details sheet",
+        "description": "Verified planning details for West studio (extension).",
         "actions": [
           {
             "ui": "button",
@@ -4170,19 +4170,19 @@
             "icon": "circle-check",
             "content": {
               "ui": "badge",
-              "label": "Master approved",
+              "label": "Design approved",
               "tone": "positive",
               "dot": true
             }
           },
           {
-            "term": "ISRC",
-            "value": "US-TMB-26-00412",
-            "detail": "Assigned to 24-bit / 96 kHz stereo master",
+            "term": "Drawing number",
+            "value": "WS-A-101-D",
+            "detail": "Assigned to the A1 ground floor plan",
             "actions": [
               {
                 "ui": "button",
-                "label": "Copy ISRC",
+                "label": "Copy number",
                 "icon": "copy",
                 "size": "sm",
                 "variant": "ghost"
@@ -4190,19 +4190,19 @@
             ]
           },
           {
-            "term": "Mastering engineer",
+            "term": "Project architect",
             "icon": "user",
             "content": {
               "ui": "link",
               "label": "Maya Lin",
               "href": "#preview"
             },
-            "detail": "Room B · Analog chain"
+            "detail": "Model room · West bench"
           },
           {
-            "term": "Loudness",
-            "value": "-13.8 LUFS · -1.1 dBTP",
-            "detail": "Meets streaming and Apple Digital Masters targets"
+            "term": "Floor area",
+            "value": "184 m² · 2.9 m ceiling",
+            "detail": "Within the planning limit and daylight targets"
           }
         ]
       }
@@ -4276,12 +4276,12 @@
       "enhanced": false,
       "interactions": {},
       "description": "List events in order with timestamps and optional actions.",
-      "notes": "Timbre renders an ordered list with time elements. Screen readers skip the decorative markers. Use the badge, content and actions slots for extra details, attachments or controls. The list works with Turbo and does not require JavaScript.",
+      "notes": "BauplanUI renders an ordered list with time elements. Screen readers skip the decorative markers. Use the badge, content and actions slots for extra details, attachments or controls. The list works with Turbo and does not require JavaScript.",
       "example": {
         "ui": "timeline",
         "variant": "panel",
-        "title": "Mastering history",
-        "description": "Audit log for Golden Hour v4.",
+        "title": "Design history",
+        "description": "Audit log for West studio revision D.",
         "actions": [
           {
             "ui": "link",
@@ -4292,23 +4292,23 @@
         ],
         "items": [
           {
-            "title": "Final master approved",
+            "title": "Final design approved",
             "timestamp": "Today · 14:20",
-            "meta": "Maya Lin · Room B",
+            "meta": "Maya Lin · Model room",
             "tone": "positive",
             "icon": "circle-check",
             "badge": {
               "ui": "badge",
-              "label": "v4",
+              "label": "Rev D",
               "tone": "positive"
             },
-            "description": "Passed loudness and true-peak checks across all streaming references.",
+            "description": "Passed stair headroom and daylight checks across all planning drawings.",
             "content": [
               {
                 "ui": "attachment",
-                "name": "Golden_Hour_Master_v4.wav",
-                "meta": "WAV · 64.2 MB · 24-bit / 96 kHz",
-                "file_type": "audio",
+                "name": "West_Studio_Plan_revD.pdf",
+                "meta": "PDF · 4.2 MB · A1",
+                "file_type": "document",
                 "href": "#preview",
                 "download": true
               }
@@ -4316,7 +4316,7 @@
             "actions": [
               {
                 "ui": "link",
-                "label": "View loudness report",
+                "label": "View daylight report",
                 "href": "#preview"
               },
               {
@@ -4329,25 +4329,25 @@
             ]
           },
           {
-            "title": "Chorus vocal ride updated",
+            "title": "Stair layout updated",
             "timestamp": "Yesterday · 18:05",
-            "meta": "Leo Kim · Studio A",
+            "meta": "Leo Kim · Review room",
             "tone": "accent",
             "icon": "sliders-horizontal",
-            "description": "Raised lead vocal bus 0.8 dB on the final chorus and tightened the 240 Hz shelf.",
+            "description": "Moved the stair 300 mm north and widened the west landing by 240 mm.",
             "actions": [
               {
                 "ui": "link",
-                "label": "Compare with v3",
+                "label": "Compare with rev C",
                 "href": "#preview"
               }
             ]
           },
           {
-            "title": "Session opened",
+            "title": "Project opened",
             "timestamp": "Dec 22 · 09:30",
             "meta": "June Park",
-            "description": "Imported nine 24-bit stems from the autumn tracking session."
+            "description": "Imported nine survey drawings from the autumn site visit."
           }
         ]
       }
@@ -4373,11 +4373,11 @@
       "notes": "With for it renders a label element, so clicking it focuses the control with that id; give that control hidden_label so the name is not shown twice. Without for it renders a span that another node can reference through aria labelledby when it has an id. required adds a visual marker only; set required on the control itself. Form controls in this library already render their own label, so reach for this only when the label must sit apart from its control.",
       "example": {
         "ui": "label",
-        "text": "Master output",
-        "icon": "volume-2",
+        "text": "Print output",
+        "icon": "file",
         "required": true,
         "detail": "Used for every export",
-        "id": "master-output-caption"
+        "id": "print-output-caption"
       }
     },
     "hidden_field": {
@@ -4395,10 +4395,10 @@
       "enhanced": false,
       "interactions": {},
       "description": "Submit a value without showing a control.",
-      "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In timbre_form use attribute instead of name to infer the Rails name, ID and value. For example, f.timbre(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
+      "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In bauplan_ui_form use attribute instead of name to infer the Rails name, ID and value. For example, f.bauplan_ui(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
       "example": {
         "ui": "hidden_field",
-        "name": "release[lock_version]",
+        "name": "project[lock_version]",
         "value": "7"
       }
     },
@@ -4508,15 +4508,15 @@
       "enhanced": false,
       "interactions": {},
       "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
-      "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. Timbre links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load timbre.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
+      "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
       "example": {
         "ui": "input",
-        "label": "Track title",
-        "name": "track[title]",
-        "value": "Sunset Drive",
-        "placeholder": "Untitled track",
-        "icon": "file-music",
-        "hint": "Shown on the release page and in exports.",
+        "label": "Project title",
+        "name": "project[title]",
+        "value": "West studio",
+        "placeholder": "Untitled project",
+        "icon": "file",
+        "hint": "Shown on the project page and in exports.",
         "required": true,
         "maxlength": 60,
         "count": true
@@ -4581,17 +4581,17 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Collect several lines of text such as liner notes, feedback or a release description.",
-      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and timbre.js. Timbre links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.timbre for the Timbre field.",
+      "description": "Collect several lines of text such as design notes, feedback or a project description.",
+      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
       "example": {
         "ui": "textarea",
-        "label": "Liner notes",
-        "name": "release[notes]",
-        "value": "Recorded live to tape over two nights at Halcyon Room.",
-        "placeholder": "Tell listeners how this record came together.",
+        "label": "Design notes",
+        "name": "project[notes]",
+        "value": "Developed over two workshop days with a card model of the west wing.",
+        "placeholder": "Tell collaborators how this scheme came together.",
         "maxlength": 280,
         "count": true,
-        "hint": "Appears under the track list."
+        "hint": "Appears under the drawing list."
       },
       "defaults": {
         "rows": 4,
@@ -4644,35 +4644,35 @@
       "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "native_select",
-        "label": "Sample rate",
-        "name": "session[sample_rate]",
-        "value": "48000",
-        "hint": "Applies to new recordings.",
+        "label": "Scale",
+        "name": "drawing[scale]",
+        "value": "50",
+        "hint": "Applies to new drawings.",
         "options": [
           {
-            "value": "44100",
-            "label": "44.1 kHz",
+            "value": "20",
+            "label": "1:20",
             "group": "Standard"
           },
           {
-            "value": "48000",
-            "label": "48 kHz",
+            "value": "50",
+            "label": "1:50",
             "group": "Standard"
           },
           {
-            "value": "88200",
-            "label": "88.2 kHz",
-            "group": "High resolution"
+            "value": "100",
+            "label": "1:100",
+            "group": "Site scales"
           },
           {
-            "value": "96000",
-            "label": "96 kHz",
-            "group": "High resolution"
+            "value": "200",
+            "label": "1:200",
+            "group": "Site scales"
           },
           {
-            "value": "192000",
-            "label": "192 kHz",
-            "group": "High resolution",
+            "value": "500",
+            "label": "1:500",
+            "group": "Site scales",
             "disabled": true
           }
         ]
@@ -4758,14 +4758,14 @@
       "enhanced": true,
       "interactions": {},
       "description": "Add a unit, prefix, icon or action to a text field.",
-      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses timbre.js to show or hide the password. Timbre hides the password again before Turbo caches the page.",
+      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
       "example": {
         "ui": "input_group",
-        "label": "Artist page",
-        "name": "artist[slug]",
-        "prefix": "timbre.fm/",
+        "label": "Practice page",
+        "name": "practice[slug]",
+        "prefix": "studio.example/",
         "value": "maya-okafor",
-        "suffix": "/music",
+        "suffix": "/projects",
         "hint": "Lowercase letters, digits and dashes."
       },
       "defaults": {
@@ -4811,14 +4811,14 @@
       "enhanced": true,
       "interactions": {},
       "description": "Enter a one-time code with a separate space for each character.",
-      "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With timbre.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends timbre:otp-complete with detail.value. The event bubbles. Timbre also sends tmb:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
+      "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
       "example": {
         "ui": "input_otp",
         "label": "Verification code",
         "name": "session[code]",
         "length": 6,
         "group": 3,
-        "hint": "Sent to maya@timbre.fm. Expires in 10 minutes.",
+        "hint": "Sent to maya@studio.example. Expires in 10 minutes.",
         "required": true
       },
       "defaults": {
@@ -4873,23 +4873,23 @@
         "ui": "radio_group",
         "label": "Export format",
         "name": "export[format]",
-        "value": "wav",
+        "value": "pdf",
         "variant": "card",
         "options": [
           {
-            "value": "wav",
-            "label": "WAV",
-            "hint": "Lossless, 24-bit. Best for mastering."
+            "value": "pdf",
+            "label": "PDF",
+            "hint": "Vector sheets. Best for planning."
           },
           {
-            "value": "flac",
-            "label": "FLAC",
-            "hint": "Lossless and about half the size."
+            "value": "dwg",
+            "label": "DWG",
+            "hint": "Editable CAD layers for consultants."
           },
           {
-            "value": "mp3",
-            "label": "MP3",
-            "hint": "320 kbps for quick previews."
+            "value": "png",
+            "label": "PNG",
+            "hint": "Flattened images for quick previews."
           }
         ]
       },
@@ -4922,21 +4922,21 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Adjust a number within a range, such as gain or pan.",
-      "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. timbre.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
+      "description": "Adjust a number within a range, such as rotation or offset.",
+      "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. bauplan-ui.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
       "example": {
         "ui": "slider",
-        "label": "Vocal level",
-        "name": "channel[gain]",
-        "min": -60,
-        "max": 6,
+        "label": "Facade rotation",
+        "name": "facade[rotation]",
+        "min": -45,
+        "max": 45,
         "step": 0.5,
         "value": -8.5,
-        "unit": "dB",
+        "unit": "°",
         "marks": [
-          "-60",
-          "-27",
-          "+6"
+          "-45",
+          "0",
+          "+45"
         ]
       },
       "defaults": {
@@ -4982,13 +4982,13 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Turn an option such as mute on or off with a button.",
-      "notes": "This button uses a native checkbox. Screen readers announce it as a checkbox. Press Space to switch it on or off and send a change event. Set pressed for the initial state.\n\nThe checked value defaults to 1. Rails expects a hidden field with the unchecked value first, which defaults to 0. Timbre omits the hidden field if name ends in [] or include_hidden is false. Use button with pressed if the server updates the state. For an on or off setting, use switch.",
+      "description": "Turn an option such as layer visibility on or off with a button.",
+      "notes": "This button uses a native checkbox. Screen readers announce it as a checkbox. Press Space to switch it on or off and send a change event. Set pressed for the initial state.\n\nThe checked value defaults to 1. Rails expects a hidden field with the unchecked value first, which defaults to 0. BauplanUI omits the hidden field if name ends in [] or include_hidden is false. Use button with pressed if the server updates the state. For an on or off setting, use switch.",
       "example": {
         "ui": "toggle",
-        "label": "Solo",
-        "icon": "headphones",
-        "name": "channel[solo]",
+        "label": "Isolate",
+        "icon": "eye",
+        "name": "layer[isolate]",
         "pressed": true
       },
       "defaults": {
@@ -5045,7 +5045,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Select one or more options in a row of buttons.",
-      "notes": "Set type to single for radio buttons. The arrow keys move the selection. Once users choose an option, they can change it but cannot clear it. Set value for the initial choice.\n\nSet type to multiple for checkboxes. Space toggles a choice. With timbre.js, arrow keys, Home and End move focus. Set values for the initial choices and end name with [] to submit an array.\n\nTimbre checks the initial selection against the options. With icon_only, every option needs an icon. Screen readers still read the labels. For text-only choices, use segments.",
+      "notes": "Set type to single for radio buttons. The arrow keys move the selection. Once users choose an option, they can change it but cannot clear it. Set value for the initial choice.\n\nSet type to multiple for checkboxes. Space toggles a choice. With bauplan-ui.js, arrow keys, Home and End move focus. Set values for the initial choices and end name with [] to submit an array.\n\nBauplanUI checks the initial selection against the options. With icon_only, every option needs an icon. Screen readers still read the labels. For text-only choices, use segments.",
       "example": {
         "ui": "toggle_group",
         "label": "Library view",
@@ -5104,7 +5104,7 @@
       "notes": "Renders a group with label as its accessible name and joins the borders and corners of its action children. It adds no behavior: each child keeps its own type, value and data action wiring, and stays a separate Tab stop. It is an action node, so it fits footers, toolbars and other action slots. Children that wrap a button, such as overlay triggers, are joined too. Use toggle_group when the buttons hold a choice.",
       "example": {
         "ui": "button_group",
-        "label": "Transport",
+        "label": "Walkthrough playback",
         "children": [
           {
             "ui": "button",
@@ -5172,33 +5172,33 @@
       "enhanced": true,
       "interactions": {},
       "description": "Search a list and choose one result.",
-      "notes": "Load timbre.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. Timbre checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
+      "notes": "Load bauplan-ui.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. BauplanUI checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
       "example": {
         "ui": "combobox",
-        "label": "Mixing engineer",
-        "name": "session[engineer_id]",
+        "label": "Lead architect",
+        "name": "review[architect_id]",
         "value": "maya",
         "placeholder": "Search people",
-        "hint": "They are notified when the session is ready.",
+        "hint": "They are notified when the review is ready.",
         "options": [
           {
             "value": "maya",
             "label": "Maya Okafor",
-            "hint": "Mixing, mastering",
+            "hint": "Interiors, detailing",
             "src": "/people/maya.jpg",
             "group": "Studio"
           },
           {
             "value": "leo",
             "label": "Leo Brandt",
-            "hint": "Tracking",
+            "hint": "Site surveys",
             "src": "/people/leo.jpg",
             "group": "Studio"
           },
           {
             "value": "june",
             "label": "June Park",
-            "hint": "Mixing",
+            "hint": "Landscape",
             "src": "/people/june.jpg",
             "group": "Freelance"
           },
@@ -5259,26 +5259,26 @@
       "enhanced": false,
       "interactions": {},
       "description": "Group related fields under one label, such as the parts of an address.",
-      "notes": "The legend names the group for screen readers. Use error for problems that involve several fields, such as an end date before a start date. Timbre links description, hint and error to the group with aria-describedby. An error also sets aria-invalid.\n\nSet disabled to exclude every control in the group from submission. On the fieldset, required only adds a marker to the legend. Set required on each control that needs validation.\n\nUse gap to space the fields or nest a grid or cluster for columns. An error_summary can link to the fieldset by ID. Use card for a panel outside a form. For a single question, use radio_group or multi_select.",
+      "notes": "The legend names the group for screen readers. Use error for problems that involve several fields, such as an end date before a start date. BauplanUI links description, hint and error to the group with aria-describedby. An error also sets aria-invalid.\n\nSet disabled to exclude every control in the group from submission. On the fieldset, required only adds a marker to the legend. Set required on each control that needs validation.\n\nUse gap to space the fields or nest a grid or cluster for columns. An error_summary can link to the fieldset by ID. Use card for a panel outside a form. For a single question, use radio_group or multi_select.",
       "example": {
         "ui": "fieldset",
-        "label": "Release window",
-        "description": "Stores publish the release at midnight in each listener's time zone.",
+        "label": "Review window",
+        "description": "Reviewers receive the drawing set at 09:00 in their own time zone.",
         "children": [
           {
             "ui": "grid",
             "children": [
               {
                 "ui": "input",
-                "label": "Pre-save opens",
-                "name": "release[presave_on]",
+                "label": "Comments open",
+                "name": "project[comments_open_on]",
                 "type": "date",
                 "value": "2027-02-12"
               },
               {
                 "ui": "input",
-                "label": "Release date",
-                "name": "release[released_on]",
+                "label": "Review date",
+                "name": "project[reviewed_on]",
                 "type": "date",
                 "value": "2027-03-05",
                 "required": true
@@ -5287,8 +5287,8 @@
           },
           {
             "ui": "checkbox",
-            "label": "Announce to followers on release day",
-            "name": "release[announce]",
+            "label": "Notify collaborators on review day",
+            "name": "project[announce]",
             "checked": true
           }
         ]
@@ -5324,23 +5324,23 @@
       "enhanced": true,
       "interactions": {},
       "description": "List validation errors above a form and link each error to its field.",
-      "notes": "Show the summary above the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the release_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With timbre.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. Timbre focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary to focus it on page load or after a Turbo render. Omit autofocus on other controls.",
+      "notes": "Show the summary above the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the project_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With bauplan-ui.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. BauplanUI focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary to focus it on page load or after a Turbo render. Omit autofocus on other controls.",
       "example": {
         "ui": "error_summary",
-        "title": "3 problems are stopping this release",
-        "description": "Fix them and submit again. Nothing has been sent to stores.",
+        "title": "3 problems are stopping this project",
+        "description": "Fix them and submit again. Nothing has been sent to consultants.",
         "errors": [
           {
-            "message": "Enter a release title",
-            "field": "release_title"
+            "message": "Enter a project title",
+            "field": "project_title"
           },
           {
-            "message": "Choose at least one genre",
-            "field": "release_genre_ids"
+            "message": "Choose at least one discipline",
+            "field": "project_discipline_ids"
           },
           {
-            "message": "Upload cover art that is at least 3000 pixels wide",
-            "field": "release_cover"
+            "message": "Upload a cover image that is at least 3000 pixels wide",
+            "field": "project_cover"
           }
         ]
       }
@@ -5397,55 +5397,55 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Search a list and choose several options, such as genres or collaborators.",
-      "notes": "Each option is a checkbox. End name with [] so Rails receives an array. Set values to the initial selection. Timbre checks each value against the options. With include_hidden, Rails receives a blank entry even if no boxes are checked. Remove blank entries on the server or turn off include_hidden.\n\nThe popover button shows the selected labels and count. The list opens above cards and scroll areas. Choose inline to keep the list on the page. Search, placement and the summary require timbre.js and the Popover API.\n\nSearch matches labels and hints without regard to case or accents. Filtering keeps hidden selections. Use the arrow keys to move between search and options, or Home and End to jump. Type on an option to resume searching. Space toggles a choice. Inside the popover, Enter also toggles a choice without submitting the form.\n\nEscape clears the search first. Press it again to close the list and return focus to the button. Tab closes the list and moves on. Clear unchecks every enabled option. Each checkbox sends input and change events that bubble.\n\nWith required, timbre.js opens the list and shows a validation message if nothing is checked. Validate on the server too. Disabled groups and options submit no values. The browser loads all options at once, so limit the list to a few hundred. For one choice use combobox. For a few choices use toggle_group.",
+      "description": "Search a list and choose several options, such as disciplines or collaborators.",
+      "notes": "Each option is a checkbox. End name with [] so Rails receives an array. Set values to the initial selection. BauplanUI checks each value against the options. With include_hidden, Rails receives a blank entry even if no boxes are checked. Remove blank entries on the server or turn off include_hidden.\n\nThe popover button shows the selected labels and count. The list opens above cards and scroll areas. Choose inline to keep the list on the page. Search, placement and the summary require bauplan-ui.js and the Popover API.\n\nSearch matches labels and hints without regard to case or accents. Filtering keeps hidden selections. Use the arrow keys to move between search and options, or Home and End to jump. Type on an option to resume searching. Space toggles a choice. Inside the popover, Enter also toggles a choice without submitting the form.\n\nEscape clears the search first. Press it again to close the list and return focus to the button. Tab closes the list and moves on. Clear unchecks every enabled option. Each checkbox sends input and change events that bubble.\n\nWith required, bauplan-ui.js opens the list and shows a validation message if nothing is checked. Validate on the server too. Disabled groups and options submit no values. The browser loads all options at once, so limit the list to a few hundred. For one choice use combobox. For a few choices use toggle_group.",
       "example": {
         "ui": "multi_select",
-        "label": "Genres",
-        "name": "track[genre_ids][]",
+        "label": "Disciplines",
+        "name": "project[discipline_ids][]",
         "values": [
-          "house",
-          "downtempo"
+          "interiors",
+          "lighting"
         ],
-        "placeholder": "Choose genres",
-        "hint": "Up to three work best for store placement.",
+        "placeholder": "Choose disciplines",
+        "hint": "Up to three keeps the review focused.",
         "options": [
           {
-            "value": "ambient",
-            "label": "Ambient",
-            "group": "Electronic"
+            "value": "architecture",
+            "label": "Architecture",
+            "group": "Design"
           },
           {
-            "value": "downtempo",
-            "label": "Downtempo",
-            "group": "Electronic"
+            "value": "lighting",
+            "label": "Lighting",
+            "group": "Design"
           },
           {
-            "value": "house",
-            "label": "House",
-            "hint": "Deep, tech and progressive",
-            "group": "Electronic"
+            "value": "interiors",
+            "label": "Interiors",
+            "hint": "Rooms, finishes and joinery",
+            "group": "Design"
           },
           {
-            "value": "techno",
-            "label": "Techno",
-            "group": "Electronic"
+            "value": "structure",
+            "label": "Structure",
+            "group": "Design"
           },
           {
-            "value": "jazz",
-            "label": "Jazz",
-            "group": "Acoustic"
+            "value": "landscape",
+            "label": "Landscape",
+            "group": "Specialist"
           },
           {
-            "value": "folk",
-            "label": "Folk",
-            "group": "Acoustic"
+            "value": "acoustics",
+            "label": "Acoustics",
+            "group": "Specialist"
           },
           {
-            "value": "classical",
-            "label": "Classical",
-            "hint": "Needs composer credits",
-            "group": "Acoustic",
+            "value": "heritage",
+            "label": "Heritage",
+            "hint": "Needs a listed-building survey",
+            "group": "Specialist",
             "disabled": true
           }
         ]
@@ -5497,15 +5497,15 @@
       "enhanced": true,
       "interactions": {},
       "description": "Choose or drop files and review the selection before submitting.",
-      "notes": "Use a multipart form. The timbre_form helper sets this up for file inputs. With multiple, end name with [] so Rails receives an array. Without timbre.js, the browser shows a native file picker.\n\nWith timbre.js, click the drop zone or press Space or Enter to open the picker. The list shows each file and its size. Remove takes a file out of the selection. Picking or dropping files replaces the previous selection. A single-file field keeps only the first file. The input sends bubbling input and change events.\n\nThe accept filter applies to the picker but not to dropped files. The browser imposes no size limit here. Validate file types and sizes on the server and return problems through error. Use prompt for the instructions and description for file limits. Timbre links both to the input along with hint and error.\n\nThe input receives data attributes such as direct-upload-url. With a model binding, Timbre infers multiple, shows Keep checkboxes for saved files and looks up the Rails route for direct_upload: true. For an explicit files list, use signed blob IDs as values. The keep property defaults to true. Use input with type file for a single-line picker.",
+      "notes": "Use a multipart form. The bauplan_ui_form helper sets this up for file inputs. With multiple, end name with [] so Rails receives an array. Without bauplan-ui.js, the browser shows a native file picker.\n\nWith bauplan-ui.js, click the drop zone or press Space or Enter to open the picker. The list shows each file and its size. Remove takes a file out of the selection. Picking or dropping files replaces the previous selection. A single-file field keeps only the first file. The input sends bubbling input and change events.\n\nThe accept filter applies to the picker but not to dropped files. The browser imposes no size limit here. Validate file types and sizes on the server and return problems through error. Use prompt for the instructions and description for file limits. BauplanUI links both to the input along with hint and error.\n\nThe input receives data attributes such as direct-upload-url. With a model binding, BauplanUI infers multiple, shows Keep checkboxes for saved files and looks up the Rails route for direct_upload: true. For an explicit files list, use signed blob IDs as values. The keep property defaults to true. Use input with type file for a single-line picker.",
       "example": {
         "ui": "file_upload",
-        "label": "Stems",
-        "name": "session[stems][]",
+        "label": "Drawings",
+        "name": "project[drawings][]",
         "multiple": true,
-        "accept": "audio/wav,audio/flac,.aiff",
-        "description": "WAV, FLAC or AIFF, up to 2 GB each",
-        "hint": "Files upload when you save the session."
+        "accept": "application/pdf,.dwg,.ifc",
+        "description": "PDF, DWG or IFC, up to 2 GB each",
+        "hint": "Files upload when you save the project."
       },
       "defaults": {
         "icon": "upload"
@@ -5563,14 +5563,14 @@
         "ui": "accordion",
         "items": [
           {
-            "title": "Audio masters",
-            "detail": "WAV or AIFF, 24-bit",
-            "icon": "audio-lines",
+            "title": "Drawing sets",
+            "detail": "PDF or DWG, A1",
+            "icon": "file-text",
             "open": true,
             "children": [
               {
                 "ui": "text",
-                "text": "Upload one stereo master per track. Leave at least 1 dB of true-peak headroom, and name each file with its track number."
+                "text": "Upload one PDF set per project. Keep line weights legible at half size, and name each file with its sheet number."
               },
               {
                 "ui": "cluster",
@@ -5578,17 +5578,17 @@
                 "children": [
                   {
                     "ui": "badge",
-                    "label": "48 kHz",
+                    "label": "A1",
                     "tone": "neutral"
                   },
                   {
                     "ui": "badge",
-                    "label": "24-bit",
+                    "label": "1:100",
                     "tone": "neutral"
                   },
                   {
                     "ui": "badge",
-                    "label": "-1 dBTP",
+                    "label": "North up",
                     "tone": "accent"
                   }
                 ]
@@ -5596,18 +5596,18 @@
             ]
           },
           {
-            "title": "Cover artwork",
+            "title": "Cover image",
             "detail": "Square, 3000 px",
             "icon": "image",
             "children": [
               {
                 "ui": "text",
-                "text": "Use an RGB JPEG or PNG. Stores reject covers with web addresses, prices or social handles."
+                "text": "Use an RGB JPEG or PNG. Leave out web addresses, prices and social handles."
               }
             ]
           },
           {
-            "title": "Credits and splits",
+            "title": "Team and fees",
             "detail": "Every contributor needs a share",
             "icon": "users",
             "children": [
@@ -5615,25 +5615,25 @@
                 "ui": "person",
                 "src": "/people/maya.jpg",
                 "label": "Maya Chen",
-                "detail": "Writer and producer · 60%"
+                "detail": "Architect and project lead · 60%"
               },
               {
                 "ui": "person",
                 "src": "/people/leo.jpg",
                 "label": "Leo Martins",
-                "detail": "Writer · 40%"
+                "detail": "Structural engineer · 40%"
               }
             ]
           },
           {
-            "title": "Dolby Atmos",
-            "detail": "Included in the Label plan",
-            "icon": "headphones",
+            "title": "3D model export",
+            "detail": "Included in the Practice plan",
+            "icon": "layers",
             "disabled": true,
             "children": [
               {
                 "ui": "text",
-                "text": "Upload an ADM BWF file."
+                "text": "Upload an IFC file."
               }
             ]
           }
@@ -5684,39 +5684,39 @@
       "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
       "example": {
         "ui": "collapsible",
-        "label": "Show 2 more tracks",
-        "open_label": "Show fewer tracks",
-        "icon": "list-music",
+        "label": "Show 2 more projects",
+        "open_label": "Show fewer projects",
+        "icon": "layers",
         "preview": [
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Golden Hour",
+            "src": "/art/studio.webp",
+            "label": "West studio",
             "detail": "Maya Chen",
-            "meta": "3:42"
+            "meta": "84 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/ocean.webp",
-            "label": "Blue Meridian",
+            "src": "/art/court.webp",
+            "label": "Garden court",
             "detail": "Leo Martins",
-            "meta": "4:08"
+            "meta": "210 m²"
           }
         ],
         "children": [
           {
             "ui": "media_row",
-            "src": "/art/violet.webp",
-            "label": "Night Signal",
+            "src": "/art/pavilion.webp",
+            "label": "Glass pavilion",
             "detail": "June Park",
-            "meta": "2:56"
+            "meta": "46 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Afterglow",
+            "src": "/art/studio.webp",
+            "label": "Atrium house",
             "detail": "Maya Chen",
-            "meta": "3:15"
+            "meta": "132 m²"
           }
         ]
       }
@@ -5791,10 +5791,10 @@
           {
             "label": "Studio",
             "href": "#preview",
-            "icon": "disc-3"
+            "icon": "layers"
           },
           {
-            "label": "Artists",
+            "label": "Clients",
             "href": "#preview"
           },
           {
@@ -5802,19 +5802,19 @@
             "href": "#preview"
           },
           {
-            "label": "Albums",
+            "label": "Projects",
             "href": "#preview"
           },
           {
-            "label": "Golden Hour",
+            "label": "West studio",
             "href": "#preview"
           },
           {
-            "label": "Mixes",
+            "label": "Drawings",
             "href": "#preview"
           },
           {
-            "label": "Mix 07"
+            "label": "Revision 07"
           }
         ]
       }
@@ -5967,46 +5967,46 @@
         "items": [
           {
             "label": "Create",
-            "intro": "From first take to final master",
+            "intro": "From first sketch to final handover",
             "feature": {
-              "title": "Session 12",
-              "detail": "Record with your whole band, anywhere.",
+              "title": "Study 12",
+              "detail": "Design with your whole team, anywhere.",
               "href": "#preview",
-              "src": "/art/violet.webp"
+              "src": "/art/pavilion.webp"
             },
             "links": [
               {
-                "label": "Recorder",
-                "detail": "Capture takes in the browser",
+                "label": "Sketchbook",
+                "detail": "Capture site notes in the browser",
                 "href": "#preview",
-                "icon": "audio-lines"
+                "icon": "pencil"
               },
               {
-                "label": "Mixer",
-                "detail": "Balance stems and automate levels",
+                "label": "Planner",
+                "detail": "Lay out rooms and check areas",
                 "href": "#preview",
                 "icon": "sliders-horizontal"
               },
               {
-                "label": "Sample library",
-                "detail": "12,400 cleared sounds",
+                "label": "Material library",
+                "detail": "12,400 catalogued materials",
                 "href": "#preview",
                 "icon": "library"
               }
             ]
           },
           {
-            "label": "Release",
+            "label": "Delivery",
             "links": [
               {
-                "label": "Distribution",
-                "detail": "Deliver to 40 stores",
+                "label": "Permits",
+                "detail": "Submit to local authorities",
                 "href": "#preview",
                 "icon": "globe"
               },
               {
-                "label": "Royalties",
-                "detail": "Split payments automatically",
+                "label": "Fees",
+                "detail": "Split invoices automatically",
                 "href": "#preview",
                 "icon": "wallet"
               }
@@ -6112,15 +6112,15 @@
         ]
       },
       "description": "Move between pages of results that Rails loads separately.",
-      "notes": "Use links so users can bookmark results or open them in another tab. In pages mode, set page between 1 and pages. Include {page} in href, for example /tracks?page={page}. Timbre also accepts %7Bpage%7D from Rails URL helpers.\n\nUse frame to update a Turbo Frame. For Stimulus, replace href with action. Read the destination page in event.params.page or data-page. In cursor mode, provide previous and next URLs. Omit a URL when there are no more results in that direction.\n\nSet disabled while loading. When the numbers no longer fit, the controls show a page count. In the narrowest spaces only the navigation icons remain.",
+      "notes": "Use links so users can bookmark results or open them in another tab. In pages mode, set page between 1 and pages. Include {page} in href, for example /projects?page={page}. BauplanUI also accepts %7Bpage%7D from Rails URL helpers.\n\nUse frame to update a Turbo Frame. For Stimulus, replace href with action. Read the destination page in event.params.page or data-page. In cursor mode, provide previous and next URLs. Omit a URL when there are no more results in that direction.\n\nSet disabled while loading. When the numbers no longer fit, the controls show a page count. In the narrowest spaces only the navigation icons remain.",
       "example": {
         "ui": "pagination",
         "mode": "pages",
-        "label": "Track pages",
+        "label": "Project pages",
         "page": 6,
         "pages": 24,
         "href": "#preview-{page}",
-        "summary": "Tracks 126–150 of 594"
+        "summary": "Projects 126–150 of 594"
       }
     },
     "bottom_navigation": {
@@ -6198,7 +6198,7 @@
           },
           {
             "label": "Sessions",
-            "icon": "audio-lines",
+            "icon": "pencil",
             "href": "#preview",
             "badge": "4",
             "current": true
@@ -6412,15 +6412,15 @@
         ]
       },
       "description": "Show navigation beside the page when space allows and in a drawer on narrow screens.",
-      "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for timbre:change and read component and collapsed from event.detail.",
+      "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
         "label": "Studio navigation",
         "brand": {
-          "title": "North Room",
-          "detail": "Recording studio",
-          "icon": "audio-lines",
+          "title": "North Atelier",
+          "detail": "Design workshop",
+          "icon": "layers",
           "href": "#preview"
         },
         "groups": [
@@ -6435,7 +6435,7 @@
               {
                 "label": "Sessions",
                 "href": "#preview",
-                "icon": "audio-lines",
+                "icon": "pencil",
                 "badge": "4",
                 "current": true
               },
@@ -6444,16 +6444,16 @@
                 "icon": "library",
                 "links": [
                   {
-                    "label": "Masters",
+                    "label": "Drawings",
                     "href": "#preview"
                   },
                   {
-                    "label": "Stems",
+                    "label": "Models",
                     "href": "#preview",
                     "badge": "128"
                   },
                   {
-                    "label": "Samples",
+                    "label": "Materials",
                     "href": "#preview"
                   }
                 ]
@@ -6461,12 +6461,12 @@
             ]
           },
           {
-            "label": "Release",
+            "label": "Delivery",
             "links": [
               {
                 "label": "Catalog",
                 "href": "#preview",
-                "icon": "disc-3"
+                "icon": "layers"
               },
               {
                 "label": "Calendar",
@@ -6474,7 +6474,7 @@
                 "icon": "calendar-days"
               },
               {
-                "label": "Audience",
+                "label": "Clients",
                 "href": "#preview",
                 "icon": "chart-spline"
               }
@@ -6521,7 +6521,7 @@
               },
               {
                 "ui": "badge",
-                "label": "2 recording",
+                "label": "2 in review",
                 "tone": "positive",
                 "dot": true
               }
@@ -6533,29 +6533,29 @@
             "children": [
               {
                 "ui": "card",
-                "title": "Golden Hour",
-                "description": "Room A · Maya Chen",
+                "title": "West studio",
+                "description": "Concept · Maya Chen",
                 "children": [
                   {
                     "ui": "media_row",
-                    "src": "/art/sunset.webp",
-                    "label": "Vocal take 14",
-                    "detail": "24-bit WAV",
-                    "meta": "3:42"
+                    "src": "/art/studio.webp",
+                    "label": "Ground floor plan",
+                    "detail": "A1 PDF",
+                    "meta": "1:100"
                   }
                 ]
               },
               {
                 "ui": "card",
-                "title": "Blue Meridian",
-                "description": "Room B · Leo Martins",
+                "title": "Garden court",
+                "description": "Detail · Leo Martins",
                 "children": [
                   {
                     "ui": "media_row",
-                    "src": "/art/ocean.webp",
-                    "label": "Bass overdub",
-                    "detail": "24-bit WAV",
-                    "meta": "4:08"
+                    "src": "/art/court.webp",
+                    "label": "Stair section",
+                    "detail": "A1 PDF",
+                    "meta": "1:20"
                   }
                 ]
               }
@@ -6629,63 +6629,63 @@
         ]
       },
       "description": "Switch between views of the same record without leaving the page.",
-      "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends timbre:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
+      "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends bauplan-ui:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
       "example": {
         "ui": "tabs",
-        "label": "Golden Hour",
-        "value": "tracks",
+        "label": "West studio",
+        "value": "drawings",
         "items": [
           {
-            "value": "tracks",
-            "label": "Tracks",
-            "icon": "list-music",
+            "value": "drawings",
+            "label": "Drawings",
+            "icon": "layers",
             "badge": "3",
             "children": [
               {
                 "ui": "media_row",
-                "src": "/art/sunset.webp",
-                "label": "Golden Hour",
+                "src": "/art/studio.webp",
+                "label": "West studio",
                 "detail": "Maya Chen",
-                "meta": "3:42"
+                "meta": "84 m²"
               },
               {
                 "ui": "media_row",
-                "src": "/art/ocean.webp",
-                "label": "Blue Meridian",
+                "src": "/art/court.webp",
+                "label": "Garden court",
                 "detail": "Leo Martins",
-                "meta": "4:08"
+                "meta": "210 m²"
               },
               {
                 "ui": "media_row",
-                "src": "/art/violet.webp",
-                "label": "Night Signal",
+                "src": "/art/pavilion.webp",
+                "label": "Glass pavilion",
                 "detail": "June Park",
-                "meta": "2:56"
+                "meta": "46 m²"
               }
             ]
           },
           {
-            "value": "credits",
-            "label": "Credits",
+            "value": "team",
+            "label": "Team",
             "icon": "users",
             "children": [
               {
                 "ui": "person",
                 "src": "/people/maya.jpg",
                 "label": "Maya Chen",
-                "detail": "Vocals, production"
+                "detail": "Architecture, project lead"
               },
               {
                 "ui": "person",
                 "src": "/people/leo.jpg",
                 "label": "Leo Martins",
-                "detail": "Bass"
+                "detail": "Structure"
               },
               {
                 "ui": "person",
                 "src": "/people/june.jpg",
                 "label": "June Park",
-                "detail": "Mix engineer"
+                "detail": "Landscape architect"
               }
             ]
           },
@@ -6696,7 +6696,7 @@
             "children": [
               {
                 "ui": "text",
-                "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro."
+                "text": "Lower the upper window sills by 20 cm. Keep the oak screen at the entrance."
               },
               {
                 "ui": "button",
@@ -6710,14 +6710,14 @@
             ]
           },
           {
-            "value": "video",
-            "label": "Video",
+            "value": "walkthrough",
+            "label": "Walkthrough",
             "icon": "play",
             "disabled": true,
             "children": [
               {
                 "ui": "text",
-                "text": "No video yet."
+                "text": "No walkthrough yet."
               }
             ]
           }
@@ -6768,19 +6768,19 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Browse a set of images or releases one slide at a time.",
+      "description": "Browse a set of images or projects one slide at a time.",
       "notes": "Native scrolling with snap points, so touch, trackpad and keyboard all work; buttons, the count and arrow keys are layered on top. show is the maximum per view and drops in narrow containers. Focus the track and use Left, Right, Home or End. It never autoplays or loops. Keep essential content out of later slides.",
       "example": {
         "ui": "carousel",
-        "label": "New releases",
+        "label": "New projects",
         "show": "3",
         "slides": [
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/sunset.webp",
-                "alt": "Golden Hour cover",
+                "src": "/art/studio.webp",
+                "alt": "West studio model",
                 "ratio": "landscape"
               },
               {
@@ -6789,25 +6789,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Golden Hour",
+                    "text": "West studio",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Maya Chen · Album",
+                    "text": "Maya Chen · Studio",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Golden Hour"
+            "label": "West studio"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/ocean.webp",
-                "alt": "Blue Meridian cover",
+                "src": "/art/court.webp",
+                "alt": "Garden court model",
                 "ratio": "landscape"
               },
               {
@@ -6816,25 +6816,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Blue Meridian",
+                    "text": "Garden court",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Leo Martins · EP",
+                    "text": "Leo Martins · Landscape",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Blue Meridian"
+            "label": "Garden court"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/violet.webp",
-                "alt": "Night Signal cover",
+                "src": "/art/pavilion.webp",
+                "alt": "Glass pavilion model",
                 "ratio": "landscape"
               },
               {
@@ -6843,25 +6843,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Night Signal",
+                    "text": "Glass pavilion",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "June Park · Single",
+                    "text": "June Park · Competition",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Night Signal"
+            "label": "Glass pavilion"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/sunset.webp",
-                "alt": "Afterglow cover",
+                "src": "/art/studio.webp",
+                "alt": "Atrium house model",
                 "ratio": "landscape"
               },
               {
@@ -6870,25 +6870,25 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Afterglow",
+                    "text": "Atrium house",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Maya Chen · Single",
+                    "text": "Maya Chen · Residence",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Afterglow"
+            "label": "Atrium house"
           },
           {
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/ocean.webp",
-                "alt": "Low Tide cover",
+                "src": "/art/court.webp",
+                "alt": "Canal house model",
                 "ratio": "landscape"
               },
               {
@@ -6897,18 +6897,18 @@
                 "children": [
                   {
                     "ui": "text",
-                    "text": "Low Tide",
+                    "text": "Canal house",
                     "role": "heading"
                   },
                   {
                     "ui": "text",
-                    "text": "Felix Braun · Album",
+                    "text": "Felix Braun · Residence",
                     "role": "caption"
                   }
                 ]
               }
             ],
-            "label": "Low Tide"
+            "label": "Canal house"
           }
         ]
       }
@@ -6984,39 +6984,39 @@
       "enhanced": true,
       "interactions": {},
       "description": "Let users drag a divider to give either panel more room.",
-      "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
+      "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. bauplan-ui:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
       "example": {
         "ui": "resizable",
-        "label": "Resize track list",
+        "label": "Resize project list",
         "size": "40",
         "min": 25,
         "max": 70,
         "first": [
           {
             "ui": "text",
-            "text": "Tracks",
+            "text": "Projects",
             "role": "heading"
           },
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Golden Hour",
+            "src": "/art/studio.webp",
+            "label": "West studio",
             "detail": "Maya Chen",
-            "meta": "3:42"
+            "meta": "84 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/ocean.webp",
-            "label": "Blue Meridian",
+            "src": "/art/court.webp",
+            "label": "Garden court",
             "detail": "Leo Martins",
-            "meta": "4:08"
+            "meta": "210 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/violet.webp",
-            "label": "Night Signal",
+            "src": "/art/pavilion.webp",
+            "label": "Glass pavilion",
             "detail": "June Park",
-            "meta": "2:56"
+            "meta": "46 m²"
           }
         ],
         "second": [
@@ -7025,19 +7025,19 @@
             "children": [
               {
                 "ui": "text",
-                "text": "Golden Hour",
+                "text": "West studio",
                 "role": "title"
               },
               {
                 "ui": "badge",
-                "label": "Mix 07",
+                "label": "Revision 07",
                 "tone": "accent"
               }
             ]
           },
           {
             "ui": "text",
-            "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro.",
+            "text": "Lower the upper window sills by 20 cm. Keep the oak screen at the entrance.",
             "role": "muted"
           },
           {
@@ -7046,17 +7046,17 @@
             "children": [
               {
                 "ui": "badge",
-                "label": "92 BPM",
+                "label": "1:100",
                 "tone": "neutral"
               },
               {
                 "ui": "badge",
-                "label": "D minor",
+                "label": "212 m²",
                 "tone": "neutral"
               },
               {
                 "ui": "badge",
-                "label": "-14 LUFS",
+                "label": "3 floors",
                 "tone": "neutral"
               }
             ]
@@ -7110,50 +7110,50 @@
       "notes": "Uses the native scrollbar and scrolling, with CSS edge shadows that show when more content is available. No JavaScript is involved. The region is focusable and labelled so arrow keys, Page Up and Page Down can scroll it. height is a maximum, so short content does not leave a gap. Prefer page scrolling when nothing else needs to stay visible.",
       "example": {
         "ui": "scroll_area",
-        "label": "Queue",
+        "label": "Project queue",
         "height": "sm",
         "children": [
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Golden Hour",
+            "src": "/art/studio.webp",
+            "label": "West studio",
             "detail": "Maya Chen",
-            "meta": "3:42"
+            "meta": "84 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/ocean.webp",
-            "label": "Blue Meridian",
+            "src": "/art/court.webp",
+            "label": "Garden court",
             "detail": "Leo Martins",
-            "meta": "4:08"
+            "meta": "210 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/violet.webp",
-            "label": "Night Signal",
+            "src": "/art/pavilion.webp",
+            "label": "Glass pavilion",
             "detail": "June Park",
-            "meta": "2:56"
+            "meta": "46 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Afterglow",
+            "src": "/art/studio.webp",
+            "label": "Atrium house",
             "detail": "Maya Chen",
-            "meta": "3:15"
+            "meta": "132 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/ocean.webp",
-            "label": "Low Tide",
+            "src": "/art/court.webp",
+            "label": "Canal house",
             "detail": "Felix Braun",
-            "meta": "5:21"
+            "meta": "96 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/violet.webp",
-            "label": "Ultraviolet",
+            "src": "/art/pavilion.webp",
+            "label": "Ferry kiosk",
             "detail": "June Park",
-            "meta": "3:33"
+            "meta": "18 m²"
           }
         ]
       }
@@ -7196,7 +7196,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Set the reading direction for a section, such as a preview in Arabic.",
-      "notes": "Sets the native dir and lang attributes; Timbre layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
+      "notes": "Sets the native dir and lang attributes; BauplanUI layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
       "example": {
         "ui": "direction",
         "dir": "rtl",
@@ -7211,35 +7211,35 @@
                 "href": "#preview"
               },
               {
-                "label": "الألبومات",
+                "label": "المشاريع",
                 "href": "#preview"
               },
               {
-                "label": "الساعة الذهبية"
+                "label": "الاستوديو الغربي"
               }
             ]
           },
           {
             "ui": "card",
-            "title": "الساعة الذهبية",
-            "description": "ألبوم جديد من مايا تشن",
+            "title": "الاستوديو الغربي",
+            "description": "مشروع جديد من مايا تشن",
             "children": [
               {
                 "ui": "person",
                 "src": "/people/maya.jpg",
                 "label": "مايا تشن",
-                "detail": "غناء وإنتاج"
+                "detail": "تصميم معماري"
               },
               {
                 "ui": "field",
-                "label": "اسم الأغنية",
-                "value": "ضوء المساء"
+                "label": "اسم المشروع",
+                "value": "فناء الحديقة"
               }
             ],
             "footer": [
               {
                 "ui": "button",
-                "label": "نشر الألبوم",
+                "label": "نشر المشروع",
                 "icon": "upload",
                 "variant": "primary"
               }
@@ -7291,12 +7291,12 @@
         "ratio": "16/9",
         "child": {
           "ui": "artwork",
-          "src": "/art/sunset.webp",
-          "alt": "Orange light over layered dunes",
+          "src": "/art/studio.webp",
+          "alt": "Model of the West studio",
           "ratio": "wide",
-          "label": "Official visual"
+          "label": "Site view"
         },
-        "caption": "Golden Hour, directed by June Park"
+        "caption": "West studio, rendered by June Park"
       }
     },
     "alert_dialog": {
@@ -7363,18 +7363,18 @@
           "disabled"
         ]
       },
-      "description": "Ask users to confirm an action such as deleting a track.",
-      "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for timbre:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
+      "description": "Ask users to confirm an action such as deleting a drawing.",
+      "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for bauplan-ui:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
       "example": {
         "ui": "alert_dialog",
         "trigger": {
           "ui": "button",
-          "label": "Remove take",
+          "label": "Remove option",
           "icon": "trash"
         },
-        "title": "Remove take 04 from the mix?",
-        "description": "The original recording will stay in the session library.",
-        "confirm": "Remove take",
+        "title": "Remove option 04 from the review?",
+        "description": "The original drawing will stay in the project library.",
+        "confirm": "Remove option",
         "tone": "danger"
       },
       "defaults": {
@@ -7435,32 +7435,32 @@
         "ui": "drawer",
         "trigger": {
           "ui": "button",
-          "label": "Playback options",
+          "label": "Print options",
           "icon": "sliders-horizontal"
         },
-        "title": "Playback options",
-        "description": "Set up your listening pass.",
+        "title": "Print options",
+        "description": "Set up the next drawing print.",
         "children": [
           {
             "ui": "segments",
-            "label": "Speed",
-            "name": "speed",
+            "label": "Scale",
+            "name": "scale",
             "options": {
-              "half": "0.5×",
-              "normal": "1×",
-              "fast": "1.5×"
+              "200": "1:200",
+              "100": "1:100",
+              "50": "1:50"
             },
-            "value": "normal"
+            "value": "100"
           },
           {
             "ui": "switch",
-            "label": "Loop selection",
+            "label": "Show dimensions",
             "checked": true
           },
           {
             "ui": "switch",
-            "label": "Count in",
-            "hint": "Two bars before playback"
+            "label": "Title block",
+            "hint": "Adds project and sheet numbers"
           }
         ],
         "footer": [
@@ -7533,36 +7533,36 @@
         "ui": "sheet",
         "trigger": {
           "ui": "button",
-          "label": "Session credits",
+          "label": "Project team",
           "icon": "users",
           "trailing": "panel-right"
         },
-        "title": "Session credits",
-        "description": "Glass Harbour · Live room B",
+        "title": "Project team",
+        "description": "Glass pavilion · Studio B",
         "children": [
           {
             "ui": "person",
             "label": "Maya Chen",
             "src": "/people/maya.jpg",
-            "detail": "Vocals and keys"
+            "detail": "Architect and model lead"
           },
           {
             "ui": "person",
             "label": "Leo Park",
-            "detail": "Guitar and synths",
+            "detail": "Landscape and structure",
             "tone": "accent"
           },
           {
             "ui": "person",
             "label": "Ines Cruz",
-            "detail": "Recording engineer",
+            "detail": "Site engineer",
             "tone": "positive"
           }
         ],
         "footer": [
           {
             "ui": "button",
-            "label": "Close credits",
+            "label": "Close team",
             "close": true
           }
         ]
@@ -7616,25 +7616,25 @@
         "ui": "popover",
         "trigger": {
           "ui": "button",
-          "label": "Channel view",
+          "label": "Layer view",
           "icon": "layers",
           "trailing": "chevron-down"
         },
-        "title": "Show in mixer",
+        "title": "Show on plan",
         "children": [
           {
             "ui": "checkbox",
-            "label": "Input levels",
+            "label": "Dimensions",
             "checked": true
           },
           {
             "ui": "checkbox",
-            "label": "Effects sends",
+            "label": "Room names",
             "checked": true
           },
           {
             "ui": "checkbox",
-            "label": "Automation lanes"
+            "label": "Furniture"
           }
         ]
       },
@@ -7680,7 +7680,7 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Preview a person or recording on hover, keyboard focus or touch.",
+      "description": "Preview a person or project on hover, keyboard focus or touch.",
       "notes": "Hover briefly or focus with Tab for a preview. Activate the trigger to keep it open and move focus inside. Escape dismisses it. Keep essential information available outside the preview.",
       "example": {
         "ui": "hover_card",
@@ -7694,12 +7694,12 @@
           {
             "ui": "person",
             "label": "Maya Chen",
-            "detail": "Producer · Portland",
+            "detail": "Architect · Portland",
             "src": "/people/maya.jpg"
           },
           {
             "ui": "text",
-            "text": "Field recordings, electric piano and tape loops.",
+            "text": "Daylight studies, timber joints and card models.",
             "role": "muted"
           },
           {
@@ -7747,11 +7747,11 @@
         "ui": "tooltip",
         "trigger": {
           "ui": "button",
-          "label": "Peak hold",
+          "label": "Snap to grid",
           "icon": "info",
           "size": "sm"
         },
-        "text": "Keeps the highest meter reading visible until the next reset."
+        "text": "Keeps new points aligned to the drawing grid until you turn it off."
       },
       "defaults": {
         "align": "center"
@@ -7828,12 +7828,12 @@
         ]
       },
       "description": "Group related navigation links or app actions behind one menu button.",
-      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable timbre:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
+      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
       "example": {
         "ui": "dropdown_menu",
         "trigger": {
           "ui": "button",
-          "label": "Session",
+          "label": "Project",
           "icon": "folder",
           "trailing": "chevron-down"
         },
@@ -7844,13 +7844,13 @@
             "href": "#preview"
           },
           {
-            "label": "Recordings",
-            "icon": "audio-lines",
+            "label": "Drawings",
+            "icon": "layers",
             "detail": "12",
             "href": "#preview"
           },
           {
-            "label": "Credits",
+            "label": "Team",
             "icon": "users",
             "href": "#preview"
           },
@@ -7936,13 +7936,13 @@
         ]
       },
       "description": "Right-click to open the menu or use the visible button with a keyboard or touch screen.",
-      "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable timbre:select with detail.value before link navigation.",
+      "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation.",
       "example": {
         "ui": "context_menu",
         "trigger": {
           "ui": "button",
-          "label": "Room tone.wav",
-          "icon": "file-music",
+          "label": "Site plan.pdf",
+          "icon": "file-text",
           "trailing": "ellipsis"
         },
         "items": [
@@ -8032,13 +8032,13 @@
         ]
       },
       "description": "Keep several related application menus in one keyboard tab stop.",
-      "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable timbre:select with detail.value.",
+      "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value.",
       "example": {
         "ui": "menubar",
         "label": "Studio navigation",
         "menus": [
           {
-            "label": "Session",
+            "label": "Project",
             "items": [
               {
                 "label": "Overview",
@@ -8053,16 +8053,16 @@
             ]
           },
           {
-            "label": "Tracks",
+            "label": "Drawings",
             "items": [
               {
-                "label": "Stems",
+                "label": "Plans",
                 "icon": "layers",
                 "href": "#preview"
               },
               {
-                "label": "Instruments",
-                "icon": "audio-lines",
+                "label": "Details",
+                "icon": "pencil",
                 "href": "#preview"
               }
             ]
@@ -8155,7 +8155,7 @@
         ]
       },
       "description": "Find a page or run an action by typing its name.",
-      "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable timbre:select with detail.value or supply href.",
+      "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable bauplan-ui:select with detail.value or supply href.",
       "example": {
         "ui": "command",
         "trigger": {
@@ -8165,31 +8165,31 @@
           "trailing": "command"
         },
         "label": "Search studio",
-        "placeholder": "Find a track or person…",
-        "empty": "No tracks or people found.",
+        "placeholder": "Find a project or person…",
+        "empty": "No projects or people found.",
         "items": [
           {
-            "label": "Glass Harbour",
-            "icon": "file-music",
-            "detail": "Track",
+            "label": "Glass pavilion",
+            "icon": "file-text",
+            "detail": "Project",
             "href": "#preview"
           },
           {
-            "label": "Ocean Floor",
-            "icon": "file-music",
-            "detail": "Track",
+            "label": "Garden court",
+            "icon": "file-text",
+            "detail": "Project",
             "href": "#preview"
           },
           {
             "label": "Maya Chen",
             "icon": "user",
-            "detail": "Producer",
+            "detail": "Architect",
             "href": "#preview"
           },
           {
             "label": "Leo Park",
             "icon": "user",
-            "detail": "Guitar",
+            "detail": "Landscape",
             "href": "#preview"
           }
         ]
@@ -8283,10 +8283,10 @@
           "icon": "bell"
         },
         "tone": "positive",
-        "title": "Mixdown ready",
-        "description": "Glass Harbour · 24-bit WAV",
+        "title": "Drawing set ready",
+        "description": "Glass pavilion · A1 PDF",
         "link": {
-          "label": "View recording",
+          "label": "View drawings",
           "href": "#preview"
         }
       },
@@ -8348,19 +8348,19 @@
         "first": [
           {
             "ui": "card",
-            "title": "Recent masters",
+            "title": "Recent drawings",
             "children": [
               {
                 "ui": "media_row",
-                "label": "Golden Hour",
-                "detail": "Maya Chen · 3:44",
-                "src": "/art/sunset.webp"
+                "label": "West studio",
+                "detail": "Maya Chen · Floor plan",
+                "src": "/art/studio.webp"
               },
               {
                 "ui": "media_row",
-                "label": "Blue Meridian",
-                "detail": "Leo Kim · 4:18",
-                "src": "/art/ocean.webp"
+                "label": "Garden court",
+                "detail": "Leo Kim · Section",
+                "src": "/art/court.webp"
               }
             ]
           }
@@ -8473,11 +8473,11 @@
           {
             "ui": "page_header",
             "title": "Studio overview",
-            "description": "Releases and upcoming delivery dates.",
+            "description": "Projects and upcoming delivery dates.",
             "actions": [
               {
                 "ui": "button",
-                "label": "New session",
+                "label": "New project",
                 "icon": "plus",
                 "variant": "primary"
               }
@@ -8487,19 +8487,19 @@
         "main": [
           {
             "ui": "card",
-            "title": "Recent masters",
+            "title": "Recent drawings",
             "children": [
               {
                 "ui": "media_row",
-                "label": "Golden Hour",
-                "detail": "Maya Chen · 3:44",
-                "src": "/art/sunset.webp"
+                "label": "West studio",
+                "detail": "Maya Chen · Floor plan",
+                "src": "/art/studio.webp"
               },
               {
                 "ui": "media_row",
-                "label": "Blue Meridian",
-                "detail": "Leo Kim · 4:18",
-                "src": "/art/ocean.webp"
+                "label": "Garden court",
+                "detail": "Leo Kim · Section",
+                "src": "/art/court.webp"
               }
             ]
           }
@@ -8561,11 +8561,11 @@
       "example": {
         "ui": "page_header",
         "title": "Studio overview",
-        "description": "Releases and upcoming delivery dates.",
+        "description": "Projects and upcoming delivery dates.",
         "actions": [
           {
             "ui": "button",
-            "label": "New session",
+            "label": "New project",
             "icon": "plus",
             "variant": "primary"
           }
@@ -8627,7 +8627,7 @@
                 "ui": "input",
                 "label": "Display name",
                 "hidden_label": true,
-                "name": "artist[name]",
+                "name": "designer[name]",
                 "value": "Maya Chen"
               }
             ]
@@ -8640,12 +8640,12 @@
                 "ui": "switch",
                 "label": "New comments",
                 "checked": true,
-                "name": "artist[comments]"
+                "name": "designer[comments]"
               },
               {
                 "ui": "checkbox",
                 "label": "Weekly summary",
-                "name": "artist[weekly]"
+                "name": "designer[weekly]"
               }
             ]
           }
@@ -8706,17 +8706,17 @@
         "master": [
           {
             "ui": "card",
-            "title": "Playlists",
+            "title": "Collections",
             "children": [
               {
                 "ui": "link",
-                "label": "Morning",
+                "label": "Housing",
                 "current": true,
                 "href": "#preview"
               },
               {
                 "ui": "link",
-                "label": "Late night",
+                "label": "Public buildings",
                 "href": "#preview"
               }
             ]
@@ -8725,19 +8725,19 @@
         "detail": [
           {
             "ui": "card",
-            "title": "Recent masters",
+            "title": "Recent drawings",
             "children": [
               {
                 "ui": "media_row",
-                "label": "Golden Hour",
-                "detail": "Maya Chen · 3:44",
-                "src": "/art/sunset.webp"
+                "label": "West studio",
+                "detail": "Maya Chen · Floor plan",
+                "src": "/art/studio.webp"
               },
               {
                 "ui": "media_row",
-                "label": "Blue Meridian",
-                "detail": "Leo Kim · 4:18",
-                "src": "/art/ocean.webp"
+                "label": "Garden court",
+                "detail": "Leo Kim · Section",
+                "src": "/art/court.webp"
               }
             ]
           }
@@ -8783,14 +8783,14 @@
       "notes": "Use a GET form for server filtering. Give the group and each field a label. Controls fill available space before wrapping.",
       "example": {
         "ui": "filter_bar",
-        "label": "Search releases",
+        "label": "Search projects",
         "filters": [
           {
             "ui": "field",
-            "label": "Track or artist",
+            "label": "Project or lead",
             "hidden_label": true,
             "name": "query",
-            "placeholder": "Search releases…",
+            "placeholder": "Search projects…",
             "icon": "search",
             "type": "search"
           },
@@ -9094,9 +9094,9 @@
         "mode": "embedded",
         "label": "Studio navigation",
         "brand": {
-          "title": "North Room",
-          "icon": "audio-lines",
-          "detail": "Recording studio"
+          "title": "North Atelier",
+          "icon": "layers",
+          "detail": "Design workshop"
         },
         "groups": [
           {
@@ -9111,7 +9111,7 @@
               {
                 "label": "Sessions",
                 "href": "#preview",
-                "icon": "audio-lines",
+                "icon": "pencil",
                 "badge": "4"
               },
               {
@@ -9125,7 +9125,7 @@
         "header": [
           {
             "ui": "text",
-            "text": "North Room",
+            "text": "North Atelier",
             "role": "heading"
           },
           {
@@ -9178,19 +9178,19 @@
           },
           {
             "ui": "card",
-            "title": "Recent masters",
+            "title": "Recent drawings",
             "children": [
               {
                 "ui": "media_row",
-                "label": "Golden Hour",
-                "detail": "Maya Chen · 3:44",
-                "src": "/art/sunset.webp"
+                "label": "West studio",
+                "detail": "Maya Chen · Floor plan",
+                "src": "/art/studio.webp"
               },
               {
                 "ui": "media_row",
-                "label": "Blue Meridian",
-                "detail": "Leo Kim · 4:18",
-                "src": "/art/ocean.webp"
+                "label": "Garden court",
+                "detail": "Leo Kim · Section",
+                "src": "/art/court.webp"
               }
             ]
           }

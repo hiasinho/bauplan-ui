@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "2.0.0",
   "form_binding": {
-    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
       "input",
       "field",
@@ -47,7 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
-    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -93,14 +93,14 @@
     "applies_when": "schema includes action: action",
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
-    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
-    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
-    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
+    "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
+    "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
-    "timbre:select": {
+    "bauplan-ui:select": {
       "sources": [
         "dropdown_menu",
         "context_menu",
@@ -112,14 +112,14 @@
       ],
       "cancelable": true
     },
-    "timbre:confirm": {
+    "bauplan-ui:confirm": {
       "sources": [
         "alert_dialog"
       ],
       "detail": [],
       "cancelable": true
     },
-    "timbre:change": {
+    "bauplan-ui:change": {
       "sources": [
         "tabs",
         "sidebar",
@@ -131,13 +131,13 @@
       "cancelable": false,
       "detail": "component-specific state"
     },
-    "timbre:dismiss": {
+    "bauplan-ui:dismiss": {
       "sources": [
         "alert"
       ],
       "cancelable": false
     },
-    "timbre:copy": {
+    "bauplan-ui:copy": {
       "sources": [
         "code_block"
       ],
@@ -146,7 +146,7 @@
       ],
       "cancelable": false
     },
-    "timbre:otp-complete": {
+    "bauplan-ui:otp-complete": {
       "sources": [
         "input_otp"
       ],
@@ -155,8 +155,8 @@
       ],
       "cancelable": false
     },
-    "tmb:otp-complete": {
-      "alias_for": "timbre:otp-complete",
+    "bpu:otp-complete": {
+      "alias_for": "bauplan-ui:otp-complete",
       "sources": [
         "input_otp"
       ],
@@ -167,8 +167,8 @@
     }
   },
   "theme": {
-    "version": "1.4.0",
-    "layer": "timbre.tokens",
+    "version": "2.0.0",
+    "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
       "radius": 16,
@@ -248,7 +248,7 @@
       "density",
       "theme",
       "state",
-      "tmb"
+      "bpu"
     ],
     "aria": [
       "busy",
@@ -550,13 +550,13 @@
       "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nPass an array of cells for each row. For an interactive row, supply cells, a descriptive label and either href or action. Controls inside the row work independently. Summary rows always take arrays. Each row needs one cell per header. The first column identifies the row unless you set row_headers to false.\n\nTab moves focus to the scroll area. Set height to sm, md or lg to keep the headers and summary visible in the column layout. Omit rows to show the empty state. Use data_table for sorting and filtering.",
       "example": {
         "ui": "table",
-        "label": "Studio sessions",
+        "label": "Workshop hours",
         "headers": [
           {
             "label": "Collaborator"
           },
           {
-            "label": "Track"
+            "label": "Project"
           },
           {
             "label": "Hours",
@@ -572,12 +572,12 @@
             {
               "ui": "person",
               "label": "Maya Chen",
-              "detail": "Vocals",
+              "detail": "Architect",
               "src": "/people/maya.jpg"
             },
             {
               "ui": "text",
-              "text": "Blue Meridian"
+              "text": "Garden court"
             },
             {
               "ui": "text",
@@ -592,12 +592,12 @@
             {
               "ui": "person",
               "label": "Leo Kim",
-              "detail": "Mix engineer",
+              "detail": "Model maker",
               "src": "/people/leo.jpg"
             },
             {
               "ui": "text",
-              "text": "Night Swim"
+              "text": "Glass pavilion"
             },
             {
               "ui": "text",
@@ -612,12 +612,12 @@
             {
               "ui": "person",
               "label": "June Park",
-              "detail": "Strings",
+              "detail": "Landscape architect",
               "src": "/people/june.jpg"
             },
             {
               "ui": "text",
-              "text": "Paper Suns"
+              "text": "Reading room"
             },
             {
               "ui": "text",
@@ -637,7 +637,7 @@
             },
             {
               "ui": "text",
-              "text": "3 tracks",
+              "text": "3 projects",
               "role": "muted"
             },
             {

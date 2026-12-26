@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "2.0.0",
   "form_binding": {
-    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
       "input",
       "field",
@@ -47,7 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
-    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -93,14 +93,14 @@
     "applies_when": "schema includes action: action",
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
-    "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
-    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
-    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
+    "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
+    "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
-    "timbre:select": {
+    "bauplan-ui:select": {
       "sources": [
         "dropdown_menu",
         "context_menu",
@@ -112,14 +112,14 @@
       ],
       "cancelable": true
     },
-    "timbre:confirm": {
+    "bauplan-ui:confirm": {
       "sources": [
         "alert_dialog"
       ],
       "detail": [],
       "cancelable": true
     },
-    "timbre:change": {
+    "bauplan-ui:change": {
       "sources": [
         "tabs",
         "sidebar",
@@ -131,13 +131,13 @@
       "cancelable": false,
       "detail": "component-specific state"
     },
-    "timbre:dismiss": {
+    "bauplan-ui:dismiss": {
       "sources": [
         "alert"
       ],
       "cancelable": false
     },
-    "timbre:copy": {
+    "bauplan-ui:copy": {
       "sources": [
         "code_block"
       ],
@@ -146,7 +146,7 @@
       ],
       "cancelable": false
     },
-    "timbre:otp-complete": {
+    "bauplan-ui:otp-complete": {
       "sources": [
         "input_otp"
       ],
@@ -155,8 +155,8 @@
       ],
       "cancelable": false
     },
-    "tmb:otp-complete": {
-      "alias_for": "timbre:otp-complete",
+    "bpu:otp-complete": {
+      "alias_for": "bauplan-ui:otp-complete",
       "sources": [
         "input_otp"
       ],
@@ -167,8 +167,8 @@
     }
   },
   "theme": {
-    "version": "1.4.0",
-    "layer": "timbre.tokens",
+    "version": "2.0.0",
+    "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
       "radius": 16,
@@ -248,7 +248,7 @@
       "density",
       "theme",
       "state",
-      "tmb"
+      "bpu"
     ],
     "aria": [
       "busy",
@@ -512,63 +512,63 @@
         ]
       },
       "description": "Switch between views of the same record without leaving the page.",
-      "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends timbre:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
+      "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends bauplan-ui:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
       "example": {
         "ui": "tabs",
-        "label": "Golden Hour",
-        "value": "tracks",
+        "label": "West studio",
+        "value": "drawings",
         "items": [
           {
-            "value": "tracks",
-            "label": "Tracks",
-            "icon": "list-music",
+            "value": "drawings",
+            "label": "Drawings",
+            "icon": "layers",
             "badge": "3",
             "children": [
               {
                 "ui": "media_row",
-                "src": "/art/sunset.webp",
-                "label": "Golden Hour",
+                "src": "/art/studio.webp",
+                "label": "West studio",
                 "detail": "Maya Chen",
-                "meta": "3:42"
+                "meta": "84 m²"
               },
               {
                 "ui": "media_row",
-                "src": "/art/ocean.webp",
-                "label": "Blue Meridian",
+                "src": "/art/court.webp",
+                "label": "Garden court",
                 "detail": "Leo Martins",
-                "meta": "4:08"
+                "meta": "210 m²"
               },
               {
                 "ui": "media_row",
-                "src": "/art/violet.webp",
-                "label": "Night Signal",
+                "src": "/art/pavilion.webp",
+                "label": "Glass pavilion",
                 "detail": "June Park",
-                "meta": "2:56"
+                "meta": "46 m²"
               }
             ]
           },
           {
-            "value": "credits",
-            "label": "Credits",
+            "value": "team",
+            "label": "Team",
             "icon": "users",
             "children": [
               {
                 "ui": "person",
                 "src": "/people/maya.jpg",
                 "label": "Maya Chen",
-                "detail": "Vocals, production"
+                "detail": "Architecture, project lead"
               },
               {
                 "ui": "person",
                 "src": "/people/leo.jpg",
                 "label": "Leo Martins",
-                "detail": "Bass"
+                "detail": "Structure"
               },
               {
                 "ui": "person",
                 "src": "/people/june.jpg",
                 "label": "June Park",
-                "detail": "Mix engineer"
+                "detail": "Landscape architect"
               }
             ]
           },
@@ -579,7 +579,7 @@
             "children": [
               {
                 "ui": "text",
-                "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro."
+                "text": "Lower the upper window sills by 20 cm. Keep the oak screen at the entrance."
               },
               {
                 "ui": "button",
@@ -593,14 +593,14 @@
             ]
           },
           {
-            "value": "video",
-            "label": "Video",
+            "value": "walkthrough",
+            "label": "Walkthrough",
             "icon": "play",
             "disabled": true,
             "children": [
               {
                 "ui": "text",
-                "text": "No video yet."
+                "text": "No walkthrough yet."
               }
             ]
           }

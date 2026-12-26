@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Timbre UI node",
-  "$comment": "Run Timbre.validate for recipe expansion, calendar validity, choice membership, row widths, interaction conflicts and renderer checks. Rails model bindings require timbre_form.",
+  "title": "BauplanUI node",
+  "$comment": "Run BauplanUI.validate for recipe expansion, calendar validity, choice membership, row widths, interaction conflicts and renderer checks. Rails model bindings require bauplan_ui_form.",
   "$defs": {
     "Nodes": {
       "anyOf": [
@@ -503,11 +503,11 @@
                 "density",
                 "theme",
                 "state",
-                "tmb"
+                "bpu"
               ]
             },
             {
-              "pattern": "^tmb-"
+              "pattern": "^bpu-"
             }
           ]
         }
@@ -534,7 +534,7 @@
               ]
             },
             {
-              "pattern": "^tmb-"
+              "pattern": "^bpu-"
             }
           ]
         }

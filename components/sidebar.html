@@ -1,29 +1,29 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sidebar · Timbre UI</title>
-<meta name="description" content="Show navigation beside the page when space allows and in a drawer on narrow screens."><meta property="og:title" content="Sidebar · Timbre UI"><meta property="og:description" content="Show navigation beside the page when space allows and in a drawer on narrow screens."><meta property="og:image" content="https://hiasinho.github.io/timbre-ui/instrument.webp">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sidebar · BauplanUI</title>
+<meta name="description" content="Show navigation beside the page when space allows and in a drawer on narrow screens."><meta property="og:title" content="Sidebar · BauplanUI"><meta property="og:description" content="Show navigation beside the page when space allows and in a drawer on narrow screens."><meta property="og:image" content="https://hiasinho.github.io/bauplan-ui/model.webp">
 <link rel="icon" href="../favicon.svg"><link rel="preload" as="font" href="../inter.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../timbre.css"><link rel="stylesheet" href="../site.css"><style id="live-theme"></style>
-<script defer src="../timbre.js"></script><script defer src="../theme.js"></script><script defer src="../search.js"></script><script defer src="../site.js"></script></head>
-<body class="tmb" data-root="../" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('timbre.mode')||'light'}catch{}</script>
+<link rel="stylesheet" href="../bauplan-ui.css"><link rel="stylesheet" href="../site.css"><style id="live-theme"></style>
+<script defer src="../bauplan-ui.js"></script><script defer src="../theme.js"></script><script defer src="../search.js"></script><script defer src="../site.js"></script></head>
+<body class="bpu" data-root="../" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('bauplan_ui.mode')||'light'}catch{}</script>
 <a class="jump" href="#content">Skip to content</a>
-<header class="top"><div class="wrap top-inner"><a href="../index.html" class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.9" stroke-linecap="round"><path d="M4 15v7m7-13v19M18 5v26m7-22v18m7-13v7"/></svg>Timbre</a>
+<header class="top"><div class="wrap top-inner"><a href="../index.html" class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="mark-bar" x="4" y="3" width="15" height="58"/><path class="mark-red" d="M23 3H43a13 13 0 0 1 0 26H23Z"/><path class="mark-blue" d="M23 33H46a14 14 0 0 1 0 28H23Z"/></svg>BauplanUI</a>
 <nav aria-label="Main"><a href="../docs.html">Docs</a><a href="../components.html" aria-current="page">Components</a><a href="../compositions.html">Compositions</a><a href="../themes.html">Themes</a></nav><div class="site-tools">
-<button class="find" type="button" data-site="search" aria-label="Search docs ⌘ K"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
-<a class="repo" href="https://github.com/hiasinho/timbre-ui" aria-label="GitHub repository" title="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
-<button class="site-square" type="button" data-site="mode" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
-<button class="site-square nav-open" type="button" data-site="navigation" aria-label="Navigation" aria-expanded="false"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header>
+<button class="find" type="button" data-site="search" aria-label="Search docs ⌘ K"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="repo" href="https://github.com/hiasinho/bauplan-ui" aria-label="GitHub repository" title="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="site-square" type="button" data-site="mode" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
+<button class="site-square nav-open" type="button" data-site="navigation" aria-label="Navigation" aria-expanded="false"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header>
 <main id="content"><div class="wrap book"><aside class="catalog"><a href="../components.html">All components<span>96</span></a><section><h3>Foundations</h3><a href="../components/button.html">Button</a><a href="../components/link.html">Link</a><a href="../components/button-group.html">Button group</a><a href="../components/badge.html">Badge</a><a href="../components/avatar.html">Avatar</a><a href="../components/text.html">Text</a><a href="../components/typography.html">Typography</a><a href="../components/kbd.html">Kbd</a><a href="../components/label.html">Label</a><a href="../components/separator.html">Separator</a><a href="../components/toggle.html">Toggle</a><a href="../components/toggle-group.html">Toggle group</a><a href="../components/direction.html">Direction</a></section><section><h3>Forms</h3><a href="../components/field.html">Field</a><a href="../components/hidden-field.html">Hidden field</a><a href="../components/fieldset.html">Fieldset</a><a href="../components/error-summary.html">Error summary</a><a href="../components/file-upload.html">File upload</a><a href="../components/multi-select.html">Multi select</a><a href="../components/input.html">Input</a><a href="../components/input-group.html">Input group</a><a href="../components/input-otp.html">Input OTP</a><a href="../components/textarea.html">Textarea</a><a href="../components/checkbox.html">Checkbox</a><a href="../components/switch.html">Switch</a><a href="../components/select.html">Select</a><a href="../components/native-select.html">Native select</a><a href="../components/combobox.html">Combobox</a><a href="../components/radio-group.html">Radio group</a><a href="../components/segments.html">Segments</a><a href="../components/slider.html">Slider</a><a href="../components/calendar.html">Calendar</a><a href="../components/date-picker.html">Date picker</a><a href="../components/questionnaire.html">Questionnaire</a></section><section><h3>Application layouts</h3><a href="../components/app-shell.html">App shell</a><a href="../components/page.html">Page</a><a href="../components/page-header.html">Page header</a><a href="../components/columns.html">Columns</a><a href="../components/master-detail.html">Master detail</a><a href="../components/settings-layout.html">Settings layout</a><a href="../components/filter-bar.html">Filter bar</a><a href="../components/action-bar.html">Action bar</a></section><section><h3>Layout</h3><a href="../components/card.html">Card</a><a href="../components/grid.html">Grid</a><a href="../components/stack.html">Stack</a><a href="../components/split.html">Split</a><a href="../components/cluster.html">Cluster</a><a href="../components/aspect-ratio.html">Aspect ratio</a><a href="../components/resizable.html">Resizable</a><a href="../components/scroll-area.html">Scroll area</a><a href="../components/accordion.html">Accordion</a><a href="../components/collapsible.html">Collapsible</a><a href="../components/tabs.html">Tabs</a><a href="../components/carousel.html">Carousel</a></section><section><h3>Navigation</h3><a href="../components/breadcrumb.html">Breadcrumb</a><a href="../components/navigation-menu.html">Navigation menu</a><a href="../components/pagination.html">Pagination</a><a href="../components/sidebar.html" aria-current="page">Sidebar</a><a href="../components/bottom-navigation.html">Bottom navigation</a><a href="../components/toolbar.html">Toolbar</a><a href="../components/menubar.html">Menubar</a><a href="../components/command.html">Command</a></section><section><h3>Overlays</h3><a href="../components/dialog.html">Dialog</a><a href="../components/alert-dialog.html">Alert dialog</a><a href="../components/drawer.html">Drawer</a><a href="../components/sheet.html">Sheet</a><a href="../components/dropdown-menu.html">Dropdown menu</a><a href="../components/context-menu.html">Context menu</a><a href="../components/popover.html">Popover</a><a href="../components/hover-card.html">Hover card</a><a href="../components/tooltip.html">Tooltip</a></section><section><h3>Feedback</h3><a href="../components/alert.html">Alert</a><a href="../components/toast.html">Toast</a><a href="../components/empty.html">Empty</a><a href="../components/progress.html">Progress</a><a href="../components/spinner.html">Spinner</a><a href="../components/skeleton.html">Skeleton</a></section><section><h3>Data &amp; media</h3><a href="../components/table.html">Table</a><a href="../components/data-table.html">Data table</a><a href="../components/description-list.html">Description list</a><a href="../components/timeline.html">Timeline</a><a href="../components/index.html">Index screen</a><a href="../components/settings.html">Settings</a><a href="../components/chart.html">Chart</a><a href="../components/metric.html">Metric</a><a href="../components/item.html">Item</a><a href="../components/person.html">Person</a><a href="../components/artwork.html">Artwork</a><a href="../components/media-row.html">Media row</a><a href="../components/attachment.html">Attachment</a><a href="../components/code-block.html">Code block</a><a href="../components/marker.html">Marker</a><a href="../components/bubble.html">Bubble</a><a href="../components/message.html">Message</a><a href="../components/message-scroller.html">Message scroller</a><a href="../components/trace.html">Trace</a></section></aside><article>
-<div class="crumb"><a href="../components.html">Components</a> <svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg> Navigation</div>
-<div class="toolrow"><h1>Sidebar</h1><button data-site="tune" class="tmb-btn" data-variant="outline" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg><span>Customize</span></span></button></div>
+<div class="crumb"><a href="../components.html">Components</a> <svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg> Navigation</div>
+<div class="toolrow"><h1>Sidebar</h1><button data-site="tune" class="bpu-btn" data-variant="outline" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg><span>Customize</span></span></button></div>
 <p class="lead">Show navigation beside the page when space allows and in a drawer on narrow screens.</p><div id="preview"><div class="sample" data-id="sidebar">
-  <div class="preview wide"><div class="mount"><div class="tmb-sidebar" data-tmb-mode="embedded" data-tmb-content="wide" data-tmb-sidebar data-tmb-collapsed="false"><div class="tmb-sidebar-frame"><div id="tmb-demo-8-1" class="tmb-sidebar-panel" popover="auto"><a class="tmb-sidebar-brand" href="#preview"><span class="tmb-sidebar-mark"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg></span><span class="tmb-nav-label"><strong>North Room</strong><small>Recording studio</small></span></a><nav aria-label="Studio navigation"><p id="tmb-demo-8-3" class="tmb-sidebar-heading">Studio</p><ul aria-labelledby="tmb-demo-8-3"><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="tmb-nav-label">Overview</span></a></li><li><a class="tmb-nav-link" aria-current="page" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg><span class="tmb-nav-label">Sessions</span><span class="tmb-nav-badge">4</span></a></li><li><details><summary class="tmb-nav-link"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="tmb-nav-label">Library</span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></summary><ul><li><a class="tmb-nav-link" href="#preview"><span class="tmb-nav-label">Masters</span></a></li><li><a class="tmb-nav-link" href="#preview"><span class="tmb-nav-label">Stems</span><span class="tmb-nav-badge">128</span></a></li><li><a class="tmb-nav-link" href="#preview"><span class="tmb-nav-label">Samples</span></a></li></ul></details></li></ul><p id="tmb-demo-8-4" class="tmb-sidebar-heading">Release</p><ul aria-labelledby="tmb-demo-8-4"><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M6 12c0-1.7.7-3.2 1.8-4.2"></path><circle cx="12" cy="12" r="2"></circle><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"></path></svg><span class="tmb-nav-label">Catalog</span></a></li><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="tmb-nav-label">Calendar</span></a></li><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"></path></svg><span class="tmb-nav-label">Audience</span></a></li></ul></nav><div class="tmb-sidebar-foot"><div class="tmb-person"><span class="tmb-avatar" role="img" aria-label="Maya Chen" data-size="md" data-tone="neutral">MC<img src="../people/maya.jpg" alt=""></span><div><strong>Maya Chen</strong><small>Studio owner</small></div></div></div></div><div class="tmb-sidebar-main"><header class="tmb-sidebar-bar"><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="drawer" popovertarget="tmb-demo-8-1" aria-label="Open Studio navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="rail" aria-controls="tmb-demo-8-1" aria-expanded="true" aria-label="Studio navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button><div class="tmb-sidebar-header"><nav class="tmb-crumbs" aria-label="Breadcrumb"><ol><li><a class="tmb-crumb" href="#preview"><span class="tmb-nav-label">Studio</span></a><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></li><li><span class="tmb-crumb" aria-current="page"><span>Sessions</span></span></li></ol></nav><button class="tmb-btn" data-variant="primary" data-size="sm" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg><span>New session</span></span></button></div></header><div id="tmb-demo-8-2" class="tmb-sidebar-content"><div class="tmb-split" data-gap="md"><h2 class="tmb-text" data-role="title">Sessions</h2><span class="tmb-badge" data-tone="positive"><span class="tmb-dot"></span>2 recording</span></div><div class="tmb-grid" data-gap="md" data-columns="2"><section class="tmb-panel"><div class="tmb-panel-head"><div><h2>Golden Hour</h2><p>Room A · Maya Chen</p></div></div><button class="tmb-media-row" type="button"><img src="../art/sunset.webp" alt=""><span><strong>Vocal take 14</strong><small>24-bit WAV</small></span><span>3:42</span></button></section><section class="tmb-panel"><div class="tmb-panel-head"><div><h2>Blue Meridian</h2><p>Room B · Leo Martins</p></div></div><button class="tmb-media-row" type="button"><img src="../art/ocean.webp" alt=""><span><strong>Bass overdub</strong><small>24-bit WAV</small></span><span>4:08</span></button></section></div></div></div></div></div></div></div>
-  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  <div class="preview wide"><div class="mount"><div class="bpu-sidebar" data-bpu-mode="embedded" data-bpu-content="wide" data-bpu-sidebar data-bpu-collapsed="false"><div class="bpu-sidebar-frame"><div id="bpu-demo-8-1" class="bpu-sidebar-panel" popover="auto"><a class="bpu-sidebar-brand" href="#preview"><span class="bpu-sidebar-mark"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg></span><span class="bpu-nav-label"><strong>North Atelier</strong><small>Design workshop</small></span></a><nav aria-label="Studio navigation"><p id="bpu-demo-8-3" class="bpu-sidebar-heading">Studio</p><ul aria-labelledby="bpu-demo-8-3"><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="bpu-nav-label">Overview</span></a></li><li><a class="bpu-nav-link" aria-current="page" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg><span class="bpu-nav-label">Sessions</span><span class="bpu-nav-badge">4</span></a></li><li><details><summary class="bpu-nav-link"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="bpu-nav-label">Library</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></summary><ul><li><a class="bpu-nav-link" href="#preview"><span class="bpu-nav-label">Drawings</span></a></li><li><a class="bpu-nav-link" href="#preview"><span class="bpu-nav-label">Models</span><span class="bpu-nav-badge">128</span></a></li><li><a class="bpu-nav-link" href="#preview"><span class="bpu-nav-label">Materials</span></a></li></ul></details></li></ul><p id="bpu-demo-8-4" class="bpu-sidebar-heading">Delivery</p><ul aria-labelledby="bpu-demo-8-4"><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg><span class="bpu-nav-label">Catalog</span></a></li><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="bpu-nav-label">Calendar</span></a></li><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"></path></svg><span class="bpu-nav-label">Clients</span></a></li></ul></nav><div class="bpu-sidebar-foot"><div class="bpu-person"><span class="bpu-avatar" role="img" aria-label="Maya Chen" data-size="md" data-tone="neutral">MC<img src="../people/maya.jpg" alt=""></span><div><strong>Maya Chen</strong><small>Studio owner</small></div></div></div></div><div class="bpu-sidebar-main"><header class="bpu-sidebar-bar"><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="drawer" popovertarget="bpu-demo-8-1" aria-label="Open Studio navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="rail" aria-controls="bpu-demo-8-1" aria-expanded="true" aria-label="Studio navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button><div class="bpu-sidebar-header"><nav class="bpu-crumbs" aria-label="Breadcrumb"><ol><li><a class="bpu-crumb" href="#preview"><span class="bpu-nav-label">Studio</span></a><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></li><li><span class="bpu-crumb" aria-current="page"><span>Sessions</span></span></li></ol></nav><button class="bpu-btn" data-variant="primary" data-size="sm" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg><span>New session</span></span></button></div></header><div id="bpu-demo-8-2" class="bpu-sidebar-content"><div class="bpu-split" data-gap="md"><h2 class="bpu-text" data-role="title">Sessions</h2><span class="bpu-badge" data-tone="positive"><span class="bpu-dot"></span>2 in review</span></div><div class="bpu-grid" data-gap="md" data-columns="2"><section class="bpu-panel"><div class="bpu-panel-head"><div><h2>West studio</h2><p>Concept · Maya Chen</p></div></div><button class="bpu-media-row" type="button"><img src="../art/studio.webp" alt=""><span><strong>Ground floor plan</strong><small>A1 PDF</small></span><span>1:100</span></button></section><section class="bpu-panel"><div class="bpu-panel-head"><div><h2>Garden court</h2><p>Detail · Leo Martins</p></div></div><button class="bpu-media-row" type="button"><img src="../art/court.webp" alt=""><span><strong>Stair section</strong><small>A1 PDF</small></span><span>1:20</span></button></section></div></div></div></div></div></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
   ui: &quot;sidebar&quot;,
   mode: &quot;embedded&quot;,
   label: &quot;Studio navigation&quot;,
   brand: {
-    title: &quot;North Room&quot;,
-    detail: &quot;Recording studio&quot;,
-    icon: &quot;audio-lines&quot;,
+    title: &quot;North Atelier&quot;,
+    detail: &quot;Design workshop&quot;,
+    icon: &quot;layers&quot;,
     href: &quot;#preview&quot;
   },
   groups: [
@@ -38,7 +38,7 @@
         {
           label: &quot;Sessions&quot;,
           href: &quot;#preview&quot;,
-          icon: &quot;audio-lines&quot;,
+          icon: &quot;pencil&quot;,
           badge: &quot;4&quot;,
           current: true
         },
@@ -46,24 +46,24 @@
           label: &quot;Library&quot;,
           icon: &quot;library&quot;,
           links: [
-            {label: &quot;Masters&quot;, href: &quot;#preview&quot;},
+            {label: &quot;Drawings&quot;, href: &quot;#preview&quot;},
             {
-              label: &quot;Stems&quot;,
+              label: &quot;Models&quot;,
               href: &quot;#preview&quot;,
               badge: &quot;128&quot;
             },
-            {label: &quot;Samples&quot;, href: &quot;#preview&quot;}
+            {label: &quot;Materials&quot;, href: &quot;#preview&quot;}
           ]
         }
       ]
     },
     {
-      label: &quot;Release&quot;,
+      label: &quot;Delivery&quot;,
       links: [
         {
           label: &quot;Catalog&quot;,
           href: &quot;#preview&quot;,
-          icon: &quot;disc-3&quot;
+          icon: &quot;layers&quot;
         },
         {
           label: &quot;Calendar&quot;,
@@ -71,7 +71,7 @@
           icon: &quot;calendar-days&quot;
         },
         {
-          label: &quot;Audience&quot;,
+          label: &quot;Clients&quot;,
           href: &quot;#preview&quot;,
           icon: &quot;chart-spline&quot;
         }
@@ -109,7 +109,7 @@
         {ui: &quot;text&quot;, text: &quot;Sessions&quot;, role: &quot;title&quot;},
         {
           ui: &quot;badge&quot;,
-          label: &quot;2 recording&quot;,
+          label: &quot;2 in review&quot;,
           tone: &quot;positive&quot;,
           dot: true
         }
@@ -121,29 +121,29 @@
       children: [
         {
           ui: &quot;card&quot;,
-          title: &quot;Golden Hour&quot;,
-          description: &quot;Room A · Maya Chen&quot;,
+          title: &quot;West studio&quot;,
+          description: &quot;Concept · Maya Chen&quot;,
           children: [
             {
               ui: &quot;media_row&quot;,
-              src: &quot;/art/sunset.webp&quot;,
-              label: &quot;Vocal take 14&quot;,
-              detail: &quot;24-bit WAV&quot;,
-              meta: &quot;3:42&quot;
+              src: &quot;/art/studio.webp&quot;,
+              label: &quot;Ground floor plan&quot;,
+              detail: &quot;A1 PDF&quot;,
+              meta: &quot;1:100&quot;
             }
           ]
         },
         {
           ui: &quot;card&quot;,
-          title: &quot;Blue Meridian&quot;,
-          description: &quot;Room B · Leo Martins&quot;,
+          title: &quot;Garden court&quot;,
+          description: &quot;Detail · Leo Martins&quot;,
           children: [
             {
               ui: &quot;media_row&quot;,
-              src: &quot;/art/ocean.webp&quot;,
-              label: &quot;Bass overdub&quot;,
-              detail: &quot;24-bit WAV&quot;,
-              meta: &quot;4:08&quot;
+              src: &quot;/art/court.webp&quot;,
+              label: &quot;Stair section&quot;,
+              detail: &quot;A1 PDF&quot;,
+              meta: &quot;1:20&quot;
             }
           ]
         }
@@ -155,9 +155,9 @@
   &quot;mode&quot;: &quot;embedded&quot;,
   &quot;label&quot;: &quot;Studio navigation&quot;,
   &quot;brand&quot;: {
-    &quot;title&quot;: &quot;North Room&quot;,
-    &quot;detail&quot;: &quot;Recording studio&quot;,
-    &quot;icon&quot;: &quot;audio-lines&quot;,
+    &quot;title&quot;: &quot;North Atelier&quot;,
+    &quot;detail&quot;: &quot;Design workshop&quot;,
+    &quot;icon&quot;: &quot;layers&quot;,
     &quot;href&quot;: &quot;#preview&quot;
   },
   &quot;groups&quot;: [
@@ -172,7 +172,7 @@
         {
           &quot;label&quot;: &quot;Sessions&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
-          &quot;icon&quot;: &quot;audio-lines&quot;,
+          &quot;icon&quot;: &quot;pencil&quot;,
           &quot;badge&quot;: &quot;4&quot;,
           &quot;current&quot;: true
         },
@@ -181,16 +181,16 @@
           &quot;icon&quot;: &quot;library&quot;,
           &quot;links&quot;: [
             {
-              &quot;label&quot;: &quot;Masters&quot;,
+              &quot;label&quot;: &quot;Drawings&quot;,
               &quot;href&quot;: &quot;#preview&quot;
             },
             {
-              &quot;label&quot;: &quot;Stems&quot;,
+              &quot;label&quot;: &quot;Models&quot;,
               &quot;href&quot;: &quot;#preview&quot;,
               &quot;badge&quot;: &quot;128&quot;
             },
             {
-              &quot;label&quot;: &quot;Samples&quot;,
+              &quot;label&quot;: &quot;Materials&quot;,
               &quot;href&quot;: &quot;#preview&quot;
             }
           ]
@@ -198,12 +198,12 @@
       ]
     },
     {
-      &quot;label&quot;: &quot;Release&quot;,
+      &quot;label&quot;: &quot;Delivery&quot;,
       &quot;links&quot;: [
         {
           &quot;label&quot;: &quot;Catalog&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
-          &quot;icon&quot;: &quot;disc-3&quot;
+          &quot;icon&quot;: &quot;layers&quot;
         },
         {
           &quot;label&quot;: &quot;Calendar&quot;,
@@ -211,7 +211,7 @@
           &quot;icon&quot;: &quot;calendar-days&quot;
         },
         {
-          &quot;label&quot;: &quot;Audience&quot;,
+          &quot;label&quot;: &quot;Clients&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
           &quot;icon&quot;: &quot;chart-spline&quot;
         }
@@ -258,7 +258,7 @@
         },
         {
           &quot;ui&quot;: &quot;badge&quot;,
-          &quot;label&quot;: &quot;2 recording&quot;,
+          &quot;label&quot;: &quot;2 in review&quot;,
           &quot;tone&quot;: &quot;positive&quot;,
           &quot;dot&quot;: true
         }
@@ -270,29 +270,29 @@
       &quot;children&quot;: [
         {
           &quot;ui&quot;: &quot;card&quot;,
-          &quot;title&quot;: &quot;Golden Hour&quot;,
-          &quot;description&quot;: &quot;Room A · Maya Chen&quot;,
+          &quot;title&quot;: &quot;West studio&quot;,
+          &quot;description&quot;: &quot;Concept · Maya Chen&quot;,
           &quot;children&quot;: [
             {
               &quot;ui&quot;: &quot;media_row&quot;,
-              &quot;src&quot;: &quot;/art/sunset.webp&quot;,
-              &quot;label&quot;: &quot;Vocal take 14&quot;,
-              &quot;detail&quot;: &quot;24-bit WAV&quot;,
-              &quot;meta&quot;: &quot;3:42&quot;
+              &quot;src&quot;: &quot;/art/studio.webp&quot;,
+              &quot;label&quot;: &quot;Ground floor plan&quot;,
+              &quot;detail&quot;: &quot;A1 PDF&quot;,
+              &quot;meta&quot;: &quot;1:100&quot;
             }
           ]
         },
         {
           &quot;ui&quot;: &quot;card&quot;,
-          &quot;title&quot;: &quot;Blue Meridian&quot;,
-          &quot;description&quot;: &quot;Room B · Leo Martins&quot;,
+          &quot;title&quot;: &quot;Garden court&quot;,
+          &quot;description&quot;: &quot;Detail · Leo Martins&quot;,
           &quot;children&quot;: [
             {
               &quot;ui&quot;: &quot;media_row&quot;,
-              &quot;src&quot;: &quot;/art/ocean.webp&quot;,
-              &quot;label&quot;: &quot;Bass overdub&quot;,
-              &quot;detail&quot;: &quot;24-bit WAV&quot;,
-              &quot;meta&quot;: &quot;4:08&quot;
+              &quot;src&quot;: &quot;/art/court.webp&quot;,
+              &quot;label&quot;: &quot;Stair section&quot;,
+              &quot;detail&quot;: &quot;A1 PDF&quot;,
+              &quot;meta&quot;: &quot;1:20&quot;
             }
           ]
         }
@@ -302,20 +302,20 @@
 }</code></pre></div>
 </div>
 </div>
-<h2>Usage</h2><p>The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.</p><p>Each link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.</p><p>Use page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for timbre:change and read component and collapsed from event.detail.</p>
-<p class="assist">Load timbre.js for interactive controls. · <a href="../actions.html">Connect actions</a> · <a href="../contract/sidebar.json">Node contract ↗</a></p>
+<h2>Usage</h2><p>The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.</p><p>Each link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.</p><p>Use page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.</p>
+<p class="assist">Load bauplan-ui.js for interactive controls. · <a href="../actions.html">Connect actions</a> · <a href="../contract/sidebar.json">Node contract ↗</a></p>
 <p class="assist"><a href="../layouts.html">How the layout adapts to the available width</a></p>
 <h3>Where to bind actions</h3><div class="props"><table><thead><tr><th>Target</th><th>Properties</th></tr></thead><tbody><tr><td><code>sidebar.brand</code></td><td>href, action, params, method, confirm, frame, target, rel, disabled</td></tr><tr><td><code>sidebar.groups[].links[]</code></td><td>href, action, params, method, confirm, frame, target, rel, disabled</td></tr><tr><td><code>sidebar.groups[].links[].links[]</code></td><td>href, action, params, method, confirm, frame, target, rel, disabled</td></tr></tbody></table></div>
 <h2>Examples</h2><h3>Collapsed rail</h3><div class="sample" data-id="sidebar">
-  <div class="preview wide"><div class="mount"><div class="tmb-sidebar" data-tmb-mode="embedded" data-tmb-content="compact" data-tmb-sidebar data-tmb-collapsed="true"><div class="tmb-sidebar-frame"><div id="tmb-demo-1-1" class="tmb-sidebar-panel" popover="auto"><a class="tmb-sidebar-brand" href="#preview"><span class="tmb-sidebar-mark"><img src="../art/ocean.webp" alt=""></span><span class="tmb-nav-label"><strong>North Room</strong></span></a><nav aria-label="Catalog navigation"><p id="tmb-demo-1-3" class="tmb-sidebar-heading">Studio</p><ul aria-labelledby="tmb-demo-1-3"><li><a class="tmb-nav-link" title="Overview" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="tmb-nav-label">Overview</span></a></li><li><a class="tmb-nav-link" title="Sessions" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg><span class="tmb-nav-label">Sessions</span><span class="tmb-nav-badge">4</span></a></li><li><details><summary class="tmb-nav-link" title="Library"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="tmb-nav-label">Library</span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></summary><ul><li><a class="tmb-nav-link" href="#preview"><span class="tmb-nav-label">Masters</span></a></li><li><a class="tmb-nav-link" href="#preview"><span class="tmb-nav-label">Stems</span><span class="tmb-nav-badge">128</span></a></li><li><a class="tmb-nav-link" href="#preview"><span class="tmb-nav-label">Samples</span></a></li></ul></details></li></ul><p id="tmb-demo-1-4" class="tmb-sidebar-heading">Release</p><ul aria-labelledby="tmb-demo-1-4"><li><a class="tmb-nav-link" aria-current="page" title="Catalog" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M6 12c0-1.7.7-3.2 1.8-4.2"></path><circle cx="12" cy="12" r="2"></circle><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"></path></svg><span class="tmb-nav-label">Catalog</span></a></li><li><a class="tmb-nav-link" title="Calendar" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="tmb-nav-label">Calendar</span></a></li><li><a class="tmb-nav-link" title="Audience" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"></path></svg><span class="tmb-nav-label">Audience</span></a></li></ul></nav></div><div class="tmb-sidebar-main"><header class="tmb-sidebar-bar"><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="drawer" popovertarget="tmb-demo-1-1" aria-label="Open Catalog navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="rail" aria-controls="tmb-demo-1-1" aria-expanded="false" aria-label="Catalog navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button><div class="tmb-sidebar-header"><h3 class="tmb-text" data-role="heading">Catalog</h3></div></header><div id="tmb-demo-1-2" class="tmb-sidebar-content"><button class="tmb-media-row" type="button"><img src="../art/violet.webp" alt=""><span><strong>Night Signal</strong><small>June Park · Single</small></span><span>2:56</span></button><button class="tmb-media-row" type="button"><img src="../art/ocean.webp" alt=""><span><strong>Blue Meridian</strong><small>Leo Martins · Album</small></span><span>4:08</span></button><button class="tmb-media-row" type="button"><img src="../art/sunset.webp" alt=""><span><strong>Afterglow</strong><small>Maya Chen · Single</small></span><span>3:15</span></button></div></div></div></div></div></div>
-  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  <div class="preview wide"><div class="mount"><div class="bpu-sidebar" data-bpu-mode="embedded" data-bpu-content="compact" data-bpu-sidebar data-bpu-collapsed="true"><div class="bpu-sidebar-frame"><div id="bpu-demo-1-1" class="bpu-sidebar-panel" popover="auto"><a class="bpu-sidebar-brand" href="#preview"><span class="bpu-sidebar-mark"><img src="../art/court.webp" alt=""></span><span class="bpu-nav-label"><strong>North Atelier</strong></span></a><nav aria-label="Catalog navigation"><p id="bpu-demo-1-3" class="bpu-sidebar-heading">Studio</p><ul aria-labelledby="bpu-demo-1-3"><li><a class="bpu-nav-link" title="Overview" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="bpu-nav-label">Overview</span></a></li><li><a class="bpu-nav-link" title="Sessions" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg><span class="bpu-nav-label">Sessions</span><span class="bpu-nav-badge">4</span></a></li><li><details><summary class="bpu-nav-link" title="Library"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="bpu-nav-label">Library</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></summary><ul><li><a class="bpu-nav-link" href="#preview"><span class="bpu-nav-label">Drawings</span></a></li><li><a class="bpu-nav-link" href="#preview"><span class="bpu-nav-label">Models</span><span class="bpu-nav-badge">128</span></a></li><li><a class="bpu-nav-link" href="#preview"><span class="bpu-nav-label">Materials</span></a></li></ul></details></li></ul><p id="bpu-demo-1-4" class="bpu-sidebar-heading">Delivery</p><ul aria-labelledby="bpu-demo-1-4"><li><a class="bpu-nav-link" aria-current="page" title="Catalog" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg><span class="bpu-nav-label">Catalog</span></a></li><li><a class="bpu-nav-link" title="Calendar" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="bpu-nav-label">Calendar</span></a></li><li><a class="bpu-nav-link" title="Clients" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"></path></svg><span class="bpu-nav-label">Clients</span></a></li></ul></nav></div><div class="bpu-sidebar-main"><header class="bpu-sidebar-bar"><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="drawer" popovertarget="bpu-demo-1-1" aria-label="Open Catalog navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="rail" aria-controls="bpu-demo-1-1" aria-expanded="false" aria-label="Catalog navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button><div class="bpu-sidebar-header"><h3 class="bpu-text" data-role="heading">Catalog</h3></div></header><div id="bpu-demo-1-2" class="bpu-sidebar-content"><button class="bpu-media-row" type="button"><img src="../art/pavilion.webp" alt=""><span><strong>Glass pavilion</strong><small>June Park · Competition</small></span><span>46 m²</span></button><button class="bpu-media-row" type="button"><img src="../art/court.webp" alt=""><span><strong>Garden court</strong><small>Leo Martins · Housing</small></span><span>210 m²</span></button><button class="bpu-media-row" type="button"><img src="../art/studio.webp" alt=""><span><strong>Atrium house</strong><small>Maya Chen · Residence</small></span><span>132 m²</span></button></div></div></div></div></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
   ui: &quot;sidebar&quot;,
   mode: &quot;embedded&quot;,
   collapsed: true,
   label: &quot;Catalog navigation&quot;,
   brand: {
-    title: &quot;North Room&quot;,
-    src: &quot;/art/ocean.webp&quot;,
+    title: &quot;North Atelier&quot;,
+    src: &quot;/art/court.webp&quot;,
     href: &quot;#preview&quot;
   },
   groups: [
@@ -330,31 +330,31 @@
         {
           label: &quot;Sessions&quot;,
           href: &quot;#preview&quot;,
-          icon: &quot;audio-lines&quot;,
+          icon: &quot;pencil&quot;,
           badge: &quot;4&quot;
         },
         {
           label: &quot;Library&quot;,
           icon: &quot;library&quot;,
           links: [
-            {label: &quot;Masters&quot;, href: &quot;#preview&quot;},
+            {label: &quot;Drawings&quot;, href: &quot;#preview&quot;},
             {
-              label: &quot;Stems&quot;,
+              label: &quot;Models&quot;,
               href: &quot;#preview&quot;,
               badge: &quot;128&quot;
             },
-            {label: &quot;Samples&quot;, href: &quot;#preview&quot;}
+            {label: &quot;Materials&quot;, href: &quot;#preview&quot;}
           ]
         }
       ]
     },
     {
-      label: &quot;Release&quot;,
+      label: &quot;Delivery&quot;,
       links: [
         {
           label: &quot;Catalog&quot;,
           href: &quot;#preview&quot;,
-          icon: &quot;disc-3&quot;,
+          icon: &quot;layers&quot;,
           current: true
         },
         {
@@ -363,7 +363,7 @@
           icon: &quot;calendar-days&quot;
         },
         {
-          label: &quot;Audience&quot;,
+          label: &quot;Clients&quot;,
           href: &quot;#preview&quot;,
           icon: &quot;chart-spline&quot;
         }
@@ -374,24 +374,24 @@
   children: [
     {
       ui: &quot;media_row&quot;,
-      src: &quot;/art/violet.webp&quot;,
-      label: &quot;Night Signal&quot;,
-      detail: &quot;June Park · Single&quot;,
-      meta: &quot;2:56&quot;
+      src: &quot;/art/pavilion.webp&quot;,
+      label: &quot;Glass pavilion&quot;,
+      detail: &quot;June Park · Competition&quot;,
+      meta: &quot;46 m²&quot;
     },
     {
       ui: &quot;media_row&quot;,
-      src: &quot;/art/ocean.webp&quot;,
-      label: &quot;Blue Meridian&quot;,
-      detail: &quot;Leo Martins · Album&quot;,
-      meta: &quot;4:08&quot;
+      src: &quot;/art/court.webp&quot;,
+      label: &quot;Garden court&quot;,
+      detail: &quot;Leo Martins · Housing&quot;,
+      meta: &quot;210 m²&quot;
     },
     {
       ui: &quot;media_row&quot;,
-      src: &quot;/art/sunset.webp&quot;,
-      label: &quot;Afterglow&quot;,
-      detail: &quot;Maya Chen · Single&quot;,
-      meta: &quot;3:15&quot;
+      src: &quot;/art/studio.webp&quot;,
+      label: &quot;Atrium house&quot;,
+      detail: &quot;Maya Chen · Residence&quot;,
+      meta: &quot;132 m²&quot;
     }
   ],
   content: &quot;compact&quot;
@@ -401,8 +401,8 @@
   &quot;collapsed&quot;: true,
   &quot;label&quot;: &quot;Catalog navigation&quot;,
   &quot;brand&quot;: {
-    &quot;title&quot;: &quot;North Room&quot;,
-    &quot;src&quot;: &quot;/art/ocean.webp&quot;,
+    &quot;title&quot;: &quot;North Atelier&quot;,
+    &quot;src&quot;: &quot;/art/court.webp&quot;,
     &quot;href&quot;: &quot;#preview&quot;
   },
   &quot;groups&quot;: [
@@ -417,7 +417,7 @@
         {
           &quot;label&quot;: &quot;Sessions&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
-          &quot;icon&quot;: &quot;audio-lines&quot;,
+          &quot;icon&quot;: &quot;pencil&quot;,
           &quot;badge&quot;: &quot;4&quot;
         },
         {
@@ -425,16 +425,16 @@
           &quot;icon&quot;: &quot;library&quot;,
           &quot;links&quot;: [
             {
-              &quot;label&quot;: &quot;Masters&quot;,
+              &quot;label&quot;: &quot;Drawings&quot;,
               &quot;href&quot;: &quot;#preview&quot;
             },
             {
-              &quot;label&quot;: &quot;Stems&quot;,
+              &quot;label&quot;: &quot;Models&quot;,
               &quot;href&quot;: &quot;#preview&quot;,
               &quot;badge&quot;: &quot;128&quot;
             },
             {
-              &quot;label&quot;: &quot;Samples&quot;,
+              &quot;label&quot;: &quot;Materials&quot;,
               &quot;href&quot;: &quot;#preview&quot;
             }
           ]
@@ -442,12 +442,12 @@
       ]
     },
     {
-      &quot;label&quot;: &quot;Release&quot;,
+      &quot;label&quot;: &quot;Delivery&quot;,
       &quot;links&quot;: [
         {
           &quot;label&quot;: &quot;Catalog&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
-          &quot;icon&quot;: &quot;disc-3&quot;,
+          &quot;icon&quot;: &quot;layers&quot;,
           &quot;current&quot;: true
         },
         {
@@ -456,7 +456,7 @@
           &quot;icon&quot;: &quot;calendar-days&quot;
         },
         {
-          &quot;label&quot;: &quot;Audience&quot;,
+          &quot;label&quot;: &quot;Clients&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
           &quot;icon&quot;: &quot;chart-spline&quot;
         }
@@ -473,39 +473,39 @@
   &quot;children&quot;: [
     {
       &quot;ui&quot;: &quot;media_row&quot;,
-      &quot;src&quot;: &quot;/art/violet.webp&quot;,
-      &quot;label&quot;: &quot;Night Signal&quot;,
-      &quot;detail&quot;: &quot;June Park · Single&quot;,
-      &quot;meta&quot;: &quot;2:56&quot;
+      &quot;src&quot;: &quot;/art/pavilion.webp&quot;,
+      &quot;label&quot;: &quot;Glass pavilion&quot;,
+      &quot;detail&quot;: &quot;June Park · Competition&quot;,
+      &quot;meta&quot;: &quot;46 m²&quot;
     },
     {
       &quot;ui&quot;: &quot;media_row&quot;,
-      &quot;src&quot;: &quot;/art/ocean.webp&quot;,
-      &quot;label&quot;: &quot;Blue Meridian&quot;,
-      &quot;detail&quot;: &quot;Leo Martins · Album&quot;,
-      &quot;meta&quot;: &quot;4:08&quot;
+      &quot;src&quot;: &quot;/art/court.webp&quot;,
+      &quot;label&quot;: &quot;Garden court&quot;,
+      &quot;detail&quot;: &quot;Leo Martins · Housing&quot;,
+      &quot;meta&quot;: &quot;210 m²&quot;
     },
     {
       &quot;ui&quot;: &quot;media_row&quot;,
-      &quot;src&quot;: &quot;/art/sunset.webp&quot;,
-      &quot;label&quot;: &quot;Afterglow&quot;,
-      &quot;detail&quot;: &quot;Maya Chen · Single&quot;,
-      &quot;meta&quot;: &quot;3:15&quot;
+      &quot;src&quot;: &quot;/art/studio.webp&quot;,
+      &quot;label&quot;: &quot;Atrium house&quot;,
+      &quot;detail&quot;: &quot;Maya Chen · Residence&quot;,
+      &quot;meta&quot;: &quot;132 m²&quot;
     }
   ],
   &quot;content&quot;: &quot;compact&quot;
 }</code></pre></div>
 </div>
 <h3>Actions and states</h3><div class="sample" data-id="sidebar">
-  <div class="preview wide"><div class="mount"><div class="tmb-sidebar" data-tmb-mode="embedded" data-tmb-content="compact" data-tmb-sidebar data-tmb-collapsed="false"><div class="tmb-sidebar-frame"><div id="tmb-demo-3-1" class="tmb-sidebar-panel" popover="auto"><button class="tmb-sidebar-brand" data-action="click-&gt;projects#switch" type="button"><span class="tmb-sidebar-mark"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M6 12c0-1.7.7-3.2 1.8-4.2"></path><circle cx="12" cy="12" r="2"></circle><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"></path></svg></span><span class="tmb-nav-label"><strong>Golden Hour</strong><small>Switch project</small></span></button><nav aria-label="Project navigation"><p id="tmb-demo-3-3" class="tmb-sidebar-heading">Project</p><ul aria-labelledby="tmb-demo-3-3"><li><a class="tmb-nav-link" aria-current="page" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5H3"></path><path d="M11 12H3"></path><path d="M11 19H3"></path><path d="M21 16V5"></path><circle cx="18" cy="16" r="3"></circle></svg><span class="tmb-nav-label">Tracks</span></a></li><li><button class="tmb-nav-link" data-action="click-&gt;search#open" type="button"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="tmb-nav-label">Search</span></button></li><li><details open><summary class="tmb-nav-link"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="tmb-nav-label">Exports</span><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></summary><ul><li><button class="tmb-nav-link" data-action="click-&gt;exports#bounce" type="button"><span class="tmb-nav-label">Bounce mix</span></button></li><li><button class="tmb-nav-link" disabled type="button"><span class="tmb-nav-label">Stem archive</span><span class="tmb-nav-badge">Soon</span></button></li></ul></details></li><li><button class="tmb-nav-link" disabled type="button"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="tmb-nav-label">Release plan</span></button></li></ul></nav></div><div class="tmb-sidebar-main"><header class="tmb-sidebar-bar"><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="drawer" popovertarget="tmb-demo-3-1" aria-label="Open Project navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="rail" aria-controls="tmb-demo-3-1" aria-expanded="true" aria-label="Project navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button></header><div id="tmb-demo-3-2" class="tmb-sidebar-content"><h3 class="tmb-text" data-role="heading">Tracks</h3><p class="tmb-text" data-role="muted">Choose a track to open its takes.</p></div></div></div></div></div></div>
-  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  <div class="preview wide"><div class="mount"><div class="bpu-sidebar" data-bpu-mode="embedded" data-bpu-content="compact" data-bpu-sidebar data-bpu-collapsed="false"><div class="bpu-sidebar-frame"><div id="bpu-demo-3-1" class="bpu-sidebar-panel" popover="auto"><button class="bpu-sidebar-brand" data-action="click-&gt;projects#switch" type="button"><span class="bpu-sidebar-mark"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg></span><span class="bpu-nav-label"><strong>West studio</strong><small>Switch project</small></span></button><nav aria-label="Project navigation"><p id="bpu-demo-3-3" class="bpu-sidebar-heading">Project</p><ul aria-labelledby="bpu-demo-3-3"><li><a class="bpu-nav-link" aria-current="page" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg><span class="bpu-nav-label">Drawings</span></a></li><li><button class="bpu-nav-link" data-action="click-&gt;search#open" type="button"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="bpu-nav-label">Search</span></button></li><li><details open><summary class="bpu-nav-link"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="bpu-nav-label">Exports</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></summary><ul><li><button class="bpu-nav-link" data-action="click-&gt;exports#publish" type="button"><span class="bpu-nav-label">Publish sheets</span></button></li><li><button class="bpu-nav-link" disabled type="button"><span class="bpu-nav-label">Model archive</span><span class="bpu-nav-badge">Soon</span></button></li></ul></details></li><li><button class="bpu-nav-link" disabled type="button"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="bpu-nav-label">Delivery plan</span></button></li></ul></nav></div><div class="bpu-sidebar-main"><header class="bpu-sidebar-bar"><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="drawer" popovertarget="bpu-demo-3-1" aria-label="Open Project navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="rail" aria-controls="bpu-demo-3-1" aria-expanded="true" aria-label="Project navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button></header><div id="bpu-demo-3-2" class="bpu-sidebar-content"><h3 class="bpu-text" data-role="heading">Drawings</h3><p class="bpu-text" data-role="muted">Choose a drawing to open its revisions.</p></div></div></div></div></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
   ui: &quot;sidebar&quot;,
   mode: &quot;embedded&quot;,
   label: &quot;Project navigation&quot;,
   brand: {
-    title: &quot;Golden Hour&quot;,
+    title: &quot;West studio&quot;,
     detail: &quot;Switch project&quot;,
-    icon: &quot;disc-3&quot;,
+    icon: &quot;layers&quot;,
     action: &quot;projects#switch&quot;
   },
   groups: [
@@ -513,8 +513,8 @@
       label: &quot;Project&quot;,
       links: [
         {
-          label: &quot;Tracks&quot;,
-          icon: &quot;list-music&quot;,
+          label: &quot;Drawings&quot;,
+          icon: &quot;layers&quot;,
           href: &quot;#preview&quot;,
           current: true
         },
@@ -529,18 +529,18 @@
           open: true,
           links: [
             {
-              label: &quot;Bounce mix&quot;,
-              action: &quot;exports#bounce&quot;
+              label: &quot;Publish sheets&quot;,
+              action: &quot;exports#publish&quot;
             },
             {
-              label: &quot;Stem archive&quot;,
+              label: &quot;Model archive&quot;,
               badge: &quot;Soon&quot;,
               disabled: true
             }
           ]
         },
         {
-          label: &quot;Release plan&quot;,
+          label: &quot;Delivery plan&quot;,
           icon: &quot;calendar-days&quot;,
           href: &quot;#preview&quot;,
           disabled: true
@@ -549,10 +549,10 @@
     }
   ],
   children: [
-    {ui: &quot;text&quot;, text: &quot;Tracks&quot;, role: &quot;heading&quot;},
+    {ui: &quot;text&quot;, text: &quot;Drawings&quot;, role: &quot;heading&quot;},
     {
       ui: &quot;text&quot;,
-      text: &quot;Choose a track to open its takes.&quot;,
+      text: &quot;Choose a drawing to open its revisions.&quot;,
       role: &quot;muted&quot;
     }
   ],
@@ -562,9 +562,9 @@
   &quot;mode&quot;: &quot;embedded&quot;,
   &quot;label&quot;: &quot;Project navigation&quot;,
   &quot;brand&quot;: {
-    &quot;title&quot;: &quot;Golden Hour&quot;,
+    &quot;title&quot;: &quot;West studio&quot;,
     &quot;detail&quot;: &quot;Switch project&quot;,
-    &quot;icon&quot;: &quot;disc-3&quot;,
+    &quot;icon&quot;: &quot;layers&quot;,
     &quot;action&quot;: &quot;projects#switch&quot;
   },
   &quot;groups&quot;: [
@@ -572,8 +572,8 @@
       &quot;label&quot;: &quot;Project&quot;,
       &quot;links&quot;: [
         {
-          &quot;label&quot;: &quot;Tracks&quot;,
-          &quot;icon&quot;: &quot;list-music&quot;,
+          &quot;label&quot;: &quot;Drawings&quot;,
+          &quot;icon&quot;: &quot;layers&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
           &quot;current&quot;: true
         },
@@ -588,18 +588,18 @@
           &quot;open&quot;: true,
           &quot;links&quot;: [
             {
-              &quot;label&quot;: &quot;Bounce mix&quot;,
-              &quot;action&quot;: &quot;exports#bounce&quot;
+              &quot;label&quot;: &quot;Publish sheets&quot;,
+              &quot;action&quot;: &quot;exports#publish&quot;
             },
             {
-              &quot;label&quot;: &quot;Stem archive&quot;,
+              &quot;label&quot;: &quot;Model archive&quot;,
               &quot;badge&quot;: &quot;Soon&quot;,
               &quot;disabled&quot;: true
             }
           ]
         },
         {
-          &quot;label&quot;: &quot;Release plan&quot;,
+          &quot;label&quot;: &quot;Delivery plan&quot;,
           &quot;icon&quot;: &quot;calendar-days&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
           &quot;disabled&quot;: true
@@ -610,12 +610,12 @@
   &quot;children&quot;: [
     {
       &quot;ui&quot;: &quot;text&quot;,
-      &quot;text&quot;: &quot;Tracks&quot;,
+      &quot;text&quot;: &quot;Drawings&quot;,
       &quot;role&quot;: &quot;heading&quot;
     },
     {
       &quot;ui&quot;: &quot;text&quot;,
-      &quot;text&quot;: &quot;Choose a track to open its takes.&quot;,
+      &quot;text&quot;: &quot;Choose a drawing to open its revisions.&quot;,
       &quot;role&quot;: &quot;muted&quot;
     }
   ],
@@ -623,15 +623,15 @@
 }</code></pre></div>
 </div>
 <h3>Phone bottom bar</h3><div class="sample" data-id="sidebar">
-  <div class="preview wide"><div class="mount"><div class="tmb-sidebar" data-tmb-mode="embedded" data-tmb-content="wide" data-tmb-sidebar data-tmb-collapsed="false"><div class="tmb-sidebar-frame"><div id="tmb-demo-5-1" class="tmb-sidebar-panel" popover="auto"><a class="tmb-sidebar-brand" href="#preview"><span class="tmb-sidebar-mark"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg></span><span class="tmb-nav-label"><strong>North Room</strong><small>Recording studio</small></span></a><nav aria-label="Studio navigation"><p id="tmb-demo-5-3" class="tmb-sidebar-heading">Studio</p><ul aria-labelledby="tmb-demo-5-3"><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="tmb-nav-label">Overview</span></a></li><li><a class="tmb-nav-link" aria-current="page" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg><span class="tmb-nav-label">Sessions</span><span class="tmb-nav-badge">4</span></a></li><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="tmb-nav-label">Library</span></a></li><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="tmb-nav-label">Files</span></a></li></ul><p id="tmb-demo-5-4" class="tmb-sidebar-heading">Release</p><ul aria-labelledby="tmb-demo-5-4"><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="tmb-nav-label">Calendar</span></a></li><li><a class="tmb-nav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"></path></svg><span class="tmb-nav-label">Audience</span></a></li></ul></nav></div><div class="tmb-sidebar-main"><header class="tmb-sidebar-bar"><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="drawer" popovertarget="tmb-demo-5-1" aria-label="Open Studio navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="tmb-sidebar-toggle" data-tmb-toggle="rail" aria-controls="tmb-demo-5-1" aria-expanded="true" aria-label="Studio navigation"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button><div class="tmb-sidebar-header"><h3 class="tmb-text" data-role="heading">Sessions</h3></div></header><div id="tmb-demo-5-2" class="tmb-sidebar-content"><button class="tmb-media-row" type="button"><img src="../art/sunset.webp" alt=""><span><strong>Golden Hour</strong><small>Room A · Maya Chen</small></span><span>3:42</span></button><button class="tmb-media-row" type="button"><img src="../art/ocean.webp" alt=""><span><strong>Blue Meridian</strong><small>Room B · Leo Martins</small></span><span>4:08</span></button></div><nav class="tmb-bottomnav" aria-label="Studio navigation shortcuts" data-tmb-mode="embedded"><ul><li><a class="tmb-bottomnav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="tmb-bottomnav-label">Overview</span></a></li><li><a class="tmb-bottomnav-link" aria-current="page" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg><span class="tmb-bottomnav-label">Sessions</span><span class="tmb-bottomnav-badge"><span class="tmb-nav-badge">4</span></span></a></li><li><a class="tmb-bottomnav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="tmb-bottomnav-label">Library</span></a></li><li><a class="tmb-bottomnav-link" href="#preview"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="tmb-bottomnav-label">Calendar</span></a></li></ul></nav></div></div></div></div></div>
-  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= timbre({
+  <div class="preview wide"><div class="mount"><div class="bpu-sidebar" data-bpu-mode="embedded" data-bpu-content="wide" data-bpu-sidebar data-bpu-collapsed="false"><div class="bpu-sidebar-frame"><div id="bpu-demo-5-1" class="bpu-sidebar-panel" popover="auto"><a class="bpu-sidebar-brand" href="#preview"><span class="bpu-sidebar-mark"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg></span><span class="bpu-nav-label"><strong>North Atelier</strong><small>Design workshop</small></span></a><nav aria-label="Studio navigation"><p id="bpu-demo-5-3" class="bpu-sidebar-heading">Studio</p><ul aria-labelledby="bpu-demo-5-3"><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="bpu-nav-label">Overview</span></a></li><li><a class="bpu-nav-link" aria-current="page" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg><span class="bpu-nav-label">Sessions</span><span class="bpu-nav-badge">4</span></a></li><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="bpu-nav-label">Library</span></a></li><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="bpu-nav-label">Files</span></a></li></ul><p id="bpu-demo-5-4" class="bpu-sidebar-heading">Delivery</p><ul aria-labelledby="bpu-demo-5-4"><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="bpu-nav-label">Calendar</span></a></li><li><a class="bpu-nav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"></path></svg><span class="bpu-nav-label">Clients</span></a></li></ul></nav></div><div class="bpu-sidebar-main"><header class="bpu-sidebar-bar"><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="drawer" popovertarget="bpu-demo-5-1" aria-label="Open Studio navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><button type="button" class="bpu-sidebar-toggle" data-bpu-toggle="rail" aria-controls="bpu-demo-5-1" aria-expanded="true" aria-label="Studio navigation"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg></button><div class="bpu-sidebar-header"><h3 class="bpu-text" data-role="heading">Sessions</h3></div></header><div id="bpu-demo-5-2" class="bpu-sidebar-content"><button class="bpu-media-row" type="button"><img src="../art/studio.webp" alt=""><span><strong>West studio</strong><small>Concept · Maya Chen</small></span><span>84 m²</span></button><button class="bpu-media-row" type="button"><img src="../art/court.webp" alt=""><span><strong>Garden court</strong><small>Detail · Leo Martins</small></span><span>210 m²</span></button></div><nav class="bpu-bottomnav" aria-label="Studio navigation shortcuts" data-bpu-mode="embedded"><ul><li><a class="bpu-bottomnav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="bpu-bottomnav-label">Overview</span></a></li><li><a class="bpu-bottomnav-link" aria-current="page" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg><span class="bpu-bottomnav-label">Sessions</span><span class="bpu-bottomnav-badge"><span class="bpu-nav-badge">4</span></span></a></li><li><a class="bpu-bottomnav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="bpu-bottomnav-label">Library</span></a></li><li><a class="bpu-bottomnav-link" href="#preview"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg><span class="bpu-bottomnav-label">Calendar</span></a></li></ul></nav></div></div></div></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
   ui: &quot;sidebar&quot;,
   mode: &quot;embedded&quot;,
   label: &quot;Studio navigation&quot;,
   brand: {
-    title: &quot;North Room&quot;,
-    detail: &quot;Recording studio&quot;,
-    icon: &quot;audio-lines&quot;,
+    title: &quot;North Atelier&quot;,
+    detail: &quot;Design workshop&quot;,
+    icon: &quot;layers&quot;,
     href: &quot;#preview&quot;
   },
   groups: [
@@ -647,7 +647,7 @@
         {
           label: &quot;Sessions&quot;,
           href: &quot;#preview&quot;,
-          icon: &quot;audio-lines&quot;,
+          icon: &quot;pencil&quot;,
           badge: &quot;4&quot;,
           current: true,
           primary: true
@@ -662,7 +662,7 @@
       ]
     },
     {
-      label: &quot;Release&quot;,
+      label: &quot;Delivery&quot;,
       links: [
         {
           label: &quot;Calendar&quot;,
@@ -671,7 +671,7 @@
           primary: true
         },
         {
-          label: &quot;Audience&quot;,
+          label: &quot;Clients&quot;,
           href: &quot;#preview&quot;,
           icon: &quot;chart-spline&quot;
         }
@@ -682,17 +682,17 @@
   children: [
     {
       ui: &quot;media_row&quot;,
-      src: &quot;/art/sunset.webp&quot;,
-      label: &quot;Golden Hour&quot;,
-      detail: &quot;Room A · Maya Chen&quot;,
-      meta: &quot;3:42&quot;
+      src: &quot;/art/studio.webp&quot;,
+      label: &quot;West studio&quot;,
+      detail: &quot;Concept · Maya Chen&quot;,
+      meta: &quot;84 m²&quot;
     },
     {
       ui: &quot;media_row&quot;,
-      src: &quot;/art/ocean.webp&quot;,
-      label: &quot;Blue Meridian&quot;,
-      detail: &quot;Room B · Leo Martins&quot;,
-      meta: &quot;4:08&quot;
+      src: &quot;/art/court.webp&quot;,
+      label: &quot;Garden court&quot;,
+      detail: &quot;Detail · Leo Martins&quot;,
+      meta: &quot;210 m²&quot;
     }
   ]
 }) %&gt;</code></pre><pre tabindex="0" hidden><code>{
@@ -700,9 +700,9 @@
   &quot;mode&quot;: &quot;embedded&quot;,
   &quot;label&quot;: &quot;Studio navigation&quot;,
   &quot;brand&quot;: {
-    &quot;title&quot;: &quot;North Room&quot;,
-    &quot;detail&quot;: &quot;Recording studio&quot;,
-    &quot;icon&quot;: &quot;audio-lines&quot;,
+    &quot;title&quot;: &quot;North Atelier&quot;,
+    &quot;detail&quot;: &quot;Design workshop&quot;,
+    &quot;icon&quot;: &quot;layers&quot;,
     &quot;href&quot;: &quot;#preview&quot;
   },
   &quot;groups&quot;: [
@@ -718,7 +718,7 @@
         {
           &quot;label&quot;: &quot;Sessions&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
-          &quot;icon&quot;: &quot;audio-lines&quot;,
+          &quot;icon&quot;: &quot;pencil&quot;,
           &quot;badge&quot;: &quot;4&quot;,
           &quot;current&quot;: true,
           &quot;primary&quot;: true
@@ -737,7 +737,7 @@
       ]
     },
     {
-      &quot;label&quot;: &quot;Release&quot;,
+      &quot;label&quot;: &quot;Delivery&quot;,
       &quot;links&quot;: [
         {
           &quot;label&quot;: &quot;Calendar&quot;,
@@ -746,7 +746,7 @@
           &quot;primary&quot;: true
         },
         {
-          &quot;label&quot;: &quot;Audience&quot;,
+          &quot;label&quot;: &quot;Clients&quot;,
           &quot;href&quot;: &quot;#preview&quot;,
           &quot;icon&quot;: &quot;chart-spline&quot;
         }
@@ -763,17 +763,17 @@
   &quot;children&quot;: [
     {
       &quot;ui&quot;: &quot;media_row&quot;,
-      &quot;src&quot;: &quot;/art/sunset.webp&quot;,
-      &quot;label&quot;: &quot;Golden Hour&quot;,
-      &quot;detail&quot;: &quot;Room A · Maya Chen&quot;,
-      &quot;meta&quot;: &quot;3:42&quot;
+      &quot;src&quot;: &quot;/art/studio.webp&quot;,
+      &quot;label&quot;: &quot;West studio&quot;,
+      &quot;detail&quot;: &quot;Concept · Maya Chen&quot;,
+      &quot;meta&quot;: &quot;84 m²&quot;
     },
     {
       &quot;ui&quot;: &quot;media_row&quot;,
-      &quot;src&quot;: &quot;/art/ocean.webp&quot;,
-      &quot;label&quot;: &quot;Blue Meridian&quot;,
-      &quot;detail&quot;: &quot;Room B · Leo Martins&quot;,
-      &quot;meta&quot;: &quot;4:08&quot;
+      &quot;src&quot;: &quot;/art/court.webp&quot;,
+      &quot;label&quot;: &quot;Garden court&quot;,
+      &quot;detail&quot;: &quot;Detail · Leo Martins&quot;,
+      &quot;meta&quot;: &quot;210 m²&quot;
     }
   ]
 }</code></pre></div>
@@ -781,18 +781,18 @@
 
 <h2>Properties</h2><div class="props"><table><thead><tr><th>Name</th><th>Presence</th><th>Accepted values</th></tr></thead><tbody><tr><td><code>label</code></td><td>required</td><td>text</td></tr><tr><td><code>brand</code></td><td>required</td><td>record: title, href?, action?, params?, method?, confirm?, frame?, target?, rel?, disabled?, detail?, icon?, src?</td></tr><tr><td><code>groups</code></td><td>required</td><td>list of record: links, label?</td></tr><tr><td><code>children</code></td><td>required</td><td>slot: layout · action · control · content · group · media · screen (required)</td></tr><tr><td><code>id</code></td><td>optional</td><td>id</td></tr><tr><td><code>data</code></td><td>optional</td><td>attrs</td></tr><tr><td><code>aria</code></td><td>optional</td><td>attrs</td></tr><tr><td><code>mode</code></td><td>optional</td><td>page | embedded</td></tr><tr><td><code>content</code></td><td>optional</td><td>wide | compact</td></tr><tr><td><code>collapsed</code></td><td>optional</td><td>bool</td></tr><tr><td><code>header</code></td><td>optional</td><td>slot: layout · action · control · content · group</td></tr><tr><td><code>footer</code></td><td>optional</td><td>slot: layout · action · control · content · group</td></tr></tbody></table></div>
 
-<div class="snippet"><div><span>Agent CLI</span><button data-site="copy" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>bundle exec timbre contract sidebar
-bundle exec timbre example sidebar | bundle exec timbre check</code></pre></div>
-<div class="inline-links"><a href="../components/pagination.html"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> Pagination</a><a href="../components/bottom-navigation.html">Bottom navigation <svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></div></article></div>
+<div class="snippet"><div><span>Agent CLI</span><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>bundle exec bauplan-ui contract sidebar
+bundle exec bauplan-ui example sidebar | bundle exec bauplan-ui check</code></pre></div>
+<div class="inline-links"><a href="../components/pagination.html"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> Pagination</a><a href="../components/bottom-navigation.html">Bottom navigation <svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></div></article></div>
 </main>
-<footer class="site-footer wrap"><a class="brand" href="../index.html"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.9" stroke-linecap="round"><path d="M4 15v7m7-13v19M18 5v26m7-22v18m7-13v7"/></svg>Timbre</a><span>v1.4.0</span><div><a href="../layouts.html">Layouts</a><a href="../forms.html">Rails forms</a><a href="../actions.html">Actions</a><a href="../icons.html">Icons</a><a href="../contract.json">JSON contract</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/hiasinho/timbre-ui">GitHub ↗</a></div></footer>
-<dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off"><button data-site="close" class="tmb-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="tmb-sr">Close</span></span></button></div><div class="results"></div></dialog>
-<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2><button data-site="close" class="tmb-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="tmb-sr">Close</span></span></button></div><div class="theme-set"><div class="palette"><button class="swatch" type="button" title="Ember" aria-label="Ember" aria-pressed="true" data-swatch="#ff5526" style="--swatch:#ff5526"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Cobalt" aria-label="Cobalt" aria-pressed="false" data-swatch="#3675e9" style="--swatch:#3675e9"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Violet" aria-label="Violet" aria-pressed="false" data-swatch="#8655df" style="--swatch:#8655df"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Jade" aria-label="Jade" aria-pressed="false" data-swatch="#008968" style="--swatch:#008968"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Carbon" aria-label="Carbon" aria-pressed="false" data-swatch="#353637" style="--swatch:#353637"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><input type="color" id="color" aria-label="Custom accent" value="#ff5526"></div>
+<footer class="site-footer wrap"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="mark-bar" x="4" y="3" width="15" height="58"/><path class="mark-red" d="M23 3H43a13 13 0 0 1 0 26H23Z"/><path class="mark-blue" d="M23 33H46a14 14 0 0 1 0 28H23Z"/></svg>BauplanUI</a><span>v2.0.0</span><div><a href="../layouts.html">Layouts</a><a href="../forms.html">Rails forms</a><a href="../actions.html">Actions</a><a href="../icons.html">Icons</a><a href="../contract.json">JSON contract</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/hiasinho/bauplan-ui">GitHub ↗</a></div></footer>
+<dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off"><button data-site="close" class="bpu-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="bpu-sr">Close</span></span></button></div><div class="results"></div></dialog>
+<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2><button data-site="close" class="bpu-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="bpu-sr">Close</span></span></button></div><div class="theme-set"><div class="palette"><button class="swatch" type="button" title="Ember" aria-label="Ember" aria-pressed="true" data-swatch="#ff5526" style="--swatch:#ff5526"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Cobalt" aria-label="Cobalt" aria-pressed="false" data-swatch="#3675e9" style="--swatch:#3675e9"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Violet" aria-label="Violet" aria-pressed="false" data-swatch="#8655df" style="--swatch:#8655df"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Jade" aria-label="Jade" aria-pressed="false" data-swatch="#008968" style="--swatch:#008968"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Carbon" aria-label="Carbon" aria-pressed="false" data-swatch="#353637" style="--swatch:#353637"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><input type="color" id="color" aria-label="Custom accent" value="#ff5526"></div>
 <label class="range-row">Radius <input type="range" id="corners" min="0" max="30" value="16"><output id="round">16px</output></label>
-<fieldset class="tmb-segments"><legend>Density</legend><div><label><input class="tmb-sr" type="radio" value="compact" name="theme-spacing"><span>Compact</span></label><label><input class="tmb-sr" type="radio" value="standard" name="theme-spacing" checked><span>Default</span></label><label><input class="tmb-sr" type="radio" value="comfortable" name="theme-spacing"><span>Roomy</span></label></div></fieldset>
-<div class="tmb-field"><label for="base">Base color</label><div class="tmb-input"><select id="base"><option value="neutral">Porcelain</option><option value="cool">Slate</option><option value="warm">Sand</option></select><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
-<div class="tmb-field"><label for="face">Typeface</label><div class="tmb-input"><select id="face"><option value="inter">Inter</option><option value="system">System</option><option value="mono">Monospace</option></select><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
-<fieldset class="tmb-segments"><legend>Elevation</legend><div><label><input class="tmb-sr" type="radio" value="none" name="theme-depth"><span>Flat</span></label><label><input class="tmb-sr" type="radio" value="soft" name="theme-depth" checked><span>Soft</span></label><label><input class="tmb-sr" type="radio" value="raised" name="theme-depth"><span>Raised</span></label></div></fieldset>
-<div class="toolrow"><button data-site="reset" class="tmb-btn" data-variant="ghost" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg><span>Reset</span></span></button><button data-site="export" class="tmb-btn" data-variant="solid" data-size="md" type="button"><span class="tmb-btn-body"><svg class="tmb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg><span>Export CSS</span></span></button></div></div>
+<fieldset class="bpu-segments"><legend>Density</legend><div><label><input class="bpu-sr" type="radio" value="compact" name="theme-spacing"><span>Compact</span></label><label><input class="bpu-sr" type="radio" value="standard" name="theme-spacing" checked><span>Default</span></label><label><input class="bpu-sr" type="radio" value="comfortable" name="theme-spacing"><span>Roomy</span></label></div></fieldset>
+<div class="bpu-field"><label for="base">Base color</label><div class="bpu-input"><select id="base"><option value="neutral">Porcelain</option><option value="cool">Slate</option><option value="warm">Sand</option></select><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+<div class="bpu-field"><label for="face">Typeface</label><div class="bpu-input"><select id="face"><option value="inter">Inter</option><option value="system">System</option><option value="mono">Monospace</option></select><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+<fieldset class="bpu-segments"><legend>Elevation</legend><div><label><input class="bpu-sr" type="radio" value="none" name="theme-depth"><span>Flat</span></label><label><input class="bpu-sr" type="radio" value="soft" name="theme-depth" checked><span>Soft</span></label><label><input class="bpu-sr" type="radio" value="raised" name="theme-depth"><span>Raised</span></label></div></fieldset>
+<div class="toolrow"><button data-site="reset" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg><span>Reset</span></span></button><button data-site="export" class="bpu-btn" data-variant="solid" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg><span>Export CSS</span></span></button></div></div>
 </dialog>
 <div class="notice" role="status"></div></body></html>

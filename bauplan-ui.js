@@ -1,24 +1,24 @@
 // Progressive enhancement for native dialogs. Safe to evaluate again on Turbo visits.
 (() => {
-  const key = Symbol.for('timbre.dialogs.v1');
+  const key = Symbol.for('bauplan_ui.dialogs.v1');
   if (document[key]) return;
   document[key] = true;
   document.addEventListener('click', event => {
-    const opener = event.target.closest('.tmb .tmb-dialog > button');
+    const opener = event.target.closest('.bpu .bpu-dialog > button');
     if (opener) {
       if ('commandForElement' in opener) return;
       event.preventDefault();
       document.getElementById(opener.getAttribute('commandfor'))?.showModal();
     }
-    if (event.target.matches('.tmb .tmb-dialog > dialog')) {
+    if (event.target.matches('.bpu .bpu-dialog > dialog')) {
       const r = event.target.getBoundingClientRect();
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.target.close();
     }
-    const close = event.target.closest('.tmb [data-tmb-close]');
+    const close = event.target.closest('.bpu [data-bpu-close]');
     if (close && !close.commandForElement) close.closest('dialog')?.close();
   });
   document.addEventListener('turbo:before-cache', () => {
-    document.querySelectorAll('.tmb .tmb-dialog > dialog[open]').forEach(dialog => dialog.close());
+    document.querySelectorAll('.bpu .bpu-dialog > dialog[open]').forEach(dialog => dialog.close());
   });
 })();
 
@@ -26,19 +26,19 @@
 // Actions are delegated so Turbo replacements need no registration. GET and
 // Stimulus clicks are native. Non-GET actions never put a URL on an anchor.
 (() => {
-  const key = Symbol.for('timbre.actions.v1');
+  const key = Symbol.for('bauplan_ui.actions.v1');
   if (document[key]) return;
   document[key] = true;
-  // window.Timbre.config.confirm may be set before or after this file loads.
-  (window.Timbre ??= {}).config ??= {};
+  // window.BauplanUI.config.confirm may be set before or after this file loads.
+  (window.BauplanUI ??= {}).config ??= {};
   const interactive = 'a,button,input,select,textarea,label,summary,details,dialog,[popover],audio,video,[contenteditable],[tabindex],[role=button],[role=link],[role=checkbox],[aria-disabled=true],[data-action]';
   function surface(event) {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const host = event.target.closest('.tmb [data-tmb-surface]');
+    const host = event.target.closest('.bpu [data-bpu-surface]');
     if (!host) return;
     const control = event.target.closest(interactive);
     if (control && control !== host && host.contains(control)) return;
-    const primary = [...host.querySelectorAll('[data-tmb-primary]')].find(el => el.closest('[data-tmb-surface]') === host);
+    const primary = [...host.querySelectorAll('[data-bpu-primary]')].find(el => el.closest('[data-bpu-surface]') === host);
     if (!primary || primary.disabled || !getSelection()?.isCollapsed) return;
     if (event.button === 1 || event.metaKey || event.ctrlKey || event.shiftKey) {
       if (primary.href) { event.preventDefault(); window.open(primary.href, '_blank', 'noopener'); }
@@ -52,10 +52,10 @@
     Object.assign(input, {type: 'hidden', name, value});
     form.append(input);
   }
-  // Timbre's own handler, then the one Turbo already uses, then the browser's.
+  // BauplanUI's own handler, then the one Turbo already uses, then the browser's.
   // All share Turbo's signature: (message, form, submitter) => boolean or promise.
   function ask(question, form, button) {
-    const custom = [window.Timbre?.config?.confirm, window.Turbo?.config?.forms?.confirm].find(fn => typeof fn === 'function');
+    const custom = [window.BauplanUI?.config?.confirm, window.Turbo?.config?.forms?.confirm].find(fn => typeof fn === 'function');
     return custom ? custom(question, form, button) : window.confirm(question);
   }
   const report = error => (window.reportError || console.error)(error);
@@ -63,10 +63,10 @@
   const pending = new Map();
   // Allow menu selection cancellation and host click handlers to run first.
   window.addEventListener('click', event => {
-    const button = event.target.closest?.('.tmb button[data-tmb-method]');
+    const button = event.target.closest?.('.bpu button[data-bpu-method]');
     if (!button || button.matches(':disabled') || event.defaultPrevented) return;
     event.preventDefault();
-    const {tmbUrl: url, tmbMethod: method, tmbQuestion: question, tmbFrame: frame} = button.dataset;
+    const {bpuUrl: url, bpuMethod: method, bpuQuestion: question, bpuFrame: frame} = button.dataset;
     if (!['post','patch','put','delete'].includes(method) || !url?.startsWith('/') || new URL(url, document.baseURI).origin !== location.origin) return;
     // Everything is read now: a morph may reuse this button for another record,
     // or a toast may remove it, while the question is still open.
@@ -74,7 +74,7 @@
     form.hidden = true;
     form.method = 'post';
     form.action = url;
-    form.dataset.tmbSubmission = '';
+    form.dataset.bpuSubmission = '';
     const owner = button.closest('turbo-frame');
     const target = frame || owner?.getAttribute('target') || owner?.id;
     if (target) form.dataset.turboFrame = target;
@@ -141,7 +141,7 @@
 // Data tables, calendars, date pickers and chart readouts. All state lives in the
 // markup, so Turbo can cache, replace or morph any part and it is read back again.
 (() => {
-  const key = Symbol.for('timbre.data.v1');
+  const key = Symbol.for('bauplan_ui.data.v1');
   if (document[key]) return;
   document[key] = true;
 
@@ -152,7 +152,7 @@
     else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
   };
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
-  const announce = (el, detail) => el.dispatchEvent(new CustomEvent('timbre:change', {bubbles: true, detail}));
+  const announce = (el, detail) => el.dispatchEvent(new CustomEvent('bauplan-ui:change', {bubbles: true, detail}));
 
   /* ---------- data table ---------- */
   const compare = {
@@ -160,40 +160,40 @@
     date: (a, b) => a < b ? -1 : a > b ? 1 : 0,
     text: (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'})
   };
-  const cellOf = (row, index) => row.querySelector(`:scope > [data-tmb-col="${index}"]`);
+  const cellOf = (row, index) => row.querySelector(`:scope > [data-bpu-col="${index}"]`);
 
   function refreshTable(root) {
-    const body = root.querySelector('[data-tmb-rows]');
+    const body = root.querySelector('[data-bpu-rows]');
     if (!body) return;
-    const rows = [...body.rows], heads = all(root, 'thead [data-tmb-col]');
-    let next = Math.max(-1, ...rows.map(row => Number(row.dataset.tmbIndex ?? -1)));
-    rows.forEach(row => { if (row.dataset.tmbIndex === undefined) row.dataset.tmbIndex = ++next; });
-    all(root, '[data-tmb-live]').forEach(el => flag(el, 'hidden', false));
+    const rows = [...body.rows], heads = all(root, 'thead [data-bpu-col]');
+    let next = Math.max(-1, ...rows.map(row => Number(row.dataset.bpuIndex ?? -1)));
+    rows.forEach(row => { if (row.dataset.bpuIndex === undefined) row.dataset.bpuIndex = ++next; });
+    all(root, '[data-bpu-live]').forEach(el => flag(el, 'hidden', false));
 
     // Columns
-    const toggles = all(root, '[data-tmb-column]');
+    const toggles = all(root, '[data-bpu-column]');
     const shown = toggles.filter(box => box.checked);
     toggles.forEach(box => {
       box.disabled = shown.length === 1 && box.checked;
-      [heads.find(h => h.dataset.tmbCol === box.dataset.tmbColumn), ...rows.map(r => cellOf(r, box.dataset.tmbColumn))]
+      [heads.find(h => h.dataset.bpuCol === box.dataset.bpuColumn), ...rows.map(r => cellOf(r, box.dataset.bpuColumn))]
         .forEach(cell => cell && flag(cell, 'hidden', !box.checked));
     });
     // Keep one keyboard action per row when its original column is hidden.
     if (toggles.length) rows.forEach(row => {
-      if (!row.hasAttribute('data-tmb-surface')) return;
-      const primary = row.querySelector(':scope > td > [data-tmb-primary]');
+      if (!row.hasAttribute('data-bpu-surface')) return;
+      const primary = row.querySelector(':scope > td > [data-bpu-primary]');
       const first = row.querySelector(':scope > td:not([hidden])');
       if (primary && first && primary.parentElement !== first) first.prepend(primary);
     });
 
     // Sort. Blank values stay last in either direction; ties keep the served order.
     const head = heads.find(h => h.hasAttribute('aria-sort'));
-    const served = (a, b) => a.dataset.tmbIndex - b.dataset.tmbIndex;
+    const served = (a, b) => a.dataset.bpuIndex - b.dataset.bpuIndex;
     const order = rows.slice().sort((a, b) => {
       if (!head) return served(a, b);
-      const x = cellOf(a, head.dataset.tmbCol)?.dataset.tmbValue ?? '', y = cellOf(b, head.dataset.tmbCol)?.dataset.tmbValue ?? '';
+      const x = cellOf(a, head.dataset.bpuCol)?.dataset.bpuValue ?? '', y = cellOf(b, head.dataset.bpuCol)?.dataset.bpuValue ?? '';
       if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1) || served(a, b);
-      return compare[head.dataset.tmbType](x, y) * (head.getAttribute('aria-sort') === 'descending' ? -1 : 1) || served(a, b);
+      return compare[head.dataset.bpuType](x, y) * (head.getAttribute('aria-sort') === 'descending' ? -1 : 1) || served(a, b);
     });
     if (order.some((row, i) => row !== rows[i])) {
       const focused = body.contains(document.activeElement) ? document.activeElement : null;
@@ -202,68 +202,68 @@
     }
 
     // Filter
-    const search = root.querySelector('[data-tmb-search]');
+    const search = root.querySelector('[data-bpu-search]');
     const terms = (search?.value ?? '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const filters = all(root, '[data-tmb-filter]').filter(el => el.value);
+    const filters = all(root, '[data-bpu-filter]').filter(el => el.value);
     const matches = order.filter(row => {
-      if (filters.some(el => cellOf(row, el.dataset.tmbFilter)?.dataset.tmbValue !== el.value)) return false;
+      if (filters.some(el => cellOf(row, el.dataset.bpuFilter)?.dataset.bpuValue !== el.value)) return false;
       if (!terms.length) return true;
-      const text = all(row, '[data-tmb-col]').map(td => `${td.dataset.tmbValue} ${td.textContent}`).join(' ').toLocaleLowerCase();
+      const text = all(row, '[data-bpu-col]').map(td => `${td.dataset.bpuValue} ${td.textContent}`).join(' ').toLocaleLowerCase();
       return terms.every(term => text.includes(term));
     });
 
     // Paginate
-    const size = Number(root.querySelector('[data-tmb-size]:is(select)')?.value) || 10;
+    const size = Number(root.querySelector('[data-bpu-size]:is(select)')?.value) || 10;
     const pages = Math.max(1, Math.ceil(matches.length / size));
-    const page = Math.min(pages, Math.max(1, Number(root.dataset.tmbData) || 1));
-    set(root, 'data-tmb-data', page);
+    const page = Math.min(pages, Math.max(1, Number(root.dataset.bpuData) || 1));
+    set(root, 'data-bpu-data', page);
     const visible = new Set(matches.slice((page - 1) * size, page * size));
     rows.forEach(row => flag(row, 'hidden', !visible.has(row)));
-    const none = root.querySelector('[data-tmb-none]');
+    const none = root.querySelector('[data-bpu-none]');
     if (none) flag(none, 'hidden', matches.length > 0);
     const narrowed = terms.length > 0 || filters.length > 0;
-    const reset = root.querySelector('[data-tmb-reset]');
+    const reset = root.querySelector('[data-bpu-reset]');
     if (reset) {
       if (!narrowed && document.activeElement === reset) search?.focus();
       flag(reset, 'hidden', !narrowed);
     }
     const from = matches.length ? (page - 1) * size + 1 : 0;
-    write(root.querySelector('[data-tmb-status]'),
+    write(root.querySelector('[data-bpu-status]'),
       `${from}–${Math.min(page * size, matches.length)} of ${matches.length}${narrowed ? ` (${rows.length} total)` : ''}`);
-    write(root.querySelector('[data-tmb-pages]'), `Page ${page} of ${pages}`);
-    const steps = all(root, '[data-tmb-page]');
+    write(root.querySelector('[data-bpu-pages]'), `Page ${page} of ${pages}`);
+    const steps = all(root, '[data-bpu-page]');
     steps.forEach(button => {
-      const off = button.dataset.tmbPage < 0 ? page <= 1 : page >= pages;
+      const off = button.dataset.bpuPage < 0 ? page <= 1 : page >= pages;
       const moved = off && document.activeElement === button;
       flag(button, 'disabled', off);
-      if (moved) steps.find(other => other !== button && !(other.dataset.tmbPage < 0 ? page <= 1 : page >= pages))?.focus();
+      if (moved) steps.find(other => other !== button && !(other.dataset.bpuPage < 0 ? page <= 1 : page >= pages))?.focus();
     });
 
     // Selection survives sorting, filtering and paging.
-    const picks = rows.map(row => row.querySelector('[data-tmb-pick]')).filter(Boolean);
+    const picks = rows.map(row => row.querySelector('[data-bpu-pick]')).filter(Boolean);
     const here = picks.filter(box => visible.has(box.closest('tr')));
-    const everyone = root.querySelector('[data-tmb-all]');
+    const everyone = root.querySelector('[data-bpu-all]');
     if (everyone) {
       const on = here.filter(box => box.checked).length;
       everyone.checked = here.length > 0 && on === here.length;
       everyone.indeterminate = on > 0 && on < here.length;
       everyone.disabled = here.length === 0;
     }
-    picks.forEach(box => set(box.closest('tr'), 'data-tmb-picked', box.checked ? '' : null));
+    picks.forEach(box => set(box.closest('tr'), 'data-bpu-picked', box.checked ? '' : null));
     const chosen = picks.filter(box => box.checked).length;
-    const bulk = root.querySelector('[data-tmb-bulk]');
+    const bulk = root.querySelector('[data-bpu-bulk]');
     if (bulk) flag(bulk, 'hidden', chosen === 0);
-    write(root.querySelector('[data-tmb-selected]'), `${chosen} selected`);
+    write(root.querySelector('[data-bpu-selected]'), `${chosen} selected`);
   }
 
   function tableChanged(root, page) {
-    if (page) root.dataset.tmbData = page;
+    if (page) root.dataset.bpuData = page;
     refreshTable(root);
     const head = root.querySelector('thead [aria-sort]');
     announce(root, {
-      page: Number(root.dataset.tmbData), search: root.querySelector('[data-tmb-search]')?.value ?? '',
+      page: Number(root.dataset.bpuData), search: root.querySelector('[data-bpu-search]')?.value ?? '',
       sort: head?.querySelector('button')?.textContent.trim() ?? null, direction: head?.getAttribute('aria-sort') ?? null,
-      selected: all(root, '[data-tmb-pick]:checked').map(box => box.value)
+      selected: all(root, '[data-bpu-pick]:checked').map(box => box.value)
     });
   }
 
@@ -282,18 +282,18 @@
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
   const long = new Intl.DateTimeFormat('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'});
   const title = new Intl.DateTimeFormat('en-US', {year: 'numeric', month: 'long', timeZone: 'UTC'});
-  const inputs = el => { const host = el.closest('[data-tmb-dates]'); return ['start', 'end'].map(part => host?.querySelector(`[data-tmb-date=${part}]`)); };
+  const inputs = el => { const host = el.closest('[data-bpu-dates]'); return ['start', 'end'].map(part => host?.querySelector(`[data-bpu-date=${part}]`)); };
   const values = cal => inputs(cal).map(input => input?.value ?? '');
-  const isRange = cal => cal.hasAttribute('data-tmb-range');
+  const isRange = cal => cal.hasAttribute('data-bpu-range');
   const words = value => (value ?? '').split(' ').filter(Boolean);
   const blocked = (cal, value) => {
-    const {tmbMin: min, tmbMax: max, tmbBlocked, tmbWeekdays} = cal.dataset;
-    return !!(min && value < min || max && value > max || words(tmbBlocked).includes(value) ||
-      words(tmbWeekdays).includes(String(parse(value).getUTCDay())));
+    const {bpuMin: min, bpuMax: max, bpuBlocked, bpuWeekdays} = cal.dataset;
+    return !!(min && value < min || max && value > max || words(bpuBlocked).includes(value) ||
+      words(bpuWeekdays).includes(String(parse(value).getUTCDay())));
   };
-  const events = cal => { try { return JSON.parse(cal.dataset.tmbEvents ?? '[]'); } catch { return []; } };
+  const events = cal => { try { return JSON.parse(cal.dataset.bpuEvents ?? '[]'); } catch { return []; } };
   const clamp = (cal, value) => {
-    const {tmbMin: min, tmbMax: max} = cal.dataset;
+    const {bpuMin: min, bpuMax: max} = cal.dataset;
     return min && value < min ? min : max && value > max ? max : value;
   };
 
@@ -302,27 +302,27 @@
     const pending = isRange(cal) && from && !to && preview;
     const low = pending && preview < from ? preview : from;
     const high = pending ? (preview < from ? from : preview) : to || from;
-    all(cal, '[data-tmb-day]').forEach(button => {
-      const day = button.dataset.tmbDay, cell = button.parentElement;
+    all(cal, '[data-bpu-day]').forEach(button => {
+      const day = button.dataset.bpuDay, cell = button.parentElement;
       const within = !!from && day >= low && day <= high;
       set(cell, 'aria-selected', String(within && (!pending || day === from)));
-      set(cell, 'data-tmb-part', within && low !== high ? day === low ? 'start' : day === high ? 'end' : 'middle' : null);
-      set(cell, 'data-tmb-preview', pending && within && day !== from ? '' : null);
+      set(cell, 'data-bpu-part', within && low !== high ? day === low ? 'start' : day === high ? 'end' : 'middle' : null);
+      set(cell, 'data-bpu-preview', pending && within && day !== from ? '' : null);
       set(button, 'aria-current', day === now ? 'date' : null);
     });
   }
 
   function fill(cal, value, focus) {
-    const month = value.slice(0, 7), first = `${month}-01`, buttons = all(cal, '[data-tmb-day]');
+    const month = value.slice(0, 7), first = `${month}-01`, buttons = all(cal, '[data-bpu-day]');
     // The served week start is recovered from the first column.
-    const offset = parse(buttons[0].dataset.tmbDay).getUTCDay();
+    const offset = parse(buttons[0].dataset.bpuDay).getUTCDay();
     const start = shift(first, -((parse(first).getUTCDay() - offset + 7) % 7));
-    const list = events(cal), off = cal.hasAttribute('data-tmb-off');
-    set(cal, 'data-tmb-cal', month);
+    const list = events(cal), off = cal.hasAttribute('data-bpu-off');
+    set(cal, 'data-bpu-cal', month);
     buttons.forEach((button, i) => {
       const day = shift(start, i), notes = list.filter(event => event.date === day);
-      set(button, 'data-tmb-day', day);
-      set(button, 'data-tmb-out', day.slice(0, 7) !== month ? '' : null);
+      set(button, 'data-bpu-day', day);
+      set(button, 'data-bpu-out', day.slice(0, 7) !== month ? '' : null);
       set(button, 'aria-disabled', off || blocked(cal, day) ? 'true' : null);
       set(button, 'aria-label', [long.format(parse(day)), ...notes.map(event => event.label)].join(', '));
       write(button.firstElementChild, String(parse(day).getUTCDate()));
@@ -331,23 +331,23 @@
         const dot = document.createElement('i'); dot.dataset.tone = event.tone ?? 'accent'; return dot;
       }));
     });
-    const [from, to] = values(cal), inside = buttons.filter(button => !button.hasAttribute('data-tmb-out'));
-    const wanted = [focus, from, to, today()].map(day => inside.find(button => button.dataset.tmbDay === day)).find(Boolean)
+    const [from, to] = values(cal), inside = buttons.filter(button => !button.hasAttribute('data-bpu-out'));
+    const wanted = [focus, from, to, today()].map(day => inside.find(button => button.dataset.bpuDay === day)).find(Boolean)
       ?? inside.find(button => !button.hasAttribute('aria-disabled')) ?? inside[0];
     buttons.forEach(button => set(button, 'tabindex', button === wanted ? 0 : -1));
-    write(cal.querySelector('[data-tmb-title]'), title.format(parse(first)));
+    write(cal.querySelector('[data-bpu-title]'), title.format(parse(first)));
     set(cal.querySelector('table'), 'aria-label', title.format(parse(first)));
-    all(cal, '[data-tmb-jump]').forEach(select => {
-      const part = select.dataset.tmbJump === 'year' ? month.slice(0, 4) : String(Number(month.slice(5)));
+    all(cal, '[data-bpu-jump]').forEach(select => {
+      const part = select.dataset.bpuJump === 'year' ? month.slice(0, 4) : String(Number(month.slice(5)));
       if (![...select.options].some(option => option.value === part)) {
         const option = new Option(part, part);
         select.add(option, [...select.options].find(other => Number(other.value) > Number(part)) ?? null);
       }
       select.value = part;
     });
-    const {tmbMin: min, tmbMax: max} = cal.dataset;
-    all(cal, '[data-tmb-step]').forEach(button => {
-      const bound = button.dataset.tmbStep < 0 ? min && min >= first : max && max < months(first, 1);
+    const {bpuMin: min, bpuMax: max} = cal.dataset;
+    all(cal, '[data-bpu-step]').forEach(button => {
+      const bound = button.dataset.bpuStep < 0 ? min && min >= first : max && max < months(first, 1);
       set(button, 'aria-disabled', off || bound ? 'true' : null);
     });
     paintDays(cal);
@@ -355,7 +355,7 @@
   }
 
   function agenda(cal) {
-    const el = cal.querySelector('[data-tmb-agenda]');
+    const el = cal.querySelector('[data-bpu-agenda]');
     if (!el) return;
     const [from, to] = values(cal), list = events(cal).filter(event => from && event.date >= from && event.date <= (to || from));
     if (!list.length) {
@@ -374,7 +374,7 @@
   }
 
   function validity(host) {
-    const cal = host.querySelector('[data-tmb-cal]'), [start, end] = inputs(cal);
+    const cal = host.querySelector('[data-bpu-cal]'), [start, end] = inputs(cal);
     if (start.type !== 'date') return;
     [start, end].forEach(input => {
       if (!input) return;
@@ -387,10 +387,10 @@
   function assign(cal, from, to = '') {
     const list = inputs(cal), next = [from, to];
     const changed = list.filter((input, i) => input && input.value !== next[i] && ((input.value = next[i]), true));
-    validity(cal.closest('[data-tmb-dates]'));
+    validity(cal.closest('[data-bpu-dates]'));
     changed.forEach(input => ['input', 'change'].forEach(name => input.dispatchEvent(new Event(name, {bubbles: true}))));
     agenda(cal);
-    announce(cal.closest('[data-tmb-dates]'), {value: from || null, end: to || null});
+    announce(cal.closest('[data-bpu-dates]'), {value: from || null, end: to || null});
   }
 
   function choose(cal, day) {
@@ -398,7 +398,7 @@
     if (isRange(cal) && from && !to) assign(cal, day < from ? day : from, day < from ? from : day);
     else assign(cal, day);
     fill(cal, day, day);
-    if (!isRange(cal) || values(cal)[1]) cal.closest('[data-tmb-pop]')?.hidePopover();
+    if (!isRange(cal) || values(cal)[1]) cal.closest('[data-bpu-pop]')?.hidePopover();
   }
 
   /* ---------- popovers ---------- */
@@ -406,28 +406,28 @@
   function place(pop) {
     const button = opener(pop);
     if (!button) return;
-    const at = (button.closest('.tmb-input') ?? button).getBoundingClientRect(), {offsetWidth: width, offsetHeight: height} = pop;
-    const end = (pop.dataset.tmbPop === 'end') !== (getComputedStyle(pop).direction === 'rtl');
+    const at = (button.closest('.bpu-input') ?? button).getBoundingClientRect(), {offsetWidth: width, offsetHeight: height} = pop;
+    const end = (pop.dataset.bpuPop === 'end') !== (getComputedStyle(pop).direction === 'rtl');
     const below = at.bottom + 6, above = at.top - height - 6, room = innerHeight - height - 8;
     pop.style.margin = '0';
     pop.style.inset = 'auto';
     pop.style.left = `${Math.max(8, Math.min(end ? at.right - width : at.left, document.documentElement.clientWidth - width - 8))}px`;
     pop.style.top = `${below <= room ? below : above >= 8 ? above : Math.max(8, room)}px`;
   }
-  const placeOpen = () => all(document, '[data-tmb-pop]:popover-open').forEach(place);
+  const placeOpen = () => all(document, '[data-bpu-pop]:popover-open').forEach(place);
   document.addEventListener('beforetoggle', event => {
-    if (event.target.matches?.('[data-tmb-pop]') && event.newState === 'open') event.target.style.opacity = '0';
+    if (event.target.matches?.('[data-bpu-pop]') && event.newState === 'open') event.target.style.opacity = '0';
   }, true);
   document.addEventListener('toggle', event => {
     const pop = event.target;
-    if (!pop.matches?.('[data-tmb-pop]') || event.newState !== 'open') return;
+    if (!pop.matches?.('[data-bpu-pop]') || event.newState !== 'open') return;
     place(pop);
     pop.style.opacity = '';
-    const cal = pop.querySelector('[data-tmb-cal]');
+    const cal = pop.querySelector('[data-bpu-cal]');
     if (cal) {
       const [from] = values(cal), day = parse(from) ? from : null;
-      fill(cal, clamp(cal, day ?? `${cal.dataset.tmbCal}-01`), day);
-      if (!day) cal.querySelector('[data-tmb-day][tabindex="0"]')?.focus();
+      fill(cal, clamp(cal, day ?? `${cal.dataset.bpuCal}-01`), day);
+      if (!day) cal.querySelector('[data-bpu-day][tabindex="0"]')?.focus();
     } else pop.querySelector('input:not(:disabled)')?.focus();
   }, true);
   addEventListener('scroll', placeOpen, {capture: true, passive: true});
@@ -436,84 +436,84 @@
   /* ---------- delegated events ---------- */
   // Use click so a finger scrolling across the plot never selects a point.
   function focusPoint(point) {
-    const active = point.parentElement.querySelector('[data-tmb-point][tabindex="0"]');
+    const active = point.parentElement.querySelector('[data-bpu-point][tabindex="0"]');
     if (active && active !== point) active.tabIndex = -1;
     point.tabIndex = 0;
-    point.removeAttribute('data-tmb-quiet');
+    point.removeAttribute('data-bpu-quiet');
     point.focus();
   }
   function dismissPoint(point) {
-    point.removeAttribute('data-tmb-inspect');
-    point.setAttribute('data-tmb-quiet', '');
+    point.removeAttribute('data-bpu-inspect');
+    point.setAttribute('data-bpu-quiet', '');
   }
   document.addEventListener('pointerdown', event => {
     const point = document.activeElement;
-    if (point?.matches('.tmb [data-tmb-inspect]') && !point.contains(event.target)) dismissPoint(point);
+    if (point?.matches('.bpu [data-bpu-inspect]') && !point.contains(event.target)) dismissPoint(point);
   });
   document.addEventListener('click', event => {
-    const hit = selector => event.target.closest?.(`.tmb ${selector}`);
-    const point = hit('[data-tmb-point]');
+    const hit = selector => event.target.closest?.(`.bpu ${selector}`);
+    const point = hit('[data-bpu-point]');
     if (point && (event.pointerType === 'touch' || event.pointerType === 'pen' || matchMedia('(hover:none)').matches)) {
-      if (point.hasAttribute('data-tmb-inspect')) return dismissPoint(point);
+      if (point.hasAttribute('data-bpu-inspect')) return dismissPoint(point);
       focusPoint(point);
-      point.setAttribute('data-tmb-inspect', '');
+      point.setAttribute('data-bpu-inspect', '');
       return;
     }
-    const root = hit('[data-tmb-data]');
+    const root = hit('[data-bpu-data]');
     if (root) {
-      const sort = hit('[data-tmb-sort]'), step = hit('[data-tmb-page]');
+      const sort = hit('[data-bpu-sort]'), step = hit('[data-bpu-page]');
       if (sort) {
         const head = sort.closest('th'), was = head.getAttribute('aria-sort');
         all(root, 'thead [aria-sort]').forEach(th => th.removeAttribute('aria-sort'));
         if (was !== 'descending') head.setAttribute('aria-sort', was ? 'descending' : 'ascending');
         return tableChanged(root, 1);
       }
-      if (step) return tableChanged(root, Number(root.dataset.tmbData) + Number(step.dataset.tmbPage));
-      if (hit('[data-tmb-reset]')) {
-        all(root, '[data-tmb-search], [data-tmb-filter]').forEach(el => { el.value = ''; });
+      if (step) return tableChanged(root, Number(root.dataset.bpuData) + Number(step.dataset.bpuPage));
+      if (hit('[data-bpu-reset]')) {
+        all(root, '[data-bpu-search], [data-bpu-filter]').forEach(el => { el.value = ''; });
         return tableChanged(root, 1);
       }
     }
-    const cal = hit('[data-tmb-cal]');
-    if (!cal || cal.hasAttribute('data-tmb-off')) return;
+    const cal = hit('[data-bpu-cal]');
+    if (!cal || cal.hasAttribute('data-bpu-off')) return;
     const button = event.target.closest('button');
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
-    if (button.dataset.tmbDay) choose(cal, button.dataset.tmbDay);
-    else if (button.dataset.tmbStep) fill(cal, months(`${cal.dataset.tmbCal}-01`, Number(button.dataset.tmbStep)));
-    else if (button.hasAttribute('data-tmb-clear-date')) { assign(cal, ''); fill(cal, `${cal.dataset.tmbCal}-01`); }
-    else if (button.dataset.tmbPreset) {
-      const {tmbPreset: from, tmbPresetEnd: to} = button.dataset;
+    if (button.dataset.bpuDay) choose(cal, button.dataset.bpuDay);
+    else if (button.dataset.bpuStep) fill(cal, months(`${cal.dataset.bpuCal}-01`, Number(button.dataset.bpuStep)));
+    else if (button.hasAttribute('data-bpu-clear-date')) { assign(cal, ''); fill(cal, `${cal.dataset.bpuCal}-01`); }
+    else if (button.dataset.bpuPreset) {
+      const {bpuPreset: from, bpuPresetEnd: to} = button.dataset;
       assign(cal, from, to);
       fill(cal, from);
-      cal.closest('[data-tmb-pop]')?.hidePopover();
+      cal.closest('[data-bpu-pop]')?.hidePopover();
     }
   });
 
   document.addEventListener('input', event => {
-    const root = event.target.closest?.('.tmb [data-tmb-data]');
-    if (root && event.target.matches('[data-tmb-search]')) tableChanged(root, 1);
+    const root = event.target.closest?.('.bpu [data-bpu-data]');
+    if (root && event.target.matches('[data-bpu-search]')) tableChanged(root, 1);
   });
 
   document.addEventListener('change', event => {
-    const el = event.target, root = el.closest?.('.tmb [data-tmb-data]');
+    const el = event.target, root = el.closest?.('.bpu [data-bpu-data]');
     if (root) {
-      if (el.matches('[data-tmb-filter], [data-tmb-size]')) return tableChanged(root, 1);
-      if (el.matches('[data-tmb-column], [data-tmb-pick]')) return tableChanged(root);
-      if (el.matches('[data-tmb-all]')) {
-        all(root, '[data-tmb-rows] > tr:not([hidden]) [data-tmb-pick]').forEach(box => { box.checked = el.checked; });
+      if (el.matches('[data-bpu-filter], [data-bpu-size]')) return tableChanged(root, 1);
+      if (el.matches('[data-bpu-column], [data-bpu-pick]')) return tableChanged(root);
+      if (el.matches('[data-bpu-all]')) {
+        all(root, '[data-bpu-rows] > tr:not([hidden]) [data-bpu-pick]').forEach(box => { box.checked = el.checked; });
         return tableChanged(root);
       }
     }
-    const cal = el.closest?.('.tmb [data-tmb-cal]');
-    if (cal && el.matches('[data-tmb-jump]')) {
-      const part = name => cal.querySelector(`[data-tmb-jump=${name}]`).value;
+    const cal = el.closest?.('.bpu [data-bpu-cal]');
+    if (cal && el.matches('[data-bpu-jump]')) {
+      const part = name => cal.querySelector(`[data-bpu-jump=${name}]`).value;
       return fill(cal, clamp(cal, `${part('year').padStart(4, '0')}-${part('month').padStart(2, '0')}-01`));
     }
     // Typed dates; events dispatched by assign() are not trusted and end here.
-    const host = event.isTrusted && el.matches?.('.tmb input[type=date][data-tmb-date]') && el.closest('[data-tmb-dates]');
+    const host = event.isTrusted && el.matches?.('.bpu input[type=date][data-bpu-date]') && el.closest('[data-bpu-dates]');
     if (host) {
       validity(host);
-      const own = host.querySelector('[data-tmb-cal]'), [from, to] = values(own);
+      const own = host.querySelector('[data-bpu-cal]'), [from, to] = values(own);
       if (parse(el.value)) fill(own, el.value);
       announce(host, {value: from || null, end: to || null});
     }
@@ -521,25 +521,25 @@
 
   document.addEventListener('keydown', event => {
     const el = event.target;
-    if (!el.closest?.('.tmb')) return;
-    if (event.key === 'Enter' && el.matches('[data-tmb-search]')) return event.preventDefault();
-    if (el.matches('.tmb-picker [data-tmb-date]') && event.altKey && event.key === 'ArrowDown') {
+    if (!el.closest?.('.bpu')) return;
+    if (event.key === 'Enter' && el.matches('[data-bpu-search]')) return event.preventDefault();
+    if (el.matches('.bpu-picker [data-bpu-date]') && event.altKey && event.key === 'ArrowDown') {
       event.preventDefault();
-      return el.closest('.tmb-picker').querySelector('[data-tmb-pop]').showPopover();
+      return el.closest('.bpu-picker').querySelector('[data-bpu-pop]').showPopover();
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const back = getComputedStyle(el).direction === 'rtl' ? 1 : -1;
-    if (el.matches('[data-tmb-point]')) {
+    if (el.matches('[data-bpu-point]')) {
       if (event.key === 'Escape') return dismissPoint(el);
-      const points = all(el.parentElement, '[data-tmb-point]'), i = points.indexOf(el);
+      const points = all(el.parentElement, '[data-bpu-point]'), i = points.indexOf(el);
       const to = {ArrowLeft: i + back, ArrowRight: i - back, Home: 0, End: points.length - 1}[event.key];
       if (to === undefined) return;
       event.preventDefault();
       const next = points[Math.max(0, Math.min(points.length - 1, to))];
       return focusPoint(next);
     }
-    if (!el.matches('[data-tmb-day]')) return;
-    const cal = el.closest('[data-tmb-cal]'), day = el.dataset.tmbDay;
+    if (!el.matches('[data-bpu-day]')) return;
+    const cal = el.closest('[data-bpu-cal]'), day = el.dataset.bpuDay;
     const column = [...el.closest('tr').children].indexOf(el.parentElement);
     const move = {
       ArrowLeft: () => shift(day, back), ArrowRight: () => shift(day, -back), ArrowUp: () => shift(day, -7), ArrowDown: () => shift(day, 7),
@@ -554,31 +554,31 @@
   });
 
   document.addEventListener('pointerover', event => {
-    const day = event.target.closest?.('.tmb [data-tmb-range] [data-tmb-day]');
-    if (day && !day.hasAttribute('aria-disabled')) paintDays(day.closest('[data-tmb-cal]'), day.dataset.tmbDay);
-    const cal = !day && event.target.closest?.('.tmb [data-tmb-cal][data-tmb-range]');
+    const day = event.target.closest?.('.bpu [data-bpu-range] [data-bpu-day]');
+    if (day && !day.hasAttribute('aria-disabled')) paintDays(day.closest('[data-bpu-cal]'), day.dataset.bpuDay);
+    const cal = !day && event.target.closest?.('.bpu [data-bpu-cal][data-bpu-range]');
     if (cal) paintDays(cal);
   });
   function clearPoint(point) {
-    point.removeAttribute('data-tmb-quiet');
-    point.removeAttribute('data-tmb-inspect');
+    point.removeAttribute('data-bpu-quiet');
+    point.removeAttribute('data-bpu-inspect');
   }
-  document.addEventListener('focusout', event => event.target.matches?.('[data-tmb-point]') && clearPoint(event.target));
+  document.addEventListener('focusout', event => event.target.matches?.('[data-bpu-point]') && clearPoint(event.target));
 
   document.addEventListener('reset', event => setTimeout(() => {
-    all(event.target, 'input[type=hidden][data-tmb-initial]').forEach(input => { input.value = input.dataset.tmbInitial; });
+    all(event.target, 'input[type=hidden][data-bpu-initial]').forEach(input => { input.value = input.dataset.bpuInitial; });
     enhance(event.target, true);
   }));
 
   /* ---------- lifecycle ---------- */
   function enhance(root, reset) {
     const own = selector => [...(root.matches?.(selector) ? [root] : []), ...all(root, selector)];
-    own('.tmb [data-tmb-data]').forEach(refreshTable);
-    own('.tmb [data-tmb-cal]').forEach(cal => {
-      const [from] = values(cal), focused = cal.contains(document.activeElement) && document.activeElement.dataset.tmbDay;
-      if (!cal.closest('[data-tmb-dates]')) return;
-      fill(cal, reset && parse(from) ? from : `${cal.dataset.tmbCal}-01`, focused || undefined);
-      validity(cal.closest('[data-tmb-dates]'));
+    own('.bpu [data-bpu-data]').forEach(refreshTable);
+    own('.bpu [data-bpu-cal]').forEach(cal => {
+      const [from] = values(cal), focused = cal.contains(document.activeElement) && document.activeElement.dataset.bpuDay;
+      if (!cal.closest('[data-bpu-dates]')) return;
+      fill(cal, reset && parse(from) ? from : `${cal.dataset.bpuCal}-01`, focused || undefined);
+      validity(cal.closest('[data-bpu-dates]'));
       if (reset) agenda(cal);
     });
   }
@@ -587,7 +587,7 @@
     new MutationObserver(records => {
       const tables = new Set();
       for (const {target, addedNodes, removedNodes} of records) {
-        if (target.matches?.('[data-tmb-rows]') && target.isConnected) tables.add(target.closest('[data-tmb-data]'));
+        if (target.matches?.('[data-bpu-rows]') && target.isConnected) tables.add(target.closest('[data-bpu-data]'));
         else if (addedNodes.length || removedNodes.length) addedNodes.forEach(node => node.nodeType === 1 && node.isConnected && enhance(node));
       }
       tables.forEach(refreshTable);
@@ -596,16 +596,16 @@
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
   ['turbo:morph', 'turbo:frame-render'].forEach(name => document.addEventListener(name, () => enhance(document)));
   document.addEventListener('turbo:before-cache', () => {
-    all(document, '[data-tmb-pop]:popover-open').forEach(pop => pop.hidePopover());
-    all(document, '[data-tmb-point]:is([data-tmb-inspect],[data-tmb-quiet])').forEach(clearPoint);
+    all(document, '[data-bpu-pop]:popover-open').forEach(pop => pop.hidePopover());
+    all(document, '[data-bpu-point]:is([data-bpu-inspect],[data-bpu-quiet])').forEach(clearPoint);
   });
 })();
 
 ;
-// Progressive enhancements for Timbre display, code, scroller, and questionnaire components.
+// Progressive enhancements for BauplanUI display, code, scroller, and questionnaire components.
 // Isolated IIFE, idempotent across repeated asset evaluation and Turbo visits.
 (() => {
-  const key = Symbol.for('timbre.display.v1');
+  const key = Symbol.for('bauplan_ui.display.v1');
   if (document[key]) return;
   document[key] = true;
 
@@ -614,11 +614,11 @@
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function extractCode(block) {
-    const lineNodes = block.querySelectorAll('[data-tmb-code-line]');
+    const lineNodes = block.querySelectorAll('[data-bpu-code-line]');
     if (lineNodes.length) {
       return Array.from(lineNodes, el => el.textContent).join('\n');
     }
-    const source = block.querySelector('[data-tmb-code-source] code') || block.querySelector('[data-tmb-code-source]');
+    const source = block.querySelector('[data-bpu-code-source] code') || block.querySelector('[data-bpu-code-source]');
     return source ? source.textContent : '';
   }
 
@@ -634,7 +634,7 @@
     const area = document.createElement('textarea');
     area.value = text;
     area.setAttribute('readonly', '');
-    area.className = 'tmb-sr';
+    area.className = 'bpu-sr';
     document.body.appendChild(area);
     area.select();
     let ok = false;
@@ -650,22 +650,22 @@
       copyTimers.delete(btn);
     }
     delete btn.dataset.state;
-    const label = btn.querySelector('[data-tmb-copy-label]');
+    const label = btn.querySelector('[data-bpu-copy-label]');
     if (label) label.textContent = 'Copy';
-    const live = btn.closest('.tmb-code-tools')?.querySelector('[data-tmb-copy-live]');
+    const live = btn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
     if (live) live.textContent = '';
   }
 
   function syncScroller(scroller) {
-    const viewport = scroller.querySelector('[data-tmb-scroller-viewport]');
-    const jump = scroller.querySelector('[data-tmb-scroller-jump]');
+    const viewport = scroller.querySelector('[data-bpu-scroller-viewport]');
+    const jump = scroller.querySelector('[data-bpu-scroller-jump]');
     if (!viewport || !jump) return;
     const distance = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
-    const unread = parseInt(scroller.dataset.tmbUnread || '0', 10) || 0;
+    const unread = parseInt(scroller.dataset.bpuUnread || '0', 10) || 0;
     const scrollable = viewport.scrollHeight > viewport.clientHeight + 8;
     if (distance <= 24) {
-      scroller.dataset.tmbUnread = '0';
-      const lbl = jump.querySelector('[data-tmb-scroller-label]');
+      scroller.dataset.bpuUnread = '0';
+      const lbl = jump.querySelector('[data-bpu-scroller-label]');
       if (lbl) lbl.textContent = 'Latest';
       jump.hidden = true;
     } else if (distance > 48 && scrollable) {
@@ -676,24 +676,24 @@
   }
 
   function initScrollers(root = document) {
-    root.querySelectorAll('.tmb [data-tmb-scroller]').forEach(scroller => {
-      const viewport = scroller.querySelector('[data-tmb-scroller-viewport]');
+    root.querySelectorAll('.bpu [data-bpu-scroller]').forEach(scroller => {
+      const viewport = scroller.querySelector('[data-bpu-scroller-viewport]');
       if (!viewport) return;
-      const unread = parseInt(scroller.dataset.tmbUnread || '0', 10) || 0;
-      if (scroller.dataset.tmbStick === 'true' && unread === 0 && !scroller.dataset.tmbInit) {
+      const unread = parseInt(scroller.dataset.bpuUnread || '0', 10) || 0;
+      if (scroller.dataset.bpuStick === 'true' && unread === 0 && !scroller.dataset.bpuInit) {
         viewport.scrollTop = viewport.scrollHeight;
       }
-      scroller.dataset.tmbInit = 'true';
+      scroller.dataset.bpuInit = 'true';
       syncScroller(scroller);
     });
   }
 
   function updateQuestionnaireCounts(root) {
-    const steps = Array.from(root.querySelectorAll('[data-tmb-q-step]'));
-    const status = root.querySelector('[data-tmb-q-status]');
+    const steps = Array.from(root.querySelectorAll('[data-bpu-q-step]'));
+    const status = root.querySelector('[data-bpu-q-status]');
     if (!status || root.dataset.state === 'submitted') return;
-    if (root.dataset.tmbMode === 'stepped') {
-      const step = parseInt(root.dataset.tmbStep || '0', 10) || 0;
+    if (root.dataset.bpuMode === 'stepped') {
+      const step = parseInt(root.dataset.bpuStep || '0', 10) || 0;
       status.textContent = `Step ${step + 1} of ${steps.length}`;
       return;
     }
@@ -704,14 +704,14 @@
   }
 
   function setQuestionnaireStep(root, nextIndex) {
-    const steps = Array.from(root.querySelectorAll('[data-tmb-q-step]'));
+    const steps = Array.from(root.querySelectorAll('[data-bpu-q-step]'));
     if (!steps.length) return;
     const index = Math.max(0, Math.min(nextIndex, steps.length - 1));
-    root.dataset.tmbStep = String(index);
+    root.dataset.bpuStep = String(index);
     steps.forEach((fs, idx) => { fs.hidden = idx !== index; });
-    const prev = root.querySelector('[data-tmb-q-prev]');
-    const next = root.querySelector('[data-tmb-q-next]');
-    const submit = root.querySelector('[data-tmb-q-submit]');
+    const prev = root.querySelector('[data-bpu-q-prev]');
+    const next = root.querySelector('[data-bpu-q-next]');
+    const submit = root.querySelector('[data-bpu-q-submit]');
     if (prev) prev.disabled = index === 0;
     if (next) next.hidden = index >= steps.length - 1;
     if (submit) submit.hidden = index < steps.length - 1;
@@ -722,20 +722,20 @@
 
   document.addEventListener('click', event => {
     // Dismissible alert
-    const dismiss = event.target.closest('.tmb [data-tmb-dismiss="alert"]');
+    const dismiss = event.target.closest('.bpu [data-bpu-dismiss="alert"]');
     if (dismiss) {
-      const alert = dismiss.closest('.tmb-alert');
+      const alert = dismiss.closest('.bpu-alert');
       if (alert) {
         alert.hidden = true;
-        alert.dispatchEvent(new CustomEvent('timbre:dismiss', {bubbles: true}));
+        alert.dispatchEvent(new CustomEvent('bauplan-ui:dismiss', {bubbles: true}));
       }
       return;
     }
 
     // Code block copy
-    const copyBtn = event.target.closest('.tmb [data-tmb-copy="code"]');
+    const copyBtn = event.target.closest('.bpu [data-bpu-copy="code"]');
     if (copyBtn) {
-      const block = copyBtn.closest('.tmb-code-block');
+      const block = copyBtn.closest('.bpu-code-block');
       if (!block) return;
       const text = extractCode(block);
       writeClipboard(text).then(ok => {
@@ -743,28 +743,28 @@
         const prev = copyTimers.get(copyBtn);
         if (prev) clearTimeout(prev);
         copyBtn.dataset.state = 'copied';
-        const label = copyBtn.querySelector('[data-tmb-copy-label]');
+        const label = copyBtn.querySelector('[data-bpu-copy-label]');
         if (label) label.textContent = 'Copied';
-        const live = copyBtn.closest('.tmb-code-tools')?.querySelector('[data-tmb-copy-live]');
+        const live = copyBtn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
         if (live) live.textContent = 'Copied to clipboard';
-        copyBtn.dispatchEvent(new CustomEvent('timbre:copy', {bubbles: true, detail: {length: text.length}}));
+        copyBtn.dispatchEvent(new CustomEvent('bauplan-ui:copy', {bubbles: true, detail: {length: text.length}}));
         copyTimers.set(copyBtn, setTimeout(() => resetCopyButton(copyBtn), 1800));
       });
       return;
     }
 
     // Message scroller jump-to-latest
-    const jumpBtn = event.target.closest('.tmb [data-tmb-scroller-jump]');
+    const jumpBtn = event.target.closest('.bpu [data-bpu-scroller-jump]');
     if (jumpBtn) {
-      const scroller = jumpBtn.closest('[data-tmb-scroller]');
-      const viewport = scroller?.querySelector('[data-tmb-scroller-viewport]');
+      const scroller = jumpBtn.closest('[data-bpu-scroller]');
+      const viewport = scroller?.querySelector('[data-bpu-scroller-viewport]');
       if (!scroller || !viewport) return;
       viewport.scrollTo({
         top: viewport.scrollHeight,
         behavior: prefersReducedMotion() ? 'auto' : 'smooth'
       });
-      scroller.dataset.tmbUnread = '0';
-      const lbl = jumpBtn.querySelector('[data-tmb-scroller-label]');
+      scroller.dataset.bpuUnread = '0';
+      const lbl = jumpBtn.querySelector('[data-bpu-scroller-label]');
       if (lbl) lbl.textContent = 'Latest';
       jumpBtn.hidden = true;
       viewport.focus({preventScroll: true});
@@ -772,35 +772,35 @@
     }
 
     // Stepped questionnaire navigation
-    const prevBtn = event.target.closest('.tmb [data-tmb-q-prev]');
+    const prevBtn = event.target.closest('.bpu [data-bpu-q-prev]');
     if (prevBtn) {
-      const root = prevBtn.closest('[data-tmb-questionnaire]');
-      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.tmbStep || '0', 10) || 0) - 1);
+      const root = prevBtn.closest('[data-bpu-questionnaire]');
+      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.bpuStep || '0', 10) || 0) - 1);
       return;
     }
-    const nextBtn = event.target.closest('.tmb [data-tmb-q-next]');
+    const nextBtn = event.target.closest('.bpu [data-bpu-q-next]');
     if (nextBtn) {
-      const root = nextBtn.closest('[data-tmb-questionnaire]');
-      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.tmbStep || '0', 10) || 0) + 1);
+      const root = nextBtn.closest('[data-bpu-questionnaire]');
+      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.bpuStep || '0', 10) || 0) + 1);
       return;
     }
   });
 
   document.addEventListener('change', event => {
-    const root = event.target.closest?.('.tmb [data-tmb-questionnaire]');
+    const root = event.target.closest?.('.bpu [data-bpu-questionnaire]');
     if (root) updateQuestionnaireCounts(root);
   });
 
   document.addEventListener('scroll', event => {
     const viewport = event.target;
-    if (viewport instanceof Element && viewport.matches('.tmb [data-tmb-scroller-viewport]')) {
-      const scroller = viewport.closest('[data-tmb-scroller]');
+    if (viewport instanceof Element && viewport.matches('.bpu [data-bpu-scroller-viewport]')) {
+      const scroller = viewport.closest('[data-bpu-scroller]');
       if (scroller) syncScroller(scroller);
     }
   }, true);
 
   document.addEventListener('keydown', event => {
-    const viewport = event.target instanceof Element ? event.target.closest('.tmb [data-tmb-scroller-viewport]') : null;
+    const viewport = event.target instanceof Element ? event.target.closest('.bpu [data-bpu-scroller-viewport]') : null;
     if (!viewport || event.target !== viewport) return;
     if (event.key === 'End') {
       event.preventDefault();
@@ -812,8 +812,8 @@
   });
 
   document.addEventListener('turbo:before-cache', () => {
-    document.querySelectorAll('.tmb [data-tmb-copy="code"]').forEach(resetCopyButton);
-    document.querySelectorAll('.tmb [data-tmb-scroller]').forEach(el => { delete el.dataset.tmbInit; });
+    document.querySelectorAll('.bpu [data-bpu-copy="code"]').forEach(resetCopyButton);
+    document.querySelectorAll('.bpu [data-bpu-scroller]').forEach(el => { delete el.dataset.bpuInit; });
   });
 
   document.addEventListener('turbo:load', () => initScrollers());
@@ -827,17 +827,17 @@
 })();
 
 ;
-// Timbre fields: multi-select search and summary, selected-file list, error summary focus.
+// BauplanUI fields: multi-select search and summary, selected-file list, error summary focus.
 // State lives in the DOM (checked boxes, input.files, popover state), never in closures, so Turbo
 // visits, morphs and stream inserts need no registration. Safe to evaluate more than once.
 (() => {
-  const key = Symbol.for('timbre.fields.v1');
+  const key = Symbol.for('bauplan_ui.fields.v1');
   if (document[key]) return;
   document[key] = true;
 
   const on = (type, handler, options) => document.addEventListener(type, handler, options);
-  const up = (target, selector) => target instanceof Element ? target.closest('.tmb ' + selector) : null;
-  const all = selector => document.querySelectorAll('.tmb ' + selector);
+  const up = (target, selector) => target instanceof Element ? target.closest('.bpu ' + selector) : null;
+  const all = selector => document.querySelectorAll('.bpu ' + selector);
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const flag = (el, name, state) => { if (el && el.hasAttribute(name) !== state) el.toggleAttribute(name, state); };
   const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -845,43 +845,43 @@
   const announce = el => ['input', 'change'].forEach(type => el.dispatchEvent(new Event(type, { bubbles: true })));
 
   // Multi-select: real checkboxes. The script paints the summary, filters and places the popover.
-  const MULTI = '[data-tmb-multi-select]';
+  const MULTI = '[data-bpu-multi-select]';
   const multi = root => ({
-    trigger: root.querySelector('.tmb-multi-select-trigger'), value: root.querySelector('.tmb-multi-select-value'),
-    badge: root.querySelector('.tmb-multi-select-count'), panel: root.querySelector('.tmb-multi-select-panel'),
-    search: root.querySelector('.tmb-multi-select-search input'), list: root.querySelector('.tmb-multi-select-list'),
-    empty: root.querySelector('.tmb-multi-select-empty'), totals: root.querySelectorAll('[data-tmb-selected]'),
-    clear: root.querySelector('[data-tmb-clear]'), boxes: [...root.querySelectorAll('.tmb-multi-select-list input[type=checkbox]')]
+    trigger: root.querySelector('.bpu-multi-select-trigger'), value: root.querySelector('.bpu-multi-select-value'),
+    badge: root.querySelector('.bpu-multi-select-count'), panel: root.querySelector('.bpu-multi-select-panel'),
+    search: root.querySelector('.bpu-multi-select-search input'), list: root.querySelector('.bpu-multi-select-list'),
+    empty: root.querySelector('.bpu-multi-select-empty'), totals: root.querySelectorAll('[data-bpu-selected]'),
+    clear: root.querySelector('[data-bpu-clear]'), boxes: [...root.querySelectorAll('.bpu-multi-select-list input[type=checkbox]')]
   });
   const isOpen = panel => panel.matches('[popover]:popover-open');
   const paintMulti = root => {
     const { value, badge, totals, clear, boxes } = multi(root);
     const checked = boxes.filter(box => box.checked), count = String(checked.length);
     if (value) {
-      write(value, checked.length ? checked.map(box => box.dataset.tmbLabel).join(', ') : value.dataset.tmbPlaceholder);
-      flag(value, 'data-tmb-empty', !checked.length);
+      write(value, checked.length ? checked.map(box => box.dataset.bpuLabel).join(', ') : value.dataset.bpuPlaceholder);
+      flag(value, 'data-bpu-empty', !checked.length);
       flag(badge, 'hidden', !checked.length);
     }
     totals.forEach(total => write(total, count));
     const clearable = checked.some(live);
     if (clear.disabled === clearable) clear.disabled = !clearable;
     // "At least one" has no native constraint: the first usable box carries it for the group.
-    const anchor = boxes.find(live), missing = root.hasAttribute('data-tmb-required') && !checked.some(live);
+    const anchor = boxes.find(live), missing = root.hasAttribute('data-bpu-required') && !checked.some(live);
     boxes.forEach(box => {
       const message = box === anchor && missing ? 'Select at least one option.' : '';
       if (box.validationMessage !== message) box.setCustomValidity(message);
     });
-    flag(root, 'data-tmb-ready', true);
+    flag(root, 'data-bpu-ready', true);
   };
   const filterMulti = (root, query) => {
     const { list, empty } = multi(root), needle = fold(query);
-    const options = [...list.querySelectorAll('.tmb-multi-select-option')];
+    const options = [...list.querySelectorAll('.bpu-multi-select-option')];
     options.forEach(option => {
-      const match = !needle || fold(option.querySelector('input').dataset.tmbLabel).includes(needle) ||
+      const match = !needle || fold(option.querySelector('input').dataset.bpuLabel).includes(needle) ||
         fold(option.querySelector('small')?.textContent || '').includes(needle);
       flag(option, 'hidden', !match);
     });
-    list.querySelectorAll('[role=group]').forEach(group => flag(group, 'hidden', !group.querySelector('.tmb-multi-select-option:not([hidden])')));
+    list.querySelectorAll('[role=group]').forEach(group => flag(group, 'hidden', !group.querySelector('.bpu-multi-select-option:not([hidden])')));
     const none = options.every(option => option.hidden);
     flag(list, 'hidden', none);
     flag(empty, 'hidden', !none);
@@ -900,20 +900,20 @@
     const below = innerHeight - box.bottom - gap - edge, above = box.top - gap - edge;
     const flip = below < 220 && above > below;
     const set = (name, value) => { if (panel.style.getPropertyValue(name) !== value) panel.style.setProperty(name, value); };
-    set('--tmb-x', `${Math.max(edge, Math.min(box.left, innerWidth - width - edge))}px`);
-    set('--tmb-w', `${width}px`);
-    set('--tmb-y', flip ? 'auto' : `${box.bottom + gap}px`);
-    set('--tmb-b', flip ? `${innerHeight - box.top + gap}px` : 'auto');
-    set('--tmb-max', `${Math.max(140, flip ? above : below)}px`);
+    set('--bpu-x', `${Math.max(edge, Math.min(box.left, innerWidth - width - edge))}px`);
+    set('--bpu-w', `${width}px`);
+    set('--bpu-y', flip ? 'auto' : `${box.bottom + gap}px`);
+    set('--bpu-b', flip ? `${innerHeight - box.top + gap}px` : 'auto');
+    set('--bpu-max', `${Math.max(140, flip ? above : below)}px`);
   };
   const visibleBoxes = root => multi(root).boxes.filter(box => live(box) && !box.closest('[hidden]'));
 
   // File upload: input.files is the state; the list is a view of it.
-  const UPLOAD = '[data-tmb-upload]';
+  const UPLOAD = '[data-bpu-upload]';
   const upload = root => ({
-    input: root.querySelector('input[type=file]'), zone: root.querySelector('.tmb-file-drop'),
-    list: root.querySelector('.tmb-file-list'), row: root.querySelector('template'),
-    kept: root.querySelector('.tmb-file-kept')
+    input: root.querySelector('input[type=file]'), zone: root.querySelector('.bpu-file-drop'),
+    list: root.querySelector('.bpu-file-list'), row: root.querySelector('template'),
+    kept: root.querySelector('.bpu-file-kept')
   });
   const stamp = file => `${file.name}/${file.size}/${file.lastModified}`;
   const size = bytes => {
@@ -925,30 +925,30 @@
   const paintUpload = root => {
     const { input, list, row, kept } = upload(root);
     const files = [...input.files], want = files.map(stamp);
-    const have = [...list.children].map(item => item.dataset.tmbFile);
+    const have = [...list.children].map(item => item.dataset.bpuFile);
     if (want.length !== have.length || want.some((mark, i) => mark !== have[i])) {
       list.replaceChildren(...files.map((file, i) => {
-        const item = row.content.firstElementChild.cloneNode(true), remove = item.querySelector('[data-tmb-file-remove]');
-        item.dataset.tmbFile = want[i];
-        const label = item.querySelector('.tmb-file-name');
+        const item = row.content.firstElementChild.cloneNode(true), remove = item.querySelector('[data-bpu-file-remove]');
+        item.dataset.bpuFile = want[i];
+        const label = item.querySelector('.bpu-file-name');
         label.textContent = label.title = file.name; // the title keeps a truncated name readable
-        item.querySelector('.tmb-file-size').textContent = size(file.size);
+        item.querySelector('.bpu-file-size').textContent = size(file.size);
         const name = `${remove.title} ${file.name}`;
         remove.title = name;
-        remove.querySelector('.tmb-sr').textContent = name;
+        remove.querySelector('.bpu-sr').textContent = name;
         item.querySelector('progress').setAttribute('aria-label', `Uploading ${file.name}`);
         return item;
       }));
     }
     if (kept) {
       kept.hidden = !input.multiple && files.length > 0; // a new single file replaces the saved one
-      if (root.hasAttribute('data-tmb-required')) input.required = !kept.querySelector('input:checked');
+      if (root.hasAttribute('data-bpu-required')) input.required = !kept.querySelector('input:checked');
     }
-    flag(root, 'data-tmb-ready', true);
+    flag(root, 'data-bpu-ready', true);
   };
   // Active Storage puts each signed ID in a hidden input before the file input. Drop them whenever the same
   // files can be sent again, or a retry would attach every finished file twice.
-  const DIRECT = ':is(.tmb-file-drop,.tmb-input) > input[type=file][data-direct-upload-url]';
+  const DIRECT = ':is(.bpu-file-drop,.bpu-input) > input[type=file][data-direct-upload-url]';
   const releaseUploads = input => {
     const sent = input.parentElement.querySelectorAll('input[type=hidden]');
     if (!sent.length) return false;
@@ -964,7 +964,7 @@
     const bar = item.querySelector('progress');
     bar.hidden = failed;
     bar.value = value;
-    item.querySelector('.tmb-file-error').hidden = !failed;
+    item.querySelector('.bpu-file-error').hidden = !failed;
   };
   on('direct-upload:initialize', event => paintProgress(event, 0));
   on('direct-upload:progress', event => paintProgress(event, event.detail.progress));
@@ -972,13 +972,13 @@
   on('direct-upload:error', event => {
     if (up(event.target, UPLOAD)) event.preventDefault(); // the row reports it instead of alert()
     const form = event.target.form;
-    form?.querySelectorAll('.tmb ' + DIRECT).forEach(releaseUploads);
-    form?.querySelectorAll('.tmb .tmb-file-list progress').forEach(bar => { bar.hidden = true; });
+    form?.querySelectorAll('.bpu ' + DIRECT).forEach(releaseUploads);
+    form?.querySelectorAll('.bpu .bpu-file-list progress').forEach(bar => { bar.hidden = true; });
     paintProgress(event, 0, true);
   });
   // Morphing keeps chosen files. Once uploaded, the server's markup already lists them.
   on('turbo:before-morph-element', event => {
-    if (!(event.target instanceof Element) || !event.target.matches('.tmb :is(.tmb-file-upload,.tmb-input)')) return;
+    if (!(event.target instanceof Element) || !event.target.matches('.bpu :is(.bpu-file-upload,.bpu-input)')) return;
     const input = event.target.querySelector(DIRECT);
     if (input && releaseUploads(input)) input.value = '';
   });
@@ -1012,7 +1012,7 @@
     // A reset or Turbo update can change the height of an earlier inline
     // list without scrolling the page or resizing the window.
     if ('showPopover' in HTMLElement.prototype) {
-      all(MULTI + ' .tmb-multi-select-panel:popover-open').forEach(panel => place(panel.closest(MULTI)));
+      all(MULTI + ' .bpu-multi-select-panel:popover-open').forEach(panel => place(panel.closest(MULTI)));
     }
   };
   let queued = null;
@@ -1031,15 +1031,15 @@
 
   on('input', event => {
     const root = up(event.target, MULTI);
-    if (root && event.target.matches('.tmb-multi-select-search input')) filterMulti(root, event.target.value);
+    if (root && event.target.matches('.bpu-multi-select-search input')) filterMulti(root, event.target.value);
   });
   // The search text is not a value: only the checkboxes report change.
   on('change', event => {
-    if (event.target.matches?.('.tmb .tmb-multi-select-search input')) event.stopImmediatePropagation();
+    if (event.target.matches?.('.bpu .bpu-multi-select-search input')) event.stopImmediatePropagation();
   }, true);
 
   on('click', event => {
-    const clear = up(event.target, '[data-tmb-clear]');
+    const clear = up(event.target, '[data-bpu-clear]');
     if (clear) {
       const root = clear.closest(MULTI), { search, trigger, boxes } = multi(root);
       (search || boxes.find(live) || trigger)?.focus(); // before the button disables itself
@@ -1048,18 +1048,18 @@
       paintMulti(root);
       return;
     }
-    const remove = up(event.target, '[data-tmb-file-remove]');
+    const remove = up(event.target, '[data-bpu-file-remove]');
     if (remove) {
       const root = remove.closest(UPLOAD), { input, list } = upload(root);
       if (!live(input)) return; // uploading
-      const at = [...list.children].indexOf(remove.closest('.tmb-file-item'));
+      const at = [...list.children].indexOf(remove.closest('.bpu-file-item'));
       if (!assign(input, [...input.files].filter((_, i) => i !== at))) assign(input, []);
       paintUpload(root);
       const next = list.children[Math.min(at, list.children.length - 1)];
-      (next ? next.querySelector('[data-tmb-file-remove]') : input).focus();
+      (next ? next.querySelector('[data-bpu-file-remove]') : input).focus();
       return;
     }
-    const link = up(event.target, '.tmb-error-summary a[href^="#"]');
+    const link = up(event.target, '.bpu-error-summary a[href^="#"]');
     if (link && !event.defaultPrevented && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       let id = link.getAttribute('href').slice(1);
       try { id = decodeURIComponent(id); } catch { /* keep the raw fragment */ }
@@ -1067,14 +1067,14 @@
       if (!control) return; // let the browser follow the fragment
       event.preventDefault();
       control.focus({ preventScroll: true });
-      (control.closest('.tmb-field,.tmb-slider,fieldset,.tmb-choice') || control).scrollIntoView({ block: 'center' });
+      (control.closest('.bpu-field,.bpu-slider,fieldset,.bpu-choice') || control).scrollIntoView({ block: 'center' });
     }
   });
 
   // beforetoggle and toggle do not bubble: capture them. Place before the first paint, focus after it.
   on('beforetoggle', event => {
     const root = up(event.target, MULTI);
-    if (!root || !event.target.matches('.tmb-multi-select-panel')) return;
+    if (!root || !event.target.matches('.bpu-multi-select-panel')) return;
     if (event.newState === 'open') {
       resetSearch(root);
       place(root);
@@ -1082,7 +1082,7 @@
   }, true);
   on('toggle', event => {
     const root = up(event.target, MULTI);
-    if (!root || !event.target.matches('.tmb-multi-select-panel')) return;
+    if (!root || !event.target.matches('.bpu-multi-select-panel')) return;
     const { search, panel, trigger } = multi(root);
     if (event.newState === 'open') {
       place(root);
@@ -1164,28 +1164,28 @@
   // Drop anywhere on the zone. The script assigns the files so a single input takes one file
   // and the usual input and change events fire.
   const dragOver = event => {
-    const zone = up(event.target, '.tmb-file-drop');
+    const zone = up(event.target, '.bpu-file-drop');
     if (!zone || !carriesFiles(event)) return;
     event.preventDefault();
     const usable = live(zone.querySelector('input[type=file]'));
     event.dataTransfer.dropEffect = usable ? 'copy' : 'none';
-    flag(zone, 'data-tmb-drag', usable);
+    flag(zone, 'data-bpu-drag', usable);
   };
   on('dragenter', dragOver);
   on('dragover', dragOver);
   on('dragleave', event => {
-    const zone = up(event.target, '.tmb-file-drop');
-    if (zone && !zone.contains(event.relatedTarget)) flag(zone, 'data-tmb-drag', false);
+    const zone = up(event.target, '.bpu-file-drop');
+    if (zone && !zone.contains(event.relatedTarget)) flag(zone, 'data-bpu-drag', false);
   });
   on('drop', event => {
-    const zone = up(event.target, '.tmb-file-drop');
+    const zone = up(event.target, '.bpu-file-drop');
     if (!zone || !carriesFiles(event)) return;
     event.preventDefault();
-    flag(zone, 'data-tmb-drag', false);
+    flag(zone, 'data-bpu-drag', false);
     const input = zone.querySelector('input[type=file]'), files = [...event.dataTransfer.files];
     if (live(input) && files.length) assign(input, input.multiple ? files : files.slice(0, 1));
   });
-  on('dragend', () => all('.tmb-file-drop[data-tmb-drag]').forEach(zone => zone.removeAttribute('data-tmb-drag')));
+  on('dragend', () => all('.bpu-file-drop[data-bpu-drag]').forEach(zone => zone.removeAttribute('data-bpu-drag')));
 
   // Native reset restores checkboxes and empties file inputs without firing change.
   on('reset', event => {
@@ -1205,14 +1205,14 @@
       const { panel } = multi(root);
       if (isOpen(panel)) panel.hidePopover();
       resetSearch(root);
-      root.removeAttribute('data-tmb-ready');
+      root.removeAttribute('data-bpu-ready');
     });
     all(UPLOAD).forEach(root => {
       const { list, kept } = upload(root);
       list.replaceChildren();
       if (kept) kept.hidden = false;
-      root.removeAttribute('data-tmb-ready');
-      root.querySelector('[data-tmb-drag]')?.removeAttribute('data-tmb-drag');
+      root.removeAttribute('data-bpu-ready');
+      root.querySelector('[data-bpu-drag]')?.removeAttribute('data-bpu-drag');
     });
     all(DIRECT).forEach(releaseUploads);
     observer.takeRecords(); // these edits are for the snapshot: do not repaint the page being left
@@ -1221,7 +1221,7 @@
 
   // One observer covers first paint, Turbo renders, frames, streams and morphs. The attribute filter
   // catches a morph that strips the ready flag without touching any child.
-  observer.observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['data-tmb-ready'] });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['data-bpu-ready'] });
   ['turbo:load', 'turbo:render', 'turbo:frame-render', 'turbo:morph', 'turbo:morph-element'].forEach(type => on(type, schedule));
   addEventListener('pageshow', event => {
     if (event.persisted) all(DIRECT).forEach(releaseUploads);
@@ -1232,45 +1232,45 @@
 })();
 
 ;
-// Timbre forms: combobox list, OTP slots, slider fill, character counts, password reveal.
+// BauplanUI forms: combobox list, OTP slots, slider fill, character counts, password reveal.
 // State lives in the DOM (values, aria-*), never in closures, so Turbo visits, morphs and
 // stream inserts need no registration. Safe to evaluate more than once.
 (() => {
-  const key = Symbol.for('timbre.forms.v1');
+  const key = Symbol.for('bauplan_ui.forms.v1');
   if (document[key]) return;
   document[key] = true;
 
   const on = (type, handler, options) => document.addEventListener(type, handler, options);
-  const up = (target, selector) => target instanceof Element ? target.closest('.tmb ' + selector) : null;
-  const all = (selector, root = document) => root.querySelectorAll('.tmb ' + selector);
+  const up = (target, selector) => target instanceof Element ? target.closest('.bpu ' + selector) : null;
+  const all = (selector, root = document) => root.querySelectorAll('.bpu ' + selector);
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const flag = (el, name, state) => { if (el.hasAttribute(name) !== state) el.toggleAttribute(name, state); };
   const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-  // Slider: Firefox paints progress natively; elsewhere the track gradient reads --tmb-ratio.
+  // Slider: Firefox paints progress natively; elsewhere the track gradient reads --bpu-ratio.
   const paintSlider = range => {
     const min = Number(range.min || 0), max = Number(range.max || 100);
     const ratio = String(max > min ? (Number(range.value) - min) / (max - min) : 0);
-    if (range.style.getPropertyValue('--tmb-ratio') !== ratio) range.style.setProperty('--tmb-ratio', ratio);
-    write(range.closest('.tmb-slider').querySelector('[data-tmb-value]'), range.value);
-    const unit = range.dataset.tmbUnit;
+    if (range.style.getPropertyValue('--bpu-ratio') !== ratio) range.style.setProperty('--bpu-ratio', ratio);
+    write(range.closest('.bpu-slider').querySelector('[data-bpu-value]'), range.value);
+    const unit = range.dataset.bpuUnit;
     if (unit && range.getAttribute('aria-valuetext') !== `${range.value} ${unit}`) range.setAttribute('aria-valuetext', `${range.value} ${unit}`);
   };
 
   const paintCount = control => {
-    const counter = control.closest('.tmb-field')?.querySelector('[data-tmb-count]');
-    if (counter) write(counter, `${control.value.length}/${counter.dataset.tmbCount}`);
+    const counter = control.closest('.bpu-field')?.querySelector('[data-bpu-count]');
+    if (counter) write(counter, `${control.value.length}/${counter.dataset.bpuCount}`);
   };
 
   // OTP: one real input (paste, autofill and submission stay native) painted into slots.
   const paintOtp = root => {
-    const input = root.querySelector('input'), slots = root.querySelectorAll('.tmb-otp-slot');
+    const input = root.querySelector('input'), slots = root.querySelectorAll('.bpu-otp-slot');
     const focused = document.activeElement === input, at = Math.min(input.value.length, slots.length - 1);
     slots.forEach((slot, i) => {
       write(slot, input.value[i] || '');
       flag(slot, 'data-active', focused && i === at);
     });
-    flag(root, 'data-tmb-ready', true);
+    flag(root, 'data-bpu-ready', true);
   };
   const cleanOtp = root => {
     const input = root.querySelector('input');
@@ -1283,18 +1283,18 @@
   // Combobox (ARIA 1.2, list autocomplete, selection restricted to the options).
   const combo = root => ({
     input: root.querySelector('[role=combobox]'), hidden: root.querySelector('input[type=hidden]'),
-    pop: root.querySelector('.tmb-combobox-pop'), list: root.querySelector('[role=listbox]'),
-    empty: root.querySelector('.tmb-combobox-empty'), options: [...root.querySelectorAll('[role=option]')]
+    pop: root.querySelector('.bpu-combobox-pop'), list: root.querySelector('[role=listbox]'),
+    empty: root.querySelector('.bpu-combobox-empty'), options: [...root.querySelectorAll('[role=option]')]
   });
   const isOpen = root => root.querySelector('[role=combobox]').getAttribute('aria-expanded') === 'true';
   const usable = option => !option.hidden && option.getAttribute('aria-disabled') !== 'true';
   const place = root => {
     const { pop } = combo(root), box = root.getBoundingClientRect();
-    pop.style.setProperty('--tmb-x', `${box.left}px`);
-    pop.style.setProperty('--tmb-w', `${box.width}px`);
+    pop.style.setProperty('--bpu-x', `${box.left}px`);
+    pop.style.setProperty('--bpu-w', `${box.width}px`);
     const height = pop.offsetHeight, below = innerHeight - box.bottom - 12;
     const above = below < height && box.top > below;
-    pop.style.setProperty('--tmb-y', `${above ? Math.max(8, box.top - height - 6) : box.bottom + 6}px`);
+    pop.style.setProperty('--bpu-y', `${above ? Math.max(8, box.top - height - 6) : box.bottom + 6}px`);
   };
   const activate = (root, option) => {
     const { input, options } = combo(root);
@@ -1317,7 +1317,7 @@
   const openCombo = (root, query = '') => {
     const { input, pop } = combo(root);
     if (input.disabled || input.readOnly) return;
-    document.querySelectorAll('.tmb [data-tmb-combobox]').forEach(other => { if (other !== root && isOpen(other)) closeCombo(other); });
+    document.querySelectorAll('.bpu [data-bpu-combobox]').forEach(other => { if (other !== root && isOpen(other)) closeCombo(other); });
     filter(root, query);
     if (!isOpen(root)) {
       pop.showPopover();
@@ -1355,9 +1355,9 @@
   };
 
   const refresh = () => {
-    all('.tmb-slider input[type=range]').forEach(paintSlider);
-    all('[data-tmb-otp]').forEach(paintOtp);
-    all('.tmb-field :is(input,textarea)[maxlength]').forEach(paintCount);
+    all('.bpu-slider input[type=range]').forEach(paintSlider);
+    all('[data-bpu-otp]').forEach(paintOtp);
+    all('.bpu-field :is(input,textarea)[maxlength]').forEach(paintCount);
   };
   let queued = false;
   const schedule = () => {
@@ -1368,41 +1368,41 @@
 
   on('input', event => {
     const target = event.target;
-    if (up(target, '.tmb-slider')) paintSlider(target);
-    const otp = up(target, '[data-tmb-otp]');
+    if (up(target, '.bpu-slider')) paintSlider(target);
+    const otp = up(target, '[data-bpu-otp]');
     if (otp) {
       const input = cleanOtp(otp);
       paintOtp(otp);
       if (input.value.length === input.maxLength) {
         // Keep the 1.0 spelling as an alias; new listeners use the shared prefix.
         const value = input.value;
-        for (const name of ['timbre:otp-complete','tmb:otp-complete']) {
+        for (const name of ['bauplan-ui:otp-complete','bpu:otp-complete']) {
           input.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { value } }));
         }
-        if (otp.dataset.tmbOtp === 'submit' && input.form) input.form.requestSubmit();
+        if (otp.dataset.bpuOtp === 'submit' && input.form) input.form.requestSubmit();
       }
     }
-    if (target.matches?.('.tmb .tmb-field :is(input,textarea)[maxlength]')) paintCount(target);
-    const box = up(target, '[data-tmb-combobox]');
+    if (target.matches?.('.bpu .bpu-field :is(input,textarea)[maxlength]')) paintCount(target);
+    const box = up(target, '[data-bpu-combobox]');
     if (box && target.matches('[role=combobox]')) openCombo(box, target.value);
   });
 
   on('click', event => {
-    const reveal = up(event.target, '[data-tmb-reveal]');
+    const reveal = up(event.target, '[data-bpu-reveal]');
     if (reveal) {
-      const input = reveal.closest('.tmb-input-group').querySelector('input');
+      const input = reveal.closest('.bpu-input-group').querySelector('input');
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
       reveal.setAttribute('aria-pressed', String(show));
     }
-    const box = up(event.target, '[data-tmb-combobox]');
+    const box = up(event.target, '[data-bpu-combobox]');
     if (!box) return;
     const option = event.target.closest('[role=option]');
     const { input } = combo(box);
     if (option) {
       if (usable(option)) commit(box, option.dataset.value);
       input.focus();
-    } else if (event.target.closest('.tmb-combobox-toggle')) {
+    } else if (event.target.closest('.bpu-combobox-toggle')) {
       isOpen(box) ? closeCombo(box) : openCombo(box);
       input.focus();
     } else if (event.target === input && !isOpen(box)) openCombo(box);
@@ -1410,12 +1410,12 @@
 
   // Keep focus in the text input while the pointer works the list.
   on('mousedown', event => {
-    if (up(event.target, '.tmb-combobox-pop') || up(event.target, '.tmb-combobox-toggle')) event.preventDefault();
+    if (up(event.target, '.bpu-combobox-pop') || up(event.target, '.bpu-combobox-toggle')) event.preventDefault();
   });
   on('pointermove', event => {
-    const option = up(event.target, '.tmb-combobox-option');
+    const option = up(event.target, '.bpu-combobox-option');
     if (option && usable(option) && !option.hasAttribute('data-active')) {
-      const root = option.closest('[data-tmb-combobox]');
+      const root = option.closest('[data-bpu-combobox]');
       root.querySelectorAll('[data-active]').forEach(o => o.removeAttribute('data-active'));
       option.setAttribute('data-active', '');
       combo(root).input.setAttribute('aria-activedescendant', option.id);
@@ -1424,7 +1424,7 @@
 
   on('keydown', event => {
     const target = event.target;
-    const group = up(target, '[data-tmb-roving]');
+    const group = up(target, '[data-bpu-roving]');
     if (group && target.matches('input')) {
       const items = [...group.querySelectorAll('input:not(:disabled)')], at = items.indexOf(target);
       const rtl = getComputedStyle(group).direction === 'rtl';
@@ -1433,7 +1433,7 @@
       if (next) { event.preventDefault(); next.focus(); }
       return;
     }
-    const box = up(target, '[data-tmb-combobox]');
+    const box = up(target, '[data-bpu-combobox]');
     if (!box || !target.matches('[role=combobox]') || event.isComposing) return;
     const open = isOpen(box), active = box.querySelector('[data-active]');
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -1457,7 +1457,7 @@
   });
 
   on('focusin', event => {
-    const otp = up(event.target, '[data-tmb-otp]');
+    const otp = up(event.target, '[data-bpu-otp]');
     if (otp) {
       const input = otp.querySelector('input');
       input.setSelectionRange(input.value.length, input.value.length);
@@ -1465,9 +1465,9 @@
     }
   });
   on('focusout', event => {
-    const otp = up(event.target, '[data-tmb-otp]');
+    const otp = up(event.target, '[data-bpu-otp]');
     if (otp) requestAnimationFrame(() => otp.isConnected && paintOtp(otp));
-    const box = up(event.target, '[data-tmb-combobox]');
+    const box = up(event.target, '[data-bpu-combobox]');
     if (box && !box.contains(event.relatedTarget)) {
       // Clearing the text clears the value; any other unfinished text falls back to the selection.
       if (!combo(box).input.value.trim() && combo(box).hidden.value) commit(box, '');
@@ -1477,12 +1477,12 @@
 
   // The hidden input is the only source of change; the search text is not a value.
   on('change', event => {
-    if (event.target.matches?.('.tmb [data-tmb-combobox] [role=combobox]')) event.stopImmediatePropagation();
+    if (event.target.matches?.('.bpu [data-bpu-combobox] [role=combobox]')) event.stopImmediatePropagation();
   }, true);
 
   const reposition = event => {
-    document.querySelectorAll('.tmb [data-tmb-combobox]').forEach(root => {
-      if (isOpen(root) && !(event.target instanceof Element && event.target.closest('.tmb-combobox-pop'))) place(root);
+    document.querySelectorAll('.bpu [data-bpu-combobox]').forEach(root => {
+      if (isOpen(root) && !(event.target instanceof Element && event.target.closest('.bpu-combobox-pop'))) place(root);
     });
   };
   on('scroll', reposition, { capture: true, passive: true });
@@ -1493,9 +1493,9 @@
     const form = event.target;
     setTimeout(() => {
       if (!form.isConnected) return;
-      form.querySelectorAll('.tmb [data-tmb-combobox]').forEach(root => {
+      form.querySelectorAll('.bpu [data-bpu-combobox]').forEach(root => {
         const { hidden, options } = combo(root);
-        hidden.value = hidden.dataset.tmbDefault || '';
+        hidden.value = hidden.dataset.bpuDefault || '';
         options.forEach(o => o.setAttribute('aria-selected', String(!!hidden.value && o.dataset.value === hidden.value)));
         closeCombo(root);
       });
@@ -1505,12 +1505,12 @@
 
   // Leave snapshots in their server-rendered state: closed lists, masked passwords.
   const settle = () => {
-    document.querySelectorAll('.tmb [data-tmb-combobox]').forEach(root => closeCombo(root));
-    document.querySelectorAll('.tmb [data-tmb-reveal][aria-pressed=true]').forEach(button => {
-      button.closest('.tmb-input-group').querySelector('input').type = 'password';
+    document.querySelectorAll('.bpu [data-bpu-combobox]').forEach(root => closeCombo(root));
+    document.querySelectorAll('.bpu [data-bpu-reveal][aria-pressed=true]').forEach(button => {
+      button.closest('.bpu-input-group').querySelector('input').type = 'password';
       button.setAttribute('aria-pressed', 'false');
     });
-    document.querySelectorAll('.tmb [data-tmb-otp][data-tmb-ready]').forEach(root => root.removeAttribute('data-tmb-ready'));
+    document.querySelectorAll('.bpu [data-bpu-otp][data-bpu-ready]').forEach(root => root.removeAttribute('data-bpu-ready'));
   };
   on('turbo:before-cache', settle);
   addEventListener('pagehide', settle);
@@ -1527,18 +1527,18 @@
 // Tabs, flyout placement, compact menus, sidebar state, carousel controls and splitter input.
 // Disclosure, popover toggling, dismissal and scrolling stay native.
 (() => {
-  const key = Symbol.for('timbre.navigation.v1');
+  const key = Symbol.for('bauplan_ui.navigation.v1');
   if (document[key]) return;
   document[key] = true;
 
-  const WATCH = '.tmb-carousel-track,.tmb-resizable-pane,.tmb-sidebar,.tmb-tabs-list,.tmb-navmenu';
-  const ACTIVE = 'button:is(.tmb-nav-link,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-navmenu-top:not([popovertarget],[aria-expanded]),.tmb-sidebar-brand)';
+  const WATCH = '.bpu-carousel-track,.bpu-resizable-pane,.bpu-sidebar,.bpu-tabs-list,.bpu-navmenu';
+  const ACTIVE = 'button:is(.bpu-nav-link,.bpu-navmenu-link,.bpu-navmenu-feature,.bpu-navmenu-top:not([popovertarget],[aria-expanded]),.bpu-sidebar-brand)';
   const NARROW = 720;
   const rtl = el => getComputedStyle(el).direction === 'rtl';
-  const emit = (el, detail) => el.dispatchEvent(new CustomEvent('timbre:change', {bubbles: true, detail}));
+  const emit = (el, detail) => el.dispatchEvent(new CustomEvent('bauplan-ui:change', {bubbles: true, detail}));
   const within = (event, selector) => {
     const el = event.target instanceof Element ? event.target.closest(selector) : null;
-    return el?.closest('.tmb') ? el : null;
+    return el?.closest('.bpu') ? el : null;
   };
 
   // Work that changes an observed size waits a frame, so observers never loop.
@@ -1567,15 +1567,15 @@
     const room = list.scrollWidth - list.clientWidth;
     const left = rtl(list) ? room + list.scrollLeft : list.scrollLeft;
     const more = room < 2 || stacked(list) ? '' : left < 2 ? 'right' : left > room - 2 ? 'left' : 'both';
-    if (more) list.dataset.tmbMore = more;
-    else delete list.dataset.tmbMore;
+    if (more) list.dataset.bpuMore = more;
+    else delete list.dataset.bpuMore;
     // Vertical tabs become a row in a narrow container; arrows and ARIA follow.
     if (stacked(list)) list.setAttribute('aria-orientation', 'vertical');
     else list.removeAttribute('aria-orientation');
   }
   function select(tab, notify = true) {
     if (!tab || tab.disabled) return;
-    const list = tab.closest('.tmb-tabs-list'), changed = tab.getAttribute('aria-selected') !== 'true';
+    const list = tab.closest('.bpu-tabs-list'), changed = tab.getAttribute('aria-selected') !== 'true';
     for (const item of tabsIn(list)) {
       const on = item === tab;
       item.setAttribute('aria-selected', String(on));
@@ -1584,14 +1584,14 @@
       if (panel) panel.hidden = !on;
     }
     reveal(list, tab);
-    if (notify && changed) emit(list.closest('.tmb-tabs'), {component: 'tabs', value: tab.dataset.tmbValue});
+    if (notify && changed) emit(list.closest('.bpu-tabs'), {component: 'tabs', value: tab.dataset.bpuValue});
   }
 
   // Popover flyouts --------------------------------------------------------
   let flyout = null;
   function place() {
     if (!flyout?.isConnected) return flyout = null;
-    const list = flyout.matches('.tmb-navmenu-list');
+    const list = flyout.matches('.bpu-navmenu-list');
     if (list) flyout.style.maxHeight = '';
     const opener = document.querySelector(`[popovertarget="${CSS.escape(flyout.id)}"]`);
     if (!opener) return;
@@ -1609,7 +1609,7 @@
     flyout.style.top = `${above ? at.top - 6 - box.height : Math.max(8, Math.min(at.bottom + 6, height - box.height - 8))}px`;
   }
   document.addEventListener('beforetoggle', event => {
-    if (!event.target.matches?.('.tmb [data-tmb-flyout]')) return;
+    if (!event.target.matches?.('.bpu [data-bpu-flyout]')) return;
     if (event.newState === 'open') {
       flyout = event.target;
       requestAnimationFrame(place);
@@ -1620,8 +1620,8 @@
   // Compact navigation menu ------------------------------------------------
   // The markup is the wide form: a row whose panels are popovers. When the row no
   // longer fits, the list becomes the popover and its panels plain disclosures.
-  const topsIn = nav => [...nav.querySelectorAll(':scope > ul > li > .tmb-navmenu-top')];
-  const panelOf = top => top.nextElementSibling?.matches('.tmb-navmenu-panel') ? top.nextElementSibling : null;
+  const topsIn = nav => [...nav.querySelectorAll(':scope > ul > li > .bpu-navmenu-top')];
+  const panelOf = top => top.nextElementSibling?.matches('.bpu-navmenu-panel') ? top.nextElementSibling : null;
   function expand(nav, top) {
     for (const item of topsIn(nav)) {
       const panel = panelOf(item);
@@ -1631,8 +1631,8 @@
     }
   }
   function compact(nav, on) {
-    const list = nav.querySelector(':scope > .tmb-navmenu-list'), toggle = nav.querySelector(':scope > .tmb-navmenu-toggle');
-    const was = nav.dataset.tmbState === 'compact', focus = nav.contains(document.activeElement) ? document.activeElement : null;
+    const list = nav.querySelector(':scope > .bpu-navmenu-list'), toggle = nav.querySelector(':scope > .bpu-navmenu-toggle');
+    const was = nav.dataset.bpuState === 'compact', focus = nav.contains(document.activeElement) ? document.activeElement : null;
     const wide = topsIn(nav).filter(top => panelOf(top)?.popover);
     if (on === was && !(on ? wide.length || !list.popover : list.popover)) return;
     if (on) {
@@ -1645,14 +1645,14 @@
         top.removeAttribute('popovertarget');
         top.setAttribute('aria-controls', panel.id);
       }
-      nav.dataset.tmbState = 'compact';
+      nav.dataset.bpuState = 'compact';
       if (!list.popover) list.popover = 'auto';
       toggle.setAttribute('popovertarget', list.id);
-      expand(nav, open || topsIn(nav).find(top => 'tmbInside' in top.dataset));
+      expand(nav, open || topsIn(nav).find(top => 'bpuInside' in top.dataset));
       if (focus && !was) toggle.focus({preventScroll: true});
     } else {
       if (list.matches(':popover-open')) list.hidePopover();
-      delete nav.dataset.tmbState;
+      delete nav.dataset.bpuState;
       list.popover = null;
       toggle.removeAttribute('popovertarget');
       list.removeAttribute('style');
@@ -1676,14 +1676,14 @@
     // Turbo clones on the next event-loop tick. A queued resize must not
     // restore compact markup between before-cache and that clone.
     if (caching.has(nav)) return;
-    const list = nav.querySelector(':scope > .tmb-navmenu-list');
+    const list = nav.querySelector(':scope > .bpu-navmenu-list');
     if (!list || !nav.getClientRects().length) return;
-    const was = nav.dataset.tmbState;
+    const was = nav.dataset.bpuState;
     // An open list keeps its scroll position; its last measurement still holds.
     if (!list.matches(':popover-open') || !needs.has(nav)) {
-      nav.dataset.tmbState = 'measure';
+      nav.dataset.bpuState = 'measure';
       needs.set(nav, Math.ceil(list.getBoundingClientRect().width));
-      if (was) nav.dataset.tmbState = was; else delete nav.dataset.tmbState;
+      if (was) nav.dataset.bpuState = was; else delete nav.dataset.bpuState;
     }
     // Ask for that width and see what the parent, a block or a flex row, really gives.
     const need = needs.get(nav), style = nav.getAttribute('style');
@@ -1696,19 +1696,19 @@
 
   // Sidebar ----------------------------------------------------------------
   // CSS alone decides when the column fits. The visible toggle tells which form is on.
-  const toggles = root => ['drawer', 'rail'].map(kind => root.querySelector(`:scope > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-sidebar-bar > [data-tmb-toggle=${kind}]`));
+  const toggles = root => ['drawer', 'rail'].map(kind => root.querySelector(`:scope > .bpu-sidebar-frame > .bpu-sidebar-main > .bpu-sidebar-bar > [data-bpu-toggle=${kind}]`));
   const inline = root => getComputedStyle(toggles(root)[1]).display !== 'none';
   const layouts = new WeakMap();
   let sidebarFocus = null;
   document.addEventListener('focusin', event => {
-    sidebarFocus = event.target.closest?.('.tmb-sidebar-panel,.tmb-sidebar-toggle') ? event.target : null;
+    sidebarFocus = event.target.closest?.('.bpu-sidebar-panel,.bpu-sidebar-toggle') ? event.target : null;
   });
   function settle(root) {
     if (!root.clientWidth) return;
     const now = inline(root), before = layouts.get(root), [drawer, rail] = toggles(root);
     layouts.set(root, now);
     if (before === undefined || before === now) return;
-    const panel = root.querySelector(':scope > .tmb-sidebar-frame > .tmb-sidebar-panel');
+    const panel = root.querySelector(':scope > .bpu-sidebar-frame > .bpu-sidebar-panel');
     const active = document.activeElement;
     const held = active && active !== document.body ? active : sidebarFocus;
     if (now && panel.matches(':popover-open')) panel.hidePopover();
@@ -1717,10 +1717,10 @@
     else if (held && panel.contains(held)) (now ? held : drawer).focus({preventScroll: true});
   }
   function rail(root, collapsed) {
-    root.dataset.tmbCollapsed = String(collapsed);
-    root.querySelector('[data-tmb-toggle=rail]')?.setAttribute('aria-expanded', String(!collapsed));
-    for (const link of root.querySelectorAll('.tmb-sidebar-panel :is(li > .tmb-nav-link,summary)')) {
-      if (collapsed) link.title = link.querySelector('.tmb-nav-label').textContent;
+    root.dataset.bpuCollapsed = String(collapsed);
+    root.querySelector('[data-bpu-toggle=rail]')?.setAttribute('aria-expanded', String(!collapsed));
+    for (const link of root.querySelectorAll('.bpu-sidebar-panel :is(li > .bpu-nav-link,summary)')) {
+      if (collapsed) link.title = link.querySelector('.bpu-nav-label').textContent;
       else link.removeAttribute('title');
     }
     emit(root, {component: 'sidebar', collapsed});
@@ -1740,17 +1740,17 @@
   }
   function sync(track) {
     if (!track.clientWidth || !track.children.length) return;
-    const root = track.closest('.tmb-carousel'), {slides, index, first, last} = position(track);
+    const root = track.closest('.bpu-carousel'), {slides, index, first, last} = position(track);
     const seen = slides.filter(slide => {
       const x = atStart(track, slide);
       return x > -2 && x + slide.offsetWidth <= track.clientWidth + 2;
     }).length;
     const end = Math.min(slides.length, index + Math.max(1, seen));
     const label = `${end > index + 1 ? `${index + 1}–${end}` : index + 1} of ${slides.length}`;
-    const count = root.querySelector('.tmb-carousel-count');
+    const count = root.querySelector('.bpu-carousel-count');
     if (count.textContent !== label) count.textContent = label;
     for (const [step, off] of [['prev', first], ['next', last]]) {
-      const button = root.querySelector(`:scope > .tmb-carousel-head [data-tmb-slide=${step}]`);
+      const button = root.querySelector(`:scope > .bpu-carousel-head [data-bpu-slide=${step}]`);
       // Never strand keyboard focus on a control that is about to be disabled.
       if (off && document.activeElement === button) track.focus({preventScroll: true});
       button.disabled = off;
@@ -1764,8 +1764,8 @@
   document.addEventListener('scroll', event => {
     if (flyout && event.target !== flyout) place();
     const track = event.target;
-    if (track.matches?.('.tmb .tmb-carousel-track')) soon(track, sync);
-    else if (track.matches?.('.tmb .tmb-tabs-list')) soon(track, cues);
+    if (track.matches?.('.bpu .bpu-carousel-track')) soon(track, sync);
+    else if (track.matches?.('.bpu .bpu-tabs-list')) soon(track, cues);
   }, {capture: true, passive: true});
 
   // Resizable --------------------------------------------------------------
@@ -1775,15 +1775,15 @@
     const next = Math.round(Math.max(min, Math.min(max, value)) * 10) / 10;
     handle.setAttribute('aria-valuenow', next);
     handle.parentElement.style.setProperty('--split', next);
-    if (done) emit(handle.closest('.tmb-resizable'), {component: 'resizable', size: next});
+    if (done) emit(handle.closest('.bpu-resizable'), {component: 'resizable', size: next});
   }
   document.addEventListener('pointerdown', event => {
-    const handle = within(event, '.tmb-resizable-handle:not([aria-disabled])');
+    const handle = within(event, '.bpu-resizable-handle:not([aria-disabled])');
     if (!handle || event.button) return;
     event.preventDefault();
     handle.focus({preventScroll: true});
     handle.setPointerCapture(event.pointerId);
-    handle.dataset.tmbDragging = '';
+    handle.dataset.bpuDragging = '';
     drag = {handle, id: event.pointerId, from: handle.getAttribute('aria-valuenow')};
   });
   document.addEventListener('pointermove', event => {
@@ -1797,66 +1797,66 @@
     if (!drag) return;
     const {handle, from} = drag;
     drag = null;
-    delete handle.dataset.tmbDragging;
+    delete handle.dataset.bpuDragging;
     if (cancel) resize(handle, +from, false);
     else if (handle.getAttribute('aria-valuenow') !== from) resize(handle, +handle.getAttribute('aria-valuenow'));
   }
   document.addEventListener('pointerup', event => event.pointerId === drag?.id && drop(false));
   document.addEventListener('pointercancel', event => event.pointerId === drag?.id && drop(true));
   document.addEventListener('dblclick', event => {
-    const handle = within(event, '.tmb-resizable-handle:not([aria-disabled])');
-    if (handle) resize(handle, +handle.dataset.tmbInitial);
+    const handle = within(event, '.bpu-resizable-handle:not([aria-disabled])');
+    if (handle) resize(handle, +handle.dataset.bpuInitial);
   });
 
   // Delegated input ----------------------------------------------------------
   document.addEventListener('click', event => {
-    const tab = within(event, '.tmb-tab');
+    const tab = within(event, '.bpu-tab');
     if (tab) return select(tab);
-    const step = within(event, '[data-tmb-slide]');
+    const step = within(event, '[data-bpu-slide]');
     if (step) {
       const track = document.getElementById(step.getAttribute('aria-controls'));
-      return go(track, position(track).index + (step.dataset.tmbSlide === 'next' ? 1 : -1));
+      return go(track, position(track).index + (step.dataset.bpuSlide === 'next' ? 1 : -1));
     }
-    const toggle = within(event, '[data-tmb-toggle=rail]');
+    const toggle = within(event, '[data-bpu-toggle=rail]');
     if (toggle) {
-      const root = toggle.closest('.tmb-sidebar');
-      return rail(root, root.dataset.tmbCollapsed !== 'true');
+      const root = toggle.closest('.bpu-sidebar');
+      return rail(root, root.dataset.bpuCollapsed !== 'true');
     }
-    const summary = within(event, '.tmb-sidebar-panel summary');
-    const root = summary?.closest('.tmb-sidebar');
-    if (root?.dataset.tmbCollapsed === 'true' && inline(root)) {
+    const summary = within(event, '.bpu-sidebar-panel summary');
+    const root = summary?.closest('.bpu-sidebar');
+    if (root?.dataset.bpuCollapsed === 'true' && inline(root)) {
       event.preventDefault();
       summary.parentElement.open = true;
       return rail(root, false);
     }
-    const top = within(event, '.tmb-navmenu-top[aria-expanded]');
+    const top = within(event, '.bpu-navmenu-top[aria-expanded]');
     if (top) {
-      expand(top.closest('.tmb-navmenu'), top.getAttribute('aria-expanded') === 'true' ? null : top);
+      expand(top.closest('.bpu-navmenu'), top.getAttribute('aria-expanded') === 'true' ? null : top);
       return place();
     }
-    if (within(event, `a[href],${ACTIVE}`)) event.target.closest(':is([data-tmb-flyout],.tmb-sidebar-panel):popover-open')?.hidePopover();
+    if (within(event, `a[href],${ACTIVE}`)) event.target.closest(':is([data-bpu-flyout],.bpu-sidebar-panel):popover-open')?.hidePopover();
   });
 
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape' && drag) { event.preventDefault(); return drop(true); }
     const el = event.target;
-    if (!(el instanceof Element) || !el.closest('.tmb')) return;
+    if (!(el instanceof Element) || !el.closest('.bpu')) return;
     const flip = () => rtl(el) ? -1 : 1;
 
-    if (el.matches('.tmb-tab')) {
-      const list = el.closest('.tmb-tabs-list'), vertical = stacked(list);
+    if (el.matches('.bpu-tab')) {
+      const list = el.closest('.bpu-tabs-list'), vertical = stacked(list);
       const tabs = tabsIn(list).filter(tab => !tab.disabled), at = tabs.indexOf(el);
       const step = vertical ? {ArrowDown: 1, ArrowUp: -1}[event.key] : ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
       const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : step ? tabs.at((at + step) % tabs.length) : null;
       if (!next) return;
       event.preventDefault();
       next.focus();
-      if (list.dataset.tmbActivation === 'automatic' && next.getAttribute('aria-selected') !== 'true') next.click(); // A real click also runs the tab's action.
+      if (list.dataset.bpuActivation === 'automatic' && next.getAttribute('aria-selected') !== 'true') next.click(); // A real click also runs the tab's action.
       else reveal(list, next);
-    } else if (el.matches('.tmb-navmenu-toggle') || el.closest('.tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list')) {
+    } else if (el.matches('.bpu-navmenu-toggle') || el.closest('.bpu-navmenu[data-bpu-state=compact] > .bpu-navmenu-list')) {
       // One vertical menu: Up, Down, Home and End move through what is shown.
-      const list = el.closest('.tmb-navmenu').querySelector('.tmb-navmenu-list'), open = list.matches(':popover-open');
+      const list = el.closest('.bpu-navmenu').querySelector('.bpu-navmenu-list'), open = list.matches(':popover-open');
       if (event.key === 'ArrowDown' && !open) el.click();
       else if (!open || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
@@ -1864,8 +1864,8 @@
       const at = items.indexOf(el);
       const to = event.key === 'Home' ? 0 : event.key === 'End' ? -1 : event.key === 'ArrowDown' ? (at + 1) % items.length : at < 0 ? -1 : at - 1;
       items.at(to)?.focus();
-    } else if (el.matches('.tmb-navmenu-top')) {
-      const tops = [...el.closest('.tmb-navmenu-list').querySelectorAll('.tmb-navmenu-top:not(:disabled)')];
+    } else if (el.matches('.bpu-navmenu-top')) {
+      const tops = [...el.closest('.bpu-navmenu-list').querySelectorAll('.bpu-navmenu-top:not(:disabled)')];
       const step = ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
       if (step) { event.preventDefault(); tops.at((tops.indexOf(el) + step) % tops.length).focus(); }
       else if (event.key === 'ArrowDown' && el.hasAttribute('popovertarget')) {
@@ -1874,13 +1874,13 @@
         if (!panel.matches(':popover-open')) el.click();
         panel.querySelector('a[href],button:not(:disabled)')?.focus({preventScroll: true});
       }
-    } else if (el.matches('.tmb-carousel-track')) {
+    } else if (el.matches('.bpu-carousel-track')) {
       const at = position(el).index;
       const to = event.key === 'Home' ? 0 : event.key === 'End' ? el.children.length - 1 : {ArrowRight: at + flip(), ArrowLeft: at - flip()}[event.key];
       if (to === undefined) return;
       event.preventDefault();
       go(el, to);
-    } else if (el.matches('.tmb-resizable-handle:not([aria-disabled])')) {
+    } else if (el.matches('.bpu-resizable-handle:not([aria-disabled])')) {
       const now = +el.getAttribute('aria-valuenow'), amount = event.shiftKey ? 10 : 2;
       const vertical = el.getAttribute('aria-orientation') === 'horizontal';
       const step = vertical ? {ArrowDown: 1, ArrowUp: -1}[event.key] : ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
@@ -1895,19 +1895,19 @@
   // Size observation covers first paint, container changes and hidden-to-visible.
   const sizes = new ResizeObserver(entries => {
     for (const {target} of entries) {
-      if (target.matches('.tmb-carousel-track')) sync(target);
-      else if (target.matches('.tmb-tabs-list')) {
+      if (target.matches('.bpu-carousel-track')) sync(target);
+      else if (target.matches('.bpu-tabs-list')) {
         const on = tabsIn(target).find(tab => tab.getAttribute('aria-selected') === 'true');
         if (on) reveal(target, on);
         soon(target, cues);
-      } else if (target.matches('.tmb-resizable-pane')) {
+      } else if (target.matches('.bpu-resizable-pane')) {
         // Only panes that really scroll earn a tab stop.
         if (target.scrollHeight > target.clientHeight + 1 || target.scrollWidth > target.clientWidth + 1) target.tabIndex = 0;
         else target.removeAttribute('tabindex');
-      } else if (target.matches('.tmb-sidebar')) settle(target);
+      } else if (target.matches('.bpu-sidebar')) settle(target);
       // A menu may also be observed through its parent, which is what limits it.
-      if (target.matches('.tmb-navmenu')) soon(target, fit);
-      target.querySelectorAll(':scope > .tmb-navmenu').forEach(nav => soon(nav, fit));
+      if (target.matches('.bpu-navmenu')) soon(target, fit);
+      target.querySelectorAll(':scope > .bpu-navmenu').forEach(nav => soon(nav, fit));
     }
   });
   const each = (node, fn) => {
@@ -1917,7 +1917,7 @@
   };
   const watch = el => {
     sizes.observe(el);
-    if (!el.matches('.tmb-navmenu')) return;
+    if (!el.matches('.bpu-navmenu')) return;
     fit(el); // Before first paint where possible, so the row does not flash.
     if (el.parentElement) sizes.observe(el.parentElement);
   };
@@ -1932,14 +1932,14 @@
 
   document.addEventListener('turbo:before-cache', () => {
     drop(true);
-    document.querySelectorAll('.tmb :is([data-tmb-flyout],.tmb-sidebar-panel):popover-open').forEach(el => el.hidePopover());
-    document.querySelectorAll('.tmb .tmb-navmenu').forEach(nav => {
+    document.querySelectorAll('.bpu :is([data-bpu-flyout],.bpu-sidebar-panel):popover-open').forEach(el => el.hidePopover());
+    document.querySelectorAll('.bpu .bpu-navmenu').forEach(nav => {
       caching.add(nav);
       compact(nav, false);
     });
   });
   function resumeMenus() {
-    document.querySelectorAll('.tmb .tmb-navmenu').forEach(nav => {
+    document.querySelectorAll('.bpu .bpu-navmenu').forEach(nav => {
       caching.delete(nav);
       fit(nav);
     });
@@ -1949,15 +1949,15 @@
   // The server owns initial state; the browser owns it afterwards. Morphs keep the
   // reader's place, while Turbo replace (or a new id) resets it.
   const OWNED = [
-    ['.tmb-tab', ['aria-selected', 'tabindex']], ['.tmb-tabs-list', ['data-tmb-more', 'aria-orientation']], ['.tmb-tabs-panel', ['hidden']],
-    ['.tmb-disclosure,.tmb-collapsible > details,.tmb-sidebar-panel details', ['open']],
-    ['.tmb-sidebar', ['data-tmb-collapsed']], ['.tmb-sidebar-toggle', ['aria-expanded']], ['.tmb-sidebar-panel .tmb-nav-link', ['title']],
-    ['.tmb-resizable-frame', ['style']], ['.tmb-resizable-handle', ['aria-valuenow']], ['.tmb-resizable-pane', ['tabindex']],
-    ['.tmb-carousel-step', ['disabled']], ['[data-tmb-flyout]', ['style']],
-    ['.tmb-navmenu', ['data-tmb-state']], ['.tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list', ['popover']],
-    ['.tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-toggle', ['popovertarget']],
-    ['.tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-top', ['popovertarget', 'aria-controls', 'aria-expanded']],
-    ['.tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-panel', ['popover', 'hidden']]
+    ['.bpu-tab', ['aria-selected', 'tabindex']], ['.bpu-tabs-list', ['data-bpu-more', 'aria-orientation']], ['.bpu-tabs-panel', ['hidden']],
+    ['.bpu-disclosure,.bpu-collapsible > details,.bpu-sidebar-panel details', ['open']],
+    ['.bpu-sidebar', ['data-bpu-collapsed']], ['.bpu-sidebar-toggle', ['aria-expanded']], ['.bpu-sidebar-panel .bpu-nav-link', ['title']],
+    ['.bpu-resizable-frame', ['style']], ['.bpu-resizable-handle', ['aria-valuenow']], ['.bpu-resizable-pane', ['tabindex']],
+    ['.bpu-carousel-step', ['disabled']], ['[data-bpu-flyout]', ['style']],
+    ['.bpu-navmenu', ['data-bpu-state']], ['.bpu-navmenu[data-bpu-state=compact] > .bpu-navmenu-list', ['popover']],
+    ['.bpu-navmenu[data-bpu-state=compact] > .bpu-navmenu-toggle', ['popovertarget']],
+    ['.bpu-navmenu[data-bpu-state=compact] .bpu-navmenu-top', ['popovertarget', 'aria-controls', 'aria-expanded']],
+    ['.bpu-navmenu[data-bpu-state=compact] .bpu-navmenu-panel', ['popover', 'hidden']]
   ];
   document.addEventListener('turbo:before-morph-attribute', event => {
     const {attributeName} = event.detail;
@@ -1965,13 +1965,13 @@
   });
   document.addEventListener('turbo:morph', () => {
     // Reconcile when the server added, removed or disabled the selected tab.
-    document.querySelectorAll('.tmb .tmb-tabs-list').forEach(list => {
+    document.querySelectorAll('.bpu .bpu-tabs-list').forEach(list => {
       const tabs = tabsIn(list).filter(tab => !tab.disabled);
       select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0], false);
     });
-    document.querySelectorAll('.tmb .tmb-tabs-list').forEach(cues);
+    document.querySelectorAll('.bpu .bpu-tabs-list').forEach(cues);
     resumeMenus();
-    document.querySelectorAll('.tmb .tmb-carousel-track').forEach(sync);
+    document.querySelectorAll('.bpu .bpu-carousel-track').forEach(sync);
   });
 })();
 
@@ -1979,15 +1979,15 @@
 // Native dialogs own modal focus. Manual popovers retain their parent theme and
 // form association in the top layer. All interaction is delegated for Turbo.
 (() => {
-  const key = Symbol.for('timbre.overlays.v1');
+  const key = Symbol.for('bauplan_ui.overlays.v1');
   if (document[key]) return;
   document[key] = true;
 
   const on = (name, fn, capture = false) => document.addEventListener(name, fn, capture);
-  const opener = '.tmb .tmb-overlay > [data-tmb-opener]';
-  const owner = el => el.closest('.tmb-overlay');
-  const kind = root => root.dataset.tmbOverlay;
-  const trigger = root => root.querySelector(':scope > [data-tmb-opener]');
+  const opener = '.bpu .bpu-overlay > [data-bpu-opener]';
+  const owner = el => el.closest('.bpu-overlay');
+  const kind = root => root.dataset.bpuOverlay;
+  const trigger = root => root.querySelector(':scope > [data-bpu-opener]');
   const panel = root => root.lastElementChild;
   const floats = new Map(), previews = new Map(), notices = new Map();
   const expanded = (root, value) => {
@@ -1996,7 +1996,7 @@
   };
   // The server may render a modal with a bare open attribute, which a browser
   // shows without a backdrop or focus trap. Promote it once; :modal marks it done.
-  const opened = '.tmb .tmb-modal[open], .tmb .tmb-dialog > dialog[open]';
+  const opened = '.bpu .bpu-modal[open], .bpu .bpu-dialog > dialog[open]';
   // The control that asked for a server-opened modal, and the one a removed modal leaves behind.
   const returns = new WeakMap();
   let orphan;
@@ -2012,7 +2012,7 @@
     if (from) returns.set(box, from);
     box.removeAttribute('open');
     box.showModal();
-    if (box.matches('.tmb-modal')) expanded(owner(box), true);
+    if (box.matches('.bpu-modal')) expanded(owner(box), true);
   }
   // The browser returns focus only to an element it saw before the modal opened
   // and that still exists. Otherwise use the remembered opener, then the trigger.
@@ -2028,7 +2028,7 @@
       if (!lost()) return;
     }
   }
-  const emit = (root, name, detail = {}) => root.dispatchEvent(new CustomEvent('timbre:' + name,
+  const emit = (root, name, detail = {}) => root.dispatchEvent(new CustomEvent('bauplan-ui:' + name,
     { bubbles: true, cancelable: true, detail }));
 
   function position(root, point) {
@@ -2036,7 +2036,7 @@
     const { width, height } = box.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
     const edge = 8, gap = point ? 0 : 6;
-    const align = root.dataset.tmbAlign || (box.matches('.tmb-menu') ? 'start' : 'center');
+    const align = root.dataset.bpuAlign || (box.matches('.bpu-menu') ? 'start' : 'center');
     const end = (align === 'end') !== root.matches(':dir(rtl)');
     const x = align === 'center' ? rect.left + (rect.width - width) / 2 : end ? rect.right - width : rect.left;
     const below = clientHeight - rect.bottom;
@@ -2079,9 +2079,9 @@
     if (!box?.isConnected || !trigger(root) || trigger(root).disabled) return;
     outside(root);
     expanded(root, true);
-    if (box.matches('.tmb-modal')) {
-      if (box.matches('.tmb-command')) {
-        const input = box.querySelector('.tmb-command-input');
+    if (box.matches('.bpu-modal')) {
+      if (box.matches('.bpu-command')) {
+        const input = box.querySelector('.bpu-command-input');
         input.value = '';
         filter(input);
       }
@@ -2092,8 +2092,8 @@
     if (!box.matches(':popover-open')) box.showPopover();
     position(root, point);
     resize.observe(box);
-    if (box.matches('.tmb-menu')) {
-      box.querySelectorAll('.tmb-menu-item')[last ? box.children.length - 1 : 0]?.focus();
+    if (box.matches('.bpu-menu')) {
+      box.querySelectorAll('.bpu-menu-item')[last ? box.children.length - 1 : 0]?.focus();
     } else if (!preview) box.focus({preventScroll: true});
   }
   function hover(root, enter) {
@@ -2116,10 +2116,10 @@
   }
 
   // Keep the command input focused while the active option moves.
-  const available = box => Array.from(box.querySelectorAll('.tmb-menu-item:not([hidden]):not([aria-disabled])'));
+  const available = box => Array.from(box.querySelectorAll('.bpu-menu-item:not([hidden]):not([aria-disabled])'));
   function highlight(box, item) {
     box.querySelector('[aria-selected=true]')?.setAttribute('aria-selected', 'false');
-    const input = box.querySelector('.tmb-command-input');
+    const input = box.querySelector('.bpu-command-input');
     if (!item) return input.removeAttribute('aria-activedescendant');
     input.setAttribute('aria-activedescendant', item.id);
     item.setAttribute('aria-selected', 'true');
@@ -2127,15 +2127,15 @@
   }
   function filter(input) {
     const query = input.value.toLocaleLowerCase().trim().split(/\s+/);
-    const box = input.closest('.tmb-command');
-    box.querySelectorAll('.tmb-menu-item').forEach(item => {
+    const box = input.closest('.bpu-command');
+    box.querySelectorAll('.bpu-menu-item').forEach(item => {
       const match = Array.from(item.children, el => el.textContent).join(' ').toLocaleLowerCase();
       item.hidden = !query.every(word => match.includes(word));
     });
-    box.querySelector('.tmb-command-empty').hidden = !!box.querySelector('.tmb-menu-item:not([hidden])');
+    box.querySelector('.bpu-command-empty').hidden = !!box.querySelector('.bpu-menu-item:not([hidden])');
     highlight(box, available(box)[0]);
   }
-  on('input', e => { if (e.target.matches('.tmb .tmb-command-input')) filter(e.target); });
+  on('input', e => { if (e.target.matches('.bpu .bpu-command-input')) filter(e.target); });
 
   // Preserve the remaining timeout during hover, keyboard use and background tabs.
   function stackNotices() {
@@ -2164,33 +2164,33 @@
     const root = owner(box);
     if (box.contains(document.activeElement)) trigger(root)?.focus();
     if (box.matches(':popover-open')) box.hidePopover();
-    const live = root?.querySelector('.tmb-toast-live');
+    const live = root?.querySelector('.bpu-toast-live');
     if (live) live.textContent = '';
     stackNotices();
   }
   function notify(box) {
     if (notices.has(box)) dismiss(box);
     box.showPopover();
-    notices.set(box, {remaining: Number(box.dataset.tmbDuration)});
+    notices.set(box, {remaining: Number(box.dataset.bpuDuration)});
     resize.observe(box);
     stackNotices();
-    const text = Array.from(box.querySelector('.tmb-stack').children, el => el.textContent).join(' ');
+    const text = Array.from(box.querySelector('.bpu-stack').children, el => el.textContent).join(' ');
     box.previousElementSibling.textContent = text;
     timeNotice(box);
   }
   on('visibilitychange', () => notices.forEach((_, box) => timeNotice(box)));
   on('focusout', e => {
-    const toast = e.target.closest('.tmb .tmb-toast');
+    const toast = e.target.closest('.bpu .bpu-toast');
     if (toast) queueMicrotask(() => timeNotice(toast));
   });
 
   // Cancellation has to precede a Stimulus listener on the target itself.
   on('click', e => {
-    const item = e.target.closest('.tmb .tmb-menu-item, .tmb [data-tmb-confirm]');
+    const item = e.target.closest('.bpu .bpu-menu-item, .bpu [data-bpu-confirm]');
     if (!item || e.defaultPrevented) return;
     const root = owner(item);
     const allowed = root && !item.hasAttribute('aria-disabled') &&
-      (item.hasAttribute('data-tmb-confirm') ? emit(root, 'confirm') : emit(root, 'select', {value: item.dataset.tmbValue}));
+      (item.hasAttribute('data-bpu-confirm') ? emit(root, 'confirm') : emit(root, 'select', {value: item.dataset.bpuValue}));
     if (!allowed) {
       e.preventDefault();
       e.stopPropagation();
@@ -2198,7 +2198,7 @@
   }, true);
   on('click', e => {
     const button = e.target.closest(opener);
-    const root = e.target.closest('.tmb .tmb-overlay');
+    const root = e.target.closest('.bpu .bpu-overlay');
     if (!root || e.defaultPrevented) return;
     const box = panel(root);
     if (button) {
@@ -2208,29 +2208,29 @@
       if (floats.has(root) && !floats.get(root).preview) return hide(root, true);
       return show(root);
     }
-    if (e.target.closest('[data-tmb-overlay-dismiss]')) {
+    if (e.target.closest('[data-bpu-overlay-dismiss]')) {
       e.preventDefault();
       return kind(root) === 'toast' ? dismiss(box) : box.close();
     }
-    const accept = e.target.closest('[data-tmb-confirm]');
+    const accept = e.target.closest('[data-bpu-confirm]');
     if (accept) {
       if (accept.hasAttribute('commandfor')) e.preventDefault();
       box.close('confirm');
       return;
     }
-    if (e.target.closest('.tmb-toast-link')) return dismiss(box);
-    const item = e.target.closest('.tmb-menu-item');
+    if (e.target.closest('.bpu-toast-link')) return dismiss(box);
+    const item = e.target.closest('.bpu-menu-item');
     if (item) {
-      return box.matches('.tmb-modal') ? box.close() : hide(root, true);
+      return box.matches('.bpu-modal') ? box.close() : hide(root, true);
     }
-    if (e.target === box && box.matches('.tmb-modal:not([role=alertdialog])')) {
+    if (e.target === box && box.matches('.bpu-modal:not([role=alertdialog])')) {
       const rect = box.getBoundingClientRect();
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) box.close();
     }
   });
   on('close', e => {
-    if (e.target.matches('.tmb dialog') && !e.target.open) {
-      if (e.target.matches('.tmb-modal')) expanded(owner(e.target), false);
+    if (e.target.matches('.bpu dialog') && !e.target.open) {
+      if (e.target.matches('.bpu-modal')) expanded(owner(e.target), false);
       floats.forEach((_, child) => { if (e.target.contains(child)) hide(child); });
       notices.forEach((_, box) => { if (e.target.contains(box)) dismiss(box); });
       // A calendar or column menu opened by the browser would stay open, unseen.
@@ -2240,7 +2240,7 @@
   }, true);
   on('turbo:before-morph-attribute', e => {
     const {attributeName: name, mutationType} = e.detail, el = e.target;
-    if (!el.matches?.('.tmb *')) return;
+    if (!el.matches?.('.bpu *')) return;
     // A refresh that no longer renders the modal open has to close it, not strip
     // the attribute: that would skip the close event and the focus return.
     if (name === 'open' && mutationType === 'remove' && el.matches(opened) && el.matches(':modal')) {
@@ -2266,7 +2266,7 @@
   function release(e) {
     const {box, start, time} = drag;
     drag = null;
-    box.removeAttribute('data-tmb-dragging');
+    box.removeAttribute('data-bpu-dragging');
     box.style.translate = '';
     if (!e) return;
     const pull = e.clientY - start;
@@ -2274,14 +2274,14 @@
   }
   on('pointerdown', e => {
     outside(e.target);
-    if (e.target.matches('.tmb .tmb-drawer-handle')) {
+    if (e.target.matches('.bpu .bpu-drawer-handle')) {
       e.target.setPointerCapture(e.pointerId);
-      drag = {box: e.target.closest('.tmb-drawer'), start: e.clientY, id: e.pointerId, time: e.timeStamp};
+      drag = {box: e.target.closest('.bpu-drawer'), start: e.clientY, id: e.pointerId, time: e.timeStamp};
     }
   }, true);
   on('pointermove', e => {
     if (drag?.id !== e.pointerId) return;
-    drag.box.setAttribute('data-tmb-dragging', '');
+    drag.box.setAttribute('data-bpu-dragging', '');
     drag.box.style.translate = '0 ' + Math.max(0, e.clientY - drag.start) + 'px';
   });
   on('pointerup', e => { if (drag?.id === e.pointerId) release(e); });
@@ -2290,15 +2290,15 @@
     on(name, e => {
       if (e.pointerType === 'touch') return;
       const enter = name === 'pointerover';
-      const root = e.target.closest('.tmb .tmb-overlay');
+      const root = e.target.closest('.bpu .bpu-overlay');
       if (root && !root.contains(e.relatedTarget)) hover(root, enter);
-      const toast = e.target.closest('.tmb .tmb-toast');
+      const toast = e.target.closest('.bpu .bpu-toast');
       if (toast && !toast.contains(e.relatedTarget)) timeNotice(toast, enter);
     });
   }
   on('focusin', e => {
     outside(e.target);
-    const toast = e.target.closest('.tmb .tmb-toast');
+    const toast = e.target.closest('.bpu .bpu-toast');
     if (toast) timeNotice(toast, true);
     if (!e.target.matches(opener)) return;
     const root = owner(e.target);
@@ -2306,7 +2306,7 @@
       show(root, {preview: true});
     }
     if (kind(root) === 'menubar') {
-      root.parentElement.querySelectorAll('.tmb-menu-trigger').forEach(b => b.tabIndex = b === e.target ? 0 : -1);
+      root.parentElement.querySelectorAll('.bpu-menu-trigger').forEach(b => b.tabIndex = b === e.target ? 0 : -1);
     }
   });
 
@@ -2321,9 +2321,9 @@
   on('keydown', e => {
     if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     let key = e.key;
-    if (key === 'Escape' && e.target.closest('.tmb .tmb-toast')) {
+    if (key === 'Escape' && e.target.closest('.bpu .bpu-toast')) {
       e.preventDefault();
-      return dismiss(e.target.closest('.tmb-toast'));
+      return dismiss(e.target.closest('.bpu-toast'));
     }
     if (key === 'Escape' && floats.size) {
       // An enclosing popover must survive Escape inside a nested modal.
@@ -2335,13 +2335,13 @@
       e.preventDefault();
       return hide(last, panel(last).contains(document.activeElement));
     }
-    const root = e.target.closest('.tmb .tmb-overlay');
+    const root = e.target.closest('.bpu .bpu-overlay');
     if (!root) return;
     const box = panel(root);
     const open = floats.has(root);
     const vertical = ['ArrowUp','ArrowDown'].includes(key);
     const edge = ['Home','End'].includes(key);
-    if (e.target.matches('.tmb-command-input')) {
+    if (e.target.matches('.bpu-command-input')) {
       const current = box.querySelector('[aria-selected=true]');
       if (key === 'Enter') { e.preventDefault(); current?.click(); }
       if (vertical || edge) {
@@ -2350,12 +2350,12 @@
       }
       return;
     }
-    if (!box.matches('.tmb-menu')) return;
+    if (!box.matches('.bpu-menu')) return;
     const button = trigger(root);
     if (kind(root) === 'menubar' && (['ArrowLeft','ArrowRight'].includes(key) || (edge && !open))) {
       e.preventDefault();
       if (!edge) key = (key === 'ArrowRight') !== root.matches(':dir(rtl)') ? 'ArrowDown' : 'ArrowUp';
-      const next = navigate(Array.from(root.parentElement.querySelectorAll('.tmb-menu-trigger')), button, key);
+      const next = navigate(Array.from(root.parentElement.querySelectorAll('.bpu-menu-trigger')), button, key);
       next.focus();
       if (open) show(owner(next));
       return;
@@ -2378,7 +2378,7 @@
       typeahead.set(box, {time: e.timeStamp, text});
       const index = items.indexOf(e.target) + 1;
       items.slice(index).concat(items.slice(0, index)).find(item =>
-        item.querySelector('.tmb-item-label').textContent.toLocaleLowerCase().startsWith(text))?.focus();
+        item.querySelector('.bpu-item-label').textContent.toLocaleLowerCase().startsWith(text))?.focus();
     }
   });
 
@@ -2386,10 +2386,10 @@
   window.addEventListener('resize', reposition);
   on('scroll', reposition, true);
 
-  const autoToast = '.tmb .tmb-overlay > .tmb-toast-live:first-child + .tmb-toast:not([data-tmb-delivered])';
+  const autoToast = '.bpu .bpu-overlay > .bpu-toast-live:first-child + .bpu-toast:not([data-bpu-delivered])';
   function flash(box) {
     // Turbo clones attributes when caching a snapshot. Don't replay old flashes.
-    box.dataset.tmbDelivered = 'true';
+    box.dataset.bpuDelivered = 'true';
     notify(box);
   }
   function mount(el) {
@@ -2401,9 +2401,9 @@
   }
   // A morph changes the attribute on a live element instead of inserting one.
   function settle(box) {
-    if (!box.matches('.tmb .tmb-modal, .tmb .tmb-dialog > dialog')) return;
+    if (!box.matches('.bpu .bpu-modal, .bpu .bpu-dialog > dialog')) return;
     if (box.hasAttribute('open')) return promote(box);
-    if (box.matches('.tmb-modal')) expanded(owner(box), false);
+    if (box.matches('.bpu-modal')) expanded(owner(box), false);
     if (!box.matches(':modal')) return;
     // Removing the attribute leaves the modal in the top layer and the page inert.
     box.setAttribute('open', '');
@@ -2439,7 +2439,7 @@
     previews.forEach((_, root) => cancelPreview(root));
     floats.forEach((_, root) => hide(root));
     notices.forEach((_, box) => dismiss(box));
-    document.querySelectorAll('.tmb .tmb-modal[open]').forEach(box => {
+    document.querySelectorAll('.bpu .bpu-modal[open]').forEach(box => {
       expanded(owner(box), false);
       box.close();
     });

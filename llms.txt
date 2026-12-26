@@ -1,127 +1,127 @@
-# Timbre UI v1.4.0
+# BauplanUI v2.0.0
 
-# Timbre UI · Authoring protocol
+# BauplanUI · Authoring protocol
 
-In a Rails app run `bundle exec timbre list`, `bundle exec timbre contract NODE` and `bundle exec timbre example NODE`. Use `bin/timbre` in the source checkout. Machine-readable reference: https://hiasinho.github.io/timbre-ui/contract.json. Use the per-component files under /timbre-ui/contract/<kebab-name>.json to conserve context.
+In a Rails app run `bundle exec bauplan-ui list`, `bundle exec bauplan-ui contract NODE` and `bundle exec bauplan-ui example NODE`. Use `bin/bauplan-ui` in the source checkout. Machine-readable reference: https://hiasinho.github.io/bauplan-ui/contract.json. Use the per-component files under /bauplan-ui/contract/<kebab-name>.json to conserve context.
 
-1. Read `contract.json` or run `bundle exec timbre contract`. With app-local registrations, dump `Timbre.contract.to_json` inside the loaded app. Each node is one object with discriminator `ui`. A property specified by an array is an enum; `slot` accepts a node list restricted by kind; `node` accepts one. `min` is minimum slot length. No arbitrary CSS, classes, HTML or string children. Use the text node for words. Props not listed are errors.
+1. Read `contract.json` or run `bundle exec bauplan-ui contract`. With app-local registrations, dump `BauplanUI.contract.to_json` inside the loaded app. Each node is one object with discriminator `ui`. A property specified by an array is an enum; `slot` accepts a node list restricted by kind; `node` accepts one. `min` is minimum slot length. No arbitrary CSS, classes, HTML or string children. Use the text node for words. Props not listed are errors.
 2. Start from `index` for records, `settings` for grouped forms, `card` for one decision. Put related controls in a cluster, text in a stack, and equal-weight panels in a responsive grid. Use `split` for opposite edges. One primary action per region. Choose an explicit empty/loading/error state for incomplete indexes. Read examples/catalog.json and examples/settings.json.
-3. Give every control a meaningful label, even icon-only buttons. Set button type to submit explicitly; otherwise it is inert by default. Use close:true for a dialog's cancel button. pressed: is a rendered state: bind updates to Rails/Stimulus. Use explicit stable IDs for Turbo-morphed records, or pass scope: "record_42" to timbre. Standalone Timbre.render defaults to deterministic scope "root"; use unique scopes for multiple fragments on the same page. Rails helpers automatically sequence scopes within a view.
-4. Compose before extending. Copy examples/extension.rb. Call Timbre.compose with a unique snake_case name, kind, typed required/optional maps and slot kinds. required_slots rejects absent and empty lists. The recipe receives normalized props (symbol keys, string enum values); return a tree of the same kind. id, data, aria forward to the root. Collisions raise. Register once at boot. Rerun the contract command; never hand-edit JSON metadata. Only if a native element is missing use Timbre.register with a Phlex block; pass attrs(n) and declare BASE where appropriate. Render untrusted labels via plain, not raw. Use tmb- prefixed classes only for new leaf renderers.
-5. Use `timbre schema [node]` for JSON Schema (2020-12), then `timbre check --all page.json` or `timbre -r my_recipes.rb check --all page.json`. Read stdout even on exit 1. Fix independent issues by code and path; repeat for dependent rules. Run `timbre lint --document page.json` on a complete tree (requires Nokogiri); use `lint` without `--document` for fragments with external references. Keep authored IDs unique across separate renders. Old `check` still reports the first error on stderr. See https://hiasinho.github.io/timbre-ui/verify.html. Render a JSON object with `<%= timbre(node) %>` inside .tmb. Use the shared interaction contract below, keeping application behavior in Stimulus and Rails. Treat authored trees and Ruby extensions as trusted application code, not end-user input: arbitrary data hooks can invoke host behavior.
-6. Inspect actual browser screenshots, not only DOM measurements. Verify narrow and desktop widths, dark scheme, all densities, long text and keyboard focus. Export a global theme rather than applying one-off styling. The installer combines all CSS and JS modules. Load the installed timbre.css, then your theme override. Defer timbre.js. Nodes marked enhanced need it for full interaction. Generate CSS with `bundle exec timbre theme tokens.json` (see `theme --contract`). Examples with /art/ or /people/ need your own media paths.
+3. Give every control a meaningful label, even icon-only buttons. Set button type to submit explicitly; otherwise it is inert by default. Use close:true for a dialog's cancel button. pressed: is a rendered state: bind updates to Rails/Stimulus. Use explicit stable IDs for Turbo-morphed records, or pass scope: "record_42" to bauplan_ui. Standalone BauplanUI.render defaults to deterministic scope "root"; use unique scopes for multiple fragments on the same page. Rails helpers automatically sequence scopes within a view.
+4. Compose before extending. Copy examples/extension.rb. Call BauplanUI.compose with a unique snake_case name, kind, typed required/optional maps and slot kinds. required_slots rejects absent and empty lists. The recipe receives normalized props (symbol keys, string enum values); return a tree of the same kind. id, data, aria forward to the root. Collisions raise. Register once at boot. Rerun the contract command; never hand-edit JSON metadata. Only if a native element is missing use BauplanUI.register with a Phlex block; pass attrs(n) and declare BASE where appropriate. Render untrusted labels via plain, not raw. Use bpu- prefixed classes only for new leaf renderers.
+5. Use `bauplan-ui schema [node]` for JSON Schema (2020-12), then `bauplan-ui check --all page.json` or `bauplan-ui -r my_recipes.rb check --all page.json`. Read stdout even on exit 1. Fix independent issues by code and path; repeat for dependent rules. Run `bauplan-ui lint --document page.json` on a complete tree (requires Nokogiri); use `lint` without `--document` for fragments with external references. Keep authored IDs unique across separate renders. Old `check` still reports the first error on stderr. See https://hiasinho.github.io/bauplan-ui/verify.html. Render a JSON object with `<%= bauplan_ui(node) %>` inside .bpu. Use the shared interaction contract below, keeping application behavior in Stimulus and Rails. Treat authored trees and Ruby extensions as trusted application code, not end-user input: arbitrary data hooks can invoke host behavior.
+6. Inspect actual browser screenshots, not only DOM measurements. Verify narrow and desktop widths, dark scheme, all densities, long text and keyboard focus. Export a global theme rather than applying one-off styling. The installer combines all CSS and JS modules. Load the installed bauplan-ui.css, then your theme override. Defer bauplan-ui.js. Nodes marked enhanced need it for full interaction. Generate CSS with `bundle exec bauplan-ui theme tokens.json` (see `theme --contract`). Examples with /art/ or /people/ need your own media paths.
 
 ## Layout protocol
 
-Read https://hiasinho.github.io/timbre-ui/layouts.html and the component's adaptive metadata. Express intent, not viewport maps. Use page (main, optional header/aside/footer) inside an existing main; use app_shell (brand, label, groups, main) for a whole application or mode: embedded in a panel. Wide navigation reserves room for dashboards; compact is for reading. Mark 2–5 top-level links primary with icon and destination for mobile navigation. Do not duplicate desktop and mobile controls.
+Read https://hiasinho.github.io/bauplan-ui/layouts.html and the component's adaptive metadata. Express intent, not viewport maps. Use page (main, optional header/aside/footer) inside an existing main; use app_shell (brand, label, groups, main) for a whole application or mode: embedded in a panel. Wide navigation reserves room for dashboards; compact is for reading. Mark 2–5 top-level links primary with icon and destination for mobile navigation. Do not duplicate desktop and mobile controls.
 
 Choose width: prose, form, wide or full. Grid columns is a ceiling of 2–6; min_cell: compact, card or wide. Use columns (first, second, ratio) for unequal regions; master_detail and settings_layout encode common tasks. Keep source order meaningful. Use adaptive presentation on table/data_table for labeled narrow rows, with column priority for emphasis. Preserve default scrolling for comparisons. Sweep the actual container, not just the viewport; test a narrow panel on desktop, an open sheet, a failed submit and a real coarse-pointer browser context.
 
 ## Rails forms
 
-Read the form_binding section of the contract and https://hiasinho.github.io/timbre-ui/forms.html. In trusted app templates use form_with model: record, builder: Timbre::FormBuilder for ERB or timbre_form(tree, model: record) for data. Bind a control with attribute instead of name, e.g. {"ui":"input","attribute":"name"}. Rails supplies scoped names, IDs, values, messages and model labels. Use options: for selects, authorized collections only. With accepts_nested_attributes_for, repeat children using {"ui":"fields_for","association":"tracks","children":[{"ui":"input","attribute":"title"}]}. Use an error_summary without errors for a model summary. Test bound trees in a Rails view with the real model and invalid redisplay; standalone check/render is for resolved nodes only. Never accept a tree or method name from request params. Permit each submitted attribute explicitly.
+Read the form_binding section of the contract and https://hiasinho.github.io/bauplan-ui/forms.html. In trusted app templates use form_with model: record, builder: BauplanUI::FormBuilder for ERB or bauplan_ui_form(tree, model: record) for data. Bind a control with attribute instead of name, e.g. {"ui":"input","attribute":"name"}. Rails supplies scoped names, IDs, values, messages and model labels. Use options: for selects, authorized collections only. With accepts_nested_attributes_for, repeat children using {"ui":"fields_for","association":"rooms","children":[{"ui":"input","attribute":"title"}]}. Use an error_summary without errors for a model summary. Test bound trees in a Rails view with the real model and invalid redisplay; standalone check/render is for resolved nodes only. Never accept a tree or method name from request params. Permit each submitted attribute explicitly.
 
-For a server-opened dialog, drawer or sheet set open: true on initial render and invalid redisplay. Set a stable scope on timbre, timbre_form or f.timbre: a record or [frame_prefix, record] uses Rails dom_id; use distinct prefixes for repeated records. Explicitly identify stateful nodes that may move. Use hidden_field for bound scalars; use formaction on submit only for an alternate local path. Trusted registered renderers can use rails_view (nil in standalone views).
+For a server-opened dialog, drawer or sheet set open: true on initial render and invalid redisplay. Set a stable scope on bauplan_ui, bauplan_ui_form or f.bauplan_ui: a record or [frame_prefix, record] uses Rails dom_id; use distinct prefixes for repeated records. Explicitly identify stateful nodes that may move. Use hidden_field for bound scalars; use formaction on submit only for an alternate local path. Trusted registered renderers can use rails_view (nil in standalone views).
 
 ## Interaction protocol
 
-Read the interaction and events sections of the contract, including nested record types. Use one binding per target: href for navigation, action: "controller#method" for a Stimulus click, or a root-relative href with method and optional confirm for mutations. Set params to dashed names with string values. Install timbre.js, mount your controller and include Rails csrf_meta_tags. Never put mutations in GET links; use timbre_form for no-JS submissions. Do not mix bindings with data.action, submit, reset, close or overlay triggers. Use accept for an alert dialog's action. Pagination is read-only. Rows accept either an array of cells or {cells, label, href or action}. Leave a non-link current breadcrumb unbound. See https://hiasinho.github.io/timbre-ui/actions.html and https://hiasinho.github.io/timbre-ui/icons.html.
+Read the interaction and events sections of the contract, including nested record types. Use one binding per target: href for navigation, action: "controller#method" for a Stimulus click, or a root-relative href with method and optional confirm for mutations. Set params to dashed names with string values. Install bauplan-ui.js, mount your controller and include Rails csrf_meta_tags. Never put mutations in GET links; use bauplan_ui_form for no-JS submissions. Do not mix bindings with data.action, submit, reset, close or overlay triggers. Use accept for an alert dialog's action. Pagination is read-only. Rows accept either an array of cells or {cells, label, href or action}. Leave a non-link current breadcrumb unbound. See https://hiasinho.github.io/bauplan-ui/actions.html and https://hiasinho.github.io/bauplan-ui/icons.html.
 
 
 ## Components
-- [Button](https://hiasinho.github.io/timbre-ui/contract/button.json): Trigger an action, submit a form, or dismiss a dialog.
-- [Link](https://hiasinho.github.io/timbre-ui/contract/link.json): Link to another page or run an action from a line of text.
-- [Button group](https://hiasinho.github.io/timbre-ui/contract/button-group.json): Place related buttons together, such as play, pause and stop.
-- [Badge](https://hiasinho.github.io/timbre-ui/contract/badge.json): Show a short status such as "Published" next to a record.
-- [Avatar](https://hiasinho.github.io/timbre-ui/contract/avatar.json): Identify a person with a photo or their initials.
-- [Text](https://hiasinho.github.io/timbre-ui/contract/text.json): Render a short heading, label, paragraph or tabular number.
-- [Typography](https://hiasinho.github.io/timbre-ui/contract/typography.json): Format headings, paragraphs, quotations, lists and inline code.
-- [Kbd](https://hiasinho.github.io/timbre-ui/contract/kbd.json): Show the keys for a keyboard shortcut.
-- [Label](https://hiasinho.github.io/timbre-ui/contract/label.json): Give a control or group a visible name.
-- [Separator](https://hiasinho.github.io/timbre-ui/contract/separator.json): Divide sections or controls with a line and an optional label.
-- [Toggle](https://hiasinho.github.io/timbre-ui/contract/toggle.json): Turn an option such as mute on or off with a button.
-- [Toggle group](https://hiasinho.github.io/timbre-ui/contract/toggle-group.json): Select one or more options in a row of buttons.
-- [Direction](https://hiasinho.github.io/timbre-ui/contract/direction.json): Set the reading direction for a section, such as a preview in Arabic.
-- [Field](https://hiasinho.github.io/timbre-ui/contract/field.json): Show an input with its label, hint and validation error.
-- [Hidden field](https://hiasinho.github.io/timbre-ui/contract/hidden-field.json): Submit a value without showing a control.
-- [Fieldset](https://hiasinho.github.io/timbre-ui/contract/fieldset.json): Group related fields under one label, such as the parts of an address.
-- [Error summary](https://hiasinho.github.io/timbre-ui/contract/error-summary.json): List validation errors above a form and link each error to its field.
-- [File upload](https://hiasinho.github.io/timbre-ui/contract/file-upload.json): Choose or drop files and review the selection before submitting.
-- [Multi select](https://hiasinho.github.io/timbre-ui/contract/multi-select.json): Search a list and choose several options, such as genres or collaborators.
-- [Input](https://hiasinho.github.io/timbre-ui/contract/input.json): Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.
-- [Input group](https://hiasinho.github.io/timbre-ui/contract/input-group.json): Add a unit, prefix, icon or action to a text field.
-- [Input OTP](https://hiasinho.github.io/timbre-ui/contract/input-otp.json): Enter a one-time code with a separate space for each character.
-- [Textarea](https://hiasinho.github.io/timbre-ui/contract/textarea.json): Collect several lines of text such as liner notes, feedback or a release description.
-- [Checkbox](https://hiasinho.github.io/timbre-ui/contract/checkbox.json): Let users select several items or opt into a setting.
-- [Switch](https://hiasinho.github.io/timbre-ui/contract/switch.json): Turn one setting on or off with a native checkbox.
-- [Select](https://hiasinho.github.io/timbre-ui/contract/select.json): Choose one option with the browser's built-in picker.
-- [Native select](https://hiasinho.github.io/timbre-ui/contract/native-select.json): Choose one value from a short or grouped list with the platform's own picker.
-- [Combobox](https://hiasinho.github.io/timbre-ui/contract/combobox.json): Search a list and choose one result.
-- [Radio group](https://hiasinho.github.io/timbre-ui/contract/radio-group.json): Show all the options and let users choose one.
-- [Segments](https://hiasinho.github.io/timbre-ui/contract/segments.json): Show a short row of options and let users pick one.
-- [Slider](https://hiasinho.github.io/timbre-ui/contract/slider.json): Adjust a number within a range, such as gain or pan.
-- [Calendar](https://hiasinho.github.io/timbre-ui/contract/calendar.json): Keep the calendar visible while users choose dates or check a schedule.
-- [Date picker](https://hiasinho.github.io/timbre-ui/contract/date-picker.json): Enter a date or date range by typing or using a calendar.
-- [Questionnaire](https://hiasinho.github.io/timbre-ui/contract/questionnaire.json): Collect answers on one page or ask one question at a time.
-- [App shell](https://hiasinho.github.io/timbre-ui/contract/app-shell.json): Add navigation and a sidebar that adapts to the width of the page.
-- [Page](https://hiasinho.github.io/timbre-ui/contract/page.json): Set the width of the main content and add a header, aside or footer.
-- [Page header](https://hiasinho.github.io/timbre-ui/contract/page-header.json): Introduce the screen with a title and its primary actions.
-- [Columns](https://hiasinho.github.io/timbre-ui/contract/columns.json): Place two regions side by side when both have room.
-- [Master detail](https://hiasinho.github.io/timbre-ui/contract/master-detail.json): Show a list beside the selected record when space allows.
-- [Settings layout](https://hiasinho.github.io/timbre-ui/contract/settings-layout.json): Pair settings descriptions with labeled controls.
-- [Filter bar](https://hiasinho.github.io/timbre-ui/contract/filter-bar.json): Group search and filter controls with an optional action.
-- [Action bar](https://hiasinho.github.io/timbre-ui/contract/action-bar.json): Separate a primary action group from secondary actions.
-- [Card](https://hiasinho.github.io/timbre-ui/contract/card.json): Group related details and actions in one panel.
-- [Grid](https://hiasinho.github.io/timbre-ui/contract/grid.json): Arrange panels in equal columns that stack as the container narrows.
-- [Stack](https://hiasinho.github.io/timbre-ui/contract/stack.json): Arrange components vertically and set the gap between them.
-- [Split](https://hiasinho.github.io/timbre-ui/contract/split.json): Align two groups at opposite ends of a row.
-- [Cluster](https://hiasinho.github.io/timbre-ui/contract/cluster.json): Place related controls in a row that wraps when space runs out.
-- [Aspect ratio](https://hiasinho.github.io/timbre-ui/contract/aspect-ratio.json): Reserve space for an image or video before it loads.
-- [Resizable](https://hiasinho.github.io/timbre-ui/contract/resizable.json): Let users drag a divider to give either panel more room.
-- [Scroll area](https://hiasinho.github.io/timbre-ui/contract/scroll-area.json): Scroll a list without moving the rest of the page.
-- [Accordion](https://hiasinho.github.io/timbre-ui/contract/accordion.json): Organize answers under headings that readers can expand.
-- [Collapsible](https://hiasinho.github.io/timbre-ui/contract/collapsible.json): Hide optional details or advanced settings until the user asks for them.
-- [Tabs](https://hiasinho.github.io/timbre-ui/contract/tabs.json): Switch between views of the same record without leaving the page.
-- [Carousel](https://hiasinho.github.io/timbre-ui/contract/carousel.json): Browse a set of images or releases one slide at a time.
-- [Breadcrumb](https://hiasinho.github.io/timbre-ui/contract/breadcrumb.json): Show where a page sits in the site and link to its parent pages.
-- [Navigation menu](https://hiasinho.github.io/timbre-ui/contract/navigation-menu.json): Group destinations under menu headings in a site header.
-- [Pagination](https://hiasinho.github.io/timbre-ui/contract/pagination.json): Move between pages of results that Rails loads separately.
-- [Sidebar](https://hiasinho.github.io/timbre-ui/contract/sidebar.json): Show navigation beside the page when space allows and in a drawer on narrow screens.
-- [Bottom navigation](https://hiasinho.github.io/timbre-ui/contract/bottom-navigation.json): Put two to five destinations at the bottom of a phone screen.
-- [Toolbar](https://hiasinho.github.io/timbre-ui/contract/toolbar.json): Give a work area a title and a small set of primary actions.
-- [Menubar](https://hiasinho.github.io/timbre-ui/contract/menubar.json): Keep several related application menus in one keyboard tab stop.
-- [Command](https://hiasinho.github.io/timbre-ui/contract/command.json): Find a page or run an action by typing its name.
-- [Dialog](https://hiasinho.github.io/timbre-ui/contract/dialog.json): Open a dialog for a task such as inviting a collaborator.
-- [Alert dialog](https://hiasinho.github.io/timbre-ui/contract/alert-dialog.json): Ask users to confirm an action such as deleting a track.
-- [Drawer](https://hiasinho.github.io/timbre-ui/contract/drawer.json): Open a panel at the bottom of the screen without leaving the page.
-- [Sheet](https://hiasinho.github.io/timbre-ui/contract/sheet.json): Open a side panel to view or edit a record.
-- [Dropdown menu](https://hiasinho.github.io/timbre-ui/contract/dropdown-menu.json): Group related navigation links or app actions behind one menu button.
-- [Context menu](https://hiasinho.github.io/timbre-ui/contract/context-menu.json): Right-click to open the menu or use the visible button with a keyboard or touch screen.
-- [Popover](https://hiasinho.github.io/timbre-ui/contract/popover.json): Place a small group of interactive controls beside the button that opens them.
-- [Hover card](https://hiasinho.github.io/timbre-ui/contract/hover-card.json): Preview a person or recording on hover, keyboard focus or touch.
-- [Tooltip](https://hiasinho.github.io/timbre-ui/contract/tooltip.json): Explain a control when users hover over it or focus it.
-- [Alert](https://hiasinho.github.io/timbre-ui/contract/alert.json): Show a status or error message and give users a way to respond.
-- [Toast](https://hiasinho.github.io/timbre-ui/contract/toast.json): Announce a brief update without taking focus away from the task.
-- [Empty](https://hiasinho.github.io/timbre-ui/contract/empty.json): Explain why a list has no results and suggest what to do next.
-- [Progress](https://hiasinho.github.io/timbre-ui/contract/progress.json): Show how much work is complete or that a task is still running.
-- [Spinner](https://hiasinho.github.io/timbre-ui/contract/spinner.json): Show that a task is running and announce it to screen readers.
-- [Skeleton](https://hiasinho.github.io/timbre-ui/contract/skeleton.json): Reserve space for content while it loads.
-- [Table](https://hiasinho.github.io/timbre-ui/contract/table.json): Compare records in rows and add an optional action to each row.
-- [Data table](https://hiasinho.github.io/timbre-ui/contract/data-table.json): Let users search, filter, sort and select records in the browser.
-- [Description list](https://hiasinho.github.io/timbre-ui/contract/description-list.json): Show record details as pairs of labels and values.
-- [Timeline](https://hiasinho.github.io/timbre-ui/contract/timeline.json): List events in order with timestamps and optional actions.
-- [Index screen](https://hiasinho.github.io/timbre-ui/contract/index.json): List records with actions and show when the list is empty, loading or unavailable.
-- [Settings](https://hiasinho.github.io/timbre-ui/contract/settings.json): Group related preferences on a page of form controls.
-- [Chart](https://hiasinho.github.io/timbre-ui/contract/chart.json): Compare values, plot changes over time or show how much each category contributes to a total.
-- [Metric](https://hiasinho.github.io/timbre-ui/contract/metric.json): Show a value and its trend in a small chart.
-- [Item](https://hiasinho.github.io/timbre-ui/contract/item.json): Show a file, track or setting in a row with an icon and actions.
-- [Person](https://hiasinho.github.io/timbre-ui/contract/person.json): Show a name and avatar with an optional action.
-- [Artwork](https://hiasinho.github.io/timbre-ui/contract/artwork.json): Display cover art with a fixed aspect ratio and optional caption.
-- [Media row](https://hiasinho.github.io/timbre-ui/contract/media-row.json): Put a track and its actions in one row.
-- [Attachment](https://hiasinho.github.io/timbre-ui/contract/attachment.json): Show a file preview, upload status and file actions.
-- [Code block](https://hiasinho.github.io/timbre-ui/contract/code-block.json): Show code with optional line numbers, highlighted lines and a copy button.
-- [Marker](https://hiasinho.github.io/timbre-ui/contract/marker.json): Mark a date or the first unread message in a conversation.
-- [Bubble](https://hiasinho.github.io/timbre-ui/contract/bubble.json): Show the contents and delivery status of a message.
-- [Message](https://hiasinho.github.io/timbre-ui/contract/message.json): Show a message with the sender, attachments and actions.
-- [Message scroller](https://hiasinho.github.io/timbre-ui/contract/message-scroller.json): Let readers scroll through a conversation and jump to the latest message.
-- [Trace](https://hiasinho.github.io/timbre-ui/contract/trace.json): List the steps in a task and let users expand each step for details.
+- [Button](https://hiasinho.github.io/bauplan-ui/contract/button.json): Trigger an action, submit a form, or dismiss a dialog.
+- [Link](https://hiasinho.github.io/bauplan-ui/contract/link.json): Link to another page or run an action from a line of text.
+- [Button group](https://hiasinho.github.io/bauplan-ui/contract/button-group.json): Place related buttons together, such as play, pause and stop.
+- [Badge](https://hiasinho.github.io/bauplan-ui/contract/badge.json): Show a short status such as "Published" next to a record.
+- [Avatar](https://hiasinho.github.io/bauplan-ui/contract/avatar.json): Identify a person with a photo or their initials.
+- [Text](https://hiasinho.github.io/bauplan-ui/contract/text.json): Render a short heading, label, paragraph or tabular number.
+- [Typography](https://hiasinho.github.io/bauplan-ui/contract/typography.json): Format headings, paragraphs, quotations, lists and inline code.
+- [Kbd](https://hiasinho.github.io/bauplan-ui/contract/kbd.json): Show the keys for a keyboard shortcut.
+- [Label](https://hiasinho.github.io/bauplan-ui/contract/label.json): Give a control or group a visible name.
+- [Separator](https://hiasinho.github.io/bauplan-ui/contract/separator.json): Divide sections or controls with a line and an optional label.
+- [Toggle](https://hiasinho.github.io/bauplan-ui/contract/toggle.json): Turn an option such as layer visibility on or off with a button.
+- [Toggle group](https://hiasinho.github.io/bauplan-ui/contract/toggle-group.json): Select one or more options in a row of buttons.
+- [Direction](https://hiasinho.github.io/bauplan-ui/contract/direction.json): Set the reading direction for a section, such as a preview in Arabic.
+- [Field](https://hiasinho.github.io/bauplan-ui/contract/field.json): Show an input with its label, hint and validation error.
+- [Hidden field](https://hiasinho.github.io/bauplan-ui/contract/hidden-field.json): Submit a value without showing a control.
+- [Fieldset](https://hiasinho.github.io/bauplan-ui/contract/fieldset.json): Group related fields under one label, such as the parts of an address.
+- [Error summary](https://hiasinho.github.io/bauplan-ui/contract/error-summary.json): List validation errors above a form and link each error to its field.
+- [File upload](https://hiasinho.github.io/bauplan-ui/contract/file-upload.json): Choose or drop files and review the selection before submitting.
+- [Multi select](https://hiasinho.github.io/bauplan-ui/contract/multi-select.json): Search a list and choose several options, such as disciplines or collaborators.
+- [Input](https://hiasinho.github.io/bauplan-ui/contract/input.json): Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.
+- [Input group](https://hiasinho.github.io/bauplan-ui/contract/input-group.json): Add a unit, prefix, icon or action to a text field.
+- [Input OTP](https://hiasinho.github.io/bauplan-ui/contract/input-otp.json): Enter a one-time code with a separate space for each character.
+- [Textarea](https://hiasinho.github.io/bauplan-ui/contract/textarea.json): Collect several lines of text such as design notes, feedback or a project description.
+- [Checkbox](https://hiasinho.github.io/bauplan-ui/contract/checkbox.json): Let users select several items or opt into a setting.
+- [Switch](https://hiasinho.github.io/bauplan-ui/contract/switch.json): Turn one setting on or off with a native checkbox.
+- [Select](https://hiasinho.github.io/bauplan-ui/contract/select.json): Choose one option with the browser's built-in picker.
+- [Native select](https://hiasinho.github.io/bauplan-ui/contract/native-select.json): Choose one value from a short or grouped list with the platform's own picker.
+- [Combobox](https://hiasinho.github.io/bauplan-ui/contract/combobox.json): Search a list and choose one result.
+- [Radio group](https://hiasinho.github.io/bauplan-ui/contract/radio-group.json): Show all the options and let users choose one.
+- [Segments](https://hiasinho.github.io/bauplan-ui/contract/segments.json): Show a short row of options and let users pick one.
+- [Slider](https://hiasinho.github.io/bauplan-ui/contract/slider.json): Adjust a number within a range, such as rotation or offset.
+- [Calendar](https://hiasinho.github.io/bauplan-ui/contract/calendar.json): Keep the calendar visible while users choose dates or check a schedule.
+- [Date picker](https://hiasinho.github.io/bauplan-ui/contract/date-picker.json): Enter a date or date range by typing or using a calendar.
+- [Questionnaire](https://hiasinho.github.io/bauplan-ui/contract/questionnaire.json): Collect answers on one page or ask one question at a time.
+- [App shell](https://hiasinho.github.io/bauplan-ui/contract/app-shell.json): Add navigation and a sidebar that adapts to the width of the page.
+- [Page](https://hiasinho.github.io/bauplan-ui/contract/page.json): Set the width of the main content and add a header, aside or footer.
+- [Page header](https://hiasinho.github.io/bauplan-ui/contract/page-header.json): Introduce the screen with a title and its primary actions.
+- [Columns](https://hiasinho.github.io/bauplan-ui/contract/columns.json): Place two regions side by side when both have room.
+- [Master detail](https://hiasinho.github.io/bauplan-ui/contract/master-detail.json): Show a list beside the selected record when space allows.
+- [Settings layout](https://hiasinho.github.io/bauplan-ui/contract/settings-layout.json): Pair settings descriptions with labeled controls.
+- [Filter bar](https://hiasinho.github.io/bauplan-ui/contract/filter-bar.json): Group search and filter controls with an optional action.
+- [Action bar](https://hiasinho.github.io/bauplan-ui/contract/action-bar.json): Separate a primary action group from secondary actions.
+- [Card](https://hiasinho.github.io/bauplan-ui/contract/card.json): Group related details and actions in one panel.
+- [Grid](https://hiasinho.github.io/bauplan-ui/contract/grid.json): Arrange panels in equal columns that stack as the container narrows.
+- [Stack](https://hiasinho.github.io/bauplan-ui/contract/stack.json): Arrange components vertically and set the gap between them.
+- [Split](https://hiasinho.github.io/bauplan-ui/contract/split.json): Align two groups at opposite ends of a row.
+- [Cluster](https://hiasinho.github.io/bauplan-ui/contract/cluster.json): Place related controls in a row that wraps when space runs out.
+- [Aspect ratio](https://hiasinho.github.io/bauplan-ui/contract/aspect-ratio.json): Reserve space for an image or video before it loads.
+- [Resizable](https://hiasinho.github.io/bauplan-ui/contract/resizable.json): Let users drag a divider to give either panel more room.
+- [Scroll area](https://hiasinho.github.io/bauplan-ui/contract/scroll-area.json): Scroll a list without moving the rest of the page.
+- [Accordion](https://hiasinho.github.io/bauplan-ui/contract/accordion.json): Organize answers under headings that readers can expand.
+- [Collapsible](https://hiasinho.github.io/bauplan-ui/contract/collapsible.json): Hide optional details or advanced settings until the user asks for them.
+- [Tabs](https://hiasinho.github.io/bauplan-ui/contract/tabs.json): Switch between views of the same record without leaving the page.
+- [Carousel](https://hiasinho.github.io/bauplan-ui/contract/carousel.json): Browse a set of images or projects one slide at a time.
+- [Breadcrumb](https://hiasinho.github.io/bauplan-ui/contract/breadcrumb.json): Show where a page sits in the site and link to its parent pages.
+- [Navigation menu](https://hiasinho.github.io/bauplan-ui/contract/navigation-menu.json): Group destinations under menu headings in a site header.
+- [Pagination](https://hiasinho.github.io/bauplan-ui/contract/pagination.json): Move between pages of results that Rails loads separately.
+- [Sidebar](https://hiasinho.github.io/bauplan-ui/contract/sidebar.json): Show navigation beside the page when space allows and in a drawer on narrow screens.
+- [Bottom navigation](https://hiasinho.github.io/bauplan-ui/contract/bottom-navigation.json): Put two to five destinations at the bottom of a phone screen.
+- [Toolbar](https://hiasinho.github.io/bauplan-ui/contract/toolbar.json): Give a work area a title and a small set of primary actions.
+- [Menubar](https://hiasinho.github.io/bauplan-ui/contract/menubar.json): Keep several related application menus in one keyboard tab stop.
+- [Command](https://hiasinho.github.io/bauplan-ui/contract/command.json): Find a page or run an action by typing its name.
+- [Dialog](https://hiasinho.github.io/bauplan-ui/contract/dialog.json): Open a dialog for a task such as inviting a collaborator.
+- [Alert dialog](https://hiasinho.github.io/bauplan-ui/contract/alert-dialog.json): Ask users to confirm an action such as deleting a drawing.
+- [Drawer](https://hiasinho.github.io/bauplan-ui/contract/drawer.json): Open a panel at the bottom of the screen without leaving the page.
+- [Sheet](https://hiasinho.github.io/bauplan-ui/contract/sheet.json): Open a side panel to view or edit a record.
+- [Dropdown menu](https://hiasinho.github.io/bauplan-ui/contract/dropdown-menu.json): Group related navigation links or app actions behind one menu button.
+- [Context menu](https://hiasinho.github.io/bauplan-ui/contract/context-menu.json): Right-click to open the menu or use the visible button with a keyboard or touch screen.
+- [Popover](https://hiasinho.github.io/bauplan-ui/contract/popover.json): Place a small group of interactive controls beside the button that opens them.
+- [Hover card](https://hiasinho.github.io/bauplan-ui/contract/hover-card.json): Preview a person or project on hover, keyboard focus or touch.
+- [Tooltip](https://hiasinho.github.io/bauplan-ui/contract/tooltip.json): Explain a control when users hover over it or focus it.
+- [Alert](https://hiasinho.github.io/bauplan-ui/contract/alert.json): Show a status or error message and give users a way to respond.
+- [Toast](https://hiasinho.github.io/bauplan-ui/contract/toast.json): Announce a brief update without taking focus away from the task.
+- [Empty](https://hiasinho.github.io/bauplan-ui/contract/empty.json): Explain why a list has no results and suggest what to do next.
+- [Progress](https://hiasinho.github.io/bauplan-ui/contract/progress.json): Show how much work is complete or that a task is still running.
+- [Spinner](https://hiasinho.github.io/bauplan-ui/contract/spinner.json): Show that a task is running and announce it to screen readers.
+- [Skeleton](https://hiasinho.github.io/bauplan-ui/contract/skeleton.json): Reserve space for content while it loads.
+- [Table](https://hiasinho.github.io/bauplan-ui/contract/table.json): Compare records in rows and add an optional action to each row.
+- [Data table](https://hiasinho.github.io/bauplan-ui/contract/data-table.json): Let users search, filter, sort and select records in the browser.
+- [Description list](https://hiasinho.github.io/bauplan-ui/contract/description-list.json): Show record details as pairs of labels and values.
+- [Timeline](https://hiasinho.github.io/bauplan-ui/contract/timeline.json): List events in order with timestamps and optional actions.
+- [Index screen](https://hiasinho.github.io/bauplan-ui/contract/index.json): List records with actions and show when the list is empty, loading or unavailable.
+- [Settings](https://hiasinho.github.io/bauplan-ui/contract/settings.json): Group related preferences on a page of form controls.
+- [Chart](https://hiasinho.github.io/bauplan-ui/contract/chart.json): Compare values, plot changes over time or show how much each category contributes to a total.
+- [Metric](https://hiasinho.github.io/bauplan-ui/contract/metric.json): Show a value and its trend in a small chart.
+- [Item](https://hiasinho.github.io/bauplan-ui/contract/item.json): Show a file, drawing or setting in a row with an icon and actions.
+- [Person](https://hiasinho.github.io/bauplan-ui/contract/person.json): Show a name and avatar with an optional action.
+- [Artwork](https://hiasinho.github.io/bauplan-ui/contract/artwork.json): Display a project image with a fixed aspect ratio and optional caption.
+- [Media row](https://hiasinho.github.io/bauplan-ui/contract/media-row.json): Put a recording and its actions in one row.
+- [Attachment](https://hiasinho.github.io/bauplan-ui/contract/attachment.json): Show a file preview, upload status and file actions.
+- [Code block](https://hiasinho.github.io/bauplan-ui/contract/code-block.json): Show code with optional line numbers, highlighted lines and a copy button.
+- [Marker](https://hiasinho.github.io/bauplan-ui/contract/marker.json): Mark a date or the first unread message in a conversation.
+- [Bubble](https://hiasinho.github.io/bauplan-ui/contract/bubble.json): Show the contents and delivery status of a message.
+- [Message](https://hiasinho.github.io/bauplan-ui/contract/message.json): Show a message with the sender, attachments and actions.
+- [Message scroller](https://hiasinho.github.io/bauplan-ui/contract/message-scroller.json): Let readers scroll through a conversation and jump to the latest message.
+- [Trace](https://hiasinho.github.io/bauplan-ui/contract/trace.json): List the steps in a task and let users expand each step for details.
