@@ -345,9 +345,10 @@ module Timbre
     def nodes(list) = list.each { |child| draw(child) }
     def attrs(n)
       a = n.slice(:id, :name, :disabled)
-      %i[data aria].each do |key|
-        n[key]&.each { |k, v| a["#{key}-#{k}"] = v }
-      end
+      n[:data]&.each { |k, v| a["data-#{k}"] = v }
+      # Match the renderer's keyword spelling so generated relationships
+      # replace, rather than duplicate, an authored ARIA attribute.
+      n[:aria]&.each { |k, v| a[:"aria_#{k.tr('-', '_')}"] = v }
       a
     end
     def glyph(name)

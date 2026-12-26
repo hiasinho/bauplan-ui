@@ -39,6 +39,15 @@ class IntegrityTest < Minitest::Test
     end
   end
 
+  def test_component_relationships_win_over_authored_aria_defaults
+    combo = Timbre.catalog.fetch('combobox')['example'].merge('id' => 'find', 'aria' => {'controls' => 'find-list'})
+    summary = Timbre.catalog.fetch('error_summary')['example'].merge('id' => 'oops', 'aria' => {'labelledby' => 'oops-title'})
+    children = [combo, summary, *%w[find-list oops-title].map { |id| {ui: :text, text: 'Other', id: id} }]
+    doc = fragment(ui: :stack, children: children)
+    assert_equal doc.at_css('[role=listbox]')['id'], doc.at_css('#find')['aria-controls']
+    assert_equal doc.at_css('#oops h2')['id'], doc.at_css('#oops')['aria-labelledby']
+  end
+
   def test_attribute_values_are_text_not_character_references
     text = %q{&amp; &lt; &#10; &copy " < & >}
     doc = fragment(ui: :input, label: text, name: "title", value: text, placeholder: text, data: {note: text})
