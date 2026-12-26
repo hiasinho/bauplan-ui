@@ -1,0 +1,34 @@
+<%
+  children = [ *problems(@repair) ]
+
+  if @unavailable_tool
+    children << { ui: :alert, tone: :warning,
+      title: "#{repair_tool_name(@unavailable_tool)} cannot start a repair",
+      description: repair_blocked_reason(@unavailable_tool),
+      actions: [ { ui: :link, label: "View tool", href: tool_path(@unavailable_tool) } ] }
+  end
+
+  # After a failed submit the form stays, so the typed issue is never lost.
+  if @tools.any? || action_name == "create"
+    selected = @repair.tool_id.to_s if @tools.any? { |tool| tool.id == @repair.tool_id }
+
+    children << { ui: :form, url: repairs_path, method: :post, id: "new-repair", children: [
+      { ui: :native_select, id: "repair_tool_id", name: "repair[tool_id]", label: "Tool",
+        placeholder: "Choose a tool", value: selected, required: true,
+        hint: "Only available tools are listed.", error: field_error(@repair, :tool),
+        options: @tools.map { |tool| { value: tool.id.to_s, label: "#{tool.code} · #{tool.name}" } } }.compact,
+      { ui: :textarea, id: "repair_issue", name: "repair[issue]", label: "Issue",
+        hint: "What needs fixing?", value: @repair.issue.to_s, rows: 5, required: true,
+        error: field_error(@repair, :issue) }.compact,
+      { ui: :cluster, children: [
+        { ui: :button, type: :submit, label: "Open repair", variant: :primary },
+        { ui: :link, label: "Cancel", href: repairs_path }
+      ] }
+    ] }
+  else
+    children << { ui: :empty, title: "No tools are available for repair",
+      description: "Tools on loan, already in repair or retired cannot start a repair.",
+      actions: [ { ui: :link, label: "View tools", href: tools_path } ] }
+  end
+%>
+<%= desk_page(title: "Open repair", children: children, width: :form) %>

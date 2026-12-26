@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+require_relative "../config/boot"
+require "bauplan_ui"
+require "fileutils"
+Dir.chdir(File.expand_path("..", __dir__))
+FileUtils.mkdir_p("public/assets")
+theme = BauplanUI.theme(accent: "#254fbe", radius: 9, surface: "cool", density: "standard", font: "system", shadow: "none")
+File.write("public/assets/toolroom.css", BauplanUI.asset("css") + "\n" + theme)
+File.write("public/assets/bauplan-ui.js", BauplanUI.asset("js"))
+turbo = File.join(Gem.loaded_specs.fetch("turbo-rails").full_gem_path, "app/assets/javascripts")
+%w[turbo.min.js turbo.min.js.map].each { |file| FileUtils.cp(File.join(turbo, file), "public/assets") }

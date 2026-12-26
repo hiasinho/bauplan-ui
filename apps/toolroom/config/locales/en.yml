@@ -1,0 +1,8 @@
+en:
+  activerecord:
+    attributes:
+      loan:
+        due_on: Due date
+      tool:
+        code: Asset code
+        name: Tool name

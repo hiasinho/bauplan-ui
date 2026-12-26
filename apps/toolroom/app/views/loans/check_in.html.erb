@@ -1,0 +1,11 @@
+<%# The loan is open on this page, so a past due date always means overdue. %>
+<%= desk_page(
+  title: "Return #{@loan.tool.name}",
+  description: "#{@loan.tool.code} · Borrowed by #{@loan.member.name}. #{@loan.due_on < Date.current ? "Overdue since" : "Due"} #{day(@loan.due_on)}.",
+  width: :form,
+  children: [
+    *problems(@loan),
+    ({ui: :alert, tone: :neutral, title: "Check on return", description: @loan.tool.notes} if @loan.tool.notes.present?),
+    loan_return_form(@loan, note: @return_note, needs_repair: @needs_repair, issue: @issue)
+  ].compact
+) %>

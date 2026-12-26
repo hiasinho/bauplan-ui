@@ -1,0 +1,10 @@
+<%= desk_page(
+  title: @tool.name,
+  actions: tool_actions(@tool),
+  children: [
+    tool_facts(@tool),
+    tool_loan_history(@loans),
+    tool_repair_history(@repairs)
+  ],
+  width: :wide
+) %>

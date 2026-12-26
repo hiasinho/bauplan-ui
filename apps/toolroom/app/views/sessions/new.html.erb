@@ -1,0 +1,16 @@
+<% content_for :title, "Sign in" %>
+<main>
+  <%= bauplan_ui(ui: :page, width: :form, padding: :xl, main: [
+    {ui: :page_header, title: "Toolroom", description: "Northbank Tool Library"},
+    {ui: :card, title: "Staff sign in", children: [
+      *messages,
+      {ui: :form, method: :post, url: session_path, children: [
+        {ui: :input, label: "Email", name: "session[email]", type: :email, value: @email.to_s,
+         autocomplete: "username", required: true},
+        {ui: :input, label: "Password", name: "session[password]", type: :password,
+         autocomplete: "current-password", required: true},
+        {ui: :button, type: :submit, variant: :primary, label: "Sign in"}
+      ]}
+    ]}
+  ]) %>
+</main>

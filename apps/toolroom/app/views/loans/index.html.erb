@@ -1,0 +1,9 @@
+<%= desk_page(
+  title: "Loans",
+  actions: [{ui: :button, label: "Check out a tool", variant: :primary, href: new_loan_path}],
+  width: :wide,
+  children: [
+    loan_filters(view: @view, query: @query, counts: @counts),
+    *loan_results(@loans, view: @view, query: @query, page: @page, pages: @pages)
+  ]
+) %>

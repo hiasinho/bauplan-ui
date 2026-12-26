@@ -1,0 +1,3 @@
+<%= render "form", member: @member, url: member_path(@member), method: :patch,
+  title: "Edit member", description: @member.name_in_database,
+  submit_label: "Save changes", cancel_path: member_path(@member) %>

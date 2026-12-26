@@ -1,0 +1,9 @@
+<%= desk_page(
+  title: "Tools",
+  actions: current_operator.manager? ? [{ui: :button, label: "Add tool", variant: :primary, href: new_tool_path}] : [],
+  children: [
+    tool_filter_form(query: @query, status: @status),
+    tool_catalogue(@tools, filtered: @query.present? || @status.present?)
+  ],
+  width: :wide
+) %>

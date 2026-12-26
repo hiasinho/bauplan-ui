@@ -1,0 +1,30 @@
+<%
+  open = @repair.completed_on.nil?
+
+  items = [
+    { term: "Status", content: status_badge(@repair) },
+    { term: "Tool", content: { ui: :link, label: repair_tool_name(@repair.tool), href: tool_path(@repair.tool) } },
+    { term: "Issue", content: note_lines(@repair.issue) },
+    { term: "Opened", value: day(@repair.opened_on), detail: "By #{@repair.operator.name}" }
+  ]
+  unless open
+    items << { term: "Completed", value: day(@repair.completed_on) }
+    items << { term: "Resolution", content: note_lines(@repair.resolution) }
+  end
+
+  children = [ *problems(@repair), { ui: :description_list, items: items } ]
+
+  if open && current_operator.manager?
+    children << { ui: :form, url: complete_repair_path(@repair), method: :patch, id: "complete-repair", children: [
+      { ui: :textarea, id: "repair_resolution", name: "repair[resolution]", label: "Resolution",
+        hint: "What was done. Completing closes this repair.", value: @resolution.to_s, rows: 4,
+        required: true, error: field_error(@repair, :resolution) }.compact,
+      { ui: :cluster, children: [ { ui: :button, type: :submit, label: "Complete repair", variant: :primary } ] }
+    ] }
+  elsif open
+    children << { ui: :text, text: "A manager completes this repair.", role: :muted }
+  end
+
+  children << { ui: :link, label: "All repairs", href: repairs_path }
+%>
+<%= desk_page(title: "#{@repair.tool.name} repair", children: children, width: :form) %>

@@ -1,0 +1,9 @@
+<%= desk_page(
+  title: "Edit tool",
+  description: @tool.name_in_database,
+  children: [
+    *problems(@tool),
+    tool_form(@tool, url: tool_path(@tool), method: :patch, submit: "Save changes", cancel: tool_path(@tool))
+  ],
+  width: :form
+) %>

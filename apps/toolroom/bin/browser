@@ -1,0 +1,23 @@
+#!/usr/bin/env ruby
+require "tmpdir"
+require "securerandom"
+require "fileutils"
+Dir.chdir(File.expand_path("..", __dir__))
+ENV["RAILS_ENV"] = "development"
+ENV["TOOLROOM_PASSWORD"] = SecureRandom.hex(16)
+Dir.mktmpdir("toolroom-") do |dir|
+  ENV["DATABASE_URL"] = "sqlite3:#{dir}/test.sqlite3"
+  system("bin/assets", exception: true)
+  system("bin/rails", "db:schema:load", "db:seed", exception: true)
+  require_relative "../config/environment"
+  require "puma"
+  server = Puma::Server.new(Rails.application)
+  server.add_tcp_listener("127.0.0.1", 0)
+  server.run
+  begin
+    ENV["TOOLROOM_URL"] = "http://127.0.0.1:#{server.connected_ports.first}"
+    system("node", "test/browser.cjs", exception: true)
+  ensure
+    server.stop(true)
+  end
+end

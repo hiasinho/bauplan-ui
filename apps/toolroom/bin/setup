@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+require "io/console"
+Dir.chdir(File.expand_path("..", __dir__))
+abort "Use bin/setup only for a local demo with the built-in development database." if ENV["DATABASE_URL"] || ENV.fetch("RAILS_ENV", "development") != "development"
+system("bundle", "check") || system("bundle", "install", exception: true)
+system("bin/assets", exception: true)
+system("bin/rails", "db:migrate", exception: true)
+unless ENV.key?("TOOLROOM_PASSWORD")
+  abort "Set TOOLROOM_PASSWORD (at least 10 characters)." unless $stdin.tty?
+  ENV["TOOLROOM_PASSWORD"] = IO.console.getpass("Local demo password (at least 10 characters): ")
+end
+system("bin/rails", "db:seed", exception: true)
+puts "Start with bin/rails server. Sign in as manager@northbank.example or desk@northbank.example."

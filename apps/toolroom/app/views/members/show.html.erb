@@ -1,0 +1,67 @@
+<%
+  actions = []
+  actions << { ui: :button, label: "Check out a tool", href: new_loan_path(member_id: @member.id), variant: :primary } unless @member.suspended?
+  actions << { ui: :button, label: "Edit member", href: edit_member_path(@member) }
+
+  children = []
+
+  if @member.suspended?
+    children << { ui: :alert, tone: :warning, title: "Borrowing is suspended",
+                  description: "A manager must lift the suspension before this member can borrow." }
+  end
+
+  if @overdue_loans.any?
+    children << { ui: :alert, tone: :danger,
+                  title: @overdue_loans.one? ? "1 loan is overdue" : "#{@overdue_loans.size} loans are overdue",
+                  description: @overdue_loans.map { |loan| "#{loan.tool.name}, due #{day(loan.due_on)}" }.join("; ") }
+  end
+
+  children << { ui: :description_list, items: [
+    { term: "Status", content: status_badge(@member) },
+    { term: "Email", value: @member.email.presence || "—" },
+    { term: "Phone", value: @member.phone.presence || "—" },
+    { term: "Notes", content: note_lines(@member.notes) }
+  ] }
+
+  if @open_loans.any?
+    children << { ui: :table, label: "Out now", presentation: :adaptive,
+      headers: [
+        { label: "Tool", priority: :primary },
+        { label: "Checked out", priority: :detail },
+        { label: "Due", priority: :secondary },
+        { label: "Actions", hidden_label: true }
+      ],
+      rows: @open_loans.map { |loan|
+        [
+          member_tool_cell(loan),
+          { ui: :text, text: day(loan.checked_out_on) },
+          due_cell(loan),
+          return_link(loan)
+        ]
+      } }
+  else
+    children << { ui: :empty, variant: :plain, size: :sm,
+                  title: @returned_loans.any? ? "Nothing on loan now" : "No loans yet" }
+  end
+
+  if @returned_loans.any?
+    children << { ui: :table, label: "Loan history", presentation: :adaptive,
+      headers: [
+        { label: "Tool", priority: :primary },
+        { label: "Checked out", priority: :detail },
+        { label: "Returned", priority: :secondary },
+        { label: "Return note", priority: :primary },
+        { label: "Actions", hidden_label: true }
+      ],
+      rows: @returned_loans.map { |loan|
+        [
+          member_tool_cell(loan),
+          { ui: :text, text: day(loan.checked_out_on) },
+          { ui: :text, text: day(loan.returned_on) },
+          { ui: :text, text: loan.return_note.presence || "—" },
+          { ui: :link, label: "View loan", href: loan_path(loan) }
+        ]
+      } }
+  end
+%>
+<%= desk_page(title: @member.name, actions: actions, children: children, width: :wide) %>

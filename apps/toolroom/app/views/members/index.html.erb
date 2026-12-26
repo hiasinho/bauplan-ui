@@ -1,0 +1,35 @@
+<%
+  filtered = @query.present? || @view.present?
+
+  filters = register_filters("members", url: members_path, query: @query, placeholder: "Name, email or phone",
+    selection: @view, choices: {"all" => "All members", "active" => "Active", "suspended" => "Suspended"})
+
+  results = if @members.empty?
+    { ui: :empty,
+      title: filtered ? "No members match" : "No members yet",
+      description: filtered ? "Try another name or show all members." : "Add the first member to start lending." }
+  else
+    { ui: :table, label: "Members", hidden_label: true, presentation: :adaptive,
+      headers: [
+        { label: "Name", priority: :primary },
+        { label: "Contact", priority: :primary },
+        { label: "Status", priority: :secondary },
+        { label: "Loans", priority: :secondary }
+      ],
+      rows: @members.map { |member|
+        [
+          { ui: :link, label: member.name, href: member_path(member) },
+          member_contact_cell(member),
+          status_badge(member),
+          member_loans_cell(@open_counts.fetch(member.id, 0), @overdue_counts.fetch(member.id, 0))
+        ]
+      } }
+  end
+%>
+<%= desk_page(
+  title: "Members",
+  description: "Neighbours who borrow from the library.",
+  actions: [{ ui: :button, label: "Add member", href: new_member_path, variant: :primary }],
+  children: [filters, results],
+  width: :wide
+) %>

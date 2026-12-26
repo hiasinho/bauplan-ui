@@ -1,0 +1,40 @@
+<%
+  manager = current_operator.manager?
+
+  filters = register_filters("repairs", url: repairs_path, query: @query, placeholder: "Tool, code or issue",
+    selection: @view, choices: {"all" => "All repairs", "open" => "Open", "completed" => "Completed"})
+
+  results = if @repairs.any?
+    { ui: :table, label: "Repairs", hidden_label: true, presentation: :adaptive,
+      headers: [
+        { label: "Tool", priority: :primary },
+        { label: "Issue", priority: :primary },
+        { label: "Opened", priority: :secondary },
+        { label: "Status", priority: :secondary }
+      ],
+      rows: @repairs.map { |repair|
+        [
+          { ui: :link, label: repair_tool_name(repair.tool), href: repair_path(repair) },
+          { ui: :text, text: repair.issue.to_s.squish.truncate(120).presence || "—" },
+          { ui: :text, text: day(repair.opened_on) },
+          status_badge(repair)
+        ]
+      } }
+  elsif @query.present?
+    { ui: :empty, title: "No repairs match", description: "Try a tool name, code or a word from the issue.",
+      actions: [ { ui: :link, label: "Clear search", href: repairs_path } ] }
+  elsif @view
+    { ui: :empty, title: "No #{@view} repairs",
+      actions: [ { ui: :link, label: "Show all repairs", href: repairs_path } ] }
+  else
+    { ui: :empty, title: "No repairs yet",
+      description: manager ? "Open a repair when a tool needs work." : "A manager opens a repair when a tool needs work." }
+  end
+%>
+<%= desk_page(
+  title: "Repairs",
+  description: "Tools set aside for work.",
+  actions: manager ? [ { ui: :button, label: "Open repair", href: new_repair_path, variant: :primary } ] : [],
+  children: [ filters, results ],
+  width: :wide
+) %>

@@ -1,0 +1,9 @@
+<%= desk_page(
+  title: "Check out a tool",
+  width: :form,
+  children: [
+    *problems(@loan, fields: @tools.any? && @members.any?),
+    *loan_prefill_alerts(@unavailable_tool, @suspended_member),
+    loan_form_blocker(@tools, @members) || loan_checkout_form(@loan, tools: @tools, members: @members)
+  ]
+) %>

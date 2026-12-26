@@ -1,0 +1,8 @@
+<%= desk_page(
+  title: "Add tool",
+  children: [
+    *problems(@tool),
+    tool_form(@tool, url: tools_path, method: :post, submit: "Add tool", cancel: tools_path)
+  ],
+  width: :form
+) %>

@@ -1,0 +1,9 @@
+<%= desk_page(
+  title: "Loan of #{@loan.tool.name}",
+  actions: loan_actions(@loan),
+  width: :form,
+  children: [
+    loan_details(@loan),
+    {ui: :link, label: "All loans", href: loans_path}
+  ]
+) %>
