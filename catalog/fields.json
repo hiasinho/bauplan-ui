@@ -1,6 +1,6 @@
 {
   "fieldset": {
-    "description": "Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.",
+    "description": "Group related fields under one label, such as the parts of an address.",
     "defaults": {
       "variant": "plain",
       "gap": "md"
@@ -38,7 +38,7 @@
         }
       ]
     },
-    "notes": "A native fieldset and legend, so assistive technology announces the group name before each control inside it. description, hint and error are linked to the group through aria-describedby; error also sets aria-invalid and is the place for a message about the group as a whole, such as an end date before a start date. disabled uses the native attribute: every control inside is disabled and left out of the submission. required only adds the marker to the legend; set required on the controls that need it. Children stack with gap; put a grid or cluster inside for columns. id lands on the fieldset, so an error_summary can link to the group. Use card for a visual panel that is not a form group, and radio_group or multi_select when the group is a single choice.",
+    "notes": "The legend names the group for screen readers. Use error for problems that involve several fields, such as an end date before a start date. Timbre links description, hint and error to the group with aria-describedby. An error also sets aria-invalid.\n\nSet disabled to exclude every control in the group from submission. On the fieldset, required only adds a marker to the legend. Set required on each control that needs validation.\n\nUse gap to space the fields or nest a grid or cluster for columns. An error_summary can link to the fieldset by ID. Use card for a panel outside a form. For a single question, use radio_group or multi_select.",
     "variants": {
       "Outline": {
         "ui": "fieldset",
@@ -127,7 +127,7 @@
     }
   },
   "error_summary": {
-    "description": "List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.",
+    "description": "List validation errors above a form and link each error to its field.",
     "example": {
       "ui": "error_summary",
       "title": "3 problems are stopping this release",
@@ -147,7 +147,7 @@
         }
       ]
     },
-    "notes": "Render it above the form when the server rejects a submission, and give each control the same id you pass as field: the id Rails generates (form.field_id(:title) gives release_title) or one you choose. Every Timbre control puts id on its focusable element, and radio_group, toggle_group, multi_select and fieldset put it on the group. Each message with a field is a link to #field, which works without JavaScript; with timbre.js the link also moves focus into the field, choosing the checked radio or the first usable control when the target is a group. Leave field out for a problem that belongs to no single control. The container has role alert, so a summary inserted by a Turbo Stream is announced, and tabindex -1, so it can take focus without becoming a tab stop. focus adds autofocus, which the browser honours on load and Turbo honours after each render; set it on one summary per page and on no other control. Keep the per-field error on each control as well: the summary tells people what is wrong, the field tells them where.",
+    "notes": "Show the summary above the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the release_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With timbre.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. Timbre focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary to focus it on page load or after a Turbo render. Omit autofocus on other controls.",
     "variants": {
       "Linked to its fields": {
         "ui": "stack",
@@ -239,7 +239,7 @@
     }
   },
   "multi_select": {
-    "description": "Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.",
+    "description": "Search a list and choose several options, such as genres or collaborators.",
     "defaults": {
       "variant": "popover",
       "size": "md",
@@ -299,7 +299,7 @@
         }
       ]
     },
-    "notes": "Requires timbre.js and the Popover API for search, the summary and placement. Every option is a real checkbox sharing name, which must end in [] so Rails receives an array; values is the initial selection and is checked against the options. include_hidden adds an empty member first, the Rails convention that keeps the key in params when nothing is checked, so reject blank values on the server or turn it off. The popover variant shows the chosen labels and a count on a button and opens the list in the top layer, where cards and scroll areas never clip it; the inline variant keeps the list on the page. Typing in the search box filters on label and hint, ignoring case and accents, and never changes what is submitted: hidden options stay checked. Arrow keys move between the search box and the options, Home and End jump, Space toggles, Enter toggles inside the popover instead of submitting the form, and typing while an option has focus continues in the search box. Escape clears the search first, then closes the popover and returns focus to the button; Tab moves on and closes it. Clear unchecks every enabled option. Each checkbox fires its own bubbling input and change events. required asks for at least one checked option: timbre.js reports it through native validation and opens the popover to show the message, so validate on the server too. disabled disables the whole group and leaves it out of the submission; a disabled option that is checked is not submitted either. All options are rendered up front, so keep lists to a few hundred items. Use combobox to choose one, toggle_group for a handful of compact choices.",
+    "notes": "Each option is a checkbox. End name with [] so Rails receives an array. Set values to the initial selection. Timbre checks each value against the options. With include_hidden, Rails receives a blank entry even if no boxes are checked. Remove blank entries on the server or turn off include_hidden.\n\nThe popover button shows the selected labels and count. The list opens above cards and scroll areas. Choose inline to keep the list on the page. Search, placement and the summary require timbre.js and the Popover API.\n\nSearch matches labels and hints without regard to case or accents. Filtering keeps hidden selections. Use the arrow keys to move between search and options, or Home and End to jump. Type on an option to resume searching. Space toggles a choice. Inside the popover, Enter also toggles a choice without submitting the form.\n\nEscape clears the search first. Press it again to close the list and return focus to the button. Tab closes the list and moves on. Clear unchecks every enabled option. Each checkbox sends input and change events that bubble.\n\nWith required, timbre.js opens the list and shows a validation message if nothing is checked. Validate on the server too. Disabled groups and options submit no values. The browser loads all options at once, so limit the list to a few hundred. For one choice use combobox. For a few choices use toggle_group.",
     "variants": {
       "Inline list": {
         "ui": "multi_select",
@@ -435,7 +435,7 @@
     }
   },
   "file_upload": {
-    "description": "Pick or drop one or more files and see exactly what will be sent before submitting.",
+    "description": "Choose or drop files and review the selection before submitting.",
     "defaults": {
       "icon": "upload"
     },
@@ -448,7 +448,7 @@
       "description": "WAV, FLAC or AIFF, up to 2 GB each",
       "hint": "Files upload when you save the session."
     },
-    "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. A bound file_upload infers multiple, displays saved files with Keep checkboxes and resolves direct_upload: true from Rails routes. In an explicit files list use signed blob IDs for value; keep defaults to true. Use input with type file for a compact single-line picker.",
+    "notes": "Use a multipart form. The timbre_form helper sets this up for file inputs. With multiple, end name with [] so Rails receives an array. Without timbre.js, the browser shows a native file picker.\n\nWith timbre.js, click the drop zone or press Space or Enter to open the picker. The list shows each file and its size. Remove takes a file out of the selection. Picking or dropping files replaces the previous selection. A single-file field keeps only the first file. The input sends bubbling input and change events.\n\nThe accept filter applies to the picker but not to dropped files. The browser imposes no size limit here. Validate file types and sizes on the server and return problems through error. Use prompt for the instructions and description for file limits. Timbre links both to the input along with hint and error.\n\nThe input receives data attributes such as direct-upload-url. With a model binding, Timbre infers multiple, shows Keep checkboxes for saved files and looks up the Rails route for direct_upload: true. For an explicit files list, use signed blob IDs as values. The keep property defaults to true. Use input with type file for a single-line picker.",
     "variants": {
       "Existing attachments": {
         "ui": "file_upload",

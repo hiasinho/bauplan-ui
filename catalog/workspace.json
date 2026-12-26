@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Frame a whole screen around its primary task.",
+    "description": "Set the width of the main content and add a header, aside or footer.",
     "example": {
       "ui": "page",
       "header": [
@@ -287,7 +287,7 @@
         }
       ]
     },
-    "notes": "Keep a label on each field even when using hidden_label. Place inside a form to submit. Use a group for each distinct preference, not custom alignment CSS.",
+    "notes": "Give each field a label, even with hidden_label. Group the controls for each preference in a row. Put the layout inside a form to submit the values.",
     "adaptive": {
       "basis": "container",
       "narrow": "title then controls per row",
@@ -295,7 +295,7 @@
     }
   },
   "master_detail": {
-    "description": "Keep a collection and the current selection together.",
+    "description": "Show a list beside the selected record when space allows.",
     "example": {
       "ui": "master_detail",
       "master": [
@@ -338,7 +338,7 @@
         }
       ]
     },
-    "notes": "A columns recipe, not a router. Bind links to Rails routes or Turbo Frames. The master list precedes the details on a phone.",
+    "notes": "This recipe uses columns to show a list and its details. Connect links to Rails routes or Turbo Frames. On phones the list appears above the details.",
     "adaptive": {
       "basis": "container",
       "order": [
@@ -427,7 +427,7 @@
     }
   },
   "app_shell": {
-    "description": "Combine application navigation with a measured page.",
+    "description": "Add navigation and a sidebar that adapts to the width of the page.",
     "example": {
       "ui": "app_shell",
       "mode": "embedded",

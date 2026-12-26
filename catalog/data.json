@@ -1,6 +1,6 @@
 {
   "table": {
-    "description": "Use table for a short set of records with formatted cells and optional row actions.",
+    "description": "Compare records in rows and add an optional action to each row.",
     "example": {
       "ui": "table",
       "label": "Studio sessions",
@@ -104,7 +104,7 @@
         ]
       ]
     },
-    "notes": "Use the default scroll presentation to compare columns. Set presentation to adaptive for labeled rows in narrow spaces. Only adaptive headers accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column starts as primary unless overridden. Priorities preserve reading order and never hide values. Each row is an array of cells. To make the row interactive, use an object with cells, a descriptive label and either href or action. Controls inside cells work independently. Summary rows always use arrays. Every row must match the headers. The first column is a row header unless row_headers is false. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view in the column layout. Omit rows for the empty state. For sorting and filtering use data_table.",
+    "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nPass an array of cells for each row. For an interactive row, supply cells, a descriptive label and either href or action. Controls inside the row work independently. Summary rows always take arrays. Each row needs one cell per header. The first column identifies the row unless you set row_headers to false.\n\nTab moves focus to the scroll area. Set height to sm, md or lg to keep the headers and summary visible in the column layout. Omit rows to show the empty state. Use data_table for sorting and filtering.",
     "variants": {
       "Scrolling with sticky headers": {
         "ui": "table",
@@ -513,7 +513,7 @@
     }
   },
   "data_table": {
-    "description": "Use data_table to search, filter, sort, select and open records in the browser.",
+    "description": "Let users search, filter, sort and select records in the browser.",
     "example": {
       "ui": "data_table",
       "label": "Tracks",
@@ -837,7 +837,7 @@
         }
       ]
     },
-    "notes": "Use the default scroll presentation to compare columns. Set presentation to adaptive for labeled rows in narrow spaces. Only adaptive columns accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column starts as primary unless overridden. Priorities preserve reading order and never hide values. Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
+    "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nTimbre uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The timbre:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
     "variants": {
       "Simple search": {
         "ui": "data_table",
@@ -1115,7 +1115,7 @@
     }
   },
   "chart": {
-    "description": "Use chart to compare values, show change over time or break a total into parts.",
+    "description": "Compare values, plot changes over time or show how much each category contributes to a total.",
     "example": {
       "ui": "chart",
       "label": "Plays this week",
@@ -1374,7 +1374,7 @@
     }
   },
   "calendar": {
-    "description": "Use calendar to keep dates in view while choosing a day or range, or to show a schedule.",
+    "description": "Keep the calendar visible while users choose dates or check a schedule.",
     "example": {
       "ui": "calendar",
       "label": "Studio schedule",
@@ -1455,7 +1455,7 @@
     }
   },
   "date_picker": {
-    "description": "Use date_picker to enter a date or range in a form by typing or from a calendar.",
+    "description": "Enter a date or date range by typing or using a calendar.",
     "example": {
       "ui": "date_picker",
       "label": "Release date",
@@ -1469,7 +1469,7 @@
       ],
       "clearable": true
     },
-    "notes": "The value lives in a native date input, so typing, locale order, mobile pickers, required, min and max work without JavaScript. The calendar opens from its button or Alt+Down, closes on selection, Escape or an outside click, and returns focus. Disabled dates typed by hand are blocked through native validation. Date inputs display in the browser's locale. data and aria go to the wrapper, where input, change and timbre:change bubble. Firefox may also offer its own picker.",
+    "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and timbre:change events bubble to it.",
     "variants": {
       "Range with presets": {
         "ui": "date_picker",

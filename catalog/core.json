@@ -1,8 +1,8 @@
 {
   "link": {
-    "description": "Navigate to another page, or offer a lightweight text action.",
+    "description": "Link to another page or run an action from a line of text.",
     "example": {"ui":"link","label":"Explore Timbre on GitHub","href":"https://github.com/hiasinho/timbre-ui","target":"_blank","trailing":"external-link"},
-    "notes": "Use href for an anchor and action for a Stimulus button. Use button with href instead for a prominent call to action. Frame targets a Turbo Frame; a new tab receives noopener.",
+    "notes": "Set href to render an anchor or action to call Stimulus from a button. For a more prominent link, use button with href. Use frame to target a Turbo Frame. Timbre adds noopener to links that open a new tab.",
     "variants": {
       "In this page": {"ui":"link","label":"Back to preview","icon":"arrow-up","href":"#preview"},
       "Stimulus action": {"ui":"link","label":"Preview track","icon":"play","action":"player#play","params":{"track-id":"42"}}
@@ -114,7 +114,7 @@
     }
   },
   "badge": {
-    "description": "Show a concise status without making it look actionable.",
+    "description": "Show a short status such as \"Published\" next to a record.",
     "example": {
       "ui": "badge",
       "label": "Published",
@@ -158,7 +158,7 @@
     }
   },
   "card": {
-    "description": "Group related information, media and actions in a single panel.",
+    "description": "Group related details and actions in one panel.",
     "example": {
       "ui": "card",
       "title": "Listening party",
@@ -205,7 +205,7 @@
     "defaults": {}
   },
   "field": {
-    "description": "Pair a native input with its label, hint and validation feedback.",
+    "description": "Show an input with its label, hint and validation error.",
     "example": {
       "ui": "field",
       "label": "Email address",
@@ -241,7 +241,7 @@
     }
   },
   "select": {
-    "description": "Pick one value using the platform’s own selection UI.",
+    "description": "Choose one option with the browser's built-in picker.",
     "example": {
       "ui": "select",
       "label": "Track quality",
@@ -271,7 +271,7 @@
     "defaults": {}
   },
   "checkbox": {
-    "description": "Opt into a choice or select a member of a set.",
+    "description": "Let users select several items or opt into a setting.",
     "example": {
       "ui": "checkbox",
       "label": "Allow downloads",
@@ -371,7 +371,7 @@
     }
   },
   "stack": {
-    "description": "Arrange children vertically with a tokenized gap.",
+    "description": "Arrange components vertically and set the gap between them.",
     "example": {
       "ui": "stack",
       "gap": "sm",
@@ -393,7 +393,7 @@
         }
       ]
     },
-    "notes": "Use stacks for one-dimensional flow. Set width to prose, form, wide or full for a centered measure. Padding, logical indent and gap use the same spacing tokens. Add dividers between items and a label for a named group.",
+    "notes": "Set width to prose, form, wide or full to center the stack and limit its width. Use the same spacing values for padding, indent and gap. Set dividers to separate items and label to name the group.",
     "adaptive": {"basis":"container","order":"source","width":{"prose":"68ch","form":"40rem","wide":"76rem","full":"100%"}},
     "variants": {},
     "defaults": {
@@ -401,7 +401,7 @@
     }
   },
   "cluster": {
-    "description": "Wrap related controls on a shared baseline.",
+    "description": "Place related controls in a row that wraps when space runs out.",
     "example": {
       "ui": "cluster",
       "children": [
@@ -458,7 +458,7 @@
     }
   },
   "grid": {
-    "description": "Arrange equal-width panels and collapse columns when space runs out.",
+    "description": "Arrange panels in equal columns that stack as the container narrows.",
     "example": {
       "ui": "grid",
       "columns": "2",
@@ -489,7 +489,7 @@
         }
       ]
     },
-    "notes": "Columns is a maximum, from two to six. Set min_cell to compact for small statistics, card for ordinary content, wide for larger forms. Cells always fit the parent, including narrow panels.",
+    "notes": "Set columns to the maximum number of columns, from two to six. Choose compact for small numbers, card for panels or wide for forms. The grid uses fewer columns when the container narrows.",
     "adaptive": {"basis":"container","order":"source","min_cell":{"compact":140,"card":210,"wide":300},"unit":"px","narrow":"reduce columns to one if needed"},
     "variants": {},
     "defaults": {
@@ -498,7 +498,7 @@
     }
   },
   "split": {
-    "description": "Push two groups apart while keeping them aligned.",
+    "description": "Align two groups at opposite ends of a row.",
     "example": {
       "ui": "split",
       "children": [
@@ -537,12 +537,12 @@
         }
       ]
     },
-    "notes": "Its actions slot accepts controls and buttons. Use a card when the heading belongs to a surface.",
+    "notes": "Put buttons and controls in the actions slot. Use a card if the title belongs to a single panel.",
     "variants": {},
     "defaults": {}
   },
   "person": {
-    "description": "Present an avatar, an identity and an optional row action.",
+    "description": "Show a name and avatar with an optional action.",
     "example": {
       "ui": "person",
       "label": "Maya Chen",
@@ -572,7 +572,7 @@
     "defaults": {}
   },
   "settings": {
-    "description": "Compose a page of grouped preferences with native form fields.",
+    "description": "Group related preferences on a page of form controls.",
     "example": {
       "ui": "settings",
       "title": "Playback settings",
@@ -594,12 +594,12 @@
         }
       ]
     },
-    "notes": "Wrap this screen with timbre_form for Rails persistence. Each group owns its labels and controls.",
+    "notes": "Wrap the settings in timbre_form to save them in Rails. Give each group its own labels and controls.",
     "variants": {},
     "defaults": {}
   },
   "index": {
-    "description": "Build a record list with actions, typed cells and explicit data states.",
+    "description": "List records with actions and show when the list is empty, loading or unavailable.",
     "example": {
       "ui": "index",
       "title": "Tracks",
@@ -668,7 +668,7 @@
     "defaults": {}
   },
   "dialog": {
-    "description": "Open a focused task in a native modal dialog.",
+    "description": "Open a dialog for a task such as inviting a collaborator.",
     "example": {
       "ui": "dialog",
       "title": "Invite a collaborator",
@@ -708,7 +708,7 @@
     "defaults": {"open": false}
   },
   "segments": {
-    "description": "Choose a value from a short row of mutually exclusive options.",
+    "description": "Show a short row of options and let users pick one.",
     "example": {
       "ui": "segments",
       "label": "Track quality",
@@ -720,12 +720,12 @@
       },
       "value": "high"
     },
-    "notes": "Uses a native radio group. Move between options with arrow keys. Give each group its own name.",
+    "notes": "Use the arrow keys to select a radio button. Give each group its own name.",
     "variants": {},
     "defaults": {}
   },
   "metric": {
-    "description": "Show a headline number with a trend and a compact sparkline.",
+    "description": "Show a value and its trend in a small chart.",
     "example": {
       "ui": "metric",
       "title": "Total streams",
@@ -797,7 +797,7 @@
     }
   },
   "media_row": {
-    "description": "Make a compact, actionable row for a track or another media item.",
+    "description": "Put a track and its actions in one row.",
     "example": {
       "ui": "media_row",
       "src": "/art/violet.webp",
@@ -805,7 +805,7 @@
       "detail": "Nova Lane",
       "meta": "3:28"
     },
-    "notes": "Use action for playback or href for navigation. This is a button, not an audio engine.",
+    "notes": "Set href to open a page or action to call your playback controller. Your app supplies the audio.",
     "variants": {},
     "defaults": {}
   }

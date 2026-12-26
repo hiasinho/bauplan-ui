@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let page='gallery',screen='tracks',filename='contract',toastTimer;
-const pages={gallery:'Component gallery',primitives:'Primitives',components:'Components',showcases:'Showcases'};
+const pages=Object.fromEntries($$('.nav [data-page]').map(b=>[b.dataset.page,b.textContent]));
+pages.gallery=$('h1').textContent;
 function toast(msg){clearTimeout(toastTimer);$('.toast').textContent=msg;toastTimer=setTimeout(()=>$('.toast').textContent='',2600)}
 function navigate(name){
   page=name;$('#custom').close();$('h1').textContent=pages[name];
@@ -23,7 +24,7 @@ function showCode(title,value,kit=false){
   filename=kit?'contract':title.toLowerCase().replace(/\W+/g,'-');$('#code h2').textContent=title;
   $('[data-cmd=source]').hidden=!DEMO.source||(!kit&&title!=='Studio gallery');
   $('#code').setAttribute('aria-label', title);
-  $('#guide').innerHTML=kit?`<p>Start with AGENT.md in the source kit. Add components with Timbre.compose, then run <code>bin/timbre check</code> to validate a screen.</p><h3>Render in ERB</h3><pre>&lt;%= timbre(ui: :button, label: &quot;Publish&quot;,\n           icon: :upload, variant: :primary) %&gt;</pre><h3>Core contract · ${Object.keys(DEMO.contract.components).length} nodes</h3>`:title==='Studio gallery'?'<p>This example uses the recipes in <code>studio/nodes.rb</code> from the source kit.</p>':'';
+  $('#guide').innerHTML=kit?`<p>Read <code>AGENT.md</code> in the source ZIP. Combine components with <code>Timbre.compose</code>. Run <code>bin/timbre check screen.json</code> to validate your screen.</p><h3>Render in ERB</h3><pre>&lt;%= timbre(ui: :button, label: &quot;Publish&quot;,\n           icon: :upload, variant: :primary) %&gt;</pre><h3>Component contract · ${Object.keys(DEMO.contract.components).length} components</h3>`:title==='Studio gallery'?'<p>This example uses the recipes in <code>studio/nodes.rb</code> from the source kit.</p>':'';
   $('#code>pre').textContent=JSON.stringify(value,null,2);$('#code').showModal();$('#code').scrollTop=0;$('#code>pre').scrollTop=0;
 }
 function search(){
@@ -112,6 +113,6 @@ document.addEventListener('click',e=>{
     case 'export':{
       const format=$('[name=format]:checked').value,rate=+$('[data-example=export] select').value,normalize=$('[data-example=export] [role=switch]').checked;
       b.disabled=true;toast('Rendering audio…');setTimeout(()=>{try{download(player.title()+'.'+format,player.encode(format,rate,normalize));toast('Audio rendered · '+format.toUpperCase())}finally{b.disabled=false}},32);break}
-    default:if(cmd)player.act(cmd);else if(page==='primitives')toast(b.textContent.trim()+' · button activated');
+    default:if(cmd)player.act(cmd);else if(b.closest('#primitives'))toast('You pressed '+(b.title||b.textContent.trim())+'.');
   }
 });

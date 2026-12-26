@@ -10,33 +10,33 @@ module Site
               footer: [{ui: 'button', label: 'Done', close: true, variant: 'primary'}]}
     dashboard = shell.merge('header'=>[{ui: 'text', role: 'heading', text: 'Studio overview'}, editor],
                             'main'=>[shell['main'].first, tracks])
-    page('layouts.html', 'Adaptive layouts', 'Docs', description: 'Resize one Rails workspace from a phone to a wide desktop. Learn how to compose container-aware layouts with Timbre UI.') do
+    page('layouts.html', 'Adaptive layouts', 'Docs', description: 'Resize a Rails dashboard to see when the sidebar becomes a drawer and table rows switch to labeled fields.') do
       <<~HTML
       <div class="wrap page-head"><div class="eyebrow">Application layouts · v#{Timbre::VERSION}</div>
-      <h1>One tree, any width.</h1><p>Try filtering the tracks, then narrow the workspace. The navigation moves into a drawer and records change shape. Your search and selection stay put.</p></div>
+      <h1>Adaptive layouts</h1><p>Search for a track and select it. Drag the slider to narrow the dashboard. The sidebar becomes a drawer and each row shows its own labels. The dashboard keeps your search and selection.</p></div>
       <section id="preview" class="wrap layout-lab" aria-label="Resizable workspace">
-        <div class="toolrow"><label for="available">Available space</label><input id="available" type="range" min="280" max="1184" value="1184">
+        <div class="toolrow"><label for="available">Dashboard width</label><input id="available" type="range" min="280" max="1184" value="1184">
         <output for="available" id="measured"></output>#{btn('Customize','sliders-horizontal','tune')}</div>
         <div class="layout-stage"><div class="mount">#{render(dashboard)}</div></div>
       </section>
       <article class="wrap guide prose">
-      <details class="layout-source"><summary>Get the complete dashboard tree</summary>#{code(JSON.pretty_generate(dashboard), 'JSON')}</details>
-      <h2>Start with the task</h2>
-      <p>Use <a href="#{link('app_shell')}">app shell</a> for navigation plus a page. For a route inside an existing layout, use <a href="#{link('page')}">page</a> alone. Header, main, aside and footer keep their reading order. An aside moves below main when the two would be cramped. Set a width on the page rather than on every field.</p>
+      <details class="layout-source"><summary>Show the dashboard JSON</summary>#{code(JSON.pretty_generate(dashboard), 'JSON')}</details>
+      <h2>Choose a page layout</h2>
+      <p>Use <a href="#{link('app_shell')}">app_shell</a> if the page needs navigation. If your Rails layout already includes navigation, use <a href="#{link('page')}">page</a>. Set the width once on the page. On narrow screens the aside moves below the main content. The header, main content, aside and footer keep the same reading order.</p>
       #{code(%q{page = { ui: :page, width: :form, padding: :lg,
   header: [{ ui: :page_header, title: "Edit release" }],
   main: [{ ui: :input, attribute: :title, autofocus: true }],
   footer: [{ ui: :button, type: :submit, label: "Save", variant: :primary }]
 }
 timbre_form(page, model: @release, scope: [:editor, @release])})}
-      <h2>Give space a purpose</h2>
-      <p>Choose <code>prose</code> for reading, <code>form</code> for focused editing, <code>wide</code> for dashboards, or <code>full</code> for an unconstrained workspace. These are maximums. They also work on stack, grid, cluster and split. Padding and logical indent use the same six tokens as gap, from none to xl.</p>
-      <p>Use <a href="#{link('grid')}">grid</a> for peers. Columns is a ceiling, not a promise. Choose a minimum cell size by content: compact for small numbers, card for ordinary panels, wide for more complex forms. For unequal regions, <a href="#{link('columns')}">columns</a> keeps first before second, even when stacked. A <a href="#{link('master_detail')}">master/detail</a> view uses this same primitive.</p>
+      <h2>Set the width and column count</h2>
+      <p>Choose a maximum width: <code>prose</code> for articles, <code>form</code> for editors or <code>wide</code> for dashboards. Use <code>full</code> to fill the container. You can also set these widths on a stack, grid, cluster or split. The <code>padding</code>, <code>indent</code> and <code>gap</code> properties share six sizes, from <code>none</code> to <code>xl</code>.</p>
+      <p>For equal widths, use a <a href="#{link('grid')}">grid</a>. Set <code>columns</code> to the maximum number of columns. Choose a minimum cell width with <code>min_cell</code>: <code>compact</code> for numbers, <code>card</code> for panels or <code>wide</code> for forms.</p><p>For unequal widths, use <a href="#{link('columns')}">columns</a>. When the panels stack, the first stays above the second. The <a href="#{link('master_detail')}">master_detail</a> recipe uses this layout for a list and its selected record.</p>
       #{sample(example('columns'), 'columns')}
-      <h2>Keep the important facts visible</h2>
-      <p>Use the default scrolling table to compare values across rows. To read one record at a time, request <code>presentation: :adaptive</code> on <a href="#{link('data_table')}">data table</a> or <a href="#{link('table')}">table</a>. Give columns a priority: primary, secondary or detail. The same cells stay in the document. Use <a href="#{link('filter_bar')}">filter bar</a> and <a href="#{link('action_bar')}">action bar</a> to group related controls.</p>
+      <h2>Compare rows or read one record</h2>
+      <p>Use the default scrolling table to compare values across rows. To read one record at a time, request <code>presentation: :adaptive</code> on <a href="#{link('data_table')}">data table</a> or <a href="#{link('table')}">table</a>. Set each column's <code>priority</code> to <code>primary</code>, <code>secondary</code> or <code>detail</code>. Priority changes the emphasis without hiding cells. Group related controls in a <a href="#{link('filter_bar')}">filter bar</a> or an <a href="#{link('action_bar')}">action bar</a>.</p>
       <h2>Test the transitions</h2>
-      <p>Read the <code>adaptive</code> entry in the node contract where available. Check the same tree inside a narrow panel on a wide screen. Sweep past the navigation transition at each density, use long translated labels, and open the editor with a keyboard and by touch. Include invalid submissions. A passing width check alone won’t tell you if the right information is visible.</p>
+      <p>Check the <code>adaptive</code> section of the component contract. Try a narrow panel on a wide screen. At each density, resize the panel until the sidebar switches to a drawer. Check that long labels leave room for field values. Open the editor by keyboard and by touch. Submit an invalid value and check that you can read the error and correct the field.</p>
       <div class="cta">#{anchor('Check a composition','verify.html')}#{anchor('Build a form','forms.html','outline')}</div></article>
       HTML
     end

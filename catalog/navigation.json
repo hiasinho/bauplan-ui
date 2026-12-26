@@ -1,6 +1,6 @@
 {
   "accordion": {
-    "description": "Use for a short set of titled sections where readers usually need one answer at a time.",
+    "description": "Organize answers under headings that readers can expand.",
     "example": {
       "ui": "accordion",
       "items": [
@@ -81,7 +81,7 @@
         }
       ]
     },
-    "notes": "Built on native details elements, so it works without JavaScript and browser find-in-page can open closed sections. Items share a generated name, which keeps one open at a time; set multiple to true to release that. Tab moves between headers and Enter or Space toggles. Disabled items render as plain text with their body omitted. The browser owns open state after render, and Turbo morphs preserve it.",
+    "notes": "The browser can find text in a closed section and open it without JavaScript. By default, the details elements share a name, so only one section opens at a time. Set multiple to true to allow several open sections. Press Tab to move between headings and Enter or Space to toggle a section. Disabled sections show only the heading as plain text. Turbo preserves open sections across morphs.",
     "variants": {
       "Multiple open, plain": {
         "ui": "accordion",
@@ -122,7 +122,7 @@
     }
   },
   "collapsible": {
-    "description": "Use for one optional region, such as extra tracks or advanced settings, that should stay out of the way.",
+    "description": "Hide optional details or advanced settings until the user asks for them.",
     "example": {
       "ui": "collapsible",
       "label": "Show 2 more tracks",
@@ -219,7 +219,7 @@
     }
   },
   "breadcrumb": {
-    "description": "Use above a page title to show where a record sits and offer a way back up.",
+    "description": "Show where a page sits in the site and link to its parent pages.",
     "example": {
       "ui": "breadcrumb",
       "max": 4,
@@ -299,7 +299,7 @@
     }
   },
   "navigation_menu": {
-    "description": "Use for a product or site header whose top-level areas need described destinations.",
+    "description": "Group destinations under menu headings in a site header.",
     "example": {
       "ui": "navigation_menu",
       "label": "Main navigation",
@@ -362,7 +362,7 @@
         }
       ]
     },
-    "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href. When the row no longer fits a narrow space, one button named by label shows the current item and opens the same list; sections expand in place, the current one first. Escape and outside press close it. In that form Up, Down, Home and End move through the visible items. Without JavaScript the row wraps.",
+    "notes": "Press Tab to reach each link. Use Left and Right to move between headings. Press Down or click a heading to open its panel. Only one panel opens at a time. Press Escape or click outside to close it.\n\nGive each item, featured destination and nested link one of href, action or links. You can also set frame, method and disabled. For a destination that is not available yet, set disabled and omit href.\n\nJavaScript keeps each panel next to its button and inside the window. When the menu no longer fits, one button shows the current item and uses label as its name. Open it to expand sections in place. The current section starts open. Up, Down, Home and End move through visible items. Without JavaScript the menu wraps.",
     "variants": {
       "Links only": {
         "ui": "navigation_menu",
@@ -438,7 +438,7 @@
     }
   },
   "pagination": {
-    "description": "Use below an index that is split into pages by the server.",
+    "description": "Move between pages of results that Rails loads separately.",
     "example": {
       "ui": "pagination",
       "mode": "pages",
@@ -448,7 +448,7 @@
       "href": "#preview-{page}",
       "summary": "Tracks 126–150 of 594"
     },
-    "notes": "Real links by default, so pages can be bookmarked, opened in new tabs and driven by Turbo. In pages mode, href must contain {page}, for example ?page={page} or /tracks?page={page}; the escaped %7Bpage%7D produced by Rails URL helpers works too. Set frame to update a Turbo Frame, or replace href with action to handle clicks in Stimulus: event.params.page and data-page hold the target page. Cursor mode takes previous and next URLs; omit one at the end of the set. disabled turns every control off while a page loads. Numbers appear only when the container has room for their widest digits; narrower containers show a page count, then icon-only steps. page must fall between 1 and pages.",
+    "notes": "Use links so users can bookmark results or open them in another tab. In pages mode, set page between 1 and pages. Include {page} in href, for example /tracks?page={page}. Timbre also accepts %7Bpage%7D from Rails URL helpers.\n\nUse frame to update a Turbo Frame. For Stimulus, replace href with action. Read the destination page in event.params.page or data-page. In cursor mode, provide previous and next URLs. Omit a URL when there are no more results in that direction.\n\nSet disabled while loading. When the numbers no longer fit, the controls show a page count. In the narrowest spaces only the navigation icons remain.",
     "variants": {
       "Cursor": {
         "ui": "pagination",
@@ -496,7 +496,7 @@
     }
   },
   "sidebar": {
-    "description": "Use as the application shell when a product has more destinations than a header can hold.",
+    "description": "Show navigation beside the page when space allows and in a drawer on narrow screens.",
     "example": {
       "ui": "sidebar",
       "mode": "embedded",
@@ -647,7 +647,7 @@
         }
       ]
     },
-    "notes": "Responds to its container, not the window, and protects the main area first. content says what the main area holds. wide, the default, suits grids, tables and dashboards: the column appears only from 992 px, so main keeps at least 748 px beside it. compact suits forms, lists and reading: the column appears from 720 px and main keeps at least 476 px. Below that the same element is a popover drawer with Escape and outside-press dismissal, and main uses the full width. The column can collapse to an icon rail. Mark 2 to 5 top-level links primary to repeat them in a bottom bar while the drawer is in use; each needs an icon and a destination. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
+    "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for timbre:change and read component and collapsed from event.detail.",
     "variants": {
       "Collapsed rail": {
         "ui": "sidebar",
@@ -906,7 +906,7 @@
     }
   },
   "bottom_navigation": {
-    "description": "Use for the 2 to 5 main destinations of a phone app that has no sidebar.",
+    "description": "Put two to five destinations at the bottom of a phone screen.",
     "example": {
       "ui": "bottom_navigation",
       "mode": "embedded",
@@ -936,7 +936,7 @@
         }
       ]
     },
-    "notes": "A labelled nav landmark of ordinary links, so Tab, Enter and link menus work natively and no JavaScript is needed for navigation. page mode, the default, fixes the bar to the bottom of the screen above the device's safe area and reserves the same height in the page; make it the last child of the page and use one per page. Set viewport-fit=cover in the viewport tag if the app draws under the home indicator. embedded stays in the flow for previews and panels. The bar is always visible. If the app also has a sidebar, do not add this node: mark sidebar links primary, and the bar appears only while the sidebar is a drawer. Each item needs an icon and takes the shared interaction fields. Mark one item current. Keep labels to one word where you can; two lines fit. Use tabs for views of one record.",
+    "notes": "Use one bar at the end of the page. In the default page mode the bar stays above the bottom edge and the page reserves space for it. If your app draws under the home indicator, add viewport-fit=cover to the viewport tag. In a panel or preview, use embedded to keep the bar in the document flow.\n\nEach item needs an icon. Mark one item as current. Keep labels short enough for two lines and use short counts for badges. Links work with Tab, Enter and the browser link menu without JavaScript.\n\nThis bar stays visible at every width. If the page has a sidebar, mark its main links primary instead. Those shortcuts appear only when the sidebar becomes a drawer. Use tabs for views of one record.",
     "variants": {
       "Actions and states": {
         "ui": "bottom_navigation",
@@ -982,7 +982,7 @@
     }
   },
   "tabs": {
-    "description": "Use to switch between peer views of the same record without leaving the page.",
+    "description": "Switch between views of the same record without leaving the page.",
     "example": {
       "ui": "tabs",
       "label": "Golden Hour",
@@ -1076,7 +1076,7 @@
         }
       ]
     },
-    "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. When tabs do not fit, the row scrolls, fades at each edge that hides tabs and keeps the selected tab in view. Vertical tabs become this row, with Left and Right keys, when their container is under 480 px. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
+    "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends timbre:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
     "variants": {
       "Pill": {
         "ui": "tabs",
@@ -1260,7 +1260,7 @@
     }
   },
   "carousel": {
-    "description": "Use to browse a small visual set, such as releases or photos, when seeing every item at once is not essential.",
+    "description": "Browse a set of images or releases one slide at a time.",
     "example": {
       "ui": "carousel",
       "label": "New releases",
@@ -1451,7 +1451,7 @@
     }
   },
   "resizable": {
-    "description": "Use for two working areas whose balance depends on the task, such as a list beside a detail.",
+    "description": "Let users drag a divider to give either panel more room.",
     "example": {
       "ui": "resizable",
       "label": "Resize track list",
@@ -1621,7 +1621,7 @@
     }
   },
   "scroll_area": {
-    "description": "Use when a long list must stay inside a fixed region while the rest of the page remains in view.",
+    "description": "Scroll a list without moving the rest of the page.",
     "example": {
       "ui": "scroll_area",
       "label": "Queue",
@@ -1733,7 +1733,7 @@
     }
   },
   "direction": {
-    "description": "Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.",
+    "description": "Set the reading direction for a section, such as a preview in Arabic.",
     "example": {
       "ui": "direction",
       "dir": "rtl",
@@ -1799,7 +1799,7 @@
     }
   },
   "aspect_ratio": {
-    "description": "Use to reserve a stable frame for artwork, video or an empty media slot before its content loads.",
+    "description": "Reserve space for an image or video before it loads.",
     "example": {
       "ui": "aspect_ratio",
       "ratio": "16/9",

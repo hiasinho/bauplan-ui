@@ -1,7 +1,7 @@
 {
   "alert_dialog": {
     "defaults": {"cancel": "Cancel", "tone": "neutral"},
-    "description": "Ask for an explicit decision before a consequential studio action.",
+    "description": "Ask users to confirm an action such as deleting a track.",
     "example": {
       "ui": "alert_dialog",
       "trigger": {"ui": "button", "label": "Remove take", "icon": "trash"},
@@ -26,7 +26,7 @@
   },
   "drawer": {
     "defaults": {"open": false},
-    "description": "Bring a short task up from the bottom edge while keeping the session in view.",
+    "description": "Open a panel at the bottom of the screen without leaving the page.",
     "example": {
       "ui": "drawer",
       "trigger": {"ui": "button", "label": "Playback options", "icon": "sliders-horizontal"},
@@ -51,7 +51,7 @@
   },
   "sheet": {
     "defaults": {"side": "end", "open": false},
-    "description": "Open a side panel for related details or controls without navigating away.",
+    "description": "Open a side panel to view or edit a record.",
     "example": {
       "ui": "sheet",
       "trigger": {"ui": "button", "label": "Session credits", "icon": "users", "trailing": "panel-right"},
@@ -120,7 +120,7 @@
   },
   "tooltip": {
     "defaults": {"align": "center"},
-    "description": "Explain a short label with supplemental text on focus or hover.",
+    "description": "Explain a control when users hover over it or focus it.",
     "example": {
       "ui": "tooltip", "trigger": {"ui": "button", "label": "Peak hold", "icon": "info", "size": "sm"},
       "text": "Keeps the highest meter reading visible until the next reset."
@@ -155,7 +155,7 @@
   },
   "context_menu": {
     "defaults": {"align": "start"},
-    "description": "Offer contextual actions from a right click with a visible keyboard and touch alternative.",
+    "description": "Right-click to open the menu or use the visible button with a keyboard or touch screen.",
     "example": {
       "ui": "context_menu", "trigger": {"ui": "button", "label": "Room tone.wav", "icon": "file-music", "trailing": "ellipsis"},
       "items": [
@@ -183,7 +183,7 @@
   },
   "command": {
     "defaults": {"empty": "No results"},
-    "description": "Search a local list of destinations or app actions in a keyboard-driven palette.",
+    "description": "Find a page or run an action by typing its name.",
     "example": {
       "ui": "command", "trigger": {"ui": "button", "label": "Search studio", "icon": "search", "trailing": "command"},
       "label": "Search studio", "placeholder": "Find a track or person…", "empty": "No tracks or people found.",

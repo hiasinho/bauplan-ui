@@ -1,6 +1,6 @@
 {
   "alert": {
-    "description": "Displays inline status, confirmation, warning, or error feedback with optional recovery actions and dismissal.",
+    "description": "Show a status or error message and give users a way to respond.",
     "example": {
       "ui": "alert",
       "tone": "positive",
@@ -11,7 +11,7 @@
         { "ui": "button", "label": "Download WAV", "icon": "download", "size": "sm" }
       ]
     },
-    "notes": "Maps danger and warning tones to role=alert and neutral, accent, and positive tones to role=status. Server owns initial visibility; dismissible hides the banner client-side and dispatches a bubbling timbre:dismiss event for Stimulus or Turbo persistence.",
+    "notes": "Use danger or warning for role=alert. Neutral, accent and positive use role=status. The server sets initial visibility. When users dismiss an alert, Timbre hides it and sends a bubbling timbre:dismiss event. Handle that event in Stimulus or Turbo to save the preference.",
     "variants": {
       "Warning": {
         "ui": "alert",
@@ -31,7 +31,7 @@
     }
   },
   "empty": {
-    "description": "Communicates an empty collection, zero search matches, or uninitialized view with clear next actions.",
+    "description": "Explain why a list has no results and suggest what to do next.",
     "example": {
       "ui": "empty",
       "icon": "list-music",
@@ -42,7 +42,7 @@
         { "ui": "button", "label": "Import from library", "variant": "ghost" }
       ]
     },
-    "notes": "Server-owned state container rendered as a semantic section. Use variant=plain inside cards or dialogs to avoid nested borders, and pair with tone=danger for recoverable fetch failures.",
+    "notes": "The server decides when to show this section. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
     "variants": {
       "Compact error": {
         "ui": "empty",
@@ -68,7 +68,7 @@
     }
   },
   "item": {
-    "description": "Presents a structured row for tracks, settings, files, or navigation entries with leading media, metadata, badges, and trailing actions.",
+    "description": "Show a file, track or setting in a row with an icon and actions.",
     "example": {
       "ui": "item",
       "variant": "outline",
@@ -79,7 +79,7 @@
       "badge": { "ui": "badge", "label": "Approved", "tone": "positive", "dot": true },
       "href": "#preview"
     },
-    "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel). Renders as a native anchor or button when bound without inner controls, or delegates surface clicks to the primary title control when trailing actions or interactive leading media coexist. Disabled bound items render a disabled button with no active link or bindings.",
+    "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.",
     "variants": {
       "Selected with action": {
         "ui": "item",
@@ -116,13 +116,13 @@
     }
   },
   "kbd": {
-    "description": "Displays keyboard shortcuts and multi-key chords using semantic native kbd elements.",
+    "description": "Show the keys for a keyboard shortcut.",
     "example": {
       "ui": "kbd",
       "keys": ["⌘", "K"],
       "label": "Command K"
     },
-    "notes": "Purely presentational inline primitive. Provide label whenever glyph symbols like ⌘ or ⇧ are used so screen readers announce the shortcut clearly while hiding redundant symbols.",
+    "notes": "This component shows the shortcut without binding the keys. When you use symbols such as ⌘ or ⇧, set label to the words a screen reader should announce.",
     "variants": {
       "With separator": {
         "ui": "kbd",
@@ -138,7 +138,7 @@
     }
   },
   "progress": {
-    "description": "Visualizes determinate completion or indeterminate background activity with a native progress element.",
+    "description": "Show how much work is complete or that a task is still running.",
     "example": {
       "ui": "progress",
       "label": "Exporting Golden Hour stems",
@@ -148,7 +148,7 @@
       "tone": "accent",
       "hint": "6 of 9 tracks rendered · ~18s remaining"
     },
-    "notes": "Uses native HTML progress associated with a visible label and aria-valuetext with zero inline styles. Omit value to render an indeterminate bar; progress state is owned by the server or host controller.",
+    "notes": "Timbre renders a progress element with a visible label and aria-valuetext. Update value on the server or in your controller. Omit value if you do not know how much work remains.",
     "variants": {
       "Indeterminate": {
         "ui": "progress",
@@ -168,14 +168,14 @@
     }
   },
   "spinner": {
-    "description": "Indicates active background loading with an accessible status announcement.",
+    "description": "Show that a task is running and announce it to screen readers.",
     "example": {
       "ui": "spinner",
       "label": "Syncing project stems",
       "show_label": true,
       "tone": "accent"
     },
-    "notes": "Renders role=status with aria-live=polite; when show_label is false, label remains available to assistive technology via visually hidden text. Animation disables automatically under prefers-reduced-motion.",
+    "notes": "The spinner uses role=status and aria-live=polite. Screen readers can still read the label when show_label is false. The animation stops for users who prefer reduced motion.",
     "variants": {
       "Compact icon only": {
         "ui": "spinner",
@@ -193,13 +193,13 @@
     }
   },
   "skeleton": {
-    "description": "Reserves layout geometry while asynchronous content loads using reduced-motion-safe shimmer placeholders.",
+    "description": "Reserve space for content while it loads.",
     "example": {
       "ui": "skeleton",
       "variant": "row",
       "label": "Loading track row"
     },
-    "notes": "Marks the container with role=status and aria-busy=true while hiding decorative shimmer bars from screen readers. Preset variants avoid inline styles and match Timbre spacing tokens.",
+    "notes": "Timbre sets role=status and aria-busy=true on the container. Screen readers ignore the placeholder bars. Each preset uses the theme spacing without inline styles.",
     "variants": {
       "Text block": {
         "ui": "skeleton",
@@ -216,12 +216,12 @@
     }
   },
   "separator": {
-    "description": "Divides adjacent sections or controls horizontally or vertically with optional inline labeling.",
+    "description": "Divide sections or controls with a line and an optional label.",
     "example": {
       "ui": "separator",
       "label": "Mastering chain"
     },
-    "notes": "Uses native hr when unlabeled and role=separator with aria-orientation for vertical dividers. Set decorative=true when the divider is purely visual and should not enter the accessibility tree.",
+    "notes": "An unlabeled divider uses an hr element. Vertical dividers use role=separator and aria-orientation. Set decorative=true to hide a purely visual divider from screen readers.",
     "variants": {
       "Plain rule": {
         "ui": "separator"
@@ -240,14 +240,14 @@
     }
   },
   "typography": {
-    "description": "Renders editorial headings, lead copy, blockquotes, inline code, and structured lists with strict variant validation.",
+    "description": "Format headings, paragraphs, quotations, lists and inline code.",
     "example": {
       "ui": "typography",
       "variant": "blockquote",
       "text": "Leave two decibels of headroom on the drum bus before printing the final stereo stem.",
       "cite": "Maya Lin, Mastering Notes — Room B"
     },
-    "notes": "Enforces variant-specific fields at validation time: ul and ol require items while text variants require text, and cite is allowed only on blockquote. Pure semantic HTML with no JS.",
+    "notes": "Pass items for ul and ol, and text for text variants. Only blockquote accepts cite. Timbre checks these rules before rendering HTML. No JavaScript is required.",
     "variants": {
       "Heading": {
         "ui": "typography",
@@ -271,7 +271,7 @@
     }
   },
   "code_block": {
-    "description": "Displays monospace code or command snippets with optional line numbers, line highlights, and clipboard copy.",
+    "description": "Show code with optional line numbers, highlighted lines and a copy button.",
     "example": {
       "ui": "code_block",
       "filename": "scripts/master_check.sh",
@@ -281,7 +281,7 @@
       "code": "ffmpeg -i golden_hour_v4.wav \\\n  -af loudnorm=I=-14:TP=-1.0:print_format=json \\\n  -f null -",
       "caption": "Measures integrated loudness and true peak without re-encoding."
     },
-    "notes": "Scrollable pre/code region is keyboard-focusable (tabindex=0, role=region). Copy extracts raw lines without line numbers, announces status via an aria-live region, emits timbre:copy, and resets before Turbo cache.",
+    "notes": "Press Tab to focus the scrollable code region. Copy skips the line numbers, announces the result and sends timbre:copy. Timbre clears the copy status before Turbo caches the page.",
     "variants": {
       "JSON metadata": {
         "ui": "code_block",
@@ -292,7 +292,7 @@
     }
   },
   "attachment": {
-    "description": "Represents an attached audio stem, image, archive, or document with preview thumbnail, upload progress, error state, and actions.",
+    "description": "Show a file preview, upload status and file actions.",
     "example": {
       "ui": "attachment",
       "name": "Golden_Hour_Master_v4.wav",
@@ -301,7 +301,7 @@
       "href": "#preview",
       "download": true
     },
-    "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel) with surface-click delegation that never interferes with secondary actions. download requires a GET href and cannot be combined with non-GET methods or frame. Error status announces with role=alert and disables activation.",
+    "notes": "Use href or action for the file and separate buttons for other actions. The file accepts method, confirm, frame, target and rel. A download requires a GET link without a frame. An error disables the file action and announces the failure with role=alert.",
     "variants": {
       "Uploading": {
         "ui": "attachment",
@@ -337,7 +337,7 @@
     }
   },
   "marker": {
-    "description": "Marks chronological boundaries, unread thresholds, or workflow milestones inside timelines and message streams.",
+    "description": "Mark a date or the first unread message in a conversation.",
     "example": {
       "ui": "marker",
       "label": "Today",
@@ -345,7 +345,7 @@
       "icon": "sparkles",
       "tone": "accent"
     },
-    "notes": "Rendered with role=separator and a descriptive aria-label combining label and detail. Use variant=line for low-contrast date dividers and tone=accent for unread boundaries.",
+    "notes": "Timbre combines label and detail in the accessible name of the separator. Use variant=line for a date and tone=accent for the first unread message.",
     "variants": {
       "Subtle date line": {
         "ui": "marker",
@@ -362,7 +362,7 @@
     }
   },
   "bubble": {
-    "description": "Frames conversational text or rich nested content with directional alignment, semantic tone, and delivery status.",
+    "description": "Show the contents and delivery status of a message.",
     "example": {
       "ui": "bubble",
       "text": "Pulled the vocal bus up 0.8 dB in the final chorus and tightened the low-mid shelf at 240 Hz.",
@@ -371,7 +371,7 @@
       "timestamp": "14:18",
       "meta": "Room B"
     },
-    "notes": "Supports plain text, rich child nodes, or both. When status=streaming with no content, renders an accessible typing indicator; delivery state (sent, pending, streaming, error) is server-owned.",
+    "notes": "Pass text, child components or both. The server sets status to sent, pending, streaming or error. If status is streaming and the bubble has no content, Timbre shows a typing indicator that screen readers can announce.",
     "variants": {
       "Outgoing accent": {
         "ui": "bubble",
@@ -397,7 +397,7 @@
     }
   },
   "message": {
-    "description": "Combines speaker avatar, identity header, bubble content, attachments, and turn actions into a complete conversation turn.",
+    "description": "Show a message with the sender, attachments and actions.",
     "example": {
       "ui": "message",
       "role": "assistant",
@@ -421,7 +421,7 @@
         { "ui": "button", "label": "Leave note", "icon": "message-square", "size": "sm", "variant": "ghost" }
       ]
     },
-    "notes": "Reuses Timbre avatar, badge, and bubble renderers inside a semantic article. Set grouped=true on consecutive turns from the same speaker to suppress repeated avatar and author headers.",
+    "notes": "Each message renders as an article with an avatar, badge and bubble. For consecutive messages by the same person, set grouped=true after the first message to omit the repeated name and avatar.",
     "variants": {
       "User reply": {
         "ui": "message",
@@ -441,7 +441,7 @@
     }
   },
   "message_scroller": {
-    "description": "Provides a keyboard-accessible scrollable conversation viewport with sticky-bottom tracking and a jump-to-latest control.",
+    "description": "Let readers scroll through a conversation and jump to the latest message.",
     "example": {
       "ui": "message_scroller",
       "label": "Golden Hour mix review thread",
@@ -494,7 +494,7 @@
         { "ui": "button", "label": "Add note", "icon": "send-horizontal", "size": "sm", "variant": "primary" }
       ]
     },
-    "notes": "Uses role=log with aria-live=polite and tabindex=0; Home and End keys scroll to top or bottom. Messages and initial unread_count are server-owned; scroll position and jump button visibility are client-owned and reset cleanly across Turbo visits.",
+    "notes": "Press Tab to focus the conversation. Home and End scroll to the first and last messages. The log uses aria-live=polite. The server supplies messages and the initial unread_count. The browser manages the scroll position and jump button and resets them on Turbo visits.",
     "variants": {
       "Empty thread": {
         "ui": "message_scroller",
@@ -514,7 +514,7 @@
     }
   },
   "questionnaire": {
-    "description": "Collects structured single-choice, multi-choice, and optional freeform responses using native form inputs in list or stepped layouts.",
+    "description": "Collect answers on one page or ask one question at a time.",
     "example": {
       "ui": "questionnaire",
       "title": "Mastering delivery brief",
@@ -551,7 +551,7 @@
         }
       ]
     },
-    "notes": "Built on native fieldset, legend, radio, and checkbox inputs so Rails timbre_form submits real params without JS. Stepped mode progressively enhances Next/Back navigation and moves focus to each step; preselected values are validated against options.",
+    "notes": "Rails can receive answers without JavaScript because each question uses native form controls. Timbre checks initial selections against the available options. In stepped mode, JavaScript moves focus when you choose Next or Back.",
     "variants": {
       "List mode with error": {
         "ui": "questionnaire",
@@ -590,7 +590,7 @@
     }
   },
   "trace": {
-    "description": "Visualizes multi-step pipelines, tool calls, or agent execution logs with native expandable details per step.",
+    "description": "List the steps in a task and let users expand each step for details.",
     "example": {
       "ui": "trace",
       "title": "Audio render pipeline",
@@ -628,7 +628,7 @@
         }
       ]
     },
-    "notes": "Uses native details and summary elements for zero-JS keyboard disclosure (Tab, Enter, Space). Overall status is inferred from step statuses unless explicitly provided; step statuses and open defaults are server-owned.",
+    "notes": "Press Tab to focus a step, then Enter or Space to expand it. Each step uses details and summary, so it works without JavaScript. The server sets each status and which steps start open. Timbre calculates the overall status unless you supply one.",
     "variants": {
       "Failed step": {
         "ui": "trace",
@@ -653,7 +653,7 @@
     }
   },
   "description_list": {
-    "description": "Presents structured key-value metadata for show pages and record summaries with semantic definition list markup and link/action slots.",
+    "description": "Show record details as pairs of labels and values.",
     "example": {
       "ui": "description_list",
       "variant": "panel",
@@ -689,7 +689,7 @@
         }
       ]
     },
-    "notes": "Uses native dl, dt, and dd markup so assistive technologies announce term-value pairs accurately. Each item requires value, content, or both; pass links and buttons through content or actions slots. Supports horizontal rows or intrinsic 2- and 3-column grid layouts with zero JS.",
+    "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. Timbre renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
     "variants": {
       "Grid summary": {
         "ui": "description_list",
@@ -717,7 +717,7 @@
     }
   },
   "timeline": {
-    "description": "Displays chronological history, release milestones, or audit events with toned rail markers, timestamps, nested content, and action slots.",
+    "description": "List events in order with timestamps and optional actions.",
     "example": {
       "ui": "timeline",
       "variant": "panel",
@@ -769,7 +769,7 @@
         }
       ]
     },
-    "notes": "Uses a semantic ordered list (ol) with native time elements and decorative rail markers hidden from assistive technology. Pass links, buttons, badges, or attachments through badge, content, and actions slots. Pure HTML/CSS with no JS and full Turbo compatibility.",
+    "notes": "Timbre renders an ordered list with time elements. Screen readers skip the decorative markers. Use the badge, content and actions slots for extra details, attachments or controls. The list works with Turbo and does not require JavaScript.",
     "variants": {
       "Compact feed": {
         "ui": "timeline",

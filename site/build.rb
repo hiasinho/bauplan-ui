@@ -30,7 +30,7 @@ module Site
   PAGES = {'Docs'=>'docs.html','Components'=>'components.html','Compositions'=>'compositions.html','Themes'=>'themes.html'}
   def h(obj) = CGI.escapeHTML(obj.to_s)
   def slug(id) = id.tr('_','-')
-  def title(id) = {'input_otp'=>'Input OTP','kbd'=>'Kbd','menubar'=>'Menubar','textarea'=>'Textarea','combobox'=>'Combobox','index'=>'Index screen'}.fetch(id){ id.split('_').map(&:capitalize).join(' ') }
+  def title(id) = {'input_otp'=>'Input OTP','kbd'=>'Kbd','menubar'=>'Menubar','textarea'=>'Textarea','combobox'=>'Combobox','index'=>'Index screen'}.fetch(id){ id.tr('_',' ').capitalize }
   def prefix = @depth || ''
   def link(id) = "#{prefix}components/#{slug(id)}.html"
   def example(id) = CATALOG.fetch(id).fetch('example')
@@ -63,7 +63,7 @@ module Site
     <div class="theme-set"><div class="palette">#{swatches}<input type="color" id="color" aria-label="Custom accent" value="#ff5526"></div>
     <label class="range-row">Radius <input type="range" id="corners" min="0" max="30" value="16"><output id="round">16px</output></label>
     #{render(ui:'segments',label:'Density',name:'theme-spacing',options:{compact:'Compact',standard:'Default',comfortable:'Roomy'},value:'standard')}
-    #{render(ui:'select',id:'base',label:'Surface',options:{neutral:'Porcelain',cool:'Slate',warm:'Sand'})}
+    #{render(ui:'select',id:'base',label:'Base color',options:{neutral:'Porcelain',cool:'Slate',warm:'Sand'})}
     #{render(ui:'select',id:'face',label:'Typeface',options:{inter:'Inter',system:'System',mono:'Monospace'})}
     #{render(ui:'segments',label:'Elevation',name:'theme-depth',options:{none:'Flat',soft:'Soft',raised:'Raised'},value:'soft')}
     <div class="toolrow">#{btn('Reset','rotate-ccw','reset','ghost')}#{btn('Export CSS','download','export','solid')}</div></div>
@@ -87,9 +87,9 @@ module Site
   def page(path,caption,active=nil,description:nil)
     @depth='../'*path.count('/')
     @count=0
-    name=caption.empty? ? 'Timbre UI — Rails components for AI agents' : "#{h caption} · Timbre UI"
+    name=caption.empty? ? 'Timbre UI | Rails components for coding agents' : "#{h caption} · Timbre UI"
     hero=path=='index.html'
-    desc=h(description || 'Build Rails interfaces from validated components. Live examples, composable recipes and a machine-readable contract for coding agents.')
+    desc=h(description || 'Timbre checks Ruby hashes and JSON objects against a component contract and renders HTML in Rails views. Try the examples and copy the code.')
     body=yield
     write(path,<<~HTML)
     <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>#{name}</title>
@@ -114,8 +114,8 @@ module Site
         ['Maya Chen','maya','editor'],['Felix Hart','felix','viewer'],['June Park','june','editor']].map { |name,id,role| {ui:'person',label:name,src:"/people/#{id}.jpg",detail:"#{id}@studio.fm",actions:[{ui:'select',label:"Role for #{name}",hidden_label:true,value:role,options:{editor:'Can edit',viewer:'Can view'}}]} }}
       <<~HTML
       <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v#{Timbre::VERSION}"><span></span>Timbre UI v#{Timbre::VERSION.split('.').first(2).join('.')} #{icon('arrow-up-right')}</a>
-      <h1>UI components<br>for AI agents<span>.</span></h1>
-      <p>#{NAMES.size} composable components for Ruby on Rails. Your agent writes Ruby or JSON. Timbre validates it and renders HTML.</p>
+      <h1>Rails UI for<br>coding agents<span>.</span></h1>
+      <p>Your agent can combine #{NAMES.size} components in Ruby or JSON. Timbre checks each property and renders HTML in your Rails view.</p>
       <div class="cta">#{anchor('Get started','docs.html')}#{anchor('Browse components','components.html','outline',nil)}</div></div>
       <div class="device"><img fetchpriority="high" src="instrument.webp" width="1770" height="1424" alt="Timbre desktop sampler with a waveform display, rotary dial and transport keys">
       <div class="device-keys">#{%w[Customize Overview Play Pause Restart].zip(%w[tune scroll start pause restart]).map.with_index { |(label,cmd),i| %(<button type="button" aria-label="#{label}" title="#{label}" data-site="#{cmd}" style="--index:#{i}"></button>) }.join}</div></div></section>
@@ -125,9 +125,9 @@ module Site
       <div class="sample-grid" data-sample-view="0">#{render(album)}#{render(example('metric'))}#{render(team)}</div>
       <div data-sample-view="1" hidden>#{render(example('index').merge('title'=>'Studio masters','description'=>'Status by track'))}</div>
       <div data-sample-view="2" hidden>#{render(example('settings'))}</div>
-      <div class="inline-links"><a href="compositions.html">Explore compositions #{icon('arrow-right')}</a><a href="studio.html">Open full studio #{icon('arrow-up-right')}</a></div></section>
-      <section class="wrap explain"><div><div class="eyebrow">Agent workflow</div><h2>One component.<br>Two ways to write it.</h2><p>Use a Ruby hash in ERB, or let your agent generate JSON. Both go through the same validator and produce the same HTML.</p><a class="text-link" href="docs.html#agents">Set up your agent #{icon('arrow-right')}</a></div>#{sample(example('button'),'button',compact:true)}</section>
-      <dialog class="site-pop invite" id="invite" aria-label="Invite to project"><form><div class="toolrow"><h2>Invite to project</h2>#{btn('Close','x','close','ghost',true)}</div><p>This demo updates the list locally. No email will be sent.</p>#{render(ui:'field',label:'Email address',name:'email',required:true,type:'email',placeholder:'name@studio.fm')}#{render(ui:'button',label:'Add collaborator',variant:'primary',type:'submit',full:true)}</form></dialog>
+      <div class="inline-links"><a href="compositions.html">See combined examples #{icon('arrow-right')}</a><a href="studio.html">Open the studio #{icon('arrow-up-right')}</a></div></section>
+      <section class="wrap explain"><div><div class="eyebrow">Code example</div><h2>The same button in Ruby and JSON</h2><p>Switch between the Ruby hash and the JSON object. Timbre applies the same rules to both and renders identical HTML.</p><a class="text-link" href="docs.html#agents">Set up your agent #{icon('arrow-right')}</a></div>#{sample(example('button'),'button',compact:true)}</section>
+      <dialog class="site-pop invite" id="invite" aria-label="Invite to project"><form><div class="toolrow"><h2>Invite to project</h2>#{btn('Close','x','close','ghost',true)}</div><p>This demo adds a name to the list without sending an email.</p>#{render(ui:'field',label:'Email address',name:'email',required:true,type:'email',placeholder:'name@studio.fm')}#{render(ui:'button',label:'Add collaborator',variant:'primary',type:'submit',full:true)}</form></dialog>
       <template id="play-glyph">#{icon('play')}</template><template id="pause-glyph">#{icon('pause')}</template>
       HTML
     end
@@ -153,7 +153,7 @@ module Site
     slim=%w[button link badge avatar kbd switch checkbox dialog command drawer sheet toggle toggle_group tabs alert_dialog toast dropdown_menu context_menu tooltip popover hover_card spinner label text].include?(id)
     <<~HTML
     <div class="sample#{' compact' if compact}" data-id="#{id}">
-      <div class="preview #{wide ? 'wide' : slim ? 'slim' : ''}"><div class="mount">#{render(node)}#{'<p class="tmb-text" data-role="muted">Hidden field · inspect the submitted name and value below.</p>' if node['ui']=='hidden_field'}</div>#{pager_states(node) if id=='pagination'}</div>
+      <div class="preview #{wide ? 'wide' : slim ? 'slim' : ''}"><div class="mount">#{render(node)}#{'<p class="tmb-text" data-role="muted">This field is hidden. The code shows its name and value.</p>' if node['ui']=='hidden_field'}</div>#{pager_states(node) if id=='pagination'}</div>
       <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div>#{btn('Copy','copy','copy','ghost')}</div><pre tabindex="0"><code>#{h "<%= timbre(#{ruby}) %>"}</code></pre><pre tabindex="0" hidden><code>#{h json}</code></pre></div>
     </div>
     HTML
@@ -175,7 +175,7 @@ module Site
         next if entries.empty?
         %(<section class="directory-group"><h2>#{h name}</h2><div class="links">#{entries}</div></section>)
       end.join
-      %(<div class="wrap book">#{sidebar(nil)}<article><div class="eyebrow">Library · #{NAMES.size} nodes</div><h1>Components</h1><p class="lead">Live previews, code and prop contracts. Every example is rendered by the gem.</p><div class="filter">#{render(ui:'field',type:'search',label:'Filter components',hidden_label:true,id:'filter',placeholder:'Filter components…',icon:'search')}</div>#{groups}<p class="none" hidden>No matching components.</p></article></div>)
+      %(<div class="wrap book">#{sidebar(nil)}<article><div class="eyebrow">Library · #{NAMES.size} components</div><h1>Components</h1><p class="lead">Choose a component to try it, copy the code or check which values each property accepts.</p><div class="filter">#{render(ui:'field',type:'search',label:'Filter components',hidden_label:true,id:'filter',placeholder:'Filter components…',icon:'search')}</div>#{groups}<p class="none" hidden>No matching components.</p></article></div>)
     end
   end
   def describe(type)
@@ -207,10 +207,10 @@ module Site
       <div class="crumb"><a href="../components.html">Components</a> #{icon('chevron-right')} #{h group}</div>
       <div class="toolrow"><h1>#{title(id)}</h1>#{btn('Customize','sliders-horizontal','tune')}</div>
       <p class="lead">#{h meta['description']}</p><div id="preview">#{sample(meta.fetch('example'),id)}</div>
-      <h2>Usage</h2><p>#{h meta['notes']}</p>
+      <h2>Usage</h2>#{meta.fetch('notes').split("\n\n").map { |paragraph| "<p>#{h paragraph}</p>" }.join}
       <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if Timbre::FORM_CONTROLS.include?(id) || %w[error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
       #{if meta['adaptive']
-        %(<p class="assist"><a href="../layouts.html">Adaptive layouts</a> · This component responds to its available space.</p>)
+        %(<p class="assist"><a href="../layouts.html">How the layout adapts to the available width</a></p>)
       end}
       #{unless bindings.empty?
         rows=bindings.map { |path,keys| %(<tr><td><code>#{h path.sub('$',id)}</code></td><td>#{h keys.join(', ')}</td></tr>) }.join
@@ -226,7 +226,7 @@ module Site
       HTML
     end
   end
-  def behavior(id) = CATALOG[id]['behavior'] || (Timbre::ENHANCED.include?(id) ? 'Include timbre.js for full interaction' : 'Server-rendered HTML')
+  def behavior(id) = CATALOG[id]['behavior'] || (Timbre::ENHANCED.include?(id) ? 'Load timbre.js for interactive controls.' : 'Timbre renders this component on the server.')
 
   def generate
     raise "Missing or stale component pages" unless NAMES.sort == DEFINITIONS.keys.sort && CATALOG.keys.sort == NAMES.sort

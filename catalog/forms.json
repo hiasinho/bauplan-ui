@@ -17,7 +17,7 @@
       "maxlength": 60,
       "count": true
     },
-    "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list. Use autofocus: true on one control when immediate typing is the main task. Avoid competing with a focused error summary.",
+    "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. Timbre links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load timbre.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
     "variants": {
       "Server error": {
         "ui": "input",
@@ -79,7 +79,7 @@
     }
   },
   "hidden_field": {
-    "description": "Submit a value with a form without displaying a control or taking up layout space.",
+    "description": "Submit a value without showing a control.",
     "example": {
       "ui": "hidden_field",
       "name": "release[lock_version]",
@@ -121,7 +121,7 @@
       "count": true,
       "hint": "Appears under the track list."
     },
-    "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid. Use autofocus: true for native initial focus, including with f.textarea. Keep one autofocus target per page or dialog.",
+    "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and timbre.js. Timbre links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.timbre for the Timbre field.",
     "variants": {
       "Grows with content": {
         "ui": "textarea",
@@ -149,7 +149,7 @@
     }
   },
   "label": {
-    "description": "Name a control or a group of nodes that does not carry its own visible label.",
+    "description": "Give a control or group a visible name.",
     "example": {
       "ui": "label",
       "text": "Master output",
@@ -294,7 +294,7 @@
     }
   },
   "input_group": {
-    "description": "Attach a unit, a fixed prefix, an icon or inline actions to a single text input.",
+    "description": "Add a unit, prefix, icon or action to a text field.",
     "defaults": {
       "type": "text",
       "size": "md"
@@ -308,7 +308,7 @@
       "suffix": "/music",
       "hint": "Lowercase letters, digits and dashes."
     },
-    "notes": "One native input inside a shared frame; prefix and suffix are text, leading and trailing take action nodes such as ghost icon buttons or a submit button. At least one addon is required, otherwise use input. reveal works only with type password: it renders a built-in toggle button with aria-pressed that timbre.js uses to switch the input between masked and plain text, and the field is masked again before Turbo caches the page. Buttons you place in leading or trailing have no behavior of their own beyond their type: bind them with data action.",
+    "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses timbre.js to show or hide the password. Timbre hides the password again before Turbo caches the page.",
     "variants": {
       "Unit suffix": {
         "ui": "input_group",
@@ -370,7 +370,7 @@
     }
   },
   "input_otp": {
-    "description": "Enter a short one-time code, such as a sign-in or device pairing code, one character per slot.",
+    "description": "Enter a one-time code with a separate space for each character.",
     "defaults": {
       "length": 6,
       "mode": "numeric"
@@ -384,7 +384,7 @@
       "hint": "Sent to maya@timbre.fm. Expires in 10 minutes.",
       "required": true
     },
-    "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling timbre:otp-complete event (also tmb:otp-complete for compatibility) with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
+    "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With timbre.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends timbre:otp-complete with detail.value. The event bubbles. Timbre also sends tmb:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
     "variants": {
       "Rejected code": {
         "ui": "input_otp",
@@ -412,7 +412,7 @@
     }
   },
   "radio_group": {
-    "description": "Choose exactly one of a few options that should all stay visible, optionally with a description each.",
+    "description": "Show all the options and let users choose one.",
     "defaults": {
       "orientation": "vertical",
       "variant": "plain"
@@ -524,7 +524,7 @@
     }
   },
   "slider": {
-    "description": "Set a number within a range when the relative position matters more than the exact value, such as gain or pan.",
+    "description": "Adjust a number within a range, such as gain or pan.",
     "defaults": {
       "min": 0,
       "max": 100,
@@ -582,7 +582,7 @@
     }
   },
   "toggle": {
-    "description": "Switch a single view or editing option on and off with a button-shaped control, such as mute, solo or snap.",
+    "description": "Turn an option such as mute on or off with a button.",
     "defaults": {
       "variant": "outline",
       "size": "md"
@@ -594,7 +594,7 @@
       "name": "channel[solo]",
       "pressed": true
     },
-    "notes": "The browser owns the state: it is a native checkbox wearing the button face, so Space toggles it, it submits under name with value (default 1) and fires change. A hidden field sends unchecked (default 0) first, as Rails expects, unless name ends in [] or include_hidden is false. pressed is the initial state. Assistive technology announces a checkbox. Use button with pressed instead when the server owns the state and re-renders it, and switch for settings that read as a sentence.",
+    "notes": "This button uses a native checkbox. Screen readers announce it as a checkbox. Press Space to switch it on or off and send a change event. Set pressed for the initial state.\n\nThe checked value defaults to 1. Rails expects a hidden field with the unchecked value first, which defaults to 0. Timbre omits the hidden field if name ends in [] or include_hidden is false. Use button with pressed if the server updates the state. For an on or off setting, use switch.",
     "variants": {
       "Channel strip": {
         "ui": "cluster",
@@ -641,7 +641,7 @@
     }
   },
   "toggle_group": {
-    "description": "Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.",
+    "description": "Select one or more options in a row of buttons.",
     "defaults": {
       "type": "single",
       "variant": "outline",
@@ -671,7 +671,7 @@
         }
       ]
     },
-    "notes": "A fieldset of native inputs wearing the button face. type single uses radios: arrow keys move and select, exactly one value submits under name, and a chosen option cannot be cleared again. type multiple uses checkboxes: Space toggles, timbre.js adds arrow, Home and End movement, and each checked value submits under name, so give it a name ending in []. Set value for single and values for multiple; both are checked against the options when the node renders. icon_only needs an icon on every option and keeps the labels for assistive technology. Use segments for a text-only tray switcher.",
+    "notes": "Set type to single for radio buttons. The arrow keys move the selection. Once users choose an option, they can change it but cannot clear it. Set value for the initial choice.\n\nSet type to multiple for checkboxes. Space toggles a choice. With timbre.js, arrow keys, Home and End move focus. Set values for the initial choices and end name with [] to submit an array.\n\nTimbre checks the initial selection against the options. With icon_only, every option needs an icon. Screen readers still read the labels. For text-only choices, use segments.",
     "variants": {
       "Multiple": {
         "ui": "toggle_group",
@@ -760,7 +760,7 @@
     }
   },
   "button_group": {
-    "description": "Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.",
+    "description": "Place related buttons together, such as play, pause and stop.",
     "defaults": {
       "orientation": "horizontal"
     },
@@ -859,7 +859,7 @@
     }
   },
   "combobox": {
-    "description": "Search a longer list and choose one of its options, such as a collaborator, an instrument or a key.",
+    "description": "Search a list and choose one result.",
     "defaults": {
       "empty": "No matches",
       "size": "md"
@@ -903,7 +903,7 @@
         }
       ]
     },
-    "notes": "Requires timbre.js and the Popover API. A text input with the ARIA combobox role filters a listbox shown in the top layer, so cards and scroll areas never clip it. Typing filters on label and hint, ignoring case and accents. Arrow keys open the list and move through it, Home and End jump, Enter chooses, Escape closes and restores the current choice; clicking an option chooses it. Only listed options can be chosen: leaving with unfinished text restores the choice, leaving with empty text clears it. The browser owns the state in a hidden input that submits under name and fires a bubbling change event, the only change event the node emits; value is the initial choice and is checked against the options when the node renders. All options are rendered up front, so keep lists to a few hundred items and filter larger sets on the server.",
+    "notes": "Load timbre.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. Timbre checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
     "variants": {
       "Icons, no selection": {
         "ui": "combobox",

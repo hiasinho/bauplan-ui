@@ -50,7 +50,7 @@ specs['Studio gallery']=gallery
 %w[catalog settings gallery].each { |s| File.write("examples/#{s}.json",JSON.pretty_generate(Studio.send(s))) }
 File.write('build/studio-contract.json', JSON.pretty_generate(Timbre.contract))
 custom = render(ui:'stack',gap:'lg',children:[
- {ui:'select',id:'surface',label:'Surface',options:{neutral:'Porcelain',cool:'Cool slate',warm:'Warm sand'}},
+ {ui:'select',id:'surface',label:'Base color',options:{neutral:'Porcelain',cool:'Cool slate',warm:'Warm sand'}},
  {ui:'segments',label:'Density',name:'density',options:{compact:'Compact',standard:'Default',comfortable:'Roomy'},value:'standard'},
  {ui:'select',id:'font',label:'Typeface',options:{inter:'Inter',system:'System',mono:'Monospace'}},
  {ui:'segments',label:'Elevation',name:'shadow',options:{none:'Flat',soft:'Soft',raised:'Raised'},value:'soft'}])
@@ -65,7 +65,7 @@ html=<<~HTML
 <style>@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,#{Base64.strict_encode64(File.binread('studio/inter.woff2'))})}#{css}</style><style id="theme-css"></style></head>
 <body class="tmb" data-theme="light"><header class="bar"><div class="frame">
 <button class="brand" data-page="gallery" title="Home">#{logo}Timbre<small>v#{Timbre::VERSION}</small></button>
-<nav class="nav" aria-label="Library">#{%w[Gallery Primitives Components Showcases].map { |s| %(<button data-page="#{s.downcase}"#{s=='Gallery' ? ' aria-current="page"' : ''}>#{s}</button>) }.join}</nav>
+<nav class="nav" aria-label="Library">#{{gallery:'Gallery',primitives:'Basics',components:'Components',showcases:'Screens'}.map { |id,label| %(<button data-page="#{id}"#{id==:gallery ? ' aria-current="page"' : ''}>#{label}</button>) }.join}</nav>
 <div class="tools"><button class="search-trigger" data-cmd="find" aria-label="Search library ⌘ K">#{icon('search')}<kbd>⌘ K</kbd></button>#{control('Dark mode','dark','moon',icon_only:true,variant:'ghost')}#{control('Agent kit','kit','code-xml',variant:'solid')}</div></div></header>
 <main class="frame"><div class="heading"><h1>Component gallery</h1><div class="theme-tools"><div class="swatches">#{swatches}</div>#{control('Customize','custom','sliders-horizontal')}</div></div>
 <section id="gallery">#{render(gallery)}</section>

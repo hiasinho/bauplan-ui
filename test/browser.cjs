@@ -15,6 +15,7 @@ const fs=require('node:fs');
       if(mode==='dark')await cmd('dark');
       for(const id of ['gallery','primitives','components','showcases']){
         await navigate(id);
+        assert.equal(await p.textContent('.toast'), '', 'page navigation should not announce a demo button press');
         const violations=await p.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>n.target[0]),v.nodes[0].failureSummary]));
         if(violations.length) errors.push({mode,id,violations});
         for(const width of [320,375,660,680,768,960,1060,1250]){

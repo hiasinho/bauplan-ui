@@ -612,8 +612,8 @@
           "disabled"
         ]
       },
-      "description": "Navigate to another page, or offer a lightweight text action.",
-      "notes": "Use href for an anchor and action for a Stimulus button. Use button with href instead for a prominent call to action. Frame targets a Turbo Frame; a new tab receives noopener.",
+      "description": "Link to another page or run an action from a line of text.",
+      "notes": "Set href to render an anchor or action to call Stimulus from a button. For a more prominent link, use button with href. Use frame to target a Turbo Frame. Timbre adds noopener to links that open a new tab.",
       "example": {
         "ui": "link",
         "label": "Explore Timbre on GitHub",
@@ -644,7 +644,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Show a concise status without making it look actionable.",
+      "description": "Show a short status such as \"Published\" next to a record.",
       "notes": "Use text as well as color to distinguish states.",
       "example": {
         "ui": "badge",
@@ -727,7 +727,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Pair a native input with its label, hint and validation feedback.",
+      "description": "Show an input with its label, hint and validation error.",
       "notes": "The error replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
       "example": {
         "ui": "field",
@@ -767,7 +767,7 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Pick one value using the platform’s own selection UI.",
+      "description": "Choose one option with the browser's built-in picker.",
       "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning.",
       "example": {
         "ui": "select",
@@ -841,7 +841,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Opt into a choice or select a member of a set.",
+      "description": "Let users select several items or opt into a setting.",
       "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
       "example": {
         "ui": "checkbox",
@@ -944,8 +944,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Arrange children vertically with a tokenized gap.",
-      "notes": "Use stacks for one-dimensional flow. Set width to prose, form, wide or full for a centered measure. Padding, logical indent and gap use the same spacing tokens. Add dividers between items and a label for a named group.",
+      "description": "Arrange components vertically and set the gap between them.",
+      "notes": "Set width to prose, form, wide or full to center the stack and limit its width. Use the same spacing values for padding, indent and gap. Set dividers to separate items and label to name the group.",
       "example": {
         "ui": "stack",
         "gap": "sm",
@@ -1037,7 +1037,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Wrap related controls on a shared baseline.",
+      "description": "Place related controls in a row that wraps when space runs out.",
       "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
       "example": {
         "ui": "cluster",
@@ -1126,7 +1126,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Push two groups apart while keeping them aligned.",
+      "description": "Align two groups at opposite ends of a row.",
       "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing.",
       "example": {
         "ui": "split",
@@ -1221,8 +1221,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Arrange equal-width panels and collapse columns when space runs out.",
-      "notes": "Columns is a maximum, from two to six. Set min_cell to compact for small statistics, card for ordinary content, wide for larger forms. Cells always fit the parent, including narrow panels.",
+      "description": "Arrange panels in equal columns that stack as the container narrows.",
+      "notes": "Set columns to the maximum number of columns, from two to six. Choose compact for small numbers, card for panels or wide for forms. The grid uses fewer columns when the container narrows.",
       "example": {
         "ui": "grid",
         "columns": "2",
@@ -1348,7 +1348,7 @@
           "disabled"
         ]
       },
-      "description": "Group related information, media and actions in a single panel.",
+      "description": "Group related details and actions in one panel.",
       "notes": "Use children for the main content, actions beside the title, and footer for the next step. A card with href or action needs a title or label. Its primary action is separate from controls inside it.",
       "example": {
         "ui": "card",
@@ -1394,7 +1394,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Give a work area a title and a small set of primary actions.",
-      "notes": "Its actions slot accepts controls and buttons. Use a card when the heading belongs to a surface.",
+      "notes": "Put buttons and controls in the actions slot. Use a card if the title belongs to a single panel.",
       "example": {
         "ui": "toolbar",
         "title": "Library",
@@ -1469,7 +1469,7 @@
           "disabled"
         ]
       },
-      "description": "Present an avatar, an identity and an optional row action.",
+      "description": "Show a name and avatar with an optional action.",
       "notes": "For rows with actions, keep labels short enough for small screens.",
       "example": {
         "ui": "person",
@@ -1504,8 +1504,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Compose a page of grouped preferences with native form fields.",
-      "notes": "Wrap this screen with timbre_form for Rails persistence. Each group owns its labels and controls.",
+      "description": "Group related preferences on a page of form controls.",
+      "notes": "Wrap the settings in timbre_form to save them in Rails. Give each group its own labels and controls.",
       "example": {
         "ui": "settings",
         "title": "Playback settings",
@@ -1603,7 +1603,7 @@
           "disabled"
         ]
       },
-      "description": "Build a record list with actions, typed cells and explicit data states.",
+      "description": "List records with actions and show when the list is empty, loading or unavailable.",
       "notes": "Rows must contain a node for every header. Use data table for client-side sorting. For clickable rows pass a record with cells, label and either href or action.",
       "example": {
         "ui": "index",
@@ -1688,7 +1688,7 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Open a focused task in a native modal dialog.",
+      "description": "Open a dialog for a task such as inviting a collaborator.",
       "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the dialog, omit it to close. Open dialogs close before Turbo caches a page.",
       "example": {
         "ui": "dialog",
@@ -1750,8 +1750,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Choose a value from a short row of mutually exclusive options.",
-      "notes": "Uses a native radio group. Move between options with arrow keys. Give each group its own name.",
+      "description": "Show a short row of options and let users pick one.",
+      "notes": "Use the arrow keys to select a radio button. Give each group its own name.",
       "example": {
         "ui": "segments",
         "label": "Track quality",
@@ -1794,7 +1794,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Show a headline number with a trend and a compact sparkline.",
+      "description": "Show a value and its trend in a small chart.",
       "notes": "Points are scaled to the visible range, not a zero baseline. Use chart to compare categories.",
       "example": {
         "ui": "metric",
@@ -1956,8 +1956,8 @@
           "disabled"
         ]
       },
-      "description": "Make a compact, actionable row for a track or another media item.",
-      "notes": "Use action for playback or href for navigation. This is a button, not an audio engine.",
+      "description": "Put a track and its actions in one row.",
+      "notes": "Set href to open a page or action to call your playback controller. Your app supplies the audio.",
       "example": {
         "ui": "media_row",
         "src": "/art/violet.webp",
@@ -2058,8 +2058,8 @@
           "disabled"
         ]
       },
-      "description": "Use table for a short set of records with formatted cells and optional row actions.",
-      "notes": "Use the default scroll presentation to compare columns. Set presentation to adaptive for labeled rows in narrow spaces. Only adaptive headers accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column starts as primary unless overridden. Priorities preserve reading order and never hide values. Each row is an array of cells. To make the row interactive, use an object with cells, a descriptive label and either href or action. Controls inside cells work independently. Summary rows always use arrays. Every row must match the headers. The first column is a row header unless row_headers is false. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view in the column layout. Omit rows for the empty state. For sorting and filtering use data_table.",
+      "description": "Compare records in rows and add an optional action to each row.",
+      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nPass an array of cells for each row. For an interactive row, supply cells, a descriptive label and either href or action. Controls inside the row work independently. Summary rows always take arrays. Each row needs one cell per header. The first column identifies the row unless you set row_headers to false.\n\nTab moves focus to the scroll area. Set height to sm, md or lg to keep the headers and summary visible in the column layout. Omit rows to show the empty state. Use data_table for sorting and filtering.",
       "example": {
         "ui": "table",
         "label": "Studio sessions",
@@ -2289,8 +2289,8 @@
           "disabled"
         ]
       },
-      "description": "Use data_table to search, filter, sort, select and open records in the browser.",
-      "notes": "Use the default scroll presentation to compare columns. Set presentation to adaptive for labeled rows in narrow spaces. Only adaptive columns accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column starts as primary unless overridden. Priorities preserve reading order and never hide values. Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
+      "description": "Let users search, filter, sort and select records in the browser.",
+      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nTimbre uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The timbre:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
       "example": {
         "ui": "data_table",
         "label": "Tracks",
@@ -2669,7 +2669,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use chart to compare values, show change over time or break a total into parts.",
+      "description": "Compare values, plot changes over time or show how much each category contributes to a total.",
       "notes": "Bar, stacked, line and area charts let you hover or tap a category to inspect values. Tap again or outside to dismiss. With the keyboard, focus the plot and use Left, Right, Home and End. Escape hides the readout. View data gives the same numbers as a table without JavaScript. Supply one value per label for each of up to five series. Horizontal and donut charts take one series and show values directly. Stacked, horizontal and donut charts reject negatives. Lines start at zero by default. Set zero to false to fit the line to the data. Themes may set --chart-1 to --chart-5. Use metric for a single headline number with a trend.",
       "example": {
         "ui": "chart",
@@ -2790,7 +2790,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use calendar to keep dates in view while choosing a day or range, or to show a schedule.",
+      "description": "Keep the calendar visible while users choose dates or check a schedule.",
       "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling timbre:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
       "example": {
         "ui": "calendar",
@@ -2887,8 +2887,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use date_picker to enter a date or range in a form by typing or from a calendar.",
-      "notes": "The value lives in a native date input, so typing, locale order, mobile pickers, required, min and max work without JavaScript. The calendar opens from its button or Alt+Down, closes on selection, Escape or an outside click, and returns focus. Disabled dates typed by hand are blocked through native validation. Date inputs display in the browser's locale. data and aria go to the wrapper, where input, change and timbre:change bubble. Firefox may also offer its own picker.",
+      "description": "Enter a date or date range by typing or using a calendar.",
+      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and timbre:change events bubble to it.",
       "example": {
         "ui": "date_picker",
         "label": "Release date",
@@ -2941,8 +2941,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Displays inline status, confirmation, warning, or error feedback with optional recovery actions and dismissal.",
-      "notes": "Maps danger and warning tones to role=alert and neutral, accent, and positive tones to role=status. Server owns initial visibility; dismissible hides the banner client-side and dispatches a bubbling timbre:dismiss event for Stimulus or Turbo persistence.",
+      "description": "Show a status or error message and give users a way to respond.",
+      "notes": "Use danger or warning for role=alert. Neutral, accent and positive use role=status. The server sets initial visibility. When users dismiss an alert, Timbre hides it and sends a bubbling timbre:dismiss event. Handle that event in Stimulus or Turbo to save the preference.",
       "example": {
         "ui": "alert",
         "tone": "positive",
@@ -3000,8 +3000,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Communicates an empty collection, zero search matches, or uninitialized view with clear next actions.",
-      "notes": "Server-owned state container rendered as a semantic section. Use variant=plain inside cards or dialogs to avoid nested borders, and pair with tone=danger for recoverable fetch failures.",
+      "description": "Explain why a list has no results and suggest what to do next.",
+      "notes": "The server decides when to show this section. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
       "example": {
         "ui": "empty",
         "icon": "list-music",
@@ -3105,8 +3105,8 @@
           "disabled"
         ]
       },
-      "description": "Presents a structured row for tracks, settings, files, or navigation entries with leading media, metadata, badges, and trailing actions.",
-      "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel). Renders as a native anchor or button when bound without inner controls, or delegates surface clicks to the primary title control when trailing actions or interactive leading media coexist. Disabled bound items render a disabled button with no active link or bindings.",
+      "description": "Show a file, track or setting in a row with an icon and actions.",
+      "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.",
       "example": {
         "ui": "item",
         "variant": "outline",
@@ -3142,8 +3142,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Displays keyboard shortcuts and multi-key chords using semantic native kbd elements.",
-      "notes": "Purely presentational inline primitive. Provide label whenever glyph symbols like ⌘ or ⇧ are used so screen readers announce the shortcut clearly while hiding redundant symbols.",
+      "description": "Show the keys for a keyboard shortcut.",
+      "notes": "This component shows the shortcut without binding the keys. When you use symbols such as ⌘ or ⇧, set label to the words a screen reader should announce.",
       "example": {
         "ui": "kbd",
         "keys": [
@@ -3193,8 +3193,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Visualizes determinate completion or indeterminate background activity with a native progress element.",
-      "notes": "Uses native HTML progress associated with a visible label and aria-valuetext with zero inline styles. Omit value to render an indeterminate bar; progress state is owned by the server or host controller.",
+      "description": "Show how much work is complete or that a task is still running.",
+      "notes": "Timbre renders a progress element with a visible label and aria-valuetext. Update value on the server or in your controller. Omit value if you do not know how much work remains.",
       "example": {
         "ui": "progress",
         "label": "Exporting Golden Hour stems",
@@ -3230,8 +3230,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Indicates active background loading with an accessible status announcement.",
-      "notes": "Renders role=status with aria-live=polite; when show_label is false, label remains available to assistive technology via visually hidden text. Animation disables automatically under prefers-reduced-motion.",
+      "description": "Show that a task is running and announce it to screen readers.",
+      "notes": "The spinner uses role=status and aria-live=polite. Screen readers can still read the label when show_label is false. The animation stops for users who prefer reduced motion.",
       "example": {
         "ui": "spinner",
         "label": "Syncing project stems",
@@ -3276,8 +3276,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Reserves layout geometry while asynchronous content loads using reduced-motion-safe shimmer placeholders.",
-      "notes": "Marks the container with role=status and aria-busy=true while hiding decorative shimmer bars from screen readers. Preset variants avoid inline styles and match Timbre spacing tokens.",
+      "description": "Reserve space for content while it loads.",
+      "notes": "Timbre sets role=status and aria-busy=true on the container. Screen readers ignore the placeholder bars. Each preset uses the theme spacing without inline styles.",
       "example": {
         "ui": "skeleton",
         "variant": "row",
@@ -3308,8 +3308,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Divides adjacent sections or controls horizontally or vertically with optional inline labeling.",
-      "notes": "Uses native hr when unlabeled and role=separator with aria-orientation for vertical dividers. Set decorative=true when the divider is purely visual and should not enter the accessibility tree.",
+      "description": "Divide sections or controls with a line and an optional label.",
+      "notes": "An unlabeled divider uses an hr element. Vertical dividers use role=separator and aria-orientation. Set decorative=true to hide a purely visual divider from screen readers.",
       "example": {
         "ui": "separator",
         "label": "Mastering chain"
@@ -3469,8 +3469,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Renders editorial headings, lead copy, blockquotes, inline code, and structured lists with strict variant validation.",
-      "notes": "Enforces variant-specific fields at validation time: ul and ol require items while text variants require text, and cite is allowed only on blockquote. Pure semantic HTML with no JS.",
+      "description": "Format headings, paragraphs, quotations, lists and inline code.",
+      "notes": "Pass items for ul and ol, and text for text variants. Only blockquote accepts cite. Timbre checks these rules before rendering HTML. No JavaScript is required.",
       "example": {
         "ui": "typography",
         "variant": "blockquote",
@@ -3504,8 +3504,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Displays monospace code or command snippets with optional line numbers, line highlights, and clipboard copy.",
-      "notes": "Scrollable pre/code region is keyboard-focusable (tabindex=0, role=region). Copy extracts raw lines without line numbers, announces status via an aria-live region, emits timbre:copy, and resets before Turbo cache.",
+      "description": "Show code with optional line numbers, highlighted lines and a copy button.",
+      "notes": "Press Tab to focus the scrollable code region. Copy skips the line numbers, announces the result and sends timbre:copy. Timbre clears the copy status before Turbo caches the page.",
       "example": {
         "ui": "code_block",
         "filename": "scripts/master_check.sh",
@@ -3599,8 +3599,8 @@
           "disabled"
         ]
       },
-      "description": "Represents an attached audio stem, image, archive, or document with preview thumbnail, upload progress, error state, and actions.",
-      "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel) with surface-click delegation that never interferes with secondary actions. download requires a GET href and cannot be combined with non-GET methods or frame. Error status announces with role=alert and disables activation.",
+      "description": "Show a file preview, upload status and file actions.",
+      "notes": "Use href or action for the file and separate buttons for other actions. The file accepts method, confirm, frame, target and rel. A download requires a GET link without a frame. An error disables the file action and announces the failure with role=alert.",
       "example": {
         "ui": "attachment",
         "name": "Golden_Hour_Master_v4.wav",
@@ -3636,8 +3636,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Marks chronological boundaries, unread thresholds, or workflow milestones inside timelines and message streams.",
-      "notes": "Rendered with role=separator and a descriptive aria-label combining label and detail. Use variant=line for low-contrast date dividers and tone=accent for unread boundaries.",
+      "description": "Mark a date or the first unread message in a conversation.",
+      "notes": "Timbre combines label and detail in the accessible name of the separator. Use variant=line for a date and tone=accent for the first unread message.",
       "example": {
         "ui": "marker",
         "label": "Today",
@@ -3692,8 +3692,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Frames conversational text or rich nested content with directional alignment, semantic tone, and delivery status.",
-      "notes": "Supports plain text, rich child nodes, or both. When status=streaming with no content, renders an accessible typing indicator; delivery state (sent, pending, streaming, error) is server-owned.",
+      "description": "Show the contents and delivery status of a message.",
+      "notes": "Pass text, child components or both. The server sets status to sent, pending, streaming or error. If status is streaming and the bubble has no content, Timbre shows a typing indicator that screen readers can announce.",
       "example": {
         "ui": "bubble",
         "text": "Pulled the vocal bus up 0.8 dB in the final chorus and tightened the low-mid shelf at 240 Hz.",
@@ -3761,8 +3761,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Combines speaker avatar, identity header, bubble content, attachments, and turn actions into a complete conversation turn.",
-      "notes": "Reuses Timbre avatar, badge, and bubble renderers inside a semantic article. Set grouped=true on consecutive turns from the same speaker to suppress repeated avatar and author headers.",
+      "description": "Show a message with the sender, attachments and actions.",
+      "notes": "Each message renders as an article with an avatar, badge and bubble. For consecutive messages by the same person, set grouped=true after the first message to omit the repeated name and avatar.",
       "example": {
         "ui": "message",
         "role": "assistant",
@@ -3841,8 +3841,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Provides a keyboard-accessible scrollable conversation viewport with sticky-bottom tracking and a jump-to-latest control.",
-      "notes": "Uses role=log with aria-live=polite and tabindex=0; Home and End keys scroll to top or bottom. Messages and initial unread_count are server-owned; scroll position and jump button visibility are client-owned and reset cleanly across Turbo visits.",
+      "description": "Let readers scroll through a conversation and jump to the latest message.",
+      "notes": "Press Tab to focus the conversation. Home and End scroll to the first and last messages. The log uses aria-live=polite. The server supplies messages and the initial unread_count. The browser manages the scroll position and jump button and resets them on Turbo visits.",
       "example": {
         "ui": "message_scroller",
         "label": "Golden Hour mix review thread",
@@ -3958,8 +3958,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Collects structured single-choice, multi-choice, and optional freeform responses using native form inputs in list or stepped layouts.",
-      "notes": "Built on native fieldset, legend, radio, and checkbox inputs so Rails timbre_form submits real params without JS. Stepped mode progressively enhances Next/Back navigation and moves focus to each step; preselected values are validated against options.",
+      "description": "Collect answers on one page or ask one question at a time.",
+      "notes": "Rails can receive answers without JavaScript because each question uses native form controls. Timbre checks initial selections against the available options. In stepped mode, JavaScript moves focus when you choose Next or Back.",
       "example": {
         "ui": "questionnaire",
         "title": "Mastering delivery brief",
@@ -4044,8 +4044,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Visualizes multi-step pipelines, tool calls, or agent execution logs with native expandable details per step.",
-      "notes": "Uses native details and summary elements for zero-JS keyboard disclosure (Tab, Enter, Space). Overall status is inferred from step statuses unless explicitly provided; step statuses and open defaults are server-owned.",
+      "description": "List the steps in a task and let users expand each step for details.",
+      "notes": "Press Tab to focus a step, then Enter or Space to expand it. Each step uses details and summary, so it works without JavaScript. The server sets each status and which steps start open. Timbre calculates the overall status unless you supply one.",
       "example": {
         "ui": "trace",
         "title": "Audio render pipeline",
@@ -4147,8 +4147,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Presents structured key-value metadata for show pages and record summaries with semantic definition list markup and link/action slots.",
-      "notes": "Uses native dl, dt, and dd markup so assistive technologies announce term-value pairs accurately. Each item requires value, content, or both; pass links and buttons through content or actions slots. Supports horizontal rows or intrinsic 2- and 3-column grid layouts with zero JS.",
+      "description": "Show record details as pairs of labels and values.",
+      "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. Timbre renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
       "example": {
         "ui": "description_list",
         "variant": "panel",
@@ -4275,8 +4275,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Displays chronological history, release milestones, or audit events with toned rail markers, timestamps, nested content, and action slots.",
-      "notes": "Uses a semantic ordered list (ol) with native time elements and decorative rail markers hidden from assistive technology. Pass links, buttons, badges, or attachments through badge, content, and actions slots. Pure HTML/CSS with no JS and full Turbo compatibility.",
+      "description": "List events in order with timestamps and optional actions.",
+      "notes": "Timbre renders an ordered list with time elements. Screen readers skip the decorative markers. Use the badge, content and actions slots for extra details, attachments or controls. The list works with Turbo and does not require JavaScript.",
       "example": {
         "ui": "timeline",
         "variant": "panel",
@@ -4369,7 +4369,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Name a control or a group of nodes that does not carry its own visible label.",
+      "description": "Give a control or group a visible name.",
       "notes": "With for it renders a label element, so clicking it focuses the control with that id; give that control hidden_label so the name is not shown twice. Without for it renders a span that another node can reference through aria labelledby when it has an id. required adds a visual marker only; set required on the control itself. Form controls in this library already render their own label, so reach for this only when the label must sit apart from its control.",
       "example": {
         "ui": "label",
@@ -4394,7 +4394,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Submit a value with a form without displaying a control or taking up layout space.",
+      "description": "Submit a value without showing a control.",
       "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In timbre_form use attribute instead of name to infer the Rails name, ID and value. For example, f.timbre(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
       "example": {
         "ui": "hidden_field",
@@ -4508,7 +4508,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
-      "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list. Use autofocus: true on one control when immediate typing is the main task. Avoid competing with a focused error summary.",
+      "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. Timbre links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load timbre.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
       "example": {
         "ui": "input",
         "label": "Track title",
@@ -4582,7 +4582,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Collect several lines of text such as liner notes, feedback or a release description.",
-      "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid. Use autofocus: true for native initial focus, including with f.textarea. Keep one autofocus target per page or dialog.",
+      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and timbre.js. Timbre links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.timbre for the Timbre field.",
       "example": {
         "ui": "textarea",
         "label": "Liner notes",
@@ -4757,8 +4757,8 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Attach a unit, a fixed prefix, an icon or inline actions to a single text input.",
-      "notes": "One native input inside a shared frame; prefix and suffix are text, leading and trailing take action nodes such as ghost icon buttons or a submit button. At least one addon is required, otherwise use input. reveal works only with type password: it renders a built-in toggle button with aria-pressed that timbre.js uses to switch the input between masked and plain text, and the field is masked again before Turbo caches the page. Buttons you place in leading or trailing have no behavior of their own beyond their type: bind them with data action.",
+      "description": "Add a unit, prefix, icon or action to a text field.",
+      "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses timbre.js to show or hide the password. Timbre hides the password again before Turbo caches the page.",
       "example": {
         "ui": "input_group",
         "label": "Artist page",
@@ -4810,8 +4810,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Enter a short one-time code, such as a sign-in or device pairing code, one character per slot.",
-      "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling timbre:otp-complete event (also tmb:otp-complete for compatibility) with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
+      "description": "Enter a one-time code with a separate space for each character.",
+      "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With timbre.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends timbre:otp-complete with detail.value. The event bubbles. Timbre also sends tmb:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
       "example": {
         "ui": "input_otp",
         "label": "Verification code",
@@ -4867,7 +4867,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Choose exactly one of a few options that should all stay visible, optionally with a description each.",
+      "description": "Show all the options and let users choose one.",
       "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group and hint and error are linked to it. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
       "example": {
         "ui": "radio_group",
@@ -4922,7 +4922,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Set a number within a range when the relative position matters more than the exact value, such as gain or pan.",
+      "description": "Adjust a number within a range, such as gain or pan.",
       "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. timbre.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
       "example": {
         "ui": "slider",
@@ -4982,8 +4982,8 @@
       ],
       "enhanced": false,
       "interactions": {},
-      "description": "Switch a single view or editing option on and off with a button-shaped control, such as mute, solo or snap.",
-      "notes": "The browser owns the state: it is a native checkbox wearing the button face, so Space toggles it, it submits under name with value (default 1) and fires change. A hidden field sends unchecked (default 0) first, as Rails expects, unless name ends in [] or include_hidden is false. pressed is the initial state. Assistive technology announces a checkbox. Use button with pressed instead when the server owns the state and re-renders it, and switch for settings that read as a sentence.",
+      "description": "Turn an option such as mute on or off with a button.",
+      "notes": "This button uses a native checkbox. Screen readers announce it as a checkbox. Press Space to switch it on or off and send a change event. Set pressed for the initial state.\n\nThe checked value defaults to 1. Rails expects a hidden field with the unchecked value first, which defaults to 0. Timbre omits the hidden field if name ends in [] or include_hidden is false. Use button with pressed if the server updates the state. For an on or off setting, use switch.",
       "example": {
         "ui": "toggle",
         "label": "Solo",
@@ -5044,8 +5044,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Pick one or several compact options from a joined row of buttons, such as alignment, view mode or active stems.",
-      "notes": "A fieldset of native inputs wearing the button face. type single uses radios: arrow keys move and select, exactly one value submits under name, and a chosen option cannot be cleared again. type multiple uses checkboxes: Space toggles, timbre.js adds arrow, Home and End movement, and each checked value submits under name, so give it a name ending in []. Set value for single and values for multiple; both are checked against the options when the node renders. icon_only needs an icon on every option and keeps the labels for assistive technology. Use segments for a text-only tray switcher.",
+      "description": "Select one or more options in a row of buttons.",
+      "notes": "Set type to single for radio buttons. The arrow keys move the selection. Once users choose an option, they can change it but cannot clear it. Set value for the initial choice.\n\nSet type to multiple for checkboxes. Space toggles a choice. With timbre.js, arrow keys, Home and End move focus. Set values for the initial choices and end name with [] to submit an array.\n\nTimbre checks the initial selection against the options. With icon_only, every option needs an icon. Screen readers still read the labels. For text-only choices, use segments.",
       "example": {
         "ui": "toggle_group",
         "label": "Library view",
@@ -5100,7 +5100,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Join related actions into one visual unit, such as transport controls or a primary action with a secondary one beside it.",
+      "description": "Place related buttons together, such as play, pause and stop.",
       "notes": "Renders a group with label as its accessible name and joins the borders and corners of its action children. It adds no behavior: each child keeps its own type, value and data action wiring, and stays a separate Tab stop. It is an action node, so it fits footers, toolbars and other action slots. Children that wrap a button, such as overlay triggers, are joined too. Use toggle_group when the buttons hold a choice.",
       "example": {
         "ui": "button_group",
@@ -5171,8 +5171,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Search a longer list and choose one of its options, such as a collaborator, an instrument or a key.",
-      "notes": "Requires timbre.js and the Popover API. A text input with the ARIA combobox role filters a listbox shown in the top layer, so cards and scroll areas never clip it. Typing filters on label and hint, ignoring case and accents. Arrow keys open the list and move through it, Home and End jump, Enter chooses, Escape closes and restores the current choice; clicking an option chooses it. Only listed options can be chosen: leaving with unfinished text restores the choice, leaving with empty text clears it. The browser owns the state in a hidden input that submits under name and fires a bubbling change event, the only change event the node emits; value is the initial choice and is checked against the options when the node renders. All options are rendered up front, so keep lists to a few hundred items and filter larger sets on the server.",
+      "description": "Search a list and choose one result.",
+      "notes": "Load timbre.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. Timbre checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
       "example": {
         "ui": "combobox",
         "label": "Mixing engineer",
@@ -5258,8 +5258,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.",
-      "notes": "A native fieldset and legend, so assistive technology announces the group name before each control inside it. description, hint and error are linked to the group through aria-describedby; error also sets aria-invalid and is the place for a message about the group as a whole, such as an end date before a start date. disabled uses the native attribute: every control inside is disabled and left out of the submission. required only adds the marker to the legend; set required on the controls that need it. Children stack with gap; put a grid or cluster inside for columns. id lands on the fieldset, so an error_summary can link to the group. Use card for a visual panel that is not a form group, and radio_group or multi_select when the group is a single choice.",
+      "description": "Group related fields under one label, such as the parts of an address.",
+      "notes": "The legend names the group for screen readers. Use error for problems that involve several fields, such as an end date before a start date. Timbre links description, hint and error to the group with aria-describedby. An error also sets aria-invalid.\n\nSet disabled to exclude every control in the group from submission. On the fieldset, required only adds a marker to the legend. Set required on each control that needs validation.\n\nUse gap to space the fields or nest a grid or cluster for columns. An error_summary can link to the fieldset by ID. Use card for a panel outside a form. For a single question, use radio_group or multi_select.",
       "example": {
         "ui": "fieldset",
         "label": "Release window",
@@ -5323,8 +5323,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.",
-      "notes": "Render it above the form when the server rejects a submission, and give each control the same id you pass as field: the id Rails generates (form.field_id(:title) gives release_title) or one you choose. Every Timbre control puts id on its focusable element, and radio_group, toggle_group, multi_select and fieldset put it on the group. Each message with a field is a link to #field, which works without JavaScript; with timbre.js the link also moves focus into the field, choosing the checked radio or the first usable control when the target is a group. Leave field out for a problem that belongs to no single control. The container has role alert, so a summary inserted by a Turbo Stream is announced, and tabindex -1, so it can take focus without becoming a tab stop. focus adds autofocus, which the browser honours on load and Turbo honours after each render; set it on one summary per page and on no other control. Keep the per-field error on each control as well: the summary tells people what is wrong, the field tells them where.",
+      "description": "List validation errors above a form and link each error to its field.",
+      "notes": "Show the summary above the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the release_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With timbre.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. Timbre focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary to focus it on page load or after a Turbo render. Omit autofocus on other controls.",
       "example": {
         "ui": "error_summary",
         "title": "3 problems are stopping this release",
@@ -5397,8 +5397,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.",
-      "notes": "Requires timbre.js and the Popover API for search, the summary and placement. Every option is a real checkbox sharing name, which must end in [] so Rails receives an array; values is the initial selection and is checked against the options. include_hidden adds an empty member first, the Rails convention that keeps the key in params when nothing is checked, so reject blank values on the server or turn it off. The popover variant shows the chosen labels and a count on a button and opens the list in the top layer, where cards and scroll areas never clip it; the inline variant keeps the list on the page. Typing in the search box filters on label and hint, ignoring case and accents, and never changes what is submitted: hidden options stay checked. Arrow keys move between the search box and the options, Home and End jump, Space toggles, Enter toggles inside the popover instead of submitting the form, and typing while an option has focus continues in the search box. Escape clears the search first, then closes the popover and returns focus to the button; Tab moves on and closes it. Clear unchecks every enabled option. Each checkbox fires its own bubbling input and change events. required asks for at least one checked option: timbre.js reports it through native validation and opens the popover to show the message, so validate on the server too. disabled disables the whole group and leaves it out of the submission; a disabled option that is checked is not submitted either. All options are rendered up front, so keep lists to a few hundred items. Use combobox to choose one, toggle_group for a handful of compact choices.",
+      "description": "Search a list and choose several options, such as genres or collaborators.",
+      "notes": "Each option is a checkbox. End name with [] so Rails receives an array. Set values to the initial selection. Timbre checks each value against the options. With include_hidden, Rails receives a blank entry even if no boxes are checked. Remove blank entries on the server or turn off include_hidden.\n\nThe popover button shows the selected labels and count. The list opens above cards and scroll areas. Choose inline to keep the list on the page. Search, placement and the summary require timbre.js and the Popover API.\n\nSearch matches labels and hints without regard to case or accents. Filtering keeps hidden selections. Use the arrow keys to move between search and options, or Home and End to jump. Type on an option to resume searching. Space toggles a choice. Inside the popover, Enter also toggles a choice without submitting the form.\n\nEscape clears the search first. Press it again to close the list and return focus to the button. Tab closes the list and moves on. Clear unchecks every enabled option. Each checkbox sends input and change events that bubble.\n\nWith required, timbre.js opens the list and shows a validation message if nothing is checked. Validate on the server too. Disabled groups and options submit no values. The browser loads all options at once, so limit the list to a few hundred. For one choice use combobox. For a few choices use toggle_group.",
       "example": {
         "ui": "multi_select",
         "label": "Genres",
@@ -5496,8 +5496,8 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Pick or drop one or more files and see exactly what will be sent before submitting.",
-      "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. A bound file_upload infers multiple, displays saved files with Keep checkboxes and resolves direct_upload: true from Rails routes. In an explicit files list use signed blob IDs for value; keep defaults to true. Use input with type file for a compact single-line picker.",
+      "description": "Choose or drop files and review the selection before submitting.",
+      "notes": "Use a multipart form. The timbre_form helper sets this up for file inputs. With multiple, end name with [] so Rails receives an array. Without timbre.js, the browser shows a native file picker.\n\nWith timbre.js, click the drop zone or press Space or Enter to open the picker. The list shows each file and its size. Remove takes a file out of the selection. Picking or dropping files replaces the previous selection. A single-file field keeps only the first file. The input sends bubbling input and change events.\n\nThe accept filter applies to the picker but not to dropped files. The browser imposes no size limit here. Validate file types and sizes on the server and return problems through error. Use prompt for the instructions and description for file limits. Timbre links both to the input along with hint and error.\n\nThe input receives data attributes such as direct-upload-url. With a model binding, Timbre infers multiple, shows Keep checkboxes for saved files and looks up the Rails route for direct_upload: true. For an explicit files list, use signed blob IDs as values. The keep property defaults to true. Use input with type file for a single-line picker.",
       "example": {
         "ui": "file_upload",
         "label": "Stems",
@@ -5557,8 +5557,8 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use for a short set of titled sections where readers usually need one answer at a time.",
-      "notes": "Built on native details elements, so it works without JavaScript and browser find-in-page can open closed sections. Items share a generated name, which keeps one open at a time; set multiple to true to release that. Tab moves between headers and Enter or Space toggles. Disabled items render as plain text with their body omitted. The browser owns open state after render, and Turbo morphs preserve it.",
+      "description": "Organize answers under headings that readers can expand.",
+      "notes": "The browser can find text in a closed section and open it without JavaScript. By default, the details elements share a name, so only one section opens at a time. Set multiple to true to allow several open sections. Press Tab to move between headings and Enter or Space to toggle a section. Disabled sections show only the heading as plain text. Turbo preserves open sections across morphs.",
       "example": {
         "ui": "accordion",
         "items": [
@@ -5680,7 +5680,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use for one optional region, such as extra tracks or advanced settings, that should stay out of the way.",
+      "description": "Hide optional details or advanced settings until the user asks for them.",
       "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
       "example": {
         "ui": "collapsible",
@@ -5782,7 +5782,7 @@
           "disabled"
         ]
       },
-      "description": "Use above a page title to show where a record sits and offer a way back up.",
+      "description": "Show where a page sits in the site and link to its parent pages.",
       "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href or action render as text. Each destination takes href or action, plus method, confirm, frame, target, rel and disabled as described in the interaction contract.",
       "example": {
         "ui": "breadcrumb",
@@ -5959,8 +5959,8 @@
           "disabled"
         ]
       },
-      "description": "Use for a product or site header whose top-level areas need described destinations.",
-      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href. When the row no longer fits a narrow space, one button named by label shows the current item and opens the same list; sections expand in place, the current one first. Escape and outside press close it. In that form Up, Down, Home and End move through the visible items. Without JavaScript the row wraps.",
+      "description": "Group destinations under menu headings in a site header.",
+      "notes": "Press Tab to reach each link. Use Left and Right to move between headings. Press Down or click a heading to open its panel. Only one panel opens at a time. Press Escape or click outside to close it.\n\nGive each item, featured destination and nested link one of href, action or links. You can also set frame, method and disabled. For a destination that is not available yet, set disabled and omit href.\n\nJavaScript keeps each panel next to its button and inside the window. When the menu no longer fits, one button shows the current item and uses label as its name. Open it to expand sections in place. The current section starts open. Up, Down, Home and End move through visible items. Without JavaScript the menu wraps.",
       "example": {
         "ui": "navigation_menu",
         "label": "Main navigation",
@@ -6111,8 +6111,8 @@
           "disabled"
         ]
       },
-      "description": "Use below an index that is split into pages by the server.",
-      "notes": "Real links by default, so pages can be bookmarked, opened in new tabs and driven by Turbo. In pages mode, href must contain {page}, for example ?page={page} or /tracks?page={page}; the escaped %7Bpage%7D produced by Rails URL helpers works too. Set frame to update a Turbo Frame, or replace href with action to handle clicks in Stimulus: event.params.page and data-page hold the target page. Cursor mode takes previous and next URLs; omit one at the end of the set. disabled turns every control off while a page loads. Numbers appear only when the container has room for their widest digits; narrower containers show a page count, then icon-only steps. page must fall between 1 and pages.",
+      "description": "Move between pages of results that Rails loads separately.",
+      "notes": "Use links so users can bookmark results or open them in another tab. In pages mode, set page between 1 and pages. Include {page} in href, for example /tracks?page={page}. Timbre also accepts %7Bpage%7D from Rails URL helpers.\n\nUse frame to update a Turbo Frame. For Stimulus, replace href with action. Read the destination page in event.params.page or data-page. In cursor mode, provide previous and next URLs. Omit a URL when there are no more results in that direction.\n\nSet disabled while loading. When the numbers no longer fit, the controls show a page count. In the narrowest spaces only the navigation icons remain.",
       "example": {
         "ui": "pagination",
         "mode": "pages",
@@ -6184,8 +6184,8 @@
           "disabled"
         ]
       },
-      "description": "Use for the 2 to 5 main destinations of a phone app that has no sidebar.",
-      "notes": "A labelled nav landmark of ordinary links, so Tab, Enter and link menus work natively and no JavaScript is needed for navigation. page mode, the default, fixes the bar to the bottom of the screen above the device's safe area and reserves the same height in the page; make it the last child of the page and use one per page. Set viewport-fit=cover in the viewport tag if the app draws under the home indicator. embedded stays in the flow for previews and panels. The bar is always visible. If the app also has a sidebar, do not add this node: mark sidebar links primary, and the bar appears only while the sidebar is a drawer. Each item needs an icon and takes the shared interaction fields. Mark one item current. Keep labels to one word where you can; two lines fit. Use tabs for views of one record.",
+      "description": "Put two to five destinations at the bottom of a phone screen.",
+      "notes": "Use one bar at the end of the page. In the default page mode the bar stays above the bottom edge and the page reserves space for it. If your app draws under the home indicator, add viewport-fit=cover to the viewport tag. In a panel or preview, use embedded to keep the bar in the document flow.\n\nEach item needs an icon. Mark one item as current. Keep labels short enough for two lines and use short counts for badges. Links work with Tab, Enter and the browser link menu without JavaScript.\n\nThis bar stays visible at every width. If the page has a sidebar, mark its main links primary instead. Those shortcuts appear only when the sidebar becomes a drawer. Use tabs for views of one record.",
       "example": {
         "ui": "bottom_navigation",
         "mode": "embedded",
@@ -6411,8 +6411,8 @@
           "disabled"
         ]
       },
-      "description": "Use as the application shell when a product has more destinations than a header can hold.",
-      "notes": "Responds to its container, not the window, and protects the main area first. content says what the main area holds. wide, the default, suits grids, tables and dashboards: the column appears only from 992 px, so main keeps at least 748 px beside it. compact suits forms, lists and reading: the column appears from 720 px and main keeps at least 476 px. Below that the same element is a popover drawer with Escape and outside-press dismissal, and main uses the full width. The column can collapse to an icon rail. Mark 2 to 5 top-level links primary to repeat them in a bottom bar while the drawer is in use; each needs an icon and a destination. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
+      "description": "Show navigation beside the page when space allows and in a drawer on narrow screens.",
+      "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for timbre:change and read component and collapsed from event.detail.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
@@ -6628,8 +6628,8 @@
           "disabled"
         ]
       },
-      "description": "Use to switch between peer views of the same record without leaving the page.",
-      "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. When tabs do not fit, the row scrolls, fades at each edge that hides tabs and keeps the selected tab in view. Vertical tabs become this row, with Left and Right keys, when their container is under 480 px. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
+      "description": "Switch between views of the same record without leaving the page.",
+      "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends timbre:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
       "example": {
         "ui": "tabs",
         "label": "Golden Hour",
@@ -6768,7 +6768,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use to browse a small visual set, such as releases or photos, when seeing every item at once is not essential.",
+      "description": "Browse a set of images or releases one slide at a time.",
       "notes": "Native scrolling with snap points, so touch, trackpad and keyboard all work; buttons, the count and arrow keys are layered on top. show is the maximum per view and drops in narrow containers. Focus the track and use Left, Right, Home or End. It never autoplays or loops. Keep essential content out of later slides.",
       "example": {
         "ui": "carousel",
@@ -6983,7 +6983,7 @@
       "rules": [],
       "enhanced": true,
       "interactions": {},
-      "description": "Use for two working areas whose balance depends on the task, such as a list beside a detail.",
+      "description": "Let users drag a divider to give either panel more room.",
       "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
       "example": {
         "ui": "resizable",
@@ -7106,7 +7106,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use when a long list must stay inside a fixed region while the rest of the page remains in view.",
+      "description": "Scroll a list without moving the rest of the page.",
       "notes": "Uses the native scrollbar and scrolling, with CSS edge shadows that show when more content is available. No JavaScript is involved. The region is focusable and labelled so arrow keys, Page Up and Page Down can scroll it. height is a maximum, so short content does not leave a gap. Prefer page scrolling when nothing else needs to stay visible.",
       "example": {
         "ui": "scroll_area",
@@ -7195,7 +7195,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use around content whose reading direction differs from the page, such as an Arabic or Hebrew preview.",
+      "description": "Set the reading direction for a section, such as a preview in Arabic.",
       "notes": "Sets the native dir and lang attributes; Timbre layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
       "example": {
         "ui": "direction",
@@ -7284,7 +7284,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Use to reserve a stable frame for artwork, video or an empty media slot before its content loads.",
+      "description": "Reserve space for an image or video before it loads.",
       "notes": "The frame holds its shape before the image loads, which prevents layout shift. Artwork fills the frame; fit chooses cover or contain. It is a media node, so card accepts it as media and it meets the card edges. Other content can grow the frame rather than being clipped.",
       "example": {
         "ui": "aspect_ratio",
@@ -7363,7 +7363,7 @@
           "disabled"
         ]
       },
-      "description": "Ask for an explicit decision before a consequential studio action.",
+      "description": "Ask users to confirm an action such as deleting a track.",
       "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for timbre:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
       "example": {
         "ui": "alert_dialog",
@@ -7429,7 +7429,7 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Bring a short task up from the bottom edge while keeping the session in view.",
+      "description": "Open a panel at the bottom of the screen without leaving the page.",
       "notes": "Drag the handle down or flick it, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it. The panel keeps clear of the home indicator. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
       "example": {
         "ui": "drawer",
@@ -7527,7 +7527,7 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Open a side panel for related details or controls without navigating away.",
+      "description": "Open a side panel to view or edit a record.",
       "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Escape, a backdrop click or a close button returns focus to the trigger. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
       "example": {
         "ui": "sheet",
@@ -7741,7 +7741,7 @@
       ],
       "enhanced": true,
       "interactions": {},
-      "description": "Explain a short label with supplemental text on focus or hover.",
+      "description": "Explain a control when users hover over it or focus it.",
       "notes": "The button references plain text through aria-describedby. Hover, focus or tap reveals the tip without moving focus. Escape hides it. Use a popover for interactive content.",
       "example": {
         "ui": "tooltip",
@@ -7935,7 +7935,7 @@
           "disabled"
         ]
       },
-      "description": "Offer contextual actions from a right click with a visible keyboard and touch alternative.",
+      "description": "Right-click to open the menu or use the visible button with a keyboard or touch screen.",
       "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable timbre:select with detail.value before link navigation.",
       "example": {
         "ui": "context_menu",
@@ -8154,7 +8154,7 @@
           "disabled"
         ]
       },
-      "description": "Search a local list of destinations or app actions in a keyboard-driven palette.",
+      "description": "Find a page or run an action by typing its name.",
       "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable timbre:select with detail.value or supply href.",
       "example": {
         "ui": "command",
@@ -8465,7 +8465,7 @@
       "rules": [],
       "enhanced": false,
       "interactions": {},
-      "description": "Frame a whole screen around its primary task.",
+      "description": "Set the width of the main content and add a header, aside or footer.",
       "notes": "Place page in your existing main landmark, or use app_shell to supply one. Header, main, optional aside and footer stay in reading order. Width caps the whole page; padding defaults to none.",
       "example": {
         "ui": "page",
@@ -8615,7 +8615,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Pair settings descriptions with labeled controls.",
-      "notes": "Keep a label on each field even when using hidden_label. Place inside a form to submit. Use a group for each distinct preference, not custom alignment CSS.",
+      "notes": "Give each field a label, even with hidden_label. Group the controls for each preference in a row. Put the layout inside a form to submit the values.",
       "example": {
         "ui": "settings_layout",
         "rows": [
@@ -8699,8 +8699,8 @@
       "recipe": true,
       "enhanced": false,
       "interactions": {},
-      "description": "Keep a collection and the current selection together.",
-      "notes": "A columns recipe, not a router. Bind links to Rails routes or Turbo Frames. The master list precedes the details on a phone.",
+      "description": "Show a list beside the selected record when space allows.",
+      "notes": "This recipe uses columns to show a list and its details. Connect links to Rails routes or Turbo Frames. On phones the list appears above the details.",
       "example": {
         "ui": "master_detail",
         "master": [
@@ -9087,7 +9087,7 @@
           "disabled"
         ]
       },
-      "description": "Combine application navigation with a measured page.",
+      "description": "Add navigation and a sidebar that adapts to the width of the page.",
       "notes": "This recipe nests page in sidebar. Use mode page for an application with a main landmark, embedded for a preview or an existing main. Header and footer belong to the navigation shell. Use page_header inside main for a screen title.",
       "example": {
         "ui": "app_shell",
