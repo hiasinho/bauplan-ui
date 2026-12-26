@@ -39,6 +39,15 @@ class IntegrityTest < Minitest::Test
     end
   end
 
+  def test_attribute_values_are_text_not_character_references
+    text = %q{&amp; &lt; &#10; &copy " < & >}
+    doc = fragment(ui: :input, label: text, name: "title", value: text, placeholder: text, data: {note: text})
+    assert_equal text, doc.at_css("label").text
+    %w[value placeholder data-note].each { |attr| assert_equal text, doc.at_css("input")[attr] }
+    link = fragment(ui: :link, label: "Read", href: "?x=1&copy")
+    assert_equal "?x=1&copy", link.at_css("a")["href"]
+  end
+
   def test_textarea_preserves_the_first_line_break_and_escapes_text
     ["\n", "\nFirst line", "\r\n\r\nLine", "\rLine", "\n</textarea>&", "regular"].each do |value|
       doc = fragment(ui: :textarea, label: 'Notes', value: value)

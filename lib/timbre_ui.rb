@@ -268,7 +268,35 @@ module Timbre
     end
   end
 
+  # Phlex 2.4 escapes quotes and angle brackets in attributes, but passes
+  # literal character references through. An untouched "&amp;" then submits
+  # as "&". Adapt only this view, never Phlex globally or text children.
   class View < Phlex::HTML
+    unless Phlex::SGML::Attributes.generate_attributes({title: "&amp;"}).include?("&amp;amp;")
+      def self.escape_attribute(value)
+        case value
+        when String then value.include?("&") ? value.gsub("&", "&amp;") : value
+        when Hash then value.transform_values { |v| escape_attribute(v) }
+        when Array then value.map { |v| escape_attribute(v) }
+        else value
+        end
+      end
+
+      [Phlex::HTML::StandardElements, Phlex::HTML::VoidElements].each do |elements|
+        elements.instance_methods(false).each do |element|
+          define_method(element) do |**attrs, &block|
+            attrs.transform_values! { |v| View.escape_attribute(v) }
+            super(**attrs, &block)
+          end
+        end
+      end
+
+      def tag(name, **attrs, &block)
+        attrs.transform_values! { |v| View.escape_attribute(v) }
+        super(name, **attrs, &block)
+      end
+    end
+
     def initialize(node, scope: "root")
       Timbre.fail_at("scope", "expected letters, digits, underscore or dash") unless scope.is_a?(String) && scope.match?(/\A[\w-]+\z/)
       @node, @scope, @sequence = node, scope, 0

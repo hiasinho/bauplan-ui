@@ -5,7 +5,7 @@ const { execFileSync } = require('node:child_process');
 const html = execFileSync('bundle',['exec','ruby','-e',String.raw`
   require_relative 'lib/timbre_ui'
   tree = {ui: :stack, children: [
-    {ui: :input, id: 'title', label: 'Title', hint: 'Use the release title.'},
+    {ui: :input, id: 'title', label: 'Title', value: '&amp;', name: 'title', hint: 'Use the release title.'},
     {ui: :input, id: 'title-hint', label: 'Subtitle'},
     {ui: :textarea, label: 'Notes', name: 'notes', value: "\nFirst line"}
   ]}
@@ -24,9 +24,9 @@ const html = execFileSync('bundle',['exec','ruby','-e',String.raw`
       assert.deepEqual(await p.evaluate(()=>{
         const title=document.querySelector('#title');
         return [document.querySelectorAll('#title-hint').length,document.activeElement.id,
-          document.getElementById(title.getAttribute('aria-describedby')).textContent,
+          document.getElementById(title.getAttribute('aria-describedby')).textContent, title.value,
           new FormData(document.forms[0]).get('notes')];
-      }),[1,'title-hint','Use the release title.','\nFirst line']);
+      }),[1,'title-hint','Use the release title.','&amp;','\nFirst line']);
     }
     console.log('PASS: field IDs, label activation and leading textarea line breaks');
   } finally {await b.close()}
