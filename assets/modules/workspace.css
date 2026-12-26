@@ -1,46 +1,46 @@
-@layer timbre.patterns {
-  .tmb :is(.tmb-stack,.tmb-grid,.tmb-split,.tmb-cluster)[data-tmb-width] {
+@layer bauplan_ui.patterns {
+  .bpu :is(.bpu-stack,.bpu-grid,.bpu-split,.bpu-cluster)[data-bpu-width] {
     width:100%; margin-inline:auto; max-width:var(--measure,100%); --measure:100%;
   }
-  .tmb :is(.tmb-stack,.tmb-grid,.tmb-split,.tmb-cluster)[data-tmb-width=prose] { --measure:68ch }
-  .tmb :is(.tmb-stack,.tmb-grid,.tmb-split,.tmb-cluster)[data-tmb-width=form] { --measure:40rem }
-  .tmb :is(.tmb-stack,.tmb-grid,.tmb-split,.tmb-cluster)[data-tmb-width=wide] { --measure:76rem }
-  .tmb [data-tmb-padding=xs] { padding:var(--unit) }
-  .tmb [data-tmb-padding=sm] { padding:calc(var(--unit)*2) }
-  .tmb [data-tmb-padding=md] { padding:calc(var(--unit)*3) }
-  .tmb [data-tmb-padding=lg] { padding:calc(var(--unit)*4) }
-  .tmb [data-tmb-padding=xl] { padding:calc(var(--unit)*6) }
-  .tmb [data-tmb-indent=xs] { --inset:1 }
-  .tmb [data-tmb-indent=sm] { --inset:2 }
-  .tmb [data-tmb-indent=md] { --inset:3 }
-  .tmb [data-tmb-indent=lg] { --inset:4 }
-  .tmb [data-tmb-indent=xl] { --inset:6 }
-  .tmb [data-tmb-indent]:not([data-tmb-indent=none]) { border-inline-start:calc(var(--unit)*var(--inset)) solid transparent }
-  .tmb-divider { height:1px; align-self:stretch; background:var(--line) }
+  .bpu :is(.bpu-stack,.bpu-grid,.bpu-split,.bpu-cluster)[data-bpu-width=prose] { --measure:68ch }
+  .bpu :is(.bpu-stack,.bpu-grid,.bpu-split,.bpu-cluster)[data-bpu-width=form] { --measure:40rem }
+  .bpu :is(.bpu-stack,.bpu-grid,.bpu-split,.bpu-cluster)[data-bpu-width=wide] { --measure:76rem }
+  .bpu [data-bpu-padding=xs] { padding:var(--unit) }
+  .bpu [data-bpu-padding=sm] { padding:calc(var(--unit)*2) }
+  .bpu [data-bpu-padding=md] { padding:calc(var(--unit)*3) }
+  .bpu [data-bpu-padding=lg] { padding:calc(var(--unit)*4) }
+  .bpu [data-bpu-padding=xl] { padding:calc(var(--unit)*6) }
+  .bpu [data-bpu-indent=xs] { --inset:1 }
+  .bpu [data-bpu-indent=sm] { --inset:2 }
+  .bpu [data-bpu-indent=md] { --inset:3 }
+  .bpu [data-bpu-indent=lg] { --inset:4 }
+  .bpu [data-bpu-indent=xl] { --inset:6 }
+  .bpu [data-bpu-indent]:not([data-bpu-indent=none]) { border-inline-start:calc(var(--unit)*var(--inset)) solid transparent }
+  .bpu-divider { height:1px; align-self:stretch; background:var(--line) }
 
   /* Container boundaries sit on the regions themselves, not the viewport.
      A page can live in an app shell, and columns can sit inside a sheet. */
-  .tmb-page-body,.tmb-columns,.tmb-settings-layout { container:tmb-workspace / inline-size; contain-intrinsic-inline-size:40rem; width:100%; min-width:0 }
-  .tmb-panel:has(.tmb-columns,.tmb-settings-layout) { max-width:100% }
-  .tmb-regions[data-gap=md] { --gap:calc(var(--unit)*3) }
-  .tmb-regions { display:grid; min-width:0; gap:var(--gap); grid-template-columns:minmax(0,1fr) }
-  .tmb-regions > .tmb-region { align-self:start }
-  .tmb-region > :is(.tmb-btn:not([data-full]),.tmb-badge,.tmb-avatar,.tmb-link) { align-self:flex-start }
-  .tmb-page-header > :first-child { flex:1 1 16rem }
-  .tmb-page-header .tmb-text[data-role=title] { font-size:26px }
-  .tmb-setting { display:grid; align-items:start; gap:calc(var(--unit)*3); grid-template-columns:minmax(0,1fr) }
-  .tmb-settings-layout > * + * { padding-block-start:var(--pad); margin-block-start:var(--pad); border-block-start:1px solid var(--line) }
-  .tmb-work-bar { min-width:0; gap:calc(var(--unit)*3) }
-  .tmb-work-bar > .tmb-cluster { max-width:100% }
-  .tmb-work-bar[data-tmb-bar=filter_bar] > :first-child { flex:1 1 20rem; align-items:end }
-  .tmb-work-bar[data-tmb-bar=filter_bar] > :first-child > * { flex:1 1 auto; max-width:100%; overflow-wrap:anywhere }
-  .tmb-work-bar[data-tmb-bar=filter_bar] { align-items:end }
-  @container tmb-workspace (min-width:34rem) {
-    .tmb-setting { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--pad) }
-    .tmb-regions[data-ratio='1:1'] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .bpu-page-body,.bpu-columns,.bpu-settings-layout { container:bpu-workspace / inline-size; contain-intrinsic-inline-size:40rem; width:100%; min-width:0 }
+  .bpu-panel:has(.bpu-columns,.bpu-settings-layout) { max-width:100% }
+  .bpu-regions[data-gap=md] { --gap:calc(var(--unit)*3) }
+  .bpu-regions { display:grid; min-width:0; gap:var(--gap); grid-template-columns:minmax(0,1fr) }
+  .bpu-regions > .bpu-region { align-self:start }
+  .bpu-region > :is(.bpu-btn:not([data-full]),.bpu-badge,.bpu-avatar,.bpu-link) { align-self:flex-start }
+  .bpu-page-header > :first-child { flex:1 1 16rem }
+  .bpu-page-header .bpu-text[data-role=title] { font-size:26px }
+  .bpu-setting { display:grid; align-items:start; gap:calc(var(--unit)*3); grid-template-columns:minmax(0,1fr) }
+  .bpu-settings-layout > * + * { padding-block-start:var(--pad); margin-block-start:var(--pad); border-block-start:1px solid var(--line) }
+  .bpu-work-bar { min-width:0; gap:calc(var(--unit)*3) }
+  .bpu-work-bar > .bpu-cluster { max-width:100% }
+  .bpu-work-bar[data-bpu-bar=filter_bar] > :first-child { flex:1 1 20rem; align-items:end }
+  .bpu-work-bar[data-bpu-bar=filter_bar] > :first-child > * { flex:1 1 auto; max-width:100%; overflow-wrap:anywhere }
+  .bpu-work-bar[data-bpu-bar=filter_bar] { align-items:end }
+  @container bpu-workspace (min-width:34rem) {
+    .bpu-setting { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:var(--pad) }
+    .bpu-regions[data-ratio='1:1'] { grid-template-columns:repeat(2,minmax(0,1fr)) }
   }
-  @container tmb-workspace (min-width:43rem) {
-    .tmb-regions[data-ratio='1:2'] { grid-template-columns:minmax(0,1fr) minmax(0,2fr) }
-    .tmb-regions[data-ratio='2:1'] { grid-template-columns:minmax(0,2fr) minmax(0,1fr) }
+  @container bpu-workspace (min-width:43rem) {
+    .bpu-regions[data-ratio='1:2'] { grid-template-columns:minmax(0,1fr) minmax(0,2fr) }
+    .bpu-regions[data-ratio='2:1'] { grid-template-columns:minmax(0,2fr) minmax(0,1fr) }
   }
 }

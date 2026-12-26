@@ -1,15 +1,15 @@
 #!/usr/bin/env ruby
 require "zip"
 Dir.chdir(File.expand_path("..", __dir__))
-require_relative "../lib/timbre_ui"
+require_relative "../lib/bauplan_ui"
 system("ruby", "bin/build", exception: true)
-system("ruby", "bin/timbre", "verify", exception: true)
-system("gem", "build", "timbre_ui.gemspec", "--output", "build/timbre_ui-#{Timbre::VERSION}.gem", exception: true)
-files = Dir["{lib,bin,assets,examples,licenses,test,studio,site,catalog}/**/*", "AGENT.md", "AGENTS.md", "README.md", "DESIGN.md", "Gemfile", "Gemfile.lock", "*.gemspec", "contract.json", "package.json", "package-lock.json"].select { |p| File.file?(p) }
-archive = "build/timbre-ui-#{Timbre::VERSION}.zip"
+system("ruby", "bin/bauplan-ui", "verify", exception: true)
+system("gem", "build", "bauplan_ui.gemspec", "--output", "build/bauplan_ui-#{BauplanUI::VERSION}.gem", exception: true)
+files = Dir["{lib,bin,assets,examples,licenses,test,studio,site,catalog}/**/*", "AGENT.md", "AGENTS.md", "README.md", "DESIGN.md", "MIGRATING.md", "Gemfile", "Gemfile.lock", "*.gemspec", "contract.json", "package.json", "package-lock.json"].select { |p| File.file?(p) }
+archive = "build/bauplan-ui-#{BauplanUI::VERSION}.zip"
 File.unlink(archive) if File.exist?(archive)
 Zip::File.open(archive,create:true) do |zip|
-  files.sort.each { |p| zip.add("timbre_ui/#{p}",p) }
+  files.sort.each { |p| zip.add("bauplan_ui/#{p}",p) }
 end
-system({"TIMBRE_SOURCE" => archive}, "ruby", "bin/build", exception:true)
+system({"BAUPLAN_UI_SOURCE" => archive}, "ruby", "bin/build", exception:true)
 system("ruby","site/build.rb",exception:true)

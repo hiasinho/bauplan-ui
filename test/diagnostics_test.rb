@@ -1,23 +1,23 @@
 # frozen_string_literal: true
 require "minitest/autorun"
-require_relative "../lib/timbre_ui"
-require_relative "../lib/timbre_ui/diagnostics"
+require_relative "../lib/bauplan_ui"
+require_relative "../lib/bauplan_ui/diagnostics"
 
 class DiagnosticsTest < Minitest::Test
-  Timbre.compose :diagnostics_panel, kind: :group, required: {title: :text}, optional: {broken: :string},
+  BauplanUI.compose :diagnostics_panel, kind: :group, required: {title: :text}, optional: {broken: :string},
     slots: {actions: [:action]} do |p|
     raise "boom" if p[:broken] == "raise"
     extra = {"node" => [{ui: :badge, label: ""}, {ui: :badge, label: "ok", tone: "loud"}], "rule" => [{ui: :link, label: "x"}]}
     next({ui: :text, text: "wrong kind"}) if p[:broken] == "kind"
     {ui: :card, title: p[:title], children: extra.fetch(p[:broken], []), footer: p[:actions] || []}
   end
-  Timbre.compose(:diagnostics_loop, kind: :group) { {ui: :diagnostics_loop} }
+  BauplanUI.compose(:diagnostics_loop, kind: :group) { {ui: :diagnostics_loop} }
 
-  def issues(node) = Timbre.diagnose(node)
+  def issues(node) = BauplanUI.diagnose(node)
   def found(node) = issues(node).map { |i| [i[:code], i[:path]] }
 
   def test_catalog_is_clean
-    Timbre.catalog.each do |name, entry|
+    BauplanUI.catalog.each do |name, entry|
       [entry["example"], *entry.fetch("variants", {}).values].each { |node| assert_empty issues(node), name }
     end
   end
@@ -44,7 +44,7 @@ class DiagnosticsTest < Minitest::Test
   def test_first_failure_of_the_engine_is_reported_with_the_same_message
     [{ui: "button"}, {ui: "button", label: "x", size: "xl"}, {ui: "card", footer: [{ui: "text", text: "x"}]}, {}, nil, 3, {1 => 2},
      {ui: "link", label: "x"}, {ui: "stack", children: [{ui: "link", label: "x"}]}].each do |node|
-      error = assert_raises(Timbre::Invalid) { Timbre.render(node.nil? ? "" : node) }
+      error = assert_raises(BauplanUI::Invalid) { BauplanUI.render(node.nil? ? "" : node) }
       assert_includes issues(node).map { |i| [i[:path], i[:message]] }, [error.path, error.detail]
     end
   end
@@ -64,11 +64,11 @@ class DiagnosticsTest < Minitest::Test
     assert_equal [["rule_violation", "$.icon"], ["rule_violation", "$.trailing"]], found({ui: "button", label: "x", icon_only: true, trailing: "check"})
     assert_equal [["invalid_value", "$.data"]], found({ui: "button", label: "x", data: {"tone" => "x", "b c" => "y"}})
     assert_equal [["reserved_attribute", "$.data.tone"], ["rule_violation", "$.icon"]], found({ui: "button", label: "x", icon_only: true, data: {"tone" => "x"}})
-    assert_equal [["reserved_attribute", "$.data.tone"], ["reserved_attribute", "$.data.tmb-x"]], found({ui: "button", label: "x", data: {"tone" => "x", "tmb-x" => "y"}})
+    assert_equal [["reserved_attribute", "$.data.tone"], ["reserved_attribute", "$.data.bpu-x"]], found({ui: "button", label: "x", data: {"tone" => "x", "bpu-x" => "y"}})
   end
 
   def test_uneven_rows_and_missing_headers
-    table = Timbre.catalog.fetch("table").fetch("example").transform_keys(&:to_sym)
+    table = BauplanUI.catalog.fetch("table").fetch("example").transform_keys(&:to_sym)
     size = table[:headers].size
     cell = {ui: "text", text: "x"}
     good = [cell] * size
@@ -84,7 +84,7 @@ class DiagnosticsTest < Minitest::Test
   end
 
   def test_renderer_that_names_itself_root_gets_a_real_path
-    example = JSON.parse(JSON.generate(Timbre.catalog.fetch("questionnaire").fetch("example")))
+    example = JSON.parse(JSON.generate(BauplanUI.catalog.fetch("questionnaire").fetch("example")))
     question = example["questions"].index { |q| q["options"] }
     example["questions"][question]["value"] = "missing-choice"
     result = issues({ui: "stack", children: [example]})
@@ -113,10 +113,10 @@ class DiagnosticsTest < Minitest::Test
       {ui: "fields_for", association: "tracks", children: [{ui: "input", attribute: "title"}]}, {ui: "badge"}]}
     result = issues(tree)
     assert_equal [["model_binding", "$.children[0]"], ["model_binding", "$.children[1]"], ["missing_property", "$.children[2].label"]], result.map { |i| [i[:code], i[:path]] }
-    assert_includes result.first[:suggestion], "timbre_form"
+    assert_includes result.first[:suggestion], "bauplan_ui_form"
     summary = issues({ui: "error_summary", focus: "x"})
     assert_equal [["model_binding", "$.errors"], ["invalid_value", "$.focus"]], summary.map { |i| [i[:code], i[:path]] }.select { |_, path| %w[$.errors $.focus].include?(path) }
-    assert_includes summary.find { |i| i[:path] == "$.errors" }[:suggestion], "timbre_form"
+    assert_includes summary.find { |i| i[:path] == "$.errors" }[:suggestion], "bauplan_ui_form"
   end
 
   def test_tricky_inputs
@@ -126,7 +126,7 @@ class DiagnosticsTest < Minitest::Test
     [[], "", true, {ui: nil}, {ui: []}, {ui: "stack", children: {}}, {ui: "stack", children: nil}, {ui: "button", label: "\xff"},
      {ui: "button", label: "x", data: {nil => "x"}}, {ui: "button", label: "x", data: []}, {ui: "progress", label: "x", value: "5"}, {nil => 1, ui: "button"}].each do |node|
       refute_empty issues(node), node.inspect
-      assert(issues(node).all? { |i| Timbre::Diagnostics::CODES.include?(i[:code]) && i[:path].start_with?("$") })
+      assert(issues(node).all? { |i| BauplanUI::Diagnostics::CODES.include?(i[:code]) && i[:path].start_with?("$") })
     end
   end
 
@@ -136,7 +136,7 @@ class DiagnosticsTest < Minitest::Test
     first = issues(tree)
     assert_equal first, issues(tree)
     assert_equal copy, Marshal.dump(tree)
-    assert_raises(Timbre::Invalid) { Timbre.render(tree) }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.render(tree) }
   end
 
   # Break every catalog example in many ways; the verdict must always match the renderer,
@@ -145,13 +145,13 @@ class DiagnosticsTest < Minitest::Test
     random = Random.new(Integer(ENV.fetch("DIAGNOSTICS_SEED", "1300")))
     junk = [nil, "", " ", "x", "false", -1, 3.5, true, [], {}, ["x"], {"ui" => "badge"}, {"ui" => "link", "label" => "x"}, "/x", "2026-01-01"]
     checked = invalid = 0
-    Timbre.catalog.each do |name, entry|
+    BauplanUI.catalog.each do |name, entry|
       [entry["example"], *entry.fetch("variants", {}).values].each do |example|
         12.times do
           tree = JSON.parse(JSON.generate(example))
           random.rand(1..3).times { mutate(tree, random, junk) }
           expected = begin
-            Timbre.render(tree)
+            BauplanUI.render(tree)
             nil
           rescue StandardError => e
             e
@@ -161,7 +161,7 @@ class DiagnosticsTest < Minitest::Test
           checked += 1
           next unless expected
           invalid += 1
-          next unless expected.is_a?(Timbre::Invalid)
+          next unless expected.is_a?(BauplanUI::Invalid)
           assert result.any? { |i| i[:message] == expected.detail }, "#{name}: #{expected.message}\n#{result}\n#{JSON.generate(tree)}"
         end
       end

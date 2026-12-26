@@ -1,6 +1,8 @@
-# Working on Timbre UI
+# Working on BauplanUI
 
 Read `AGENT.md` for the node protocol. Maintain a single source of truth: implement in the registry and catalog, then run `ruby bin/build && ruby site/build.rb` to regenerate the contract and docs. Never hand-edit generated files.
+
+Use `BauplanUI` in prose and Ruby, `bauplan_ui` for the gem and identifiers, `bauplan-ui` for the CLI, asset files and events, and `bpu` for DOM prefixes. There is no bare `bauplan` command and there are no aliases for 1.x names. Old names belong only in `MIGRATING.md`. Demo content follows the architecture and design workshop in `DESIGN.md`.
 
 ## Visual release gate
 
@@ -10,6 +12,6 @@ Run `SHOTS=1 npm run adaptive` to check the rail transition, embedded panels, no
 
 Run the full Ruby and browser suites described in `README.md`. Before publishing use `ruby bin/release` as the last build so the offline studio contains the source ZIP. Keep generated site files on `gh-pages`, not `main`.
 
-## Timbre Verify
+## BauplanUI Verify
 
-Run the additional gates under “Timbre Verify” in README.md: seeded properties and Rails differential checks, mutation probes, three Playwright engines and a strict visual diff against a separately rendered approved revision. Review the individual differences and open-state screenshots. Do not mask failures with new snapshots. For nightly findings keep the minimized input, reproduce it deterministically and add a regression. Keep browser exploration local to disposable fixtures; do not point it at user applications or real records.
+Run the additional gates under “BauplanUI Verify” in README.md: seeded properties and Rails differential checks, mutation probes, three Playwright engines and a strict visual diff against a separately rendered approved revision. Review the individual differences and open-state screenshots. Do not mask failures with new snapshots. For nightly findings keep the minimized input, reproduce it deterministically and add a regression. Keep browser exploration local to disposable fixtures; do not point it at user applications or real records.

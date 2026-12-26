@@ -5,9 +5,9 @@ require "json"
 
 module RailsUIBenchmark
   TASKS = JSON.parse(File.read(File.join(__dir__, "tasks.json"), encoding: "UTF-8"))
-  STACKS = %w[timbre rubyui_tailwind].freeze
+  STACKS = %w[bauplan_ui rubyui_tailwind].freeze
   PHASES = %w[build edit].freeze
-  CONTEXT = %w[model fixture timbre rubyui_tailwind tools budget evidence].freeze
+  CONTEXT = %w[model fixture bauplan_ui rubyui_tailwind tools budget evidence].freeze
   GATES = %w[functional visual keyboard].freeze
   FLAGS = GATES + %w[human_success timed_out]
   TOKENS = %w[input_tokens output_tokens].freeze

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const base = path.resolve('build/site');
-const origin = 'https://timbre.test/';
+const origin = 'https://bauplan-ui.test/';
 
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome'});
@@ -26,21 +26,21 @@ const origin = 'https://timbre.test/';
       el.value = width;
       el.dispatchEvent(new Event('input',{bubbles:true}));
     }, width);
-    const search = stage.locator('.tmb-data input[type=search]').first();
-    const drawer = stage.locator('[data-tmb-toggle=drawer]');
+    const search = stage.locator('.bpu-data input[type=search]').first();
+    const drawer = stage.locator('[data-bpu-toggle=drawer]');
     await shot('desktop');
-    const columns = () => stage.locator('.tmb-grid').first().evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+    const columns = () => stage.locator('.bpu-grid').first().evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
     assert(!await drawer.isVisible());
     assert.equal(await columns(), 3);
-    await search.fill('Afterglow');
+    await search.fill('Atrium house');
     await search.focus();
     for (const width of [768, 390, 320, 993, 994, 1024]) {
       await resize(width);
       assert.equal(await drawer.isVisible(), width < 994);
       assert.equal(await columns(), width < 400 ? 1 : 3);
-      assert.equal(await search.inputValue(), 'Afterglow');
+      assert.equal(await search.inputValue(), 'Atrium house');
       assert(await search.evaluate(el=>el === document.activeElement));
-      assert(await stage.getByText('Afterglow', {exact:true}).isVisible());
+      assert(await stage.getByText('Atrium house', {exact:true}).isVisible());
       assert(await stage.locator('.mount').evaluate((m,w)=>m.clientWidth===w && m.scrollWidth<=w+1,width));
       await shot(`filtered-${width}`);
     }
@@ -56,7 +56,7 @@ const origin = 'https://timbre.test/';
     await page.keyboard.press('Escape');
     await stage.locator('dialog[open]').waitFor({state:'hidden'});
     await page.setViewportSize({width:1440,height:980});
-    for (const [component, selector, threshold] of [['columns','.tmb-regions',688], ['settings-layout','.tmb-setting',544]]) {
+    for (const [component, selector, threshold] of [['columns','.bpu-regions',688], ['settings-layout','.bpu-setting',544]]) {
       await page.goto(origin+'components/'+component+'.html');
       const host=page.locator('#preview .mount');
       for(const width of [threshold,threshold-1,300]) {
@@ -72,16 +72,16 @@ const origin = 'https://timbre.test/';
       {ui:'filter_bar',label:'Filters',filters:[examples.input_group.example,examples.select.example]},
       {ui:'filter_bar',label:'Filters',filters:[{ui:'field',label:'Vertragsverlängerungsdatum'},{ui:'field',label:'Status'}]}
     ];
-    const html = require('node:child_process').execFileSync('bundle',['exec','ruby','-r./lib/timbre_ui','-e',
-      'JSON.parse(STDIN.read).each_with_index { |tree,i| puts %(<section>#{Timbre.render(tree, scope: "nested-#{i}")}</section>) }'],
+    const html = require('node:child_process').execFileSync('bundle',['exec','ruby','-r./lib/bauplan_ui','-e',
+      'JSON.parse(STDIN.read).each_with_index { |tree,i| puts %(<section>#{BauplanUI.render(tree, scope: "nested-#{i}")}</section>) }'],
       {input:JSON.stringify(cases),encoding:'utf8'});
     await page.evaluate(markup=>{document.body.innerHTML=markup},html);
     for(const width of [320,336,390,800]) {
       await page.setViewportSize({width,height:1100});
       const actual = await page.evaluate(()=>({
-        widths:[...document.querySelectorAll('section > .tmb-stack .tmb-columns,.tmb-settings-layout')].map(e=>e.clientWidth),
-        fields:[...document.querySelectorAll('.tmb-work-bar input')].map(e=>e.clientWidth),
-        overflow:[...document.querySelectorAll('section,label:not(.tmb-sr)')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.outerHTML.slice(0,90))
+        widths:[...document.querySelectorAll('section > .bpu-stack .bpu-columns,.bpu-settings-layout')].map(e=>e.clientWidth),
+        fields:[...document.querySelectorAll('.bpu-work-bar input')].map(e=>e.clientWidth),
+        overflow:[...document.querySelectorAll('section,label:not(.bpu-sr)')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.outerHTML.slice(0,90))
       }));
       assert.equal(actual.widths.length,2);
       assert(actual.widths.every(w=>w>240),JSON.stringify(actual));

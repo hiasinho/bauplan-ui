@@ -19,11 +19,11 @@ jobs:
         with:
           ruby-version: '4.0'
       - run: |
-          gem build timbre_ui.gemspec
-          gem install ./timbre_ui-*.gem --no-document
+          gem build bauplan_ui.gemspec
+          gem install ./bauplan_ui-*.gem --no-document
           cd "$RUNNER_TEMP"
-          ruby -rtimbre_ui -e 'abort if defined?(ActionView); puts Timbre.render(ui: :input, label: "Name")'
-          timbre verify
+          ruby -rbauplan_ui -e 'abort if defined?(ActionView); puts BauplanUI.render(ui: :input, label: "Name")'
+          bauplan-ui verify
   verify:
     if: github.ref != 'refs/heads/gh-pages'
     runs-on: ubuntu-latest
@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
-      - run: bundle exec ruby bin/timbre verify
+      - run: bundle exec ruby bin/bauplan-ui verify
       - run: bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'
       - run: bundle exec ruby test/mutations.rb
       - run: |
@@ -56,7 +56,7 @@ jobs:
       # Render both revisions on this runner, with the same fonts and browser.
       - uses: actions/checkout@v4
         with:
-          ref: 3eee0d59c65c78dcd15b231a62b90d0a98dfa4a6 # reviewed 1.3.0
+          ref: 8734f4758531318405de925dc2d715b36ec966e6 # approved v1.4.0, built with its own tools
           path: build/baseline
           persist-credentials: false
       - name: Compare with the approved release
@@ -93,7 +93,7 @@ jobs:
           name: component-previews
           path: build/visual.html
           retention-days: 7
-      - run: gem build timbre_ui.gemspec
+      - run: gem build bauplan_ui.gemspec
   engines:
     runs-on: ubuntu-latest
     steps:

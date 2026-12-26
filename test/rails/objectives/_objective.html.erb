@@ -1,5 +1,5 @@
 <li id="<%= dom_id(objective) %>">
-  <%= timbre({ ui: :item, title: objective.title, meta: objective.status.humanize,
+  <%= bauplan_ui({ ui: :item, title: objective.title, meta: objective.status.humanize,
     description: objective.description.presence || "No description yet.",
     trailing: [{ ui: :button, label: "Edit #{objective.title}", icon: :pencil, icon_only: true, variant: :ghost,
                  href: edit_objective_path(objective, options), frame: "sheet" }] }, scope: objective) %>

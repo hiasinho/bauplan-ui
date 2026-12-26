@@ -11,9 +11,9 @@ require "action_controller/railtie"
 require "active_storage/engine"
 require "turbo-rails"
 require "puma"
-require_relative "../../lib/timbre_ui"
+require_relative "../../lib/bauplan_ui"
 
-root = Dir.mktmpdir("timbre-rails-")
+root = Dir.mktmpdir("bauplan-ui-rails-")
 at_exit { FileUtils.remove_entry(root) }
 ENV["DATABASE_URL"] = "sqlite3:#{root}/test.sqlite3"
 
@@ -35,7 +35,7 @@ Fixture.config.active_storage.service_configurations = {
 }
 public_dir = File.join(root, "public")
 FileUtils.mkdir_p(public_dir)
-%w[css js].each { |ext| File.write(File.join(public_dir, "timbre.#{ext}"), Timbre.asset(ext)) }
+%w[css js].each { |ext| File.write(File.join(public_dir, "bauplan-ui.#{ext}"), BauplanUI.asset(ext)) }
 { "turbo-rails" => "turbo.min.js", "activestorage" => "activestorage.js" }.each do |gem, file|
   FileUtils.cp(File.join(Gem.loaded_specs.fetch(gem).full_gem_path, "app/assets/javascripts", file), public_dir)
 end
@@ -93,7 +93,7 @@ Tag.create!(name: "Folk")
 %w[Prelude Finale].each { |title| project.tracks.create!(title:) }
 
 class ProjectsController < ActionController::Base
-  helper Timbre::Helper
+  helper BauplanUI::Helper
   prepend_view_path __dir__
   before_action { @project = Project.find(params[:id]) }
 

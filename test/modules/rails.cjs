@@ -79,7 +79,7 @@ async function turboSave(browser, url) {
   assert.equal(await page.isChecked('#project_public'), false);
   assert(await page.getByLabel('Keep cover.txt').isChecked());
   assert(await page.inputValue('input[type=checkbox][name="project[cover]"]'));
-  await page.locator('#project_tag_ids[data-tmb-ready]').waitFor();
+  await page.locator('#project_tag_ids[data-bpu-ready]').waitFor();
   await page.locator('[role=alert] a[href="#project_name"]').click();
   assert.equal(await page.evaluate(() => document.activeElement.id), 'project_name');
 

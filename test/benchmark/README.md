@@ -1,6 +1,6 @@
 # Paired Rails UI authoring benchmark
 
-Compare Timbre UI with RubyUI + Tailwind on the same twelve assignments. The Ruby CLI deals out prompts, generates a blank scorecard and aggregates observations. A coordinator supplies the two disposable Rails starters, runs the authoring agents and collects human reviews. No comparison results ship here.
+Compare BauplanUI with RubyUI + Tailwind on the same twelve assignments. The Ruby CLI deals out prompts, generates a blank scorecard and aggregates observations. A coordinator supplies the two disposable Rails starters, runs the authoring agents and collects human reviews. No comparison results ship here.
 
 The first four assignments use fictional profile, portfolio, objectives and strategy scenarios. Four cover unrelated CRUD workflows. Four exercise new interactions outside CRUD. Reserve all twelve for evaluation. They are public, so record prior exposure and retire exposed tasks from future blind studies. Keep this directory, the source ZIP, scorecard, other solutions and reviewer scripts out of the agents' workspaces.
 

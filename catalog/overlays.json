@@ -1,25 +1,25 @@
 {
   "alert_dialog": {
     "defaults": {"cancel": "Cancel", "tone": "neutral"},
-    "description": "Ask users to confirm an action such as deleting a track.",
+    "description": "Ask users to confirm an action such as deleting a drawing.",
     "example": {
       "ui": "alert_dialog",
-      "trigger": {"ui": "button", "label": "Remove take", "icon": "trash"},
-      "title": "Remove take 04 from the mix?",
-      "description": "The original recording will stay in the session library.",
-      "confirm": "Remove take",
+      "trigger": {"ui": "button", "label": "Remove option", "icon": "trash"},
+      "title": "Remove option 04 from the review?",
+      "description": "The original drawing will stay in the project library.",
+      "confirm": "Remove option",
       "tone": "danger"
     },
-    "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for timbre:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
+    "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for bauplan-ui:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
     "variants": {
       "Confirm a Rails action": {
-        "ui":"alert_dialog", "trigger":{"ui":"button","label":"Archive track"},
-        "title":"Archive this track?", "description":"You can restore this track from the archive.",
-        "confirm":"Archive", "accept":{"href":"/tracks/42/archive","method":"post"}
+        "ui":"alert_dialog", "trigger":{"ui":"button","label":"Archive drawing"},
+        "title":"Archive this drawing?", "description":"You can restore this drawing from the archive.",
+        "confirm":"Archive", "accept":{"href":"/drawings/42/archive","method":"post"}
       },
       "Neutral decision": {
-        "ui": "alert_dialog", "trigger": {"ui": "button", "label": "Leave session", "icon": "log-out"},
-        "title": "Leave the listening room?", "description": "You can rejoin with the same invite link.",
+        "ui": "alert_dialog", "trigger": {"ui": "button", "label": "Leave review", "icon": "log-out"},
+        "title": "Leave the design review?", "description": "You can rejoin with the same invite link.",
         "cancel": "Stay here", "confirm": "Leave"
       }
     }
@@ -29,22 +29,22 @@
     "description": "Open a panel at the bottom of the screen without leaving the page.",
     "example": {
       "ui": "drawer",
-      "trigger": {"ui": "button", "label": "Playback options", "icon": "sliders-horizontal"},
-      "title": "Playback options", "description": "Set up your listening pass.",
+      "trigger": {"ui": "button", "label": "Print options", "icon": "sliders-horizontal"},
+      "title": "Print options", "description": "Set up the next drawing print.",
       "children": [
-        {"ui": "segments", "label": "Speed", "name": "speed", "options": {"half": "0.5×", "normal": "1×", "fast": "1.5×"}, "value": "normal"},
-        {"ui": "switch", "label": "Loop selection", "checked": true},
-        {"ui": "switch", "label": "Count in", "hint": "Two bars before playback"}
+        {"ui": "segments", "label": "Scale", "name": "scale", "options": {"200": "1:200", "100": "1:100", "50": "1:50"}, "value": "100"},
+        {"ui": "switch", "label": "Show dimensions", "checked": true},
+        {"ui": "switch", "label": "Title block", "hint": "Adds project and sheet numbers"}
       ],
       "footer": [{"ui": "button", "label": "Done", "variant": "solid", "close": true}]
     },
     "notes": "Drag the handle down or flick it, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it. The panel keeps clear of the home indicator. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
     "variants": {
-      "Listening notes": {
+      "Review notes": {
         "ui": "drawer", "trigger": {"ui": "button", "label": "Read notes", "icon": "file-text"},
-        "title": "Take 04", "children": [
-          {"ui": "badge", "label": "Vocal comp", "tone": "accent"},
-          {"ui": "text", "text": "Keep the doubled harmony on the last chorus. Try a shorter delay on the first verse."}
+        "title": "Option 04", "children": [
+          {"ui": "badge", "label": "Facade study", "tone": "accent"},
+          {"ui": "text", "text": "Keep the deep window reveals on the top floor. Try a shorter overhang on the west side."}
         ]
       }
     }
@@ -54,22 +54,22 @@
     "description": "Open a side panel to view or edit a record.",
     "example": {
       "ui": "sheet",
-      "trigger": {"ui": "button", "label": "Session credits", "icon": "users", "trailing": "panel-right"},
-      "title": "Session credits", "description": "Glass Harbour · Live room B",
+      "trigger": {"ui": "button", "label": "Project team", "icon": "users", "trailing": "panel-right"},
+      "title": "Project team", "description": "Glass pavilion · Studio B",
       "children": [
-        {"ui": "person", "label": "Maya Chen", "src": "/people/maya.jpg", "detail": "Vocals and keys"},
-        {"ui": "person", "label": "Leo Park", "detail": "Guitar and synths", "tone": "accent"},
-        {"ui": "person", "label": "Ines Cruz", "detail": "Recording engineer", "tone": "positive"}
+        {"ui": "person", "label": "Maya Chen", "src": "/people/maya.jpg", "detail": "Architect and model lead"},
+        {"ui": "person", "label": "Leo Park", "detail": "Landscape and structure", "tone": "accent"},
+        {"ui": "person", "label": "Ines Cruz", "detail": "Site engineer", "tone": "positive"}
       ],
-      "footer": [{"ui": "button", "label": "Close credits", "close": true}]
+      "footer": [{"ui": "button", "label": "Close team", "close": true}]
     },
     "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Escape, a backdrop click or a close button returns focus to the trigger. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
     "variants": {
       "Start edge": {
-        "ui": "sheet", "side": "start", "trigger": {"ui": "button", "label": "Track filters", "icon": "list-filter"},
-        "title": "Track filters", "children": [
-          {"ui": "checkbox", "label": "Instrumentals", "checked": true},
-          {"ui": "checkbox", "label": "Alternate takes"},
+        "ui": "sheet", "side": "start", "trigger": {"ui": "button", "label": "Drawing filters", "icon": "list-filter"},
+        "title": "Drawing filters", "children": [
+          {"ui": "checkbox", "label": "Floor plans", "checked": true},
+          {"ui": "checkbox", "label": "Alternate options"},
           {"ui": "checkbox", "label": "Archived", "disabled": true}
         ]
       }
@@ -79,41 +79,41 @@
     "defaults": {"align": "center"},
     "description": "Place a small group of interactive controls beside the button that opens them.",
     "example": {
-      "ui": "popover", "trigger": {"ui": "button", "label": "Channel view", "icon": "layers", "trailing": "chevron-down"},
-      "title": "Show in mixer",
+      "ui": "popover", "trigger": {"ui": "button", "label": "Layer view", "icon": "layers", "trailing": "chevron-down"},
+      "title": "Show on plan",
       "children": [
-        {"ui": "checkbox", "label": "Input levels", "checked": true},
-        {"ui": "checkbox", "label": "Effects sends", "checked": true},
-        {"ui": "checkbox", "label": "Automation lanes"}
+        {"ui": "checkbox", "label": "Dimensions", "checked": true},
+        {"ui": "checkbox", "label": "Room names", "checked": true},
+        {"ui": "checkbox", "label": "Furniture"}
       ]
     },
     "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll.",
     "variants": {
       "End alignment": {
-        "ui": "popover", "align": "end", "trigger": {"ui": "button", "label": "Metronome", "icon": "clock"},
-        "children": [{"ui": "field", "type": "number", "label": "Tempo in BPM", "value": "108"}]
+        "ui": "popover", "align": "end", "trigger": {"ui": "button", "label": "Grid settings", "icon": "layout-grid"},
+        "children": [{"ui": "field", "type": "number", "label": "Grid spacing in cm", "value": "60"}]
       }
     }
   },
   "hover_card": {
     "defaults": {"align": "center"},
-    "description": "Preview a person or recording on hover, keyboard focus or touch.",
+    "description": "Preview a person or project on hover, keyboard focus or touch.",
     "example": {
       "ui": "hover_card", "trigger": {"ui": "button", "label": "Maya Chen", "icon": "user", "variant": "ghost"},
       "children": [
-        {"ui": "person", "label": "Maya Chen", "detail": "Producer · Portland", "src": "/people/maya.jpg"},
-        {"ui": "text", "text": "Field recordings, electric piano and tape loops.", "role": "muted"},
+        {"ui": "person", "label": "Maya Chen", "detail": "Architect · Portland", "src": "/people/maya.jpg"},
+        {"ui": "text", "text": "Daylight studies, timber joints and card models.", "role": "muted"},
         {"ui": "badge", "tone": "positive", "dot": true, "label": "In the studio"}
       ]
     },
     "notes": "Hover briefly or focus with Tab for a preview. Activate the trigger to keep it open and move focus inside. Escape dismisses it. Keep essential information available outside the preview.",
     "variants": {
-      "Recording": {
-        "ui": "hover_card", "trigger": {"ui": "button", "label": "Glass Harbour", "icon": "disc-3"},
+      "Project": {
+        "ui": "hover_card", "trigger": {"ui": "button", "label": "Garden court", "icon": "image"},
         "children": [
-          {"ui": "artwork", "src": "/art/ocean.webp", "alt": "Blue water in evening light"},
-          {"ui": "text", "text": "Glass Harbour", "role": "heading"},
-          {"ui": "text", "text": "Final mix · 3:46 · 48 kHz", "role": "muted"}
+          {"ui": "artwork", "src": "/art/court.webp", "alt": "Model of the Garden court"},
+          {"ui": "text", "text": "Garden court", "role": "heading"},
+          {"ui": "text", "text": "Design review · 1:100 · A1", "role": "muted"}
         ]
       }
     }
@@ -122,14 +122,14 @@
     "defaults": {"align": "center"},
     "description": "Explain a control when users hover over it or focus it.",
     "example": {
-      "ui": "tooltip", "trigger": {"ui": "button", "label": "Peak hold", "icon": "info", "size": "sm"},
-      "text": "Keeps the highest meter reading visible until the next reset."
+      "ui": "tooltip", "trigger": {"ui": "button", "label": "Snap to grid", "icon": "info", "size": "sm"},
+      "text": "Keeps new points aligned to the drawing grid until you turn it off."
     },
     "notes": "The button references plain text through aria-describedby. Hover, focus or tap reveals the tip without moving focus. Escape hides it. Use a popover for interactive content.",
     "variants": {
       "Compact hint": {
-        "ui": "tooltip", "trigger": {"ui": "button", "label": "LUFS", "variant": "ghost"},
-        "text": "Loudness units relative to full scale."
+        "ui": "tooltip", "trigger": {"ui": "button", "label": "GFA", "variant": "ghost"},
+        "text": "Gross floor area, measured to the outside of the walls."
       }
     }
   },
@@ -137,19 +137,19 @@
     "defaults": {"align": "start"},
     "description": "Group related navigation links or app actions behind one menu button.",
     "example": {
-      "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Session", "icon": "folder", "trailing": "chevron-down"},
+      "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Project", "icon": "folder", "trailing": "chevron-down"},
       "items": [
         {"label": "Overview", "icon": "panels-top-left", "href": "#preview"},
-        {"label": "Recordings", "icon": "audio-lines", "detail": "12", "href": "#preview"},
-        {"label": "Credits", "icon": "users", "href": "#preview"},
+        {"label": "Drawings", "icon": "layers", "detail": "12", "href": "#preview"},
+        {"label": "Team", "icon": "users", "href": "#preview"},
         {"label": "Archive", "icon": "file-archive", "disabled": true}
       ]
     },
-    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable timbre:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
+    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
     "variants": {
       "Disabled trigger": {
         "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Export locked", "icon": "lock", "disabled": true},
-        "items": [{"label": "Mixdown", "href": "#preview"}]
+        "items": [{"label": "Drawing set", "href": "#preview"}]
       }
     }
   },
@@ -157,14 +157,14 @@
     "defaults": {"align": "start"},
     "description": "Right-click to open the menu or use the visible button with a keyboard or touch screen.",
     "example": {
-      "ui": "context_menu", "trigger": {"ui": "button", "label": "Room tone.wav", "icon": "file-music", "trailing": "ellipsis"},
+      "ui": "context_menu", "trigger": {"ui": "button", "label": "Site plan.pdf", "icon": "file-text", "trailing": "ellipsis"},
       "items": [
         {"label": "File details", "icon": "info", "href": "#preview"},
         {"label": "Parent folder", "icon": "folder-open", "href": "#preview"},
         {"label": "Version history", "icon": "clock", "href": "#preview"}
       ]
     },
-    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable timbre:select with detail.value before link navigation.",
+    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation.",
     "variants": {}
   },
   "menubar": {
@@ -173,12 +173,12 @@
     "example": {
       "ui": "menubar", "label": "Studio navigation",
       "menus": [
-        {"label": "Session", "items": [{"label": "Overview", "icon": "folder", "href": "#preview"}, {"label": "History", "icon": "clock", "href": "#preview"}]},
-        {"label": "Tracks", "items": [{"label": "Stems", "icon": "layers", "href": "#preview"}, {"label": "Instruments", "icon": "audio-lines", "href": "#preview"}]},
+        {"label": "Project", "items": [{"label": "Overview", "icon": "folder", "href": "#preview"}, {"label": "History", "icon": "clock", "href": "#preview"}]},
+        {"label": "Drawings", "items": [{"label": "Plans", "icon": "layers", "href": "#preview"}, {"label": "Details", "icon": "pencil", "href": "#preview"}]},
         {"label": "Help", "items": [{"label": "Shortcuts", "icon": "command", "href": "#preview"}, {"label": "Studio guide", "icon": "library", "href": "#preview"}]}
       ]
     },
-    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable timbre:select with detail.value.",
+    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value.",
     "variants": {}
   },
   "command": {
@@ -186,19 +186,19 @@
     "description": "Find a page or run an action by typing its name.",
     "example": {
       "ui": "command", "trigger": {"ui": "button", "label": "Search studio", "icon": "search", "trailing": "command"},
-      "label": "Search studio", "placeholder": "Find a track or person…", "empty": "No tracks or people found.",
+      "label": "Search studio", "placeholder": "Find a project or person…", "empty": "No projects or people found.",
       "items": [
-        {"label": "Glass Harbour", "icon": "file-music", "detail": "Track", "href": "#preview"},
-        {"label": "Ocean Floor", "icon": "file-music", "detail": "Track", "href": "#preview"},
-        {"label": "Maya Chen", "icon": "user", "detail": "Producer", "href": "#preview"},
-        {"label": "Leo Park", "icon": "user", "detail": "Guitar", "href": "#preview"}
+        {"label": "Glass pavilion", "icon": "file-text", "detail": "Project", "href": "#preview"},
+        {"label": "Garden court", "icon": "file-text", "detail": "Project", "href": "#preview"},
+        {"label": "Maya Chen", "icon": "user", "detail": "Architect", "href": "#preview"},
+        {"label": "Leo Park", "icon": "user", "detail": "Landscape", "href": "#preview"}
       ]
     },
-    "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable timbre:select with detail.value or supply href.",
+    "notes": "Type to filter labels and details. Arrow keys change the active option while focus stays in the input. Enter selects and Escape closes. Handle cancelable bauplan-ui:select with detail.value or supply href.",
     "variants": {
       "Unavailable destination": {
         "ui": "command", "trigger": {"ui": "button", "label": "Go to…", "icon": "arrow-right"}, "label": "Find a room",
-        "items": [{"label": "Live room", "href": "#preview"}, {"label": "Control room", "detail": "Locked", "disabled": true}]
+        "items": [{"label": "Model room", "href": "#preview"}, {"label": "Print room", "detail": "Locked", "disabled": true}]
       }
     }
   },
@@ -207,14 +207,14 @@
     "description": "Announce a brief update without taking focus away from the task.",
     "example": {
       "ui": "toast", "trigger": {"ui": "button", "label": "Preview notification", "icon": "bell"},
-      "tone": "positive", "title": "Mixdown ready", "description": "Glass Harbour · 24-bit WAV",
-      "link": {"label": "View recording", "href": "#preview"}
+      "tone": "positive", "title": "Drawing set ready", "description": "Glass pavilion · A1 PDF",
+      "link": {"label": "View drawings", "href": "#preview"}
     },
     "notes": "Omit trigger to show a flash on insertion. Duration defaults to 6000 ms and pauses on hover, focus or a hidden tab. Zero keeps it open. Danger uses an alert and other tones use a polite status.",
     "variants": {
       "Persistent error": {
         "ui": "toast", "trigger": {"ui": "button", "label": "Preview error", "icon": "circle-x"},
-        "tone": "danger", "title": "Upload paused", "description": "Check your connection before resuming the session.",
+        "tone": "danger", "title": "Upload paused", "description": "Check your connection before resuming the upload.",
         "duration": 0
       }
     }

@@ -1,11 +1,11 @@
-// Deterministic responsive composition sweep & interaction gate for Timbre UI.
+// Deterministic responsive composition sweep & interaction gate for BauplanUI.
 //
 // Usage:
 //   node test/adaptive.cjs                         # Chromium (default)
 //   ENGINES=chromium,webkit node test/adaptive.cjs # Multiple Playwright engines
 //   SHOTS=1 node test/adaptive.cjs                 # Write screenshots & width report under build/adaptive/
 //
-// Assembles CSS, JS and HTML directly from source via Timbre.asset and Timbre.render.
+// Assembles CSS, JS and HTML directly from source via BauplanUI.asset and BauplanUI.render.
 
 const pw = require('playwright-core');
 const assert = require('node:assert/strict');
@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const ORIGIN = 'http://timbre.test';
+const ORIGIN = 'http://bauplan-ui.test';
 const ENGINES = ['chromium', 'firefox', 'webkit'];
 const CHROME_FALLBACKS = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
 const ENV_BIN = {chromium: 'CHROME', firefox: 'FIREFOX', webkit: 'WEBKIT'};
@@ -52,9 +52,9 @@ function selectEngines() {
 function buildFixtures() {
   const ruby = String.raw`
     require "json"
-    require "./lib/timbre_ui"
+    require "./lib/bauplan_ui"
 
-    cat = ->(n) { Timbre.catalog.fetch(n).fetch("example") }
+    cat = ->(n) { BauplanUI.catalog.fetch(n).fetch("example") }
     grid = {
       ui: :grid, columns: "3",
       children: ["Active projects", "Awaiting review", "Completed"].zip(%w[32 18 105]).map { |t, v|
@@ -90,11 +90,11 @@ function buildFixtures() {
     )
 
     puts JSON.generate(
-      css: Timbre.asset("css"),
-      js: Timbre.asset("js"),
-      app: Timbre.render(app, scope: "app"),
-      standaloneTable: Timbre.render(cat["data_table"], scope: "standalone"),
-      longTextApp: Timbre.render(long_app, scope: "long")
+      css: BauplanUI.asset("css"),
+      js: BauplanUI.asset("js"),
+      app: BauplanUI.render(app, scope: "app"),
+      standaloneTable: BauplanUI.render(cat["data_table"], scope: "standalone"),
+      longTextApp: BauplanUI.render(long_app, scope: "long")
     )
   `;
   return JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', ruby], {
@@ -103,7 +103,7 @@ function buildFixtures() {
 }
 
 const docHtml = (body, css, theme = 'light') =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Timbre Adaptive</title><style>${css}\nbody{margin:0;background:var(--canvas)}</style></head><body class="tmb" data-theme="${theme}">${body}</body></html>`;
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BauplanUI Adaptive</title><style>${css}\nbody{margin:0;background:var(--canvas)}</style></head><body class="bpu" data-theme="${theme}">${body}</body></html>`;
 
 const settle = page =>
   page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -134,14 +134,14 @@ async function newLocalContext(browser, engineName, opts, pages, errors) {
 function measure(page, hostSel = 'body') {
   return page.evaluate(sel => {
     const host = document.querySelector(sel);
-    const sidebar = host.querySelector('.tmb-sidebar');
-    const panel = sidebar?.querySelector('.tmb-sidebar-panel');
-    const drawerBtn = sidebar?.querySelector('[data-tmb-toggle=drawer]');
-    const railBtn = sidebar?.querySelector('[data-tmb-toggle=rail]');
-    const bar = sidebar?.querySelector('.tmb-sidebar-bar');
-    const content = sidebar?.querySelector('.tmb-sidebar-content');
-    const grid = content?.querySelector('.tmb-grid');
-    const scroll = host.querySelector('.tmb-data > .tmb-scroll');
+    const sidebar = host.querySelector('.bpu-sidebar');
+    const panel = sidebar?.querySelector('.bpu-sidebar-panel');
+    const drawerBtn = sidebar?.querySelector('[data-bpu-toggle=drawer]');
+    const railBtn = sidebar?.querySelector('[data-bpu-toggle=rail]');
+    const bar = sidebar?.querySelector('.bpu-sidebar-bar');
+    const content = sidebar?.querySelector('.bpu-sidebar-content');
+    const grid = content?.querySelector('.bpu-grid');
+    const scroll = host.querySelector('.bpu-data > .bpu-scroll');
     const table = scroll?.querySelector('table');
 
     const box = el => el ? el.getBoundingClientRect() : null;
@@ -222,7 +222,7 @@ async function runEngine(engine, fixtures, shotsDir) {
 
   try {
     // 1. BEFORE 1.3 regression: standalone data_table in NO-JS must not widen a 390px page
-    //    (in 1.3, .tmb-data-blank > .tmb-sr escaped .tmb-scroll and widened scrollWidth to ~522px).
+    //    (in 1.3, .bpu-data-blank > .bpu-sr escaped .bpu-scroll and widened scrollWidth to ~522px).
     {
       const ctx = await newLocalContext(browser, engine.name, {viewport: {width: 390, height: 844}}, pages, errors);
       const page = await ctx.newPage();
@@ -230,23 +230,23 @@ async function runEngine(engine, fixtures, shotsDir) {
       await page.goto(`${ORIGIN}/standalone-table`);
       await settle(page);
       const m = await page.evaluate(() => {
-        const scroll = document.querySelector('.tmb-data > .tmb-scroll');
-        const blankSr = [...document.querySelectorAll('.tmb-data-blank .tmb-sr')];
+        const scroll = document.querySelector('.bpu-data > .bpu-scroll');
+        const blankSr = [...document.querySelectorAll('.bpu-data-blank .bpu-sr')];
         return {
           innerWidth: window.innerWidth,
           docScroll: document.documentElement.scrollWidth,
           bodyScroll: document.body.scrollWidth,
-          visibleRows: [...document.querySelectorAll('.tmb-data tbody tr')].filter(r => !r.hidden).length,
+          visibleRows: [...document.querySelectorAll('.bpu-data tbody tr')].filter(r => !r.hidden).length,
           blankSrCount: blankSr.length,
           scrollClient: scroll.clientWidth,
           scrollWidth: scroll.scrollWidth
         };
       });
       assert.equal(m.visibleRows, 12, 'no-JS data_table must render all 12 rows');
-      assert(m.blankSrCount >= 4, 'fixture must include blank-cell .tmb-sr spans');
+      assert(m.blankSrCount >= 4, 'fixture must include blank-cell .bpu-sr spans');
       assert(m.docScroll <= m.innerWidth, `BEFORE-1.3 regression: no-JS standalone data_table widened 390px page to ${m.docScroll}px`);
       assert(m.bodyScroll <= m.innerWidth, `no-JS body overflow: ${m.bodyScroll} > ${m.innerWidth}`);
-      assert(m.scrollClient <= m.innerWidth && m.scrollWidth > m.scrollClient, 'table must pan locally inside .tmb-scroll at 390px');
+      assert(m.scrollClient <= m.innerWidth && m.scrollWidth > m.scrollClient, 'table must pan locally inside .bpu-scroll at 390px');
       await shot(page, 'standalone-nojs-390', {fullPage: true});
       report.noJsTable390 = m.docScroll;
       await ctx.close();
@@ -339,11 +339,11 @@ async function runEngine(engine, fixtures, shotsDir) {
       if (shotsDir) await page.locator('#embed-host').screenshot({path: path.join(shotsDir, `${engine.name}-embedded-390-on-1280.png`), animations: 'disabled'});
 
       // Open drawer inside 390px panel, then widen panel past railOpenWidth -> popover auto-dismisses & rail appears.
-      await page.locator('#embed-host [data-tmb-toggle=drawer]').click();
-      await page.locator('#embed-host .tmb-sidebar-panel').waitFor({state: 'visible'});
+      await page.locator('#embed-host [data-bpu-toggle=drawer]').click();
+      await page.locator('#embed-host .bpu-sidebar-panel').waitFor({state: 'visible'});
       const wideW = Math.min(1240, railOpenWidth + 20);
       await page.evaluate(w => { document.querySelector('#embed-host').style.width = `${w}px`; }, wideW);
-      await page.waitForFunction(() => !document.querySelector('#embed-host .tmb-sidebar-panel:popover-open'));
+      await page.waitForFunction(() => !document.querySelector('#embed-host .bpu-sidebar-panel:popover-open'));
       await settle(page);
       const mWide = await measure(page, '#embed-host');
       assert.equal(mWide.inlineRail, true, `embedded panel widened to ${wideW}px must promote to inline rail`);
@@ -415,8 +415,8 @@ async function runEngine(engine, fixtures, shotsDir) {
 
       await page.setViewportSize({width: 390, height: 844});
       await settle(page);
-      await page.locator('[data-tmb-toggle=drawer]').click();
-      const panel = page.locator('.tmb-sidebar-panel');
+      await page.locator('[data-bpu-toggle=drawer]').click();
+      const panel = page.locator('.bpu-sidebar-panel');
       await panel.waitFor({state: 'visible'});
       const box = await panel.evaluate(el => ({right: el.getBoundingClientRect().right, sw: el.scrollWidth, cw: el.clientWidth}));
       assert(box.right <= 391 && box.sw <= box.cw + 1, `long-text drawer overflow: ${JSON.stringify(box)}`);
@@ -441,8 +441,8 @@ async function runEngine(engine, fixtures, shotsDir) {
       if (engine.name !== 'firefox') assert(mp.coarse && mp.drawerHeight >= 40, `coarse touch target too small: ${mp.drawerHeight}px`);
       await shot(phone, 'phone-390-dark', {fullPage: true});
 
-      const drawerPanel = phone.locator('.tmb-sidebar-panel');
-      await phone.locator('[data-tmb-toggle=drawer]').tap();
+      const drawerPanel = phone.locator('.bpu-sidebar-panel');
+      await phone.locator('[data-bpu-toggle=drawer]').tap();
       await drawerPanel.waitFor({state: 'visible'});
       assert(await drawerPanel.evaluate(el => el.matches(':popover-open')));
       await shot(phone, 'phone-390-dark-drawer');
@@ -453,19 +453,19 @@ async function runEngine(engine, fixtures, shotsDir) {
       await phone.getByRole('button', {name: 'Edit session'}).tap();
       const sheet = phone.locator('dialog[open]');
       await sheet.waitFor({state: 'visible'});
-      await sheet.locator('.tmb-multi-select-trigger').tap();
-      const msPanel = sheet.locator('.tmb-multi-select-panel');
+      await sheet.locator('.bpu-multi-select-trigger').tap();
+      const msPanel = sheet.locator('.bpu-multi-select-panel');
       await msPanel.waitFor({state: 'visible'});
       const pb = await msPanel.evaluate(el => { const r = el.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom}; });
       assert(pb.l >= -1 && pb.r <= 391 && pb.t >= -1 && pb.b <= 845, `picker escaped phone viewport: ${JSON.stringify(pb)}`);
       await shot(phone, 'phone-390-dark-sheet-picker');
-      const jazz = msPanel.locator('.tmb-multi-select-option', {hasText:'Jazz'});
-      const jazzBox = jazz.locator('input');
-      assert(!await jazzBox.isChecked());
-      await jazz.tap();
+      const landscape = msPanel.locator('.bpu-multi-select-option', {hasText:'Landscape'});
+      const landscapeBox = landscape.locator('input');
+      assert(!await landscapeBox.isChecked());
+      await landscape.tap();
       await settle(phone);
       await shot(phone, 'phone-390-dark-tapped');
-      assert(await jazzBox.isChecked(), 'tapping the option label inside a modal must toggle the checkbox');
+      assert(await landscapeBox.isChecked(), 'tapping the option label inside a modal must toggle the checkbox');
       assert(await msPanel.isVisible(), 'multi-select stays open after a touch selection');
       await phone.keyboard.press('Escape');
       await msPanel.waitFor({state: 'hidden'});
@@ -482,7 +482,7 @@ async function runEngine(engine, fixtures, shotsDir) {
       await desk.addScriptTag({content: fixtures.js});
       await settle(desk);
 
-      const dBtn = desk.locator('[data-tmb-toggle=drawer]'), dPanel = desk.locator('.tmb-sidebar-panel');
+      const dBtn = desk.locator('[data-bpu-toggle=drawer]'), dPanel = desk.locator('.bpu-sidebar-panel');
       await dBtn.focus();
       await desk.keyboard.press('Enter');
       await dPanel.waitFor({state: 'visible'});
@@ -496,7 +496,7 @@ async function runEngine(engine, fixtures, shotsDir) {
 
       await desk.setViewportSize({width: 1280, height: 900});
       await settle(desk);
-      const railBtn = desk.locator('[data-tmb-toggle=rail]');
+      const railBtn = desk.locator('[data-bpu-toggle=rail]');
       await railBtn.focus();
       await desk.keyboard.press('Enter');
       await settle(desk);

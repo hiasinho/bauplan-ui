@@ -7,39 +7,39 @@
     },
     "example": {
       "ui": "input",
-      "label": "Track title",
-      "name": "track[title]",
-      "value": "Sunset Drive",
-      "placeholder": "Untitled track",
-      "icon": "file-music",
-      "hint": "Shown on the release page and in exports.",
+      "label": "Project title",
+      "name": "project[title]",
+      "value": "West studio",
+      "placeholder": "Untitled project",
+      "icon": "file",
+      "hint": "Shown on the project page and in exports.",
       "required": true,
       "maxlength": 60,
       "count": true
     },
-    "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. Timbre links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load timbre.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
+    "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
     "variants": {
       "Server error": {
         "ui": "input",
-        "label": "ISRC",
-        "name": "track[isrc]",
-        "value": "US-S1Z-26-0001X",
-        "error": "Use two letters, three characters, then seven digits.",
-        "hint": "Format: CC-XXX-YY-NNNNN",
-        "pattern": "[A-Z]{2}-?[A-Z0-9]{3}-?[0-9]{2}-?[0-9]{5}"
+        "label": "Drawing number",
+        "name": "drawing[number]",
+        "value": "A-10X",
+        "error": "Use one letter, a dash, then three digits.",
+        "hint": "Format: A-NNN",
+        "pattern": "[A-Z]-[0-9]{3}"
       },
       "Release date": {
         "ui": "input",
-        "label": "Release date",
-        "name": "release[date]",
+        "label": "Review date",
+        "name": "project[review_date]",
         "type": "date",
         "value": "2027-02-12",
         "min": "2026-12-25"
       },
-      "Tempo with native suggestions": {
+      "Door width with native suggestions": {
         "ui": "input",
-        "label": "Tempo",
-        "name": "track[bpm]",
+        "label": "Door width (cm)",
+        "name": "room[door_cm]",
         "type": "number",
         "value": "118",
         "min": "40",
@@ -53,26 +53,26 @@
         ],
         "size": "sm"
       },
-      "Stem upload": {
+      "Drawing upload": {
         "ui": "input",
-        "label": "Stems",
-        "name": "track[stems][]",
+        "label": "Drawings",
+        "name": "project[drawings][]",
         "type": "file",
-        "accept": "audio/wav,audio/flac",
+        "accept": "application/pdf,.dwg",
         "multiple": true,
-        "hint": "WAV or FLAC, 24-bit."
+        "hint": "PDF or DWG, at true scale."
       },
       "Disabled": {
         "ui": "input",
-        "label": "Catalog number",
-        "name": "release[catalog]",
-        "value": "TMB-0042",
+        "label": "Project number",
+        "name": "project[number]",
+        "value": "BPU-0042",
         "disabled": true
       },
       "Read only": {
         "ui": "input",
-        "label": "Session ID",
-        "value": "ses_8f41c2",
+        "label": "Review ID",
+        "value": "rev_8f41c2",
         "readonly": true,
         "size": "lg"
       }
@@ -82,67 +82,67 @@
     "description": "Submit a value without showing a control.",
     "example": {
       "ui": "hidden_field",
-      "name": "release[lock_version]",
+      "name": "project[lock_version]",
       "value": "7"
     },
-    "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In timbre_form use attribute instead of name to infer the Rails name, ID and value. For example, f.timbre(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
+    "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In bauplan_ui_form use attribute instead of name to infer the Rails name, ID and value. For example, f.bauplan_ui(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
     "variants": {
       "Alongside a visible field": {
         "ui": "stack",
         "children": [
           {
             "ui": "hidden_field",
-            "name": "release[edition]",
-            "value": "live"
+            "name": "project[phase]",
+            "value": "concept"
           },
           {
             "ui": "input",
-            "label": "Release title",
-            "name": "release[title]",
-            "value": "Blue Hour"
+            "label": "Project title",
+            "name": "project[title]",
+            "value": "Garden court"
           }
         ]
       }
     }
   },
   "textarea": {
-    "description": "Collect several lines of text such as liner notes, feedback or a release description.",
+    "description": "Collect several lines of text such as design notes, feedback or a project description.",
     "defaults": {
       "rows": 4,
       "resize": "vertical"
     },
     "example": {
       "ui": "textarea",
-      "label": "Liner notes",
-      "name": "release[notes]",
-      "value": "Recorded live to tape over two nights at Halcyon Room.",
-      "placeholder": "Tell listeners how this record came together.",
+      "label": "Design notes",
+      "name": "project[notes]",
+      "value": "Developed over two workshop days with a card model of the west wing.",
+      "placeholder": "Tell collaborators how this scheme came together.",
       "maxlength": 280,
       "count": true,
-      "hint": "Appears under the track list."
+      "hint": "Appears under the drawing list."
     },
-    "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and timbre.js. Timbre links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.timbre for the Timbre field.",
+    "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
     "variants": {
       "Grows with content": {
         "ui": "textarea",
-        "label": "Mix feedback",
+        "label": "Design feedback",
         "name": "review[body]",
         "rows": 2,
         "resize": "auto",
-        "placeholder": "What should change in the next bounce?"
+        "placeholder": "What should change in the next revision?"
       },
       "Server error": {
         "ui": "textarea",
         "label": "Credits",
-        "name": "release[credits]",
+        "name": "project[credits]",
         "value": "Maya",
         "required": true,
-        "error": "List at least a writer and a producer."
+        "error": "List at least an architect and an engineer."
       },
       "Disabled": {
         "ui": "textarea",
-        "label": "Label comments",
-        "value": "Locked while the release is in review.",
+        "label": "Client comments",
+        "value": "Locked while the drawing set is in review.",
         "disabled": true,
         "resize": "none"
       }
@@ -152,11 +152,11 @@
     "description": "Give a control or group a visible name.",
     "example": {
       "ui": "label",
-      "text": "Master output",
-      "icon": "volume-2",
+      "text": "Print output",
+      "icon": "file",
       "required": true,
       "detail": "Used for every export",
-      "id": "master-output-caption"
+      "id": "print-output-caption"
     },
     "notes": "With for it renders a label element, so clicking it focuses the control with that id; give that control hidden_label so the name is not shown twice. Without for it renders a span that another node can reference through aria labelledby when it has an id. required adds a visual marker only; set required on the control itself. Form controls in this library already render their own label, so reach for this only when the label must sit apart from its control.",
     "variants": {
@@ -166,27 +166,27 @@
         "children": [
           {
             "ui": "label",
-            "text": "Master output",
-            "for": "master-output",
+            "text": "Print output",
+            "for": "print-output",
             "required": true,
             "detail": "Used for every export"
           },
           {
             "ui": "native_select",
-            "id": "master-output",
-            "label": "Master output",
+            "id": "print-output",
+            "label": "Print output",
             "hidden_label": true,
-            "name": "session[output]",
+            "name": "project[output]",
             "required": true,
-            "value": "main",
+            "value": "pdf",
             "options": [
               {
-                "value": "main",
-                "label": "Main 1–2"
+                "value": "pdf",
+                "label": "PDF set"
               },
               {
-                "value": "cue",
-                "label": "Cue 3–4"
+                "value": "plotter",
+                "label": "Studio plotter"
               }
             ]
           }
@@ -201,35 +201,35 @@
     },
     "example": {
       "ui": "native_select",
-      "label": "Sample rate",
-      "name": "session[sample_rate]",
-      "value": "48000",
-      "hint": "Applies to new recordings.",
+      "label": "Scale",
+      "name": "drawing[scale]",
+      "value": "50",
+      "hint": "Applies to new drawings.",
       "options": [
         {
-          "value": "44100",
-          "label": "44.1 kHz",
+          "value": "20",
+          "label": "1:20",
           "group": "Standard"
         },
         {
-          "value": "48000",
-          "label": "48 kHz",
+          "value": "50",
+          "label": "1:50",
           "group": "Standard"
         },
         {
-          "value": "88200",
-          "label": "88.2 kHz",
-          "group": "High resolution"
+          "value": "100",
+          "label": "1:100",
+          "group": "Site scales"
         },
         {
-          "value": "96000",
-          "label": "96 kHz",
-          "group": "High resolution"
+          "value": "200",
+          "label": "1:200",
+          "group": "Site scales"
         },
         {
-          "value": "192000",
-          "label": "192 kHz",
-          "group": "High resolution",
+          "value": "500",
+          "label": "1:500",
+          "group": "Site scales",
           "disabled": true
         }
       ]
@@ -238,31 +238,31 @@
     "variants": {
       "Required with prompt": {
         "ui": "native_select",
-        "label": "Genre",
-        "name": "release[genre]",
-        "placeholder": "Choose a genre",
+        "label": "Discipline",
+        "name": "project[discipline]",
+        "placeholder": "Choose a discipline",
         "required": true,
         "options": [
           {
-            "value": "ambient",
-            "label": "Ambient"
+            "value": "architecture",
+            "label": "Architecture"
           },
           {
-            "value": "house",
-            "label": "House"
+            "value": "interiors",
+            "label": "Interiors"
           },
           {
-            "value": "jazz",
-            "label": "Jazz"
+            "value": "landscape",
+            "label": "Landscape"
           }
         ]
       },
       "Server error": {
         "ui": "native_select",
-        "label": "Distributor",
-        "name": "release[distributor]",
+        "label": "Print supplier",
+        "name": "project[printer]",
         "value": "none",
-        "error": "Pick a distributor before scheduling.",
+        "error": "Pick a print supplier before scheduling.",
         "size": "sm",
         "options": [
           {
@@ -271,23 +271,23 @@
           },
           {
             "value": "north",
-            "label": "North Sound"
+            "label": "North Works"
           }
         ]
       },
       "Disabled": {
         "ui": "native_select",
-        "label": "Bit depth",
-        "value": "24",
+        "label": "Sheet size",
+        "value": "a1",
         "disabled": true,
         "options": [
           {
-            "value": "24",
-            "label": "24-bit"
+            "value": "a1",
+            "label": "A1"
           },
           {
-            "value": "32",
-            "label": "32-bit float"
+            "value": "a0",
+            "label": "A0"
           }
         ]
       }
@@ -301,45 +301,45 @@
     },
     "example": {
       "ui": "input_group",
-      "label": "Artist page",
-      "name": "artist[slug]",
-      "prefix": "timbre.fm/",
+      "label": "Practice page",
+      "name": "practice[slug]",
+      "prefix": "studio.example/",
       "value": "maya-okafor",
-      "suffix": "/music",
+      "suffix": "/projects",
       "hint": "Lowercase letters, digits and dashes."
     },
-    "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses timbre.js to show or hide the password. Timbre hides the password again before Turbo caches the page.",
+    "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
     "variants": {
       "Unit suffix": {
         "ui": "input_group",
-        "label": "Target loudness",
-        "name": "master[lufs]",
+        "label": "Ceiling height",
+        "name": "room[height]",
         "type": "number",
-        "value": "-14",
-        "min": "-30",
-        "max": "0",
-        "step": "0.5",
-        "suffix": "LUFS",
+        "value": "2.7",
+        "min": "2.1",
+        "max": "6",
+        "step": "0.1",
+        "suffix": "m",
         "inputmode": "decimal"
       },
       "Password reveal": {
         "ui": "input_group",
-        "label": "Distributor API key",
-        "name": "distributor[key]",
+        "label": "Model server API key",
+        "name": "model_server[key]",
         "type": "password",
-        "value": "tmb_live_4f9a2c",
+        "value": "bpu_live_4f9a2c",
         "icon": "lock-keyhole",
         "reveal": true,
         "autocomplete": "off"
       },
       "Search with action": {
         "ui": "input_group",
-        "label": "Find a sample",
+        "label": "Find a material",
         "hidden_label": true,
         "name": "q",
         "type": "search",
         "icon": "search",
-        "placeholder": "Kick, 808, vinyl crackle",
+        "placeholder": "Oak, brick, fluted glass",
         "size": "lg",
         "trailing": [
           {
@@ -353,7 +353,7 @@
       },
       "Server error": {
         "ui": "input_group",
-        "label": "Payout share",
+        "label": "Fee share",
         "name": "split[share]",
         "type": "number",
         "value": "120",
@@ -364,7 +364,7 @@
         "ui": "input_group",
         "label": "Webhook",
         "prefix": "https://",
-        "value": "hooks.timbre.fm/ingest",
+        "value": "hooks.studio.example/ingest",
         "disabled": true
       }
     }
@@ -381,10 +381,10 @@
       "name": "session[code]",
       "length": 6,
       "group": 3,
-      "hint": "Sent to maya@timbre.fm. Expires in 10 minutes.",
+      "hint": "Sent to maya@studio.example. Expires in 10 minutes.",
       "required": true
     },
-    "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With timbre.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends timbre:otp-complete with detail.value. The event bubbles. Timbre also sends tmb:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
+    "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
     "variants": {
       "Rejected code": {
         "ui": "input_otp",
@@ -395,7 +395,7 @@
       },
       "Alphanumeric pairing code": {
         "ui": "input_otp",
-        "label": "Controller pairing code",
+        "label": "Plotter pairing code",
         "name": "device[code]",
         "length": 4,
         "mode": "alphanumeric",
@@ -421,23 +421,23 @@
       "ui": "radio_group",
       "label": "Export format",
       "name": "export[format]",
-      "value": "wav",
+      "value": "pdf",
       "variant": "card",
       "options": [
         {
-          "value": "wav",
-          "label": "WAV",
-          "hint": "Lossless, 24-bit. Best for mastering."
+          "value": "pdf",
+          "label": "PDF",
+          "hint": "Vector sheets. Best for planning."
         },
         {
-          "value": "flac",
-          "label": "FLAC",
-          "hint": "Lossless and about half the size."
+          "value": "dwg",
+          "label": "DWG",
+          "hint": "Editable CAD layers for consultants."
         },
         {
-          "value": "mp3",
-          "label": "MP3",
-          "hint": "320 kbps for quick previews."
+          "value": "png",
+          "label": "PNG",
+          "hint": "Flattened images for quick previews."
         }
       ]
     },
@@ -445,8 +445,8 @@
     "variants": {
       "Horizontal": {
         "ui": "radio_group",
-        "label": "Count-in",
-        "name": "session[count_in]",
+        "label": "Grid spacing",
+        "name": "drawing[grid]",
         "value": "1",
         "orientation": "horizontal",
         "options": [
@@ -456,58 +456,58 @@
           },
           {
             "value": "1",
-            "label": "1 bar"
+            "label": "1 m"
           },
           {
             "value": "2",
-            "label": "2 bars"
+            "label": "2 m"
           }
         ]
       },
       "Server error": {
         "ui": "radio_group",
-        "label": "Release type",
-        "name": "release[kind]",
+        "label": "Project type",
+        "name": "project[kind]",
         "required": true,
-        "error": "Choose a release type to continue.",
+        "error": "Choose a project type to continue.",
         "options": [
           {
-            "value": "single",
-            "label": "Single",
-            "icon": "disc-3"
+            "value": "extension",
+            "label": "Extension",
+            "icon": "box"
           },
           {
-            "value": "album",
-            "label": "Album",
-            "icon": "library"
+            "value": "new-build",
+            "label": "New build",
+            "icon": "boxes"
           }
         ]
       },
       "Unavailable option": {
         "ui": "radio_group",
         "label": "Visibility",
-        "name": "release[visibility]",
+        "name": "project[visibility]",
         "value": "private",
-        "hint": "Public releases need a verified artist profile.",
+        "hint": "Public projects need a verified practice profile.",
         "options": [
           {
             "value": "private",
             "label": "Private",
-            "hint": "Only collaborators can listen."
+            "hint": "Only collaborators can view."
           },
           {
             "value": "public",
             "label": "Public",
-            "hint": "Listed on your artist page.",
+            "hint": "Listed on your practice page.",
             "disabled": true
           }
         ]
       },
       "Disabled": {
         "ui": "radio_group",
-        "label": "Dither",
-        "name": "export[dither]",
-        "value": "tpdf",
+        "label": "Line smoothing",
+        "name": "export[smoothing]",
+        "value": "fine",
         "disabled": true,
         "orientation": "horizontal",
         "options": [
@@ -516,15 +516,15 @@
             "label": "None"
           },
           {
-            "value": "tpdf",
-            "label": "TPDF"
+            "value": "fine",
+            "label": "Fine"
           }
         ]
       }
     }
   },
   "slider": {
-    "description": "Adjust a number within a range, such as gain or pan.",
+    "description": "Adjust a number within a range, such as rotation or offset.",
     "defaults": {
       "min": 0,
       "max": 100,
@@ -532,94 +532,94 @@
     },
     "example": {
       "ui": "slider",
-      "label": "Vocal level",
-      "name": "channel[gain]",
-      "min": -60,
-      "max": 6,
+      "label": "Facade rotation",
+      "name": "facade[rotation]",
+      "min": -45,
+      "max": 45,
       "step": 0.5,
       "value": -8.5,
-      "unit": "dB",
+      "unit": "°",
       "marks": [
-        "-60",
-        "-27",
-        "+6"
+        "-45",
+        "0",
+        "+45"
       ]
     },
-    "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. timbre.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
+    "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. bauplan-ui.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
     "variants": {
       "Percentage": {
         "ui": "slider",
-        "label": "Reverb send",
-        "name": "channel[send]",
+        "label": "Glazing share",
+        "name": "facade[glazing]",
         "value": 35,
         "unit": "%",
-        "hint": "Sent after the fader."
+        "hint": "Measured across the west facade."
       },
       "Stepped": {
         "ui": "slider",
-        "label": "Swing",
-        "name": "groove[swing]",
+        "label": "Roof overhang",
+        "name": "roof[overhang]",
         "min": 0,
         "max": 5,
         "step": 1,
         "value": 2,
         "marks": [
-          "Straight",
-          "Light",
-          "Heavy"
+          "Flush",
+          "Shallow",
+          "Deep"
         ]
       },
       "Disabled": {
         "ui": "slider",
-        "label": "Master limiter ceiling",
+        "label": "Floor level offset",
         "min": -3,
         "max": 0,
         "step": 0.1,
         "value": -1,
-        "unit": "dB",
+        "unit": "m",
         "disabled": true
       }
     }
   },
   "toggle": {
-    "description": "Turn an option such as mute on or off with a button.",
+    "description": "Turn an option such as layer visibility on or off with a button.",
     "defaults": {
       "variant": "outline",
       "size": "md"
     },
     "example": {
       "ui": "toggle",
-      "label": "Solo",
-      "icon": "headphones",
-      "name": "channel[solo]",
+      "label": "Isolate",
+      "icon": "eye",
+      "name": "layer[isolate]",
       "pressed": true
     },
-    "notes": "This button uses a native checkbox. Screen readers announce it as a checkbox. Press Space to switch it on or off and send a change event. Set pressed for the initial state.\n\nThe checked value defaults to 1. Rails expects a hidden field with the unchecked value first, which defaults to 0. Timbre omits the hidden field if name ends in [] or include_hidden is false. Use button with pressed if the server updates the state. For an on or off setting, use switch.",
+    "notes": "This button uses a native checkbox. Screen readers announce it as a checkbox. Press Space to switch it on or off and send a change event. Set pressed for the initial state.\n\nThe checked value defaults to 1. Rails expects a hidden field with the unchecked value first, which defaults to 0. BauplanUI omits the hidden field if name ends in [] or include_hidden is false. Use button with pressed if the server updates the state. For an on or off setting, use switch.",
     "variants": {
-      "Channel strip": {
+      "Layer controls": {
         "ui": "cluster",
         "gap": "sm",
         "children": [
           {
             "ui": "toggle",
-            "label": "Solo",
-            "icon": "headphones",
-            "name": "channel[solo]",
+            "label": "Isolate",
+            "icon": "eye",
+            "name": "layer[isolate]",
             "pressed": true
           },
           {
             "ui": "toggle",
-            "label": "Mute",
-            "icon": "volume-x",
-            "name": "channel[mute]"
+            "label": "Hide",
+            "icon": "eye-off",
+            "name": "layer[hide]"
           },
           {
             "ui": "toggle",
-            "label": "Loop",
-            "icon": "repeat-2",
+            "label": "Lock",
+            "icon": "lock-keyhole",
             "icon_only": true,
             "variant": "ghost",
-            "name": "transport[loop]"
+            "name": "layer[lock]"
           }
         ]
       },
@@ -633,8 +633,8 @@
       },
       "Disabled": {
         "ui": "toggle",
-        "label": "Record arm",
-        "icon": "circle-dot",
+        "label": "Section cut",
+        "icon": "scissors",
         "disabled": true,
         "size": "lg"
       }
@@ -671,41 +671,41 @@
         }
       ]
     },
-    "notes": "Set type to single for radio buttons. The arrow keys move the selection. Once users choose an option, they can change it but cannot clear it. Set value for the initial choice.\n\nSet type to multiple for checkboxes. Space toggles a choice. With timbre.js, arrow keys, Home and End move focus. Set values for the initial choices and end name with [] to submit an array.\n\nTimbre checks the initial selection against the options. With icon_only, every option needs an icon. Screen readers still read the labels. For text-only choices, use segments.",
+    "notes": "Set type to single for radio buttons. The arrow keys move the selection. Once users choose an option, they can change it but cannot clear it. Set value for the initial choice.\n\nSet type to multiple for checkboxes. Space toggles a choice. With bauplan-ui.js, arrow keys, Home and End move focus. Set values for the initial choices and end name with [] to submit an array.\n\nBauplanUI checks the initial selection against the options. With icon_only, every option needs an icon. Screen readers still read the labels. For text-only choices, use segments.",
     "variants": {
       "Multiple": {
         "ui": "toggle_group",
-        "label": "Stems to export",
-        "name": "export[stems][]",
+        "label": "Sheets to export",
+        "name": "export[sheets][]",
         "type": "multiple",
         "values": [
-          "drums",
-          "vocals"
+          "plans",
+          "details"
         ],
         "options": [
           {
-            "value": "drums",
-            "label": "Drums"
+            "value": "plans",
+            "label": "Plans"
           },
           {
-            "value": "bass",
-            "label": "Bass"
+            "value": "sections",
+            "label": "Sections"
           },
           {
-            "value": "keys",
-            "label": "Keys"
+            "value": "elevations",
+            "label": "Elevations"
           },
           {
-            "value": "vocals",
-            "label": "Vocals"
+            "value": "details",
+            "label": "Details"
           }
         ]
       },
       "Text formatting": {
         "ui": "toggle_group",
-        "label": "Lyric formatting",
+        "label": "Annotation formatting",
         "hidden_label": true,
-        "name": "lyric[marks][]",
+        "name": "note[marks][]",
         "type": "multiple",
         "icon_only": true,
         "variant": "ghost",
@@ -735,7 +735,7 @@
       "Disabled": {
         "ui": "toggle_group",
         "label": "Alignment",
-        "name": "lyric[align]",
+        "name": "note[align]",
         "value": "start",
         "icon_only": true,
         "disabled": true,
@@ -766,7 +766,7 @@
     },
     "example": {
       "ui": "button_group",
-      "label": "Transport",
+      "label": "Walkthrough playback",
       "children": [
         {
           "ui": "button",
@@ -795,7 +795,7 @@
         "children": [
           {
             "ui": "button",
-            "label": "Export mix",
+            "label": "Export drawings",
             "variant": "primary",
             "icon": "download",
             "type": "submit"
@@ -830,7 +830,7 @@
       },
       "Full width": {
         "ui": "button_group",
-        "label": "Take review",
+        "label": "Option review",
         "full": true,
         "children": [
           {
@@ -866,30 +866,30 @@
     },
     "example": {
       "ui": "combobox",
-      "label": "Mixing engineer",
-      "name": "session[engineer_id]",
+      "label": "Lead architect",
+      "name": "review[architect_id]",
       "value": "maya",
       "placeholder": "Search people",
-      "hint": "They are notified when the session is ready.",
+      "hint": "They are notified when the review is ready.",
       "options": [
         {
           "value": "maya",
           "label": "Maya Okafor",
-          "hint": "Mixing, mastering",
+          "hint": "Interiors, detailing",
           "src": "/people/maya.jpg",
           "group": "Studio"
         },
         {
           "value": "leo",
           "label": "Leo Brandt",
-          "hint": "Tracking",
+          "hint": "Site surveys",
           "src": "/people/leo.jpg",
           "group": "Studio"
         },
         {
           "value": "june",
           "label": "June Park",
-          "hint": "Mixing",
+          "hint": "Landscape",
           "src": "/people/june.jpg",
           "group": "Freelance"
         },
@@ -903,74 +903,74 @@
         }
       ]
     },
-    "notes": "Load timbre.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. Timbre checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
+    "notes": "Load bauplan-ui.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. BauplanUI checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
     "variants": {
       "Icons, no selection": {
         "ui": "combobox",
-        "label": "Instrument",
-        "name": "track[instrument]",
-        "placeholder": "Choose an instrument",
+        "label": "Material",
+        "name": "room[material]",
+        "placeholder": "Choose a material",
         "required": true,
-        "empty": "No instrument by that name",
+        "empty": "No material by that name",
         "options": [
           {
-            "value": "drums",
-            "label": "Drums",
-            "icon": "disc-3"
+            "value": "timber",
+            "label": "Timber",
+            "icon": "box"
           },
           {
-            "value": "bass",
-            "label": "Bass guitar",
-            "icon": "audio-lines"
+            "value": "brick",
+            "label": "Brick",
+            "icon": "layers"
           },
           {
-            "value": "rhodes",
-            "label": "Rhodes piano",
+            "value": "concrete",
+            "label": "Concrete",
             "icon": "sliders-horizontal"
           },
           {
-            "value": "voice",
-            "label": "Lead vocal",
-            "icon": "radio"
+            "value": "glass",
+            "label": "Glass",
+            "icon": "grid-2x2"
           }
         ]
       },
       "Server error": {
         "ui": "combobox",
-        "label": "Musical key",
-        "name": "track[key]",
-        "value": "f-minor",
+        "label": "Drawing scale",
+        "name": "drawing[scale_key]",
+        "value": "1-200",
         "size": "sm",
-        "error": "This key clashes with the detected key, A major.",
+        "error": "This scale clashes with the title block scale, 1:50.",
         "options": [
           {
-            "value": "a-major",
-            "label": "A major"
+            "value": "1-50",
+            "label": "1:50"
           },
           {
-            "value": "c-major",
-            "label": "C major"
+            "value": "1-100",
+            "label": "1:100"
           },
           {
-            "value": "f-minor",
-            "label": "F minor"
+            "value": "1-200",
+            "label": "1:200"
           }
         ]
       },
       "Disabled": {
         "ui": "combobox",
-        "label": "Label",
-        "name": "release[label]",
+        "label": "Practice",
+        "name": "project[practice]",
         "value": "halcyon",
         "disabled": true,
         "options": [
           {
             "value": "halcyon",
-            "label": "Halcyon Records"
+            "label": "Halcyon Architects"
           },
           {
             "value": "north",
-            "label": "North Sound"
+            "label": "North Works"
           }
         ]
       }

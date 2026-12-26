@@ -4,24 +4,26 @@ require 'base64'
 require 'cgi'
 require 'fileutils'
 Dir.chdir(File.expand_path('..', __dir__))
-require_relative '../lib/timbre_ui'
+require_relative '../lib/bauplan_ui'
 require_relative '../studio/primitives'
+require_relative '../site/brand'
 FileUtils.mkdir_p('build')
-core = Timbre.contract.to_json
-File.write('contract.json', JSON.pretty_generate(Timbre.contract))
+core = BauplanUI.contract.to_json
+File.write('contract.json', JSON.pretty_generate(BauplanUI.contract))
 require_relative '../studio/nodes'
 include Studio
 
 def render(spec)
   @sequence = @sequence.to_i + 1
-  Timbre.render(JSON.parse(spec.to_json), scope: "demo-#{@sequence}")
+  BauplanUI.render(JSON.parse(spec.to_json), scope: "demo-#{@sequence}")
 end
 def icon(name) = render(ui:'button',label:'Icon',icon:name).match(/<svg.*?<\/svg>/m)[0]
 def control(label,cmd,icon=nil,**rest) = render(btn(label,cmd,icon,**rest))
 def x = control('Close','close','x',variant:'ghost',icon_only:true,size:'sm')
 def dialog(id,title,inner) = %(<dialog id="#{id}" class="overlay" aria-label="#{title}"><div class="dialog-heading"><h2>#{title}</h2>#{x}</div>#{inner}</dialog>)
+ACCENT = JSON.parse(core).dig('theme','defaults','accent')
 def swatches
-  %w[#ff5526 #3377ee #8156df #029874 #303239].zip(%w[Vermilion Azure Iris Jade Graphite]).map do |hex,name|
+  [ACCENT, *%w[#2144ce #8156df #029874 #303239]].zip(%w[Vermilion Cobalt Iris Jade Graphite]).map do |hex,name|
     %(<button type="button" title="#{name}" aria-label="#{name}" aria-pressed="#{name=='Vermilion'}" data-swatch="#{hex}" style="--swatch:#{hex}">#{icon('check')}</button>)
   end.join
 end
@@ -35,48 +37,49 @@ end
 
 specs={}
 prims=cards(Studio.primitives.transform_values { |v| {ui:'cluster',children:v} }.merge(
- 'Typography'=>{ui:'stack',gap:'sm',children:%w[title heading body muted caption number].zip(['Workspace','Project name','Regular body text','Secondary information','Updated 4 min ago','128,430']).map { |r,v| txt(v,r) }},
+ 'Typography'=>{ui:'stack',gap:'sm',children:%w[title heading body muted caption number].zip(['Workspace','Project name','Regular body text','Secondary information','Updated 4 min ago','1,240 m²']).map { |r,v| txt(v,r) }},
  'Layouts'=>{ui:'grid',columns:2,children:%w[Design Engineering Research Operations].map { |v| {ui:'card',children:[txt(v)]} }}), specs)
 components={
- 'Metric'=>metric,'Action card'=>{ui:'card',title:'New project',children:[{ui:'field',label:'Project name',placeholder:'Untitled session'},
+ 'Metric'=>metric,'Action card'=>{ui:'card',title:'New project',children:[{ui:'field',label:'Project name',placeholder:'Untitled project'},
  {ui:'segments',label:'Visibility',name:'visibility',value:'team',options:{private:'Private',team:'Team',public:'Public'}}],footer:[btn('Create project','create','plus',variant:'primary')]},
  'People'=>{ui:'card',title:'Project members',children:share[:people]},
- 'Dialog'=>{ui:'card',title:'Archive project',children:[txt('Move this session out of your active projects.','muted'),{ui:'dialog',title:'Archive this project?',trigger:{ui:'button',label:'Archive project',icon:'folder'},children:[txt('You can restore this session from the archive.')],footer:[{ui:'button',label:'Cancel',close:true},btn('Archive','archive',nil,variant:'solid')]}]},
- 'Index'=>catalog,'Empty state'=>{ui:'index',title:'Favorites',headers:['Title'],state:'empty',message:'No favorites yet'},
- 'Error state'=>{ui:'index',title:'Uploads',headers:['File'],state:'error',message:'Upload interrupted',footer:[btn('Retry','retry','rotate-ccw')]}}
+ 'Dialog'=>{ui:'card',title:'Archive project',children:[txt('Move this project out of your active work.','muted'),{ui:'dialog',title:'Archive this project?',trigger:{ui:'button',label:'Archive project',icon:'folder'},children:[txt('You can restore this project from the archive.')],footer:[{ui:'button',label:'Cancel',close:true},btn('Archive','archive',nil,variant:'solid')]}]},
+ 'Index'=>catalog,'Empty state'=>{ui:'index',title:'Bookmarks',headers:['Project'],state:'empty',message:'No bookmarks yet'},
+ 'Error state'=>{ui:'index',title:'Drawing uploads',headers:['File'],state:'error',message:'Upload interrupted',footer:[btn('Retry','retry','rotate-ccw')]}}
 comps=cards(components,specs)
 specs['Workspace settings']=settings
 specs['Studio gallery']=gallery
 %w[catalog settings gallery].each { |s| File.write("examples/#{s}.json",JSON.pretty_generate(Studio.send(s))) }
-File.write('build/studio-contract.json', JSON.pretty_generate(Timbre.contract))
+File.write('build/studio-contract.json', JSON.pretty_generate(BauplanUI.contract))
 custom = render(ui:'stack',gap:'lg',children:[
  {ui:'select',id:'surface',label:'Base color',options:{neutral:'Porcelain',cool:'Cool slate',warm:'Warm sand'}},
  {ui:'segments',label:'Density',name:'density',options:{compact:'Compact',standard:'Default',comfortable:'Roomy'},value:'standard'},
  {ui:'select',id:'font',label:'Typeface',options:{inter:'Inter',system:'System',mono:'Monospace'}},
  {ui:'segments',label:'Elevation',name:'shadow',options:{none:'Flat',soft:'Soft',raised:'Raised'},value:'soft'}])
-logo='<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round"><path d="M4 16v6m7-12v18M18 5v26m7-21v16m7-12v6"/></svg>'
-css=Timbre.asset("css") + File.read("studio/shell.css")
-scripts=Timbre.asset('js') + "\n;" + %w[assets/theme.js studio/player.js studio/app.js].filter_map { |p| File.read(p) if File.exist?(p) }.join("\n;")
-source = Base64.strict_encode64(File.binread(ENV['TIMBRE_SOURCE'])) if ENV['TIMBRE_SOURCE']
-data={source:source, specs:specs, contract:JSON.parse(core), tracks:Studio::TRACKS,
+plans=Studio::PROJECTS.map { |p| render(ui:'plan_view',title:p[:title],src:p[:cover],rooms:p[:rooms])[/<svg.*<\/svg>/m] }
+css=BauplanUI.asset("css") + File.read("studio/shell.css")
+scripts=BauplanUI.asset('js') + "\n;" + %w[assets/theme.js studio/walkthrough.js studio/app.js].filter_map { |p| File.read(p) if File.exist?(p) }.join("\n;")
+source = Base64.strict_encode64(File.binread(ENV['BAUPLAN_UI_SOURCE'])) if ENV['BAUPLAN_UI_SOURCE']
+data={source:source, specs:specs, contract:JSON.parse(core), projects:Studio::PROJECTS, plans:plans,
       metrics:%w[week month year].to_h { |period| [period,render(metric(period))] },icons:%w[play pause moon sun].to_h { |i| [i,icon(i)] }}
 html=<<~HTML
-<!doctype html><html lang="en"><head><title>Timbre UI Gallery</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="en"><head><title>BauplanUI Studio</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml;base64,#{Base64.strict_encode64(Brand::FAVICON)}">
 <style>@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,#{Base64.strict_encode64(File.binread('studio/inter.woff2'))})}#{css}</style><style id="theme-css"></style></head>
-<body class="tmb" data-theme="light"><header class="bar"><div class="frame">
-<button class="brand" data-page="gallery" title="Home">#{logo}Timbre<small>v#{Timbre::VERSION}</small></button>
+<body class="bpu" data-theme="light"><header class="bar"><div class="frame">
+<button class="brand" data-page="gallery" title="Home">#{Brand::LOGO}<span>BauplanUI</span><small>v#{BauplanUI::VERSION}</small></button>
 <nav class="nav" aria-label="Library">#{{gallery:'Gallery',primitives:'Basics',components:'Components',showcases:'Screens'}.map { |id,label| %(<button data-page="#{id}"#{id==:gallery ? ' aria-current="page"' : ''}>#{label}</button>) }.join}</nav>
 <div class="tools"><button class="search-trigger" data-cmd="find" aria-label="Search library ⌘ K">#{icon('search')}<kbd>⌘ K</kbd></button>#{control('Dark mode','dark','moon',icon_only:true,variant:'ghost')}#{control('Agent kit','kit','code-xml',variant:'solid')}</div></div></header>
-<main class="frame"><div class="heading"><h1>Component gallery</h1><div class="theme-tools"><div class="swatches">#{swatches}</div>#{control('Customize','custom','sliders-horizontal')}</div></div>
+<main class="frame"><div class="heading"><div><h1>Project workshop</h1><p>Form follows specification.</p></div><div class="theme-tools"><div class="swatches">#{swatches}</div>#{control('Customize','custom','sliders-horizontal')}</div></div>
 <section id="gallery">#{render(gallery)}</section>
 <section hidden id="primitives" class="demo-grid">#{prims}</section>
 <section hidden id="components" class="component-list">#{comps}</section>
-<section hidden id="showcases"><div class="mode-picker">#{control('Track library','tracks','list-music',pressed:true)}#{control('Workspace settings','settings','settings-2',pressed:false)}#{control('View JSON','inspect-screen','code-xml',variant:'ghost')}</div><div id="tracks">#{render(catalog)}</div><form id="settings" hidden>#{render(settings)}</form></section>
-<footer class="bottom"><span>Timbre UI · v#{Timbre::VERSION}</span><button data-cmd="inspect-screen">View page JSON ↗</button></footer></main>
-#{dialog('custom','Customize',%(<div class="tmb-stack" data-gap="lg"><div><label class="headline" for="accent">Accent <output id="accent-value"></output></label><div class="color-set"><div class="swatches">#{swatches}</div><input id="accent" type="color" value="#ff5526"></div></div><div><label class="headline" for="radius">Corner radius <output id="radius-value"></output></label><input id="radius" type="range" min="0" max="30" value="16"></div>#{custom}</div><div class="dialog-actions">#{control('Reset','theme-reset',nil,variant:'ghost')}#{control('Export CSS','theme-export','download',variant:'solid')}</div>))}
+<section hidden id="showcases"><div class="mode-picker">#{control('Project register','register','table',pressed:true)}#{control('Workspace settings','settings','settings-2',pressed:false)}#{control('View JSON','inspect-screen','code-xml',variant:'ghost')}</div><div id="register">#{render(catalog)}</div><form id="settings" hidden>#{render(settings)}</form></section>
+<footer class="bottom"><span>BauplanUI · v#{BauplanUI::VERSION} · Demo projects are fictional</span><button data-cmd="inspect-screen">View page JSON ↗</button></footer></main>
+#{dialog('custom','Customize',%(<div class="bpu-stack" data-gap="lg"><div><label class="headline" for="accent">Accent <output id="accent-value"></output></label><div class="color-set"><div class="swatches">#{swatches}</div><input id="accent" type="color" value="#{ACCENT}"></div></div><div><label class="headline" for="radius">Corner radius <output id="radius-value"></output></label><input id="radius" type="range" min="0" max="30" value="16"></div>#{custom}</div><div class="dialog-actions">#{control('Reset','theme-reset',nil,variant:'ghost')}#{control('Export CSS','theme-export','download',variant:'solid')}</div>))}
 #{dialog('find','Search library',render(ui:'field',type:'search',icon:'search',id:'query',label:'Search',hidden_label:true,placeholder:'Find a component or screen…')+'<div id="find-results"></div>')}
 #{dialog('code','Agent kit',%(<div id="guide"></div><pre tabindex="0"></pre><div class="dialog-actions">#{control('Source ZIP','source','package')}#{control('Download','download','download')}#{control('Copy JSON','copy','copy',variant:'solid')}</div>))}
-#{dialog('queue','Play queue','<div class="tmb-stack" data-example="queue"></div>')}
+#{dialog('projects','Project list','<div class="bpu-stack" data-example="projects"></div>')}
 <template id="invite-template">#{render(person('leo','Guest','view').except(:src))}</template><div class="toast" role="status" aria-live="polite"></div>
 <script>const DEMO=#{data.to_json.gsub('<','\\u003c')};#{scripts}</script></body></html>
 HTML

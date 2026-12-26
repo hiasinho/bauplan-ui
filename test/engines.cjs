@@ -1,4 +1,4 @@
-// Cross-browser critical-path matrix for Timbre UI (Chromium, Firefox, WebKit).
+// Cross-browser critical-path matrix for BauplanUI (Chromium, Firefox, WebKit).
 //
 // Usage:
 //   node test/engines.cjs                              # run all installed engines
@@ -18,7 +18,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const SITE_DIR = path.join(ROOT, 'build', 'site');
 const OUT_DIR = path.join(ROOT, 'build', 'engines');
-const ORIGIN = 'https://timbre.test/';
+const ORIGIN = 'https://bauplan-ui.test/';
 const SUPPORTED_ENGINES = ['chromium', 'firefox', 'webkit'];
 const CHROMIUM_FALLBACKS = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
 const ENV_OVERRIDES = { chromium: 'CHROME', firefox: 'FIREFOX', webkit: 'WEBKIT' };
@@ -129,7 +129,7 @@ function extractMount(relPath) {
 }
 
 function scopeIds(markup, prefix) {
-  return markup.replace(/tmb-demo-\d+-/g, `${prefix}-`);
+  return markup.replace(/bpu-demo-\d+-/g, `${prefix}-`);
 }
 
 function buildNestedOverlayHtml() {
@@ -139,8 +139,8 @@ function buildNestedOverlayHtml() {
   const datePicker = scopeIds(extractMount('components/date-picker.html'), 'nested-date');
 
   const drawerWithPopover = drawer.replace(
-    '<footer class="tmb-panel-foot">',
-    `<div id="nested-pop-in-drawer">${innerPopover}</div><footer class="tmb-panel-foot">`
+    '<footer class="bpu-panel-foot">',
+    `<div id="nested-pop-in-drawer">${innerPopover}</div><footer class="bpu-panel-foot">`
   );
   assert(drawerWithPopover.includes('id="nested-pop-in-drawer"'), 'Failed to compose drawer + popover');
 
@@ -155,16 +155,16 @@ function buildNestedOverlayHtml() {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nested overlays · Timbre UI</title>
-  <link rel="stylesheet" href="/timbre.css">
-  <script defer src="/timbre.js"></script>
+  <title>Nested overlays · BauplanUI</title>
+  <link rel="stylesheet" href="/bauplan-ui.css">
+  <script defer src="/bauplan-ui.js"></script>
   <style>
     body { margin: 0; padding: 32px; background: var(--canvas); color: var(--ink); font-family: system-ui, sans-serif; }
     main { max-width: 720px; margin: 0 auto; display: grid; gap: 24px; }
     section { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); display: grid; gap: 12px; }
   </style>
 </head>
-<body class="tmb" data-theme="light">
+<body class="bpu" data-theme="light">
   <main>
     <h1>Nested overlay matrix</h1>
     <section id="case-drawer-popover">
@@ -314,22 +314,24 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
       try {
         await page.goto(`${ORIGIN}index.html`);
         await page.evaluate(() => document.fonts.ready);
-        await page.click('[data-site=start]');
-        await page.waitForFunction(() => document.querySelector('[data-site=start].is-on') ||
-          document.querySelector('.notice').textContent.includes('Audio unavailable'));
-        await page.click('[data-site=pause]');
-        await page.evaluate(() => {
-          AudioContext.prototype.resume = () => Promise.reject(new Error('no output device'));
-        });
-        await page.click('[data-site=start]');
-        await page.locator('.notice').filter({hasText:'Audio unavailable'}).waitFor();
-        assert.equal(await page.locator('[data-site=start].is-on').count(), 0);
-        assert.equal(await page.locator('[data-site=play]').getAttribute('title'), 'Play track');
+        for(const drawing of ['plan','elevation','model']){
+          const button=page.locator('[data-drawing='+drawing+']');
+          await button.press('Enter');
+          await page.locator('.model img').evaluate(img=>img.decode());
+          assert.equal(await button.getAttribute('aria-pressed'),'true');
+          assert.equal(await page.locator('.model img').getAttribute('src'),drawing+'.webp');
+          assert.equal(await page.locator('.model button[aria-pressed=true]').count(),1);
+        }
+        const bookmark=page.locator('[data-site=bookmark]');
+        for(const pressed of ['true','false']){
+          await bookmark.click();
+          assert.equal(await bookmark.getAttribute('aria-pressed'),pressed);
+        }
 
         await page.click('[data-site=invite]');
         await page.fill('#invite input', 'cross-engine@example.org');
         await page.click('#invite [type=submit]');
-        assert.equal(await page.locator('[data-sample=team] .tmb-person').count(), 4);
+        assert.equal(await page.locator('[data-sample=team] .bpu-person').count(), 4);
 
         await page.click('[data-sample-tab="2"]');
         assert(await page.locator('[data-sample-view="2"]').isVisible(), 'sample tab 2 panel should be visible');
@@ -355,8 +357,8 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         await page.evaluate(() => document.fonts.ready);
         await waitFrames(page);
 
-        await page.fill('#project_name', 'Midnight <mix>');
-        await page.selectOption('#project_status', 'mastered');
+        await page.fill('#project_name', 'Atrium <east>');
+        await page.selectOption('#project_status', 'issued');
         await page.locator('#project_public').focus();
         await page.keyboard.press('Space');
         assert.equal(await page.isChecked('#project_public'), false);
@@ -377,22 +379,22 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         );
 
         const search = page.locator('#project_tag_ids-panel input[type=search]');
-        await search.fill('jazz');
+        await search.fill('landscape');
         await page.keyboard.press('ArrowDown');
         assert.equal(await page.evaluate(() => document.activeElement?.type), 'checkbox');
         await page.keyboard.press('Escape');
         await waitFrames(page);
         assert.equal(await search.inputValue(), '');
         assert(await search.isVisible(), 'first Escape clears the filter without closing the list');
-        await page.locator('#project_tag_ids-panel').getByText('Jazz', { exact: true }).click();
+        await page.locator('#project_tag_ids-panel').getByText('Landscape', { exact: true }).click();
         await page.keyboard.press('Escape');
         await page.locator('#project_tag_ids-panel:popover-open').waitFor({ state: 'hidden' });
         assert.equal(await page.evaluate(() => document.activeElement?.id), 'project_tag_ids-trigger');
 
         await page.click('#project-preview [type=submit]');
         assert.deepEqual(JSON.parse(await page.locator('.form-lab .params code').textContent()), {
-          name: 'Midnight <mix>',
-          status: 'mastered',
+          name: 'Atrium <east>',
+          status: 'issued',
           tag_ids: ['', '3', '8'],
           public: '0'
         });
@@ -415,19 +417,19 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         await combo.focus();
         await page.keyboard.press('ArrowDown');
         assert.equal(await combo.getAttribute('aria-expanded'), 'true');
-        const comboPop = page.locator('#preview .tmb-combobox-pop:popover-open');
+        const comboPop = page.locator('#preview .bpu-combobox-pop:popover-open');
         await comboPop.waitFor();
         await waitFrames(page);
 
         const [comboBox, comboPopBox] = await Promise.all([
-          page.locator('#preview .tmb-combobox').boundingBox(),
+          page.locator('#preview .bpu-combobox').boundingBox(),
           comboPop.boundingBox()
         ]);
         assertInsideViewport(comboPopBox, { width: 1280, height: 800 }, 'combobox popover');
         assert(comboPopBox.y >= comboBox.y + comboBox.height - 2, 'combobox list should sit below input');
 
         const focusStyle = await combo.evaluate(el => {
-          const wrap = el.closest('.tmb-input');
+          const wrap = el.closest('.bpu-input');
           const cs = getComputedStyle(wrap);
           const inputCs = getComputedStyle(el);
           return {
@@ -451,7 +453,7 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
 
         await combo.fill('leo');
         await page.keyboard.press('Enter');
-        assert.equal(await page.locator('#preview input[name="session[engineer_id]"]').inputValue(), 'leo');
+        assert.equal(await page.locator('#preview input[name="review[architect_id]"]').inputValue(), 'leo');
         assert.equal(await combo.inputValue(), 'Leo Brandt');
         assert.equal(await combo.getAttribute('aria-expanded'), 'false');
 
@@ -480,20 +482,20 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         await slider.focus();
         await page.keyboard.press('ArrowRight');
         assert.equal(await slider.inputValue(), '-8');
-        assert.equal(await page.locator('#preview output [data-tmb-value]').textContent(), '-8');
-        assert.equal(await slider.getAttribute('aria-valuetext'), '-8 dB');
+        assert.equal(await page.locator('#preview output [data-bpu-value]').textContent(), '-8');
+        assert.equal(await slider.getAttribute('aria-valuetext'), '-8 °');
 
         // Dropdown menu: keyboard open, arrow navigation, Escape focus restoration
         await page.goto(`${ORIGIN}components/dropdown-menu.html`);
-        const menuOpener = page.locator('#preview [data-tmb-opener]');
+        const menuOpener = page.locator('#preview [data-bpu-opener]');
         await menuOpener.focus();
         await page.keyboard.press('ArrowDown');
-        await page.locator('#preview .tmb-menu:popover-open').waitFor();
+        await page.locator('#preview .bpu-menu:popover-open').waitFor();
         const firstItem = await page.evaluate(() => document.activeElement?.getAttribute('role'));
         assert.equal(firstItem, 'menuitem', 'dropdown menu should focus first menuitem');
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Escape');
-        await page.locator('#preview .tmb-menu:popover-open').waitFor({ state: 'hidden' });
+        await page.locator('#preview .bpu-menu:popover-open').waitFor({ state: 'hidden' });
         assert(await menuOpener.evaluate(el => el === document.activeElement), 'Escape should restore focus to menu trigger');
       } finally {
         await context.close();
@@ -508,10 +510,10 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         await page.goto(`${ORIGIN}components/popover.html`);
         await page.evaluate(() => document.fonts.ready);
         await waitFrames(page);
-        const popOpener = page.locator('#preview [data-tmb-opener]');
+        const popOpener = page.locator('#preview [data-bpu-opener]');
         await popOpener.focus();
         await page.keyboard.press('Enter');
-        const popover = page.locator('#preview .tmb-popover:popover-open');
+        const popover = page.locator('#preview .bpu-popover:popover-open');
         await popover.waitFor();
         await waitFrames(page);
         assert.equal(await popOpener.getAttribute('aria-expanded'), 'true');
@@ -529,39 +531,39 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         assert.equal(await popOpener.getAttribute('aria-expanded'), 'false');
         assert(await popOpener.evaluate(el => el === document.activeElement), 'Escape should restore focus to popover trigger');
 
-        // Dialog: native commandfor or timbre.js fallback
+        // Dialog: native commandfor or bauplan-ui.js fallback
         await page.goto(`${ORIGIN}components/dialog.html`);
-        const dlgOpener = page.locator('#preview .tmb-dialog > button');
+        const dlgOpener = page.locator('#preview .bpu-dialog > button');
         await dlgOpener.click();
         const dlg = page.locator('#preview dialog[open]');
         await dlg.waitFor();
-        await dlg.locator('input[type=email]').fill('engineer@studio.fm');
+        await dlg.locator('input[type=email]').fill('engineer@studio.example');
         await page.keyboard.press('Escape');
         await dlg.waitFor({ state: 'hidden' });
 
         // Alert dialog: backdrop click does not dismiss; confirm/cancel restores focus
         await page.goto(`${ORIGIN}components/alert-dialog.html`);
-        const alertOpener = page.locator('#preview [data-tmb-opener]');
+        const alertOpener = page.locator('#preview [data-bpu-opener]');
         await alertOpener.click();
         const alertDlg = page.locator('#preview [role=alertdialog][open]');
         await alertDlg.waitFor();
         await page.mouse.click(5, 5);
         assert(await alertDlg.isVisible(), 'clicking outside must not dismiss alert_dialog');
-        await alertDlg.locator('[data-tmb-confirm]').click();
+        await alertDlg.locator('[data-bpu-confirm]').click();
         await alertDlg.waitFor({ state: 'hidden' });
         assert(await alertOpener.evaluate(el => el === document.activeElement), 'alert_dialog close should restore focus');
 
         // Command palette: filter + ArrowDown + Escape
         await page.goto(`${ORIGIN}components/command.html`);
-        const cmdOpener = page.locator('#preview [data-tmb-opener]');
+        const cmdOpener = page.locator('#preview [data-bpu-opener]');
         await cmdOpener.click();
-        const cmdInput = page.locator('#preview .tmb-command[open] .tmb-command-input');
+        const cmdInput = page.locator('#preview .bpu-command[open] .bpu-command-input');
         await cmdInput.waitFor();
-        await cmdInput.fill('track');
+        await cmdInput.fill('project');
         await page.keyboard.press('ArrowDown');
-        assert(await page.locator('#preview .tmb-command [aria-selected=true]').count() === 1);
+        assert(await page.locator('#preview .bpu-command [aria-selected=true]').count() === 1);
         await page.keyboard.press('Escape');
-        await page.locator('#preview .tmb-command[open]').waitFor({ state: 'hidden' });
+        await page.locator('#preview .bpu-command[open]').waitFor({ state: 'hidden' });
       } finally {
         await context.close();
       }
@@ -575,48 +577,48 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         await waitFrames(page);
 
         // Case A: Popover inside Drawer
-        const drawerOpener = page.locator('#case-drawer-popover > .tmb-overlay > [data-tmb-opener]');
-        const drawer = page.locator('#case-drawer-popover dialog.tmb-drawer');
-        const innerPopOpener = page.locator('#nested-pop-in-drawer [data-tmb-opener]');
-        const innerPop = page.locator('#nested-pop-in-drawer .tmb-popover');
+        const drawerOpener = page.locator('#case-drawer-popover > .bpu-overlay > [data-bpu-opener]');
+        const drawer = page.locator('#case-drawer-popover dialog.bpu-drawer');
+        const innerPopOpener = page.locator('#nested-pop-in-drawer [data-bpu-opener]');
+        const innerPop = page.locator('#nested-pop-in-drawer .bpu-popover');
 
         await drawerOpener.click();
-        await page.locator('#case-drawer-popover dialog.tmb-drawer[open]').waitFor();
+        await page.locator('#case-drawer-popover dialog.bpu-drawer[open]').waitFor();
         await waitFrames(page);
 
         await innerPopOpener.click();
-        await page.locator('#nested-pop-in-drawer .tmb-popover:popover-open').waitFor();
+        await page.locator('#nested-pop-in-drawer .bpu-popover:popover-open').waitFor();
         await waitFrames(page);
         assertInsideViewport(await innerPop.boundingBox(), { width: 1280, height: 800 }, 'nested popover in drawer');
         await snap(page, engineInfo.name, 'nested-overlay-light.png', entry);
 
         // First Escape closes only the inner popover; outer drawer remains open
         await page.keyboard.press('Escape');
-        await page.locator('#nested-pop-in-drawer .tmb-popover:popover-open').waitFor({ state: 'hidden' });
+        await page.locator('#nested-pop-in-drawer .bpu-popover:popover-open').waitFor({ state: 'hidden' });
         assert(await drawer.evaluate(el => el.open), 'outer drawer should remain open after closing inner popover');
         assert(await innerPopOpener.evaluate(el => el === document.activeElement), 'focus should return to inner popover opener');
 
         // Second Escape closes the outer drawer
         await page.keyboard.press('Escape');
-        await page.locator('#case-drawer-popover dialog.tmb-drawer[open]').waitFor({ state: 'hidden' });
+        await page.locator('#case-drawer-popover dialog.bpu-drawer[open]').waitFor({ state: 'hidden' });
 
         // Case B: Date Picker popover="auto" inside Popover popover="manual"
-        const outerPopOpener = page.locator('#case-popover-datepicker > .tmb-overlay > [data-tmb-opener]');
-        const outerPop = page.locator('#case-popover-datepicker > .tmb-overlay > .tmb-popover');
+        const outerPopOpener = page.locator('#case-popover-datepicker > .bpu-overlay > [data-bpu-opener]');
+        const outerPop = page.locator('#case-popover-datepicker > .bpu-overlay > .bpu-popover');
         await outerPopOpener.click();
-        await page.locator('#case-popover-datepicker > .tmb-overlay > .tmb-popover:popover-open').waitFor();
+        await page.locator('#case-popover-datepicker > .bpu-overlay > .bpu-popover:popover-open').waitFor();
         await waitFrames(page);
 
-        await page.locator('#nested-date-in-pop .tmb-picker-open').click();
-        await page.locator('#nested-date-in-pop .tmb-pop:popover-open').waitFor();
+        await page.locator('#nested-date-in-pop .bpu-picker-open').click();
+        await page.locator('#nested-date-in-pop .bpu-pop:popover-open').waitFor();
         await waitFrames(page);
 
         await page.keyboard.press('Escape');
-        await page.locator('#nested-date-in-pop .tmb-pop:popover-open').waitFor({ state: 'hidden' });
+        await page.locator('#nested-date-in-pop .bpu-pop:popover-open').waitFor({ state: 'hidden' });
         assert(await outerPop.evaluate(el => el.matches(':popover-open')), 'outer popover should stay open when nested date picker closes');
 
         await page.keyboard.press('Escape');
-        await page.locator('#case-popover-datepicker > .tmb-overlay > .tmb-popover:popover-open').waitFor({ state: 'hidden' });
+        await page.locator('#case-popover-datepicker > .bpu-overlay > .bpu-popover:popover-open').waitFor({ state: 'hidden' });
       } finally {
         await context.close();
       }
@@ -668,8 +670,8 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
 
         // Popover in narrow dark with focused checkbox
         await checkDarkPage('components/popover.html');
-        await page.click('#preview [data-tmb-opener]');
-        const pop = page.locator('#preview .tmb-popover:popover-open');
+        await page.click('#preview [data-bpu-opener]');
+        const pop = page.locator('#preview .bpu-popover:popover-open');
         await pop.waitFor();
         await pop.locator('input[type=checkbox]').first().focus();
         await waitFrames(page);
@@ -679,8 +681,8 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
 
         // Drawer in narrow dark
         await checkDarkPage('components/drawer.html');
-        await page.click('#preview [data-tmb-opener]');
-        const drawer = page.locator('#preview dialog.tmb-drawer[open]');
+        await page.click('#preview [data-bpu-opener]');
+        const drawer = page.locator('#preview dialog.bpu-drawer[open]');
         await drawer.waitFor();
         await waitFrames(page);
         assertInsideViewport(await drawer.boundingBox(), { width: 390, height: 844 }, 'narrow dark drawer');
@@ -694,14 +696,14 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         // Ultra-narrow 320x568 containment checks
         await page.setViewportSize({ width: 320, height: 568 });
         await checkDarkPage('components/popover.html');
-        await page.click('#preview [data-tmb-opener]');
-        await page.locator('#preview .tmb-popover:popover-open').waitFor();
+        await page.click('#preview [data-bpu-opener]');
+        await page.locator('#preview .bpu-popover:popover-open').waitFor();
         await waitFrames(page);
-        assertInsideViewport(await page.locator('#preview .tmb-popover').boundingBox(), { width: 320, height: 568 }, '320px dark popover');
+        assertInsideViewport(await page.locator('#preview .bpu-popover').boundingBox(), { width: 320, height: 568 }, '320px dark popover');
         await page.keyboard.press('Escape');
 
         await checkDarkPage('components/alert-dialog.html');
-        await page.click('#preview [data-tmb-opener]');
+        await page.click('#preview [data-bpu-opener]');
         await page.locator('#preview [role=alertdialog][open]').waitFor();
         await waitFrames(page);
         assertInsideViewport(await page.locator('#preview [role=alertdialog]').boundingBox(), { width: 320, height: 568 }, '320px dark alert-dialog');
@@ -784,7 +786,7 @@ function writeHtmlReport(report) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Timbre UI · Cross-browser Engine Report</title>
+  <title>BauplanUI · Cross-browser Engine Report</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0 auto; max-width: 1440px; padding: 28px; font: 14px/1.5 system-ui, sans-serif; color: #181816; background: #fafaf8; }
@@ -799,7 +801,7 @@ function writeHtmlReport(report) {
   </style>
 </head>
 <body>
-  <h1>Timbre UI · Cross-browser Engine Matrix</h1>
+  <h1>BauplanUI · Cross-browser Engine Matrix</h1>
   <p>Generated ${esc(report.generatedAt)} · Playwright ${esc(report.playwrightVersion)} · Engines: ${esc(report.executedEngines.join(', '))}</p>
   <table><thead><tr><th>Engine</th><th>Version</th><th>Status</th><th>Checks</th><th>Duration</th></tr></thead><tbody>${summaryRows}</tbody></table>
   ${rows}

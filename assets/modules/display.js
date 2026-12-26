@@ -1,7 +1,7 @@
-// Progressive enhancements for Timbre display, code, scroller, and questionnaire components.
+// Progressive enhancements for BauplanUI display, code, scroller, and questionnaire components.
 // Isolated IIFE, idempotent across repeated asset evaluation and Turbo visits.
 (() => {
-  const key = Symbol.for('timbre.display.v1');
+  const key = Symbol.for('bauplan_ui.display.v1');
   if (document[key]) return;
   document[key] = true;
 
@@ -10,11 +10,11 @@
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function extractCode(block) {
-    const lineNodes = block.querySelectorAll('[data-tmb-code-line]');
+    const lineNodes = block.querySelectorAll('[data-bpu-code-line]');
     if (lineNodes.length) {
       return Array.from(lineNodes, el => el.textContent).join('\n');
     }
-    const source = block.querySelector('[data-tmb-code-source] code') || block.querySelector('[data-tmb-code-source]');
+    const source = block.querySelector('[data-bpu-code-source] code') || block.querySelector('[data-bpu-code-source]');
     return source ? source.textContent : '';
   }
 
@@ -30,7 +30,7 @@
     const area = document.createElement('textarea');
     area.value = text;
     area.setAttribute('readonly', '');
-    area.className = 'tmb-sr';
+    area.className = 'bpu-sr';
     document.body.appendChild(area);
     area.select();
     let ok = false;
@@ -46,22 +46,22 @@
       copyTimers.delete(btn);
     }
     delete btn.dataset.state;
-    const label = btn.querySelector('[data-tmb-copy-label]');
+    const label = btn.querySelector('[data-bpu-copy-label]');
     if (label) label.textContent = 'Copy';
-    const live = btn.closest('.tmb-code-tools')?.querySelector('[data-tmb-copy-live]');
+    const live = btn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
     if (live) live.textContent = '';
   }
 
   function syncScroller(scroller) {
-    const viewport = scroller.querySelector('[data-tmb-scroller-viewport]');
-    const jump = scroller.querySelector('[data-tmb-scroller-jump]');
+    const viewport = scroller.querySelector('[data-bpu-scroller-viewport]');
+    const jump = scroller.querySelector('[data-bpu-scroller-jump]');
     if (!viewport || !jump) return;
     const distance = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
-    const unread = parseInt(scroller.dataset.tmbUnread || '0', 10) || 0;
+    const unread = parseInt(scroller.dataset.bpuUnread || '0', 10) || 0;
     const scrollable = viewport.scrollHeight > viewport.clientHeight + 8;
     if (distance <= 24) {
-      scroller.dataset.tmbUnread = '0';
-      const lbl = jump.querySelector('[data-tmb-scroller-label]');
+      scroller.dataset.bpuUnread = '0';
+      const lbl = jump.querySelector('[data-bpu-scroller-label]');
       if (lbl) lbl.textContent = 'Latest';
       jump.hidden = true;
     } else if (distance > 48 && scrollable) {
@@ -72,24 +72,24 @@
   }
 
   function initScrollers(root = document) {
-    root.querySelectorAll('.tmb [data-tmb-scroller]').forEach(scroller => {
-      const viewport = scroller.querySelector('[data-tmb-scroller-viewport]');
+    root.querySelectorAll('.bpu [data-bpu-scroller]').forEach(scroller => {
+      const viewport = scroller.querySelector('[data-bpu-scroller-viewport]');
       if (!viewport) return;
-      const unread = parseInt(scroller.dataset.tmbUnread || '0', 10) || 0;
-      if (scroller.dataset.tmbStick === 'true' && unread === 0 && !scroller.dataset.tmbInit) {
+      const unread = parseInt(scroller.dataset.bpuUnread || '0', 10) || 0;
+      if (scroller.dataset.bpuStick === 'true' && unread === 0 && !scroller.dataset.bpuInit) {
         viewport.scrollTop = viewport.scrollHeight;
       }
-      scroller.dataset.tmbInit = 'true';
+      scroller.dataset.bpuInit = 'true';
       syncScroller(scroller);
     });
   }
 
   function updateQuestionnaireCounts(root) {
-    const steps = Array.from(root.querySelectorAll('[data-tmb-q-step]'));
-    const status = root.querySelector('[data-tmb-q-status]');
+    const steps = Array.from(root.querySelectorAll('[data-bpu-q-step]'));
+    const status = root.querySelector('[data-bpu-q-status]');
     if (!status || root.dataset.state === 'submitted') return;
-    if (root.dataset.tmbMode === 'stepped') {
-      const step = parseInt(root.dataset.tmbStep || '0', 10) || 0;
+    if (root.dataset.bpuMode === 'stepped') {
+      const step = parseInt(root.dataset.bpuStep || '0', 10) || 0;
       status.textContent = `Step ${step + 1} of ${steps.length}`;
       return;
     }
@@ -100,14 +100,14 @@
   }
 
   function setQuestionnaireStep(root, nextIndex) {
-    const steps = Array.from(root.querySelectorAll('[data-tmb-q-step]'));
+    const steps = Array.from(root.querySelectorAll('[data-bpu-q-step]'));
     if (!steps.length) return;
     const index = Math.max(0, Math.min(nextIndex, steps.length - 1));
-    root.dataset.tmbStep = String(index);
+    root.dataset.bpuStep = String(index);
     steps.forEach((fs, idx) => { fs.hidden = idx !== index; });
-    const prev = root.querySelector('[data-tmb-q-prev]');
-    const next = root.querySelector('[data-tmb-q-next]');
-    const submit = root.querySelector('[data-tmb-q-submit]');
+    const prev = root.querySelector('[data-bpu-q-prev]');
+    const next = root.querySelector('[data-bpu-q-next]');
+    const submit = root.querySelector('[data-bpu-q-submit]');
     if (prev) prev.disabled = index === 0;
     if (next) next.hidden = index >= steps.length - 1;
     if (submit) submit.hidden = index < steps.length - 1;
@@ -118,20 +118,20 @@
 
   document.addEventListener('click', event => {
     // Dismissible alert
-    const dismiss = event.target.closest('.tmb [data-tmb-dismiss="alert"]');
+    const dismiss = event.target.closest('.bpu [data-bpu-dismiss="alert"]');
     if (dismiss) {
-      const alert = dismiss.closest('.tmb-alert');
+      const alert = dismiss.closest('.bpu-alert');
       if (alert) {
         alert.hidden = true;
-        alert.dispatchEvent(new CustomEvent('timbre:dismiss', {bubbles: true}));
+        alert.dispatchEvent(new CustomEvent('bauplan-ui:dismiss', {bubbles: true}));
       }
       return;
     }
 
     // Code block copy
-    const copyBtn = event.target.closest('.tmb [data-tmb-copy="code"]');
+    const copyBtn = event.target.closest('.bpu [data-bpu-copy="code"]');
     if (copyBtn) {
-      const block = copyBtn.closest('.tmb-code-block');
+      const block = copyBtn.closest('.bpu-code-block');
       if (!block) return;
       const text = extractCode(block);
       writeClipboard(text).then(ok => {
@@ -139,28 +139,28 @@
         const prev = copyTimers.get(copyBtn);
         if (prev) clearTimeout(prev);
         copyBtn.dataset.state = 'copied';
-        const label = copyBtn.querySelector('[data-tmb-copy-label]');
+        const label = copyBtn.querySelector('[data-bpu-copy-label]');
         if (label) label.textContent = 'Copied';
-        const live = copyBtn.closest('.tmb-code-tools')?.querySelector('[data-tmb-copy-live]');
+        const live = copyBtn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
         if (live) live.textContent = 'Copied to clipboard';
-        copyBtn.dispatchEvent(new CustomEvent('timbre:copy', {bubbles: true, detail: {length: text.length}}));
+        copyBtn.dispatchEvent(new CustomEvent('bauplan-ui:copy', {bubbles: true, detail: {length: text.length}}));
         copyTimers.set(copyBtn, setTimeout(() => resetCopyButton(copyBtn), 1800));
       });
       return;
     }
 
     // Message scroller jump-to-latest
-    const jumpBtn = event.target.closest('.tmb [data-tmb-scroller-jump]');
+    const jumpBtn = event.target.closest('.bpu [data-bpu-scroller-jump]');
     if (jumpBtn) {
-      const scroller = jumpBtn.closest('[data-tmb-scroller]');
-      const viewport = scroller?.querySelector('[data-tmb-scroller-viewport]');
+      const scroller = jumpBtn.closest('[data-bpu-scroller]');
+      const viewport = scroller?.querySelector('[data-bpu-scroller-viewport]');
       if (!scroller || !viewport) return;
       viewport.scrollTo({
         top: viewport.scrollHeight,
         behavior: prefersReducedMotion() ? 'auto' : 'smooth'
       });
-      scroller.dataset.tmbUnread = '0';
-      const lbl = jumpBtn.querySelector('[data-tmb-scroller-label]');
+      scroller.dataset.bpuUnread = '0';
+      const lbl = jumpBtn.querySelector('[data-bpu-scroller-label]');
       if (lbl) lbl.textContent = 'Latest';
       jumpBtn.hidden = true;
       viewport.focus({preventScroll: true});
@@ -168,35 +168,35 @@
     }
 
     // Stepped questionnaire navigation
-    const prevBtn = event.target.closest('.tmb [data-tmb-q-prev]');
+    const prevBtn = event.target.closest('.bpu [data-bpu-q-prev]');
     if (prevBtn) {
-      const root = prevBtn.closest('[data-tmb-questionnaire]');
-      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.tmbStep || '0', 10) || 0) - 1);
+      const root = prevBtn.closest('[data-bpu-questionnaire]');
+      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.bpuStep || '0', 10) || 0) - 1);
       return;
     }
-    const nextBtn = event.target.closest('.tmb [data-tmb-q-next]');
+    const nextBtn = event.target.closest('.bpu [data-bpu-q-next]');
     if (nextBtn) {
-      const root = nextBtn.closest('[data-tmb-questionnaire]');
-      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.tmbStep || '0', 10) || 0) + 1);
+      const root = nextBtn.closest('[data-bpu-questionnaire]');
+      if (root) setQuestionnaireStep(root, (parseInt(root.dataset.bpuStep || '0', 10) || 0) + 1);
       return;
     }
   });
 
   document.addEventListener('change', event => {
-    const root = event.target.closest?.('.tmb [data-tmb-questionnaire]');
+    const root = event.target.closest?.('.bpu [data-bpu-questionnaire]');
     if (root) updateQuestionnaireCounts(root);
   });
 
   document.addEventListener('scroll', event => {
     const viewport = event.target;
-    if (viewport instanceof Element && viewport.matches('.tmb [data-tmb-scroller-viewport]')) {
-      const scroller = viewport.closest('[data-tmb-scroller]');
+    if (viewport instanceof Element && viewport.matches('.bpu [data-bpu-scroller-viewport]')) {
+      const scroller = viewport.closest('[data-bpu-scroller]');
       if (scroller) syncScroller(scroller);
     }
   }, true);
 
   document.addEventListener('keydown', event => {
-    const viewport = event.target instanceof Element ? event.target.closest('.tmb [data-tmb-scroller-viewport]') : null;
+    const viewport = event.target instanceof Element ? event.target.closest('.bpu [data-bpu-scroller-viewport]') : null;
     if (!viewport || event.target !== viewport) return;
     if (event.key === 'End') {
       event.preventDefault();
@@ -208,8 +208,8 @@
   });
 
   document.addEventListener('turbo:before-cache', () => {
-    document.querySelectorAll('.tmb [data-tmb-copy="code"]').forEach(resetCopyButton);
-    document.querySelectorAll('.tmb [data-tmb-scroller]').forEach(el => { delete el.dataset.tmbInit; });
+    document.querySelectorAll('.bpu [data-bpu-copy="code"]').forEach(resetCopyButton);
+    document.querySelectorAll('.bpu [data-bpu-scroller]').forEach(el => { delete el.dataset.bpuInit; });
   });
 
   document.addEventListener('turbo:load', () => initScrollers());

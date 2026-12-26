@@ -8,7 +8,7 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   require "active_model"
   require "action_view"
   require "action_view/helpers"
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   class Release
     include ActiveModel::Model
     attr_accessor :title, :notes, :version, :edition
@@ -17,11 +17,11 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   record = Release.new(title: "Blue Hour", notes: "Studio", version: 0, edition: "original")
   forms = %w[title notes edition].to_h do |target|
     html = view.render(inline: <<~ERB, locals: {record: record, target: target})
-      <%= form_with model: record, url: "/releases", method: :patch, builder: Timbre::FormBuilder, class: "tmb-stack" do |f| %>
+      <%= form_with model: record, url: "/releases", method: :patch, builder: BauplanUI::FormBuilder, class: "bpu-stack" do |f| %>
         <%= f.input :title, autofocus: target == "title" %>
-        <%= f.timbre ui: :hidden_field, attribute: :version %>
-        <%= f.timbre ui: :hidden_field, name: "source", value: "A & B" %>
-        <%= f.timbre ui: :hidden_field, name: "ignored", value: "no", disabled: true %>
+        <%= f.bauplan_ui ui: :hidden_field, attribute: :version %>
+        <%= f.bauplan_ui ui: :hidden_field, name: "source", value: "A & B" %>
+        <%= f.bauplan_ui ui: :hidden_field, name: "ignored", value: "no", disabled: true %>
         <%= f.textarea :notes, autofocus: target == "notes", label: "Recording notes and production credits for the international release" %>
         <%= f.native_select :edition, options: %w[original live], autofocus: target == "edition" %>
         <%= f.submit "Preview", formaction: "/releases/preview", data: {turbo_submits_with: "Preparing"} %>
@@ -30,7 +30,7 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     ERB
     [target, html]
   end
-  puts JSON.generate({ forms: forms, css: Timbre.asset("css"), js: Timbre.asset("js") })
+  puts JSON.generate({ forms: forms, css: BauplanUI.asset("css"), js: BauplanUI.asset("js") })
 `], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 }));
 
 (async () => {
@@ -51,7 +51,7 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
         }
         const form = fixture.forms[url.pathname.slice(1)];
         return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><title>Release</title>
-          <style>${fixture.css}</style><body class="tmb" data-theme="${turbo ? 'light' : 'dark'}">
+          <style>${fixture.css}</style><body class="bpu" data-theme="${turbo ? 'light' : 'dark'}">
           <turbo-frame id="editor">${form}</turbo-frame></body></html>` });
       });
       for (const target of ['title', 'notes', 'edition']) {

@@ -13,15 +13,15 @@ module Site
   end
 
   def project_preview
-    project = DemoProject.new(name: 'Blue Meridian', status: 'draft', public: true, tag_ids: ['3'])
+    project = DemoProject.new(name: 'West studio', status: 'draft', public: true, tag_ids: ['3'])
     view = ActionView::Base.with_empty_template_cache.empty
     view.render(inline: <<~ERB, locals: {project: project})
-      <form method="dialog" id="project-preview" class="tmb-stack" data-gap="md" aria-label="Edit project">
-        <%= fields_for :project, project, builder: Timbre::FormBuilder do |f| %>
-          <%= f.input :name, label: 'Project name', icon: "file-music" %>
-          <%= f.select :status, options: %w[draft mastered published] %>
-          <%= f.multi_select :tag_ids, label: 'Genres', options: [
-            {label: 'Ambient', value: '3'}, {label: 'House', value: '6'}, {label: 'Jazz', value: '8'}] %>
+      <form method="dialog" id="project-preview" class="bpu-stack" data-gap="md" aria-label="Edit project">
+        <%= fields_for :project, project, builder: BauplanUI::FormBuilder do |f| %>
+          <%= f.input :name, label: 'Project name', icon: "layers" %>
+          <%= f.select :status, options: %w[draft approved issued] %>
+          <%= f.multi_select :tag_ids, label: 'Disciplines', options: [
+            {label: 'Architecture', value: '3'}, {label: 'Interiors', value: '6'}, {label: 'Landscape', value: '8'}] %>
           <%= f.switch :public, label: 'Public project' %>
           <%= f.submit 'Preview submission', variant: :primary %>
         <% end %>
@@ -36,10 +36,10 @@ module Site
       <nav class="guide-nav"><a href="#builder">FormBuilder</a><a href="#tree">Agent trees</a><a href="#errors">Validation</a><a href="#nested">Associations</a><a href="#uploads">Uploads</a><a href="#turbo">Turbo</a></nav>
       <h2>Try a submission</h2><p>Edit the project to see which parameters Rails would receive. This preview keeps your edits in the browser.</p>
       <section class="form-lab" aria-label="Form preview">#{project_preview}<div class="params" role="status" aria-live="polite">#{code('{}', 'params[:project]')}</div></section>
-      <h2 id="builder">Use the Rails builder</h2><p><a href="docs.html#install">Install Timbre</a> and wrap the view in <code>.tmb</code>. You can keep your current default form builder. Rails supplies the route, method override, authenticity token and nested field names.</p>
+      <h2 id="builder">Use the Rails builder</h2><p><a href="docs.html#install">Install BauplanUI</a> and wrap the view in <code>.bpu</code>. You can keep your current default form builder. Rails supplies the route, method override, authenticity token and nested field names.</p>
       #{code(<<~ERB, 'app/views/projects/_form.html.erb')}
-        <%= form_with model: @project, builder: Timbre::FormBuilder,
-                      class: "tmb-stack" do |f| %>
+        <%= form_with model: @project, builder: BauplanUI::FormBuilder,
+                      class: "bpu-stack" do |f| %>
           <%= f.error_summary focus: true %>
           <%= f.input :name %>
           <%= f.textarea :description, rows: 4 %>
@@ -50,10 +50,10 @@ module Site
           <%= f.submit "Save project", variant: :primary %>
         <% end %>
       ERB
-      <p>Pass <code>options:</code> to render a Timbre select. Rails still handles positional choices, <code>f.text_area</code> and <code>f.check_box</code>. Inside a form, use <code>f.timbre(tree)</code> to render more bound fields without nesting forms.</p>
-      <h2 id="tree">Describe the form as data</h2><p>Include <code>Timbre::Helper</code> in <code>ApplicationHelper</code>. Pass a Ruby hash or parsed JSON to <code>timbre_form</code>. Set <code>attribute</code> instead of <code>name</code> to bind each control. Choose records and permitted options in your app. Never accept a component tree from the client.</p>
+      <p>Pass <code>options:</code> to render a BauplanUI select. Rails still handles positional choices, <code>f.text_area</code> and <code>f.check_box</code>. Inside a form, use <code>f.bauplan_ui(tree)</code> to render more bound fields without nesting forms.</p>
+      <h2 id="tree">Describe the form as data</h2><p>Include <code>BauplanUI::Helper</code> in <code>ApplicationHelper</code>. Pass a Ruby hash or parsed JSON to <code>bauplan_ui_form</code>. Set <code>attribute</code> instead of <code>name</code> to bind each control. Choose records and permitted options in your app. Never accept a component tree from the client.</p>
       #{code(<<~ERB, 'ERB')}
-        <%= timbre_form({
+        <%= bauplan_ui_form({
           ui: :card, title: "Edit project",
           children: [
             { ui: :error_summary, focus: true },
@@ -65,8 +65,8 @@ module Site
           footer: [{ ui: :button, type: :submit, label: "Save", variant: :primary }]
         }, model: @project) %>
       ERB
-      <p>Use <code>form_scope:</code> to change the Rails parameter root, <code>namespace:</code> to distinguish two copies of a form, and <code>scope:</code> for generated Timbre fragment IDs. Explicitly named, unbound nodes still work. See the <a href="contract.json">form_binding contract</a> for every supported control.</p>
-      <h2 id="errors">Validation and translations</h2><p>Timbre marks fields as required when the model has an unconditional presence validator. Use <code>required: false</code> to remove the browser check. Always validate on the server. If validation fails, render the same object so users can see their entries and errors. Timbre leaves password and file inputs blank.</p>
+      <p>Use <code>form_scope:</code> to change the Rails parameter root, <code>namespace:</code> to distinguish two copies of a form, and <code>scope:</code> for generated BauplanUI fragment IDs. Explicitly named, unbound nodes still work. See the <a href="contract.json">form_binding contract</a> for every supported control.</p>
+      <h2 id="errors">Validation and translations</h2><p>BauplanUI marks fields as required when the model has an unconditional presence validator. Use <code>required: false</code> to remove the browser check. Always validate on the server. If validation fails, render the same object so users can see their entries and errors. BauplanUI leaves password and file inputs blank.</p>
       <p>Errors appear next to controls. The optional summary links to Rails field IDs. When overriding an ID, pass a corresponding mapping such as <code>f.error_summary fields: { name: "custom_name" }</code>. Use a summary inside each nested builder for child errors.</p>
       #{code(<<~YAML, 'config/locales/en.yml')}
         en:
@@ -76,50 +76,50 @@ module Site
                 name: Project name
             hint:
               project:
-                name: Use the title as printed on the sleeve.
+                name: Use the title as printed on the drawing set.
             submit:
               project:
                 update: Save project
-          timbre:
+          bauplan_ui:
             error_summary: Check the following fields
       YAML
-      <p>Timbre uses the labels and hints you supply. If a label has no translation, Timbre calls <code>human_attribute_name</code>. Call <code>f.submit</code> without a caption to use the Rails translation for create or update.</p>
+      <p>BauplanUI uses the labels and hints you supply. If a label has no translation, BauplanUI calls <code>human_attribute_name</code>. Call <code>f.submit</code> without a caption to use the Rails translation for create or update.</p>
       <h2 id="nested">Associations and nested records</h2><p>Pass an authorized collection to <code>options:</code>. For records without a name, supply <code>label_method: :title</code>. Use <code>f.select :owner_id, options: @owners</code> for a single relationship and <code>f.multi_select :tag_ids, options: @tags</code> for many. Check submitted IDs against the same authorization scope.</p>
       <p>Load the options on both GET and failed PATCH requests. For example, scope tags to the current account and permit only IDs from that scope.</p>
       #{code('before_action(only: %i[edit update]) { @tags = current_account.tags.order(:name) }', 'ProjectsController')}
       #{code(<<~RUBY, 'app/models/project.rb')}
         class Project < ApplicationRecord
-          has_many :tracks, inverse_of: :project
-          accepts_nested_attributes_for :tracks, allow_destroy: true
+          has_many :rooms, inverse_of: :project
+          accepts_nested_attributes_for :rooms, allow_destroy: true
           has_one_attached :cover
           validates :name, presence: true
         end
       RUBY
       <p>Build a child in the controller for each blank row you need. Rails generates indexed names and preserves the IDs of existing children. Permit only the fields you expect.</p>
       #{code(<<~ERB, 'Inside form_with')}
-        <%= f.fields_for :tracks do |track| %>
-          <%= track.input :title %>
-          <%= track.checkbox :_destroy, label: "Remove track" %>
+        <%= f.fields_for :rooms do |room| %>
+          <%= room.input :title %>
+          <%= room.checkbox :_destroy, label: "Remove room" %>
         <% end %>
       ERB
       #{code(<<~JSON, 'Equivalent child template · JSON')}
-        { "ui": "fields_for", "association": "tracks", "children": [
+        { "ui": "fields_for", "association": "rooms", "children": [
           { "ui": "input", "attribute": "title" },
-          { "ui": "checkbox", "attribute": "_destroy", "label": "Remove track" }
+          { "ui": "checkbox", "attribute": "_destroy", "label": "Remove room" }
         ] }
       JSON
       #{code(<<~RUBY, 'Strong parameters')}
         def project_params
           params.require(:project).permit(:name, :description, :status, :public,
-            :cover, tag_ids: [], tracks_attributes: [:id, :title, :_destroy])
+            :cover, tag_ids: [], rooms_attributes: [:id, :title, :_destroy])
         end
       RUBY
       <p>A multi-select submits a blank value first so users can clear every choice. Active Record ignores it when assigning association IDs. Remove blank entries yourself for plain arrays.</p>
-      <h2 id="uploads">Active Storage</h2><p>Use <code>f.file_upload :cover</code> for a multipart upload. Timbre detects <code>has_many_attached</code>. Permit an array for that attribute, such as <code>stems: []</code>. The <code>accept</code> filter only affects the file picker. Validate file types and sizes on the server.</p>
+      <h2 id="uploads">Active Storage</h2><p>Use <code>f.file_upload :cover</code> for a multipart upload. BauplanUI detects <code>has_many_attached</code>. Permit an array for that attribute, such as <code>drawings: []</code>. The <code>accept</code> filter only affects the file picker. Validate file types and sizes on the server.</p>
       #{code("import * as ActiveStorage from \"@rails/activestorage\"\nActiveStorage.start()", 'For direct uploads · application.js')}
       #{code('<%= f.file_upload :cover, direct_upload: true, accept: "image/*" %>', 'ERB')}
       <p>For direct uploads, install Active Storage and load its JavaScript once. After a validation error, a signed ID lets the user keep a stored file. If a file never reached storage, the user must select it again. Your app must authorize attachments and remove abandoned blobs.</p>
-      <h2 id="turbo">Turbo Frames and Streams</h2><p>Render the form in a frame with a stable ID. A failed submit should return the same frame and a 422 status. On success, redirect with 303 or send a Turbo Stream replacing the form. Keep <code>csrf_meta_tags</code> in the layout and load Turbo and timbre.js once.</p>
+      <h2 id="turbo">Turbo Frames and Streams</h2><p>Render the form in a frame with a stable ID. A failed submit should return the same frame and a 422 status. On success, redirect with 303 or send a Turbo Stream replacing the form. Keep <code>csrf_meta_tags</code> in the layout and load Turbo and bauplan-ui.js once.</p>
       #{code(<<~ERB, 'app/views/projects/edit.html.erb')}
         <%= turbo_frame_tag "project_editor" do %>
           <%= render "form" %>
@@ -140,15 +140,15 @@ module Site
       <h2>Open an editor from the server</h2>
       <p>Return a sheet, dialog or drawer with <code>open: true</code> instead of a local trigger. If validation fails, return status 422 and render the same frame with the invalid object and <code>open: true</code>. Without JavaScript, the dialog remains visible but non-modal. Provide a normal navigation link back.</p>
       #{code(<<~ERB, 'Inside a Turbo Frame')}
-        <%= timbre_form({
+        <%= bauplan_ui_form({
           ui: :sheet, open: true, title: "Edit project",
           children: [{ui: :error_summary},
                      {ui: :input, attribute: :name, autofocus: true}],
           footer: [{ui: :button, label: "Save", type: :submit}]
         }, model: @project, scope: [:editor, @project]) %>
       ERB
-      <p>Timbre calls <code>dom_id</code> to generate a scope for a record. If two frames show the same record, give each scope a different prefix. Use <code>namespace:</code> for duplicate forms. Give controls that move between renders explicit IDs.</p><p>Use a <a href="components/hidden-field.html">hidden field</a> to submit a scalar attribute. Set <code>formaction</code> on a submit button to send the form to another local path with the same HTTP method. For native submissions, Rails per-form tokens cover only the original action. Use separate forms or pass <code>authenticity_token: form_authenticity_token</code> to the form helper.</p>
-      <p>To submit into a different frame, pass <code>data: { turbo_frame: "editor" }</code> to form_with or timbre_form. For a runnable SQLite, Active Storage and Turbo example, see the <a href="#{REPO}/tree/main/test/rails">Rails integration fixture</a>.</p>
+      <p>BauplanUI calls <code>dom_id</code> to generate a scope for a record. If two frames show the same record, give each scope a different prefix. Use <code>namespace:</code> for duplicate forms. Give controls that move between renders explicit IDs.</p><p>Use a <a href="components/hidden-field.html">hidden field</a> to submit a scalar attribute. Set <code>formaction</code> on a submit button to send the form to another local path with the same HTTP method. For native submissions, Rails per-form tokens cover only the original action. Use separate forms or pass <code>authenticity_token: form_authenticity_token</code> to the form helper.</p>
+      <p>To submit into a different frame, pass <code>data: { turbo_frame: "editor" }</code> to form_with or bauplan_ui_form. For a runnable SQLite, Active Storage and Turbo example, see the <a href="#{REPO}/tree/main/test/rails">Rails integration fixture</a>.</p>
       </article>
       HTML
     end

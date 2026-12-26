@@ -5,21 +5,21 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '../..'), read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const rendered = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
-  require "./lib/timbre_ui"
+  require "./lib/bauplan_ui"
   cat = JSON.parse(File.read("catalog/navigation.json"))
-  puts JSON.generate(cat.to_h { |name, e| [name, [e["example"], *e["variants"].values].each_with_index.map { |n, i| Timbre.render(n, scope: "#{name}-#{i}") }] })
+  puts JSON.generate(cat.to_h { |name, e| [name, [e["example"], *e["variants"].values].each_with_index.map { |n, i| BauplanUI.render(n, scope: "#{name}-#{i}") }] })
 `], {cwd: root, encoding: 'utf8', maxBuffer: 1e8}));
-const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/actions.css', 'assets/modules/navigation.css'].map(read).join('\n');
-const js = ['assets/timbre.js', 'assets/modules/actions.js', 'assets/modules/navigation.js'].map(read).join('\n;');
+const css = ['assets/bauplan-ui.css', 'assets/patterns.css', 'assets/modules/actions.css', 'assets/modules/navigation.css'].map(read).join('\n');
+const js = ['assets/bauplan-ui.js', 'assets/modules/actions.js', 'assets/modules/navigation.js'].map(read).join('\n;');
 const page = names => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Navigation</title><meta name="viewport" content="width=device-width"><style>${css} body{margin:0;background:var(--canvas)} main{padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:36px;max-width:1040px;margin:auto}</style>
-<body class="tmb" data-theme="light"><main>${names.map(n => rendered[n].map((h, i) => `<div data-demo="${n}-${i}">${h}</div>`).join('')).join('')}</main></body></html>`;
+<body class="bpu" data-theme="light"><main>${names.map(n => rendered[n].map((h, i) => `<div data-demo="${n}-${i}">${h}</div>`).join('')).join('')}</main></body></html>`;
 const SHOTS = process.env.SHOTS === '1' ? 'build/14-navigation/shots' : process.env.SHOTS, SHARDS = 4;
 
 // Each session owns a context, so independent sessions can run side by side.
 async function session(browser, {shard, theme}) {
   const context = await browser.newContext({reducedMotion: 'reduce', viewport: {width: 1100, height: 900}});
   const errors = [];
-  await context.route('http://timbre.test/**', route => {
+  await context.route('http://bauplan-ui.test/**', route => {
     const url = new URL(route.request().url());
     const file = path.join(root, 'studio', url.pathname);
     if (url.pathname === '/') return route.fulfill({contentType: 'text/html', body: page(Object.keys(rendered))});
@@ -30,7 +30,7 @@ async function session(browser, {shard, theme}) {
   const p = await context.newPage();
   p.setDefaultTimeout(4000);
   p.on('pageerror', e => errors.push(e.message));
-  const fresh = async () => { await p.setViewportSize({width: 1100, height: 900}); await p.goto('http://timbre.test/'); await p.addScriptTag({content: js}); await p.addScriptTag({content: js}); await frame(); };
+  const fresh = async () => { await p.setViewportSize({width: 1100, height: 900}); await p.goto('http://bauplan-ui.test/'); await p.addScriptTag({content: js}); await p.addScriptTag({content: js}); await frame(); };
   const frame = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const demo = (name, i = 0) => p.locator(`[data-demo="${name}-${i}"]`);
   const press = async (...keys) => { for (const k of keys) await p.keyboard.press(k); await frame(); };
@@ -45,31 +45,31 @@ async function session(browser, {shard, theme}) {
     },
     async collapsible() {
       const s = demo('collapsible').locator('summary');
-      assert.equal((await s.innerText()).trim(), 'Show 2 more tracks');
-      await s.click(); assert.equal((await s.innerText()).trim(), 'Show fewer tracks');
-      assert(await demo('collapsible').getByText('Afterglow').isVisible());
+      assert.equal((await s.innerText()).trim(), 'Show 2 more projects');
+      await s.click(); assert.equal((await s.innerText()).trim(), 'Show fewer projects');
+      assert(await demo('collapsible').getByText('Atrium house').isVisible());
     },
     async breadcrumb() {
       const b = demo('breadcrumb').locator('button'), menu = demo('breadcrumb').locator('[popover]');
       await b.focus(); await press('Enter'); assert(await menu.isVisible());
       const [x, y] = [await b.boundingBox(), await menu.boundingBox()];
       assert(Math.abs(x.x - y.x) < 2 && y.y >= x.y + x.height, 'menu sits below trigger');
-      await press('Tab'); assert.equal(await focused(), 'Artists');
+      await press('Tab'); assert.equal(await focused(), 'Clients');
       await press('Escape'); assert(!await menu.isVisible()); assert.equal(await b.evaluate(e => e === document.activeElement), true);
       await b.click(); await menu.locator('a').first().click(); assert(!await menu.isVisible());
     },
     async navigation_menu() {
-      const tops = demo('navigation_menu').locator('.tmb-navmenu-top'), panels = demo('navigation_menu').locator('.tmb-navmenu-panel');
-      await tops.nth(0).focus(); await press('ArrowRight'); assert.equal(await focused(), 'Release');
+      const tops = demo('navigation_menu').locator('.bpu-navmenu-top'), panels = demo('navigation_menu').locator('.bpu-navmenu-panel');
+      await tops.nth(0).focus(); await press('ArrowRight'); assert.equal(await focused(), 'Delivery');
       await press('ArrowLeft', 'ArrowLeft'); assert.equal(await focused(), 'Journal');
       await press('Home'); await tops.nth(0).focus(); await press('ArrowDown');
-      assert(await panels.nth(0).isVisible()); assert.match(await focused(), /^Session 12/);
+      assert(await panels.nth(0).isVisible()); assert.match(await focused(), /^Study 12/);
       await tops.nth(1).click(); assert(!await panels.nth(0).isVisible()); assert(await panels.nth(1).isVisible()); await frame();
       await p.mouse.click(5, 5); await frame(); assert.equal(await p.locator(':popover-open').count(), 0);
     },
     async navigation_menu_compact() {
-      const host = demo('navigation_menu'), nav = host.locator('.tmb-navmenu'), toggle = host.locator('.tmb-navmenu-toggle'), list = host.locator('.tmb-navmenu-list');
-      const tops = host.locator('.tmb-navmenu-top'), panels = host.locator('.tmb-navmenu-panel');
+      const host = demo('navigation_menu'), nav = host.locator('.bpu-navmenu'), toggle = host.locator('.bpu-navmenu-toggle'), list = host.locator('.bpu-navmenu-list');
+      const tops = host.locator('.bpu-navmenu-top'), panels = host.locator('.bpu-navmenu-panel');
       const markup = () => nav.evaluate(e => [e, ...e.querySelectorAll('*')].map(x => [x.localName, ...[...x.attributes].map(a => `${a.name}=${a.value}`).sort()].join(' ')).join('\n'));
       const original = await markup();
       assert(!/ style=/.test(original), 'measuring leaves no inline style'); assert(!await toggle.isVisible());
@@ -78,10 +78,10 @@ async function session(browser, {shard, theme}) {
       assert(await toggle.isVisible()); assert(!await list.isVisible());
       assert.equal(await toggle.evaluate(e => e === document.activeElement), true, 'focus moves to the button');
       assert.match(await toggle.innerText(), /Main navigation\s+Pricing/);
-      await press('Enter'); assert(await list.isVisible()); assert.equal(await p.locator('[data-demo="navigation_menu-0"] .tmb-navmenu-panel:visible').count(), 0);
+      await press('Enter'); assert(await list.isVisible()); assert.equal(await p.locator('[data-demo="navigation_menu-0"] .bpu-navmenu-panel:visible').count(), 0);
       await press('Tab'); assert.equal(await focused(), 'Create');
       await press('Enter'); assert.equal(await tops.nth(0).getAttribute('aria-expanded'), 'true'); assert(await panels.nth(0).isVisible());
-      await press('ArrowDown'); assert.match(await focused(), /^Session 12/);
+      await press('ArrowDown'); assert.match(await focused(), /^Study 12/);
       await press('End'); assert.equal(await focused(), 'Journal'); await press('ArrowDown'); assert.equal(await focused(), 'Create');
       await tops.nth(1).click(); assert(!await panels.nth(0).isVisible()); assert(await panels.nth(1).isVisible());
       // Wherever the button is, the open list stays on screen and beside it.
@@ -97,7 +97,7 @@ async function session(browser, {shard, theme}) {
       // Rotation while open restores the wide form exactly, with focus on a visible item.
       await toggle.click(); await tops.nth(1).focus();
       await p.setViewportSize({width: 1100, height: 900}); await frame(); await frame();
-      assert.equal(await p.locator(':popover-open').count(), 0); assert.equal(await focused(), 'Release');
+      assert.equal(await p.locator(':popover-open').count(), 0); assert.equal(await focused(), 'Delivery');
       assert.equal(await markup(), original, 'no compact state is left behind');
       // Turbo caches server markup and a morph keeps the compact form.
       await p.setViewportSize({width: 375, height: 800}); await frame(); await frame();
@@ -109,7 +109,7 @@ async function session(browser, {shard, theme}) {
       await p.evaluate(() => document.dispatchEvent(new Event('turbo:morph'))); assert(await toggle.isVisible());
       // A flex row shares its space: compact beside a wide sibling, a row again without it.
       await p.setViewportSize({width: 1100, height: 900}); await frame(); await frame();
-      await nav.evaluate(e => { const row = document.createElement('div'); row.className = 'tmb-split'; row.style.cssText = 'flex-wrap:nowrap;width:420px'; row.innerHTML = '<div style="flex:none;width:200px">Brand</div>'; e.replaceWith(row); row.append(e); });
+      await nav.evaluate(e => { const row = document.createElement('div'); row.className = 'bpu-split'; row.style.cssText = 'flex-wrap:nowrap;width:420px'; row.innerHTML = '<div style="flex:none;width:200px">Brand</div>'; e.replaceWith(row); row.append(e); });
       await frame(); await frame(); assert(await toggle.isVisible());
       await nav.evaluate(e => { e.parentElement.style.width = '800px'; }); await frame(); await frame(); assert(!await toggle.isVisible());
     },
@@ -119,11 +119,11 @@ async function session(browser, {shard, theme}) {
       await demo('bottom_navigation').getByRole('link').first().focus(); await press('Tab'); assert.match(await focused(), /^Sessions/);
       await p.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('[data-action="click->search#open"]')) window.searched = true; }));
       await acting.getByRole('button', {name: 'Search'}).focus(); await press('Space'); assert(await p.evaluate(() => window.searched));
-      assert(await acting.getByRole('button', {name: /Stem archive/}).isDisabled());
+      assert(await acting.getByRole('button', {name: /Model archive/}).isDisabled());
       for (const width of [320, 375, 1100]) {
         await p.setViewportSize({width, height: 800}); await frame();
-        const faults = await p.evaluate(() => [...document.querySelectorAll('.tmb-bottomnav-link')].filter(e => e.offsetWidth).flatMap(e => {
-          const box = e.getBoundingClientRect(), badge = e.querySelector('.tmb-nav-badge'), out = [];
+        const faults = await p.evaluate(() => [...document.querySelectorAll('.bpu-bottomnav-link')].filter(e => e.offsetWidth).flatMap(e => {
+          const box = e.getBoundingClientRect(), badge = e.querySelector('.bpu-nav-badge'), out = [];
           if (box.width < 44 || box.height < 44) out.push(`target ${box.width}x${box.height}`);
           if (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight) out.push(`${e.innerText} overflows`);
           if (badge && badge.scrollWidth > badge.clientWidth) out.push(`${e.innerText} clips its badge`);
@@ -135,7 +135,7 @@ async function session(browser, {shard, theme}) {
       await p.setViewportSize({width: 375, height: 800});
       for (const tall of [100, 3000]) {
         const at = await p.evaluate(tall => {
-          const bar = document.querySelector('[data-demo="bottom_navigation-0"] .tmb-bottomnav'); bar.dataset.tmbMode = 'page';
+          const bar = document.querySelector('[data-demo="bottom_navigation-0"] .bpu-bottomnav'); bar.dataset.bpuMode = 'page';
           document.querySelector('main').innerHTML = `<div style="height:${tall}px"></div><button id="last">Last</button>`; document.querySelector('main').append(bar);
           scrollTo(0, 1e6); document.querySelector('#last').focus();
           const list = bar.querySelector('ul').getBoundingClientRect(); return {gap: innerHeight - list.bottom, covered: document.querySelector('#last').getBoundingClientRect().bottom > list.top};
@@ -158,14 +158,14 @@ async function session(browser, {shard, theme}) {
           document.body.dataset.density = density;
           for (const host of hosts) {
             host.dir = dir; host.style.width = `${width}px`;
-            const row = host.querySelector('.tmb-pages-row'), edge = row.getBoundingClientRect();
-            const seen = [...row.querySelectorAll('.tmb-page,.tmb-pages-compact,.tmb-pages-gap')].filter(e => e.offsetWidth).map(e => [e, e.getBoundingClientRect()]);
+            const row = host.querySelector('.bpu-pages-row'), edge = row.getBoundingClientRect();
+            const seen = [...row.querySelectorAll('.bpu-page,.bpu-pages-compact,.bpu-pages-gap')].filter(e => e.offsetWidth).map(e => [e, e.getBoundingClientRect()]);
             const at = `${host.dataset.demo} ${dir} ${density} ${width}`;
             if (seen.some(([, r]) => r.left < edge.left - 1 || r.right > edge.right + 1)) out.push(`${at} leaves row`);
             if (seen.some(([e]) => e.scrollWidth > e.clientWidth + 1)) out.push(`${at} clips text`);
             const order = seen.map(([, r]) => r).sort((a, b) => a.left - b.left);
             if (order.some((r, i) => i && r.left < order[i - 1].right - .5)) out.push(`${at} overlaps`);
-            if (new Set(seen.filter(([e]) => e.matches('.tmb-page')).map(([, r]) => Math.round(r.top))).size > 1) out.push(`${at} wraps`);
+            if (new Set(seen.filter(([e]) => e.matches('.bpu-page')).map(([, r]) => Math.round(r.top))).size > 1) out.push(`${at} wraps`);
           }
         }
         for (const host of hosts) { host.removeAttribute('dir'); host.style.width = ''; }
@@ -176,36 +176,36 @@ async function session(browser, {shard, theme}) {
       // Shrink-to-fit parents still get a usable compact pager.
       assert(await nav.evaluate(e => { e.style.width = 'fit-content'; const w = e.offsetWidth; e.style.width = ''; return w; }) >= 176);
       const acting = demo('pagination', 3);
-      await p.evaluate(() => document.addEventListener('click', e => { const b = e.target.closest('[data-action="click->takes#page"]'); if (b) (window.pages ||= []).push(b.dataset.takesPageParam); }));
+      await p.evaluate(() => document.addEventListener('click', e => { const b = e.target.closest('[data-action="click->revisions#page"]'); if (b) (window.pages ||= []).push(b.dataset.revisionsPageParam); }));
       await acting.getByRole('button', {name: 'Previous'}).focus(); await press('Enter', 'Tab', 'Tab', 'Tab', 'Space');
       assert.deepEqual(await p.evaluate(() => window.pages), ['1', '3']);
       assert.equal(await demo('pagination', 5).locator('button:not(:disabled)').count(), 0);
     },
     async actions() {
-      const menu = demo('navigation_menu', 2), tops = menu.locator('.tmb-navmenu-top'), panel = menu.locator('.tmb-navmenu-panel');
+      const menu = demo('navigation_menu', 2), tops = menu.locator('.bpu-navmenu-top'), panel = menu.locator('.bpu-navmenu-panel');
       await tops.nth(0).focus(); await press('ArrowLeft'); assert.equal(await focused(), 'Shortcuts', 'arrows skip disabled items');
-      await tops.nth(0).focus(); await press('ArrowDown'); assert.match(await focused(), /^Bounce mix/);
+      await tops.nth(0).focus(); await press('ArrowDown'); assert.match(await focused(), /^Publish sheets/);
       await press('Enter'); assert(!await panel.isVisible(), 'actions close their panel');
-      const side = demo('sidebar', 2), link = side.locator('a.tmb-nav-link').first(), button = side.getByRole('button', {name: 'Search'});
+      const side = demo('sidebar', 2), link = side.locator('a.bpu-nav-link').first(), button = side.getByRole('button', {name: 'Search'});
       const look = l => l.evaluate(e => { const s = getComputedStyle(e); return [s.fontSize, s.fontFamily, s.textAlign, s.borderTopWidth, s.paddingLeft, e.offsetHeight, e.offsetWidth]; });
       assert.deepEqual(await look(button), await look(link), 'actions match links');
       await p.setViewportSize({width: 375, height: 800}); await frame();
-      await side.locator('[data-tmb-toggle=drawer]').click(); await button.click();
-      assert(!await side.locator('.tmb-sidebar-panel').isVisible(), 'actions close the drawer');
+      await side.locator('[data-bpu-toggle=drawer]').click(); await button.click();
+      assert(!await side.locator('.bpu-sidebar-panel').isVisible(), 'actions close the drawer');
       await p.setViewportSize({width: 1100, height: 900});
     },
     async sidebar() {
-      const root = demo('sidebar').locator('.tmb-sidebar'), panel = root.locator('.tmb-sidebar-panel'), rail = root.locator('[data-tmb-toggle=rail]');
-      await root.evaluate(e => e.addEventListener('timbre:change', x => (window.heard ||= []).push(x.detail)));
+      const root = demo('sidebar').locator('.bpu-sidebar'), panel = root.locator('.bpu-sidebar-panel'), rail = root.locator('[data-bpu-toggle=rail]');
+      await root.evaluate(e => e.addEventListener('bauplan-ui:change', x => (window.heard ||= []).push(x.detail)));
       const wide = (await panel.boundingBox()).width;
       await rail.focus(); await press('Enter');
       assert((await panel.boundingBox()).width < 80 && wide > 200); assert.equal(await rail.getAttribute('aria-expanded'), 'false');
       assert.equal(await root.getByRole('link', {name: 'Overview'}).getAttribute('title'), 'Overview');
       await root.locator('summary').click(); assert.equal(await rail.getAttribute('aria-expanded'), 'true');
-      assert(await root.getByRole('link', {name: 'Masters'}).isVisible());
+      assert(await root.getByRole('link', {name: 'Drawings', exact: true}).isVisible());
       assert.deepEqual(await p.evaluate(() => window.heard), [{component: 'sidebar', collapsed: true}, {component: 'sidebar', collapsed: false}]);
       await p.setViewportSize({width: 375, height: 800}); await frame();
-      const drawer = root.locator('[data-tmb-toggle=drawer]');
+      const drawer = root.locator('[data-bpu-toggle=drawer]');
       assert(!await panel.isVisible()); await drawer.focus(); await press('Enter'); assert(await panel.isVisible());
       await press('Tab'); assert(await panel.evaluate(e => e.contains(document.activeElement)));
       await press('Escape'); assert(!await panel.isVisible());
@@ -215,12 +215,12 @@ async function session(browser, {shard, theme}) {
     async sidebar_room() {
       // The column appears only when main keeps its promised width, and never costs a card column.
       const measure = (content, width) => p.evaluate(async ([content, width]) => {
-        const host = document.querySelector('[data-demo="sidebar-0"]'), root = host.querySelector('.tmb-sidebar');
-        const area = root.querySelector('.tmb-sidebar-content');
-        if (!area.querySelector('[data-columns="3"]')) area.innerHTML = '<div class="tmb-grid" data-columns="3"><div>1</div><div>2</div><div>3</div></div>';
-        document.querySelector('main').style.maxWidth = 'none'; host.style.width = `${width}px`; root.dataset.tmbContent = content;
+        const host = document.querySelector('[data-demo="sidebar-0"]'), root = host.querySelector('.bpu-sidebar');
+        const area = root.querySelector('.bpu-sidebar-content');
+        if (!area.querySelector('[data-columns="3"]')) area.innerHTML = '<div class="bpu-grid" data-columns="3"><div>1</div><div>2</div><div>3</div></div>';
+        document.querySelector('main').style.maxWidth = 'none'; host.style.width = `${width}px`; root.dataset.bpuContent = content;
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        return {inline: getComputedStyle(root.querySelector('.tmb-sidebar-panel')).display !== 'none', main: root.querySelector('.tmb-sidebar-main').offsetWidth, cards: getComputedStyle(area.firstChild).gridTemplateColumns.split(' ').length};
+        return {inline: getComputedStyle(root.querySelector('.bpu-sidebar-panel')).display !== 'none', main: root.querySelector('.bpu-sidebar-main').offsetWidth, cards: getComputedStyle(area.firstChild).gridTemplateColumns.split(' ').length};
       }, [content, width]);
       await p.setViewportSize({width: 1400, height: 900});
       for (const density of ['compact', 'default', 'comfortable']) {
@@ -231,7 +231,7 @@ async function session(browser, {shard, theme}) {
       assert.equal((await measure('compact', 721)).inline, false);
       assert.deepEqual(await measure('compact', 722).then(({inline, main}) => ({inline, main})), {inline: true, main: 476});
       // Crossing the threshold never strands keyboard focus on a hidden control.
-      const root = demo('sidebar').locator('.tmb-sidebar'), drawer = root.locator('[data-tmb-toggle=drawer]'), rail = root.locator('[data-tmb-toggle=rail]');
+      const root = demo('sidebar').locator('.bpu-sidebar'), drawer = root.locator('[data-bpu-toggle=drawer]'), rail = root.locator('[data-bpu-toggle=rail]');
       const has = l => l.evaluate(e => e === document.activeElement);
       await measure('wide', 1100); await rail.focus(); await measure('wide', 800); assert(await has(drawer));
       await measure('wide', 1100); assert(await has(rail));
@@ -240,20 +240,20 @@ async function session(browser, {shard, theme}) {
       assert.equal(await p.locator(':popover-open').count(), 0); assert(await has(root.getByRole('link', {name: 'Overview'})), 'focus stays in the inline column');
     },
     async sidebar_primary() {
-      const root = demo('sidebar', 3).locator('.tmb-sidebar'), bar = root.locator('.tmb-bottomnav');
+      const root = demo('sidebar', 3).locator('.bpu-sidebar'), bar = root.locator('.bpu-bottomnav');
       assert(!await bar.isVisible(), 'the column replaces the bar');
       await p.setViewportSize({width: 375, height: 800}); await frame();
       assert.deepEqual(await bar.getByRole('link').allInnerTexts().then(x => x.map(t => t.split('\n')[0])), ['Overview', 'Sessions', 'Library', 'Calendar']);
       // As a page, the bar stays on screen and focused content scrolls clear of it.
-      await root.evaluate(e => { e.dataset.tmbMode = 'page'; e.querySelector('.tmb-bottomnav').dataset.tmbMode = 'page'; const c = e.querySelector('.tmb-sidebar-content');
+      await root.evaluate(e => { e.dataset.bpuMode = 'page'; e.querySelector('.bpu-bottomnav').dataset.bpuMode = 'page'; const c = e.querySelector('.bpu-sidebar-content');
         c.innerHTML = Array.from({length: 40}, (_, i) => `<button class="probe">Row ${i}</button>`).join(''); document.body.replaceChildren(e); scrollTo(0, 0); });
       await frame();
-      const faults = await p.evaluate(() => [...document.querySelectorAll('.probe')].filter(e => { e.focus(); return e.getBoundingClientRect().bottom > document.querySelector('.tmb-bottomnav').getBoundingClientRect().top; }).length);
-      assert.equal(faults, 0); assert.equal(await p.evaluate(() => Math.round(document.querySelector('.tmb-bottomnav').getBoundingClientRect().bottom)), 800);
+      const faults = await p.evaluate(() => [...document.querySelectorAll('.probe')].filter(e => { e.focus(); return e.getBoundingClientRect().bottom > document.querySelector('.bpu-bottomnav').getBoundingClientRect().top; }).length);
+      assert.equal(faults, 0); assert.equal(await p.evaluate(() => Math.round(document.querySelector('.bpu-bottomnav').getBoundingClientRect().bottom)), 800);
     },
     async tabs_scroll() {
       const host = demo('tabs', 3), list = host.getByRole('tablist'), tabs = host.getByRole('tab');
-      const more = () => list.getAttribute('data-tmb-more');
+      const more = () => list.getAttribute('data-bpu-more');
       assert.equal(await more(), null);
       await p.setViewportSize({width: 375, height: 800}); await frame(); await frame();
       assert.equal(await more(), 'both', 'the initial tab is in view, between two cues');
@@ -279,7 +279,7 @@ async function session(browser, {shard, theme}) {
     async tabs() {
       const tabs = demo('tabs').getByRole('tab'), panel = () => demo('tabs').getByRole('tabpanel').innerText();
       await tabs.nth(0).focus(); await press('ArrowRight'); assert.match(await panel(), /Maya Chen/); assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
-      await press('End'); assert.match(await focused(), /Session notes/); await press('ArrowRight'); assert.match(await focused(), /^Tracks/);
+      await press('End'); assert.match(await focused(), /Session notes/); await press('ArrowRight'); assert.match(await focused(), /^Drawings/);
       await p.evaluate(() => { document.querySelectorAll('[data-demo="tabs-0"] [role=tab]')[1].addEventListener('click', () => window.loaded = true); });
       await press('ArrowRight'); assert(await p.evaluate(() => window.loaded), 'keyboard selection runs tab actions');
       const manual = demo('tabs', 2).getByRole('tab');
@@ -292,16 +292,16 @@ async function session(browser, {shard, theme}) {
       await reads('1–3 of 5'); assert(await prev.isDisabled());
       await next.click(); await reads('2–4 of 5'); assert(!await prev.isDisabled());
       await next.click(); await reads('3–5 of 5'); assert(await next.isDisabled());
-      assert(await p.evaluate(() => document.activeElement.matches('.tmb-carousel-track')), 'focus is not stranded');
+      assert(await p.evaluate(() => document.activeElement.matches('.bpu-carousel-track')), 'focus is not stranded');
       await press('Home'); await reads('1–3 of 5'); await press('ArrowRight'); await reads('2–4 of 5');
-      await c.evaluate(e => e.dir = 'rtl'); await c.locator('.tmb-carousel-track').evaluate(e => e.scrollLeft = 0); await reads('1–3 of 5');
+      await c.evaluate(e => e.dir = 'rtl'); await c.locator('.bpu-carousel-track').evaluate(e => e.scrollLeft = 0); await reads('1–3 of 5');
       await next.click(); await reads('2–4 of 5');
     },
     async resizable() {
       const c = demo('resizable'), h = c.getByRole('separator'), now = async () => +await h.getAttribute('aria-valuenow');
       await h.focus(); await press('ArrowRight'); assert.equal(await now(), 42); await press('Shift+ArrowLeft'); assert.equal(await now(), 32);
       await press('End'); assert.equal(await now(), 70); await press('Home'); assert.equal(await now(), 25);
-      const frameBox = await c.locator('.tmb-resizable-frame').boundingBox(), box = await h.boundingBox();
+      const frameBox = await c.locator('.bpu-resizable-frame').boundingBox(), box = await h.boundingBox();
       await p.mouse.move(box.x, box.y + 40); await p.mouse.down(); await p.mouse.move(frameBox.x + frameBox.width / 2, box.y + 40);
       assert(Math.abs(await now() - 50) < 1); await press('Escape'); assert.equal(await now(), 25); await p.mouse.up();
       await h.dblclick(); assert.equal(await now(), 40);
@@ -316,7 +316,7 @@ async function session(browser, {shard, theme}) {
       assert.match(await demo('direction').locator('li > svg').first().evaluate(e => getComputedStyle(e).transform), /^matrix\(-1/);
     },
     async aspect_ratio() {
-      const box = await demo('aspect_ratio').locator('.tmb-ratio-box').boundingBox(); assert(Math.abs(box.width / box.height - 16 / 9) < .02);
+      const box = await demo('aspect_ratio').locator('.bpu-ratio-box').boundingBox(); assert(Math.abs(box.width / box.height - 16 / 9) < .02);
       const img = await demo('aspect_ratio').locator('img').boundingBox(); assert(Math.abs(img.height - box.height) < 1);
     },
     async turbo_lifecycle() {
@@ -326,9 +326,9 @@ async function session(browser, {shard, theme}) {
       await demo('breadcrumb').locator('button').click();
       await p.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache'))); assert.equal(await p.locator(':popover-open').count(), 0);
       const kept = (sel, attributeName) => p.evaluate(([s, a]) => !document.querySelector(s).dispatchEvent(new CustomEvent('turbo:before-morph-attribute', {bubbles: true, cancelable: true, detail: {attributeName: a}})), [sel, attributeName]);
-      assert(await kept('.tmb-tab', 'aria-selected')); assert(await kept('.tmb-disclosure', 'open')); assert(!await kept('.tmb-tab', 'class'));
+      assert(await kept('.bpu-tab', 'aria-selected')); assert(await kept('.bpu-disclosure', 'open')); assert(!await kept('.bpu-tab', 'class'));
       await p.evaluate(() => { document.querySelector('[data-demo="tabs-0"] [aria-selected=true]').disabled = true; document.dispatchEvent(new Event('turbo:morph')); });
-      assert.match(await demo('tabs').getByRole('tabpanel').innerText(), /production/);
+      assert.match(await demo('tabs').getByRole('tabpanel').innerText(), /project lead/);
     }
   };
   if (!theme) {
@@ -354,14 +354,14 @@ async function session(browser, {shard, theme}) {
           if (SHOTS) await p.screenshot({path: `${SHOTS}/${theme}-${width}.png`, fullPage: true});
         }
       }
-      await demo('navigation_menu').locator('.tmb-navmenu-top').first().click(); await frame(); await audit(`${theme} flyout`);
+      await demo('navigation_menu').locator('.bpu-navmenu-top').first().click(); await frame(); await audit(`${theme} flyout`);
       if (SHOTS) { await demo('navigation_menu').scrollIntoViewIfNeeded(); await frame(); await p.screenshot({path: `${SHOTS}/${theme}-menu.png`}); }
       await p.keyboard.press('Escape');
       await p.setViewportSize({width: 375, height: 800}); await frame();
-      await demo('sidebar').locator('[data-tmb-toggle=drawer]').click(); await frame(); await audit(`${theme} drawer`);
+      await demo('sidebar').locator('[data-bpu-toggle=drawer]').click(); await frame(); await audit(`${theme} drawer`);
       if (SHOTS) await p.screenshot({path: `${SHOTS}/${theme}-drawer.png`});
       await p.keyboard.press('Escape');
-      await demo('navigation_menu').locator('.tmb-navmenu-toggle').click(); await demo('navigation_menu').locator('.tmb-navmenu-top').first().click(); await frame(); await audit(`${theme} compact menu`);
+      await demo('navigation_menu').locator('.bpu-navmenu-toggle').click(); await demo('navigation_menu').locator('.bpu-navmenu-top').first().click(); await frame(); await audit(`${theme} compact menu`);
       if (SHOTS) await p.screenshot({path: `${SHOTS}/${theme}-compact-menu.png`});
       await p.keyboard.press('Escape');
     }

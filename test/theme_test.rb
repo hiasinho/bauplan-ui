@@ -2,8 +2,8 @@
 require "minitest/autorun"
 require "json"
 require "open3"
-require_relative "../lib/timbre_ui"
-require_relative "../lib/timbre_ui/theme"
+require_relative "../lib/bauplan_ui"
+require_relative "../lib/bauplan_ui/theme"
 
 class ThemeTest < Minitest::Test
   EXTREME_ACCENTS = %w[
@@ -27,11 +27,11 @@ class ThemeTest < Minitest::Test
   end
 
   def test_theme_contract_matches_shared_schema_and_is_frozen
-    schema = JSON.parse(File.read(File.join(Timbre::ROOT, "assets/theme.json")))
-    contract = Timbre.theme_contract
+    schema = JSON.parse(File.read(File.join(BauplanUI::ROOT, "assets/theme.json")))
+    contract = BauplanUI.theme_contract
 
-    assert_equal Timbre::VERSION, contract[:version]
-    assert_equal "timbre.tokens", contract[:layer]
+    assert_equal BauplanUI::VERSION, contract[:version]
+    assert_equal "bauplan_ui.tokens", contract[:layer]
     assert_equal %i[accent radius density surface font shadow], contract[:defaults].keys
     assert_equal schema.fetch("defaults"), JSON.parse(JSON.generate(contract[:defaults]))
     assert_equal schema.fetch("tokens"), JSON.parse(JSON.generate(contract[:tokens]))
@@ -50,34 +50,34 @@ class ThemeTest < Minitest::Test
   end
 
   def test_theme_input_forms_and_determinism
-    default_css = Timbre.theme
-    assert_equal default_css, Timbre.theme({})
-    assert_equal default_css, Timbre.theme(Timbre.theme_contract[:defaults])
+    default_css = BauplanUI.theme
+    assert_equal default_css, BauplanUI.theme({})
+    assert_equal default_css, BauplanUI.theme(BauplanUI.theme_contract[:defaults])
 
-    a = Timbre.theme(accent: "#036BD6", radius: 10, density: :compact, surface: :cool, font: :mono, shadow: :none)
-    b = Timbre.theme({"shadow" => "none", "font" => "mono", "surface" => "cool", "density" => "compact", "radius" => 10, "accent" => "#036bd6"})
-    c = Timbre.theme({accent: "#036bd6", radius: 10, density: "compact", surface: "cool", font: "mono", shadow: "none"})
+    a = BauplanUI.theme(accent: "#036BD6", radius: 10, density: :compact, surface: :cool, font: :mono, shadow: :none)
+    b = BauplanUI.theme({"shadow" => "none", "font" => "mono", "surface" => "cool", "density" => "compact", "radius" => 10, "accent" => "#036bd6"})
+    c = BauplanUI.theme({accent: "#036bd6", radius: 10, density: "compact", surface: "cool", font: "mono", shadow: "none"})
     assert_equal a, b
     assert_equal a, c
-    assert_includes a, '/* Timbre {"accent":"#036bd6","radius":10,"density":"compact","surface":"cool","font":"mono","shadow":"none"} */'
+    assert_includes a, '/* BauplanUI {"accent":"#036bd6","radius":10,"density":"compact","surface":"cool","font":"mono","shadow":"none"} */'
   end
 
   def test_css_layer_wrapping_local_density_and_shadow_none
-    css = Timbre.theme(density: "compact", shadow: "none")
-    assert_match(/\A\/\* Timbre \{.*\} \*\/\n@layer timbre\.tokens \{\n/, css)
+    css = BauplanUI.theme(density: "compact", shadow: "none")
+    assert_match(/\A\/\* BauplanUI \{.*\} \*\/\n@layer bauplan_ui\.tokens \{\n/, css)
     assert_match(/\n\}\n\z/, css)
     assert_includes css, "--unit:3px; --control:32px; --pad:16px;"
-    assert_includes css, ".tmb[data-density=standard],.tmb [data-density=standard] { --unit:4px; --control:38px; --pad:22px; }"
+    assert_includes css, ".bpu[data-density=standard],.bpu [data-density=standard] { --unit:4px; --control:38px; --pad:22px; }"
     assert_includes css, "--panel-shadow:none; --lift:none;"
-    dark_block = css[/\.tmb\[data-theme=dark\],\.tmb \[data-theme=dark\] \{[^}]+\}/]
+    dark_block = css[/\.bpu\[data-theme=dark\],\.bpu \[data-theme=dark\] \{[^}]+\}/]
     assert_includes dark_block, "--lift:none;"
 
-    soft_css = Timbre.theme(shadow: "soft")
+    soft_css = BauplanUI.theme(shadow: "soft")
     refute_includes soft_css, "--lift:none;"
   end
 
-  def test_validation_raises_timbre_invalid
-    err = assert_raises(Timbre::Invalid) { Timbre.theme(densiti: "compact") }
+  def test_validation_raises_bauplan_ui_invalid
+    err = assert_raises(BauplanUI::Invalid) { BauplanUI.theme(densiti: "compact") }
     assert_equal "$.densiti", err.path
     assert_includes err.message, "density"
 
@@ -107,24 +107,24 @@ class ThemeTest < Minitest::Test
       {font: "comic"},
       {shadow: "massive"}
     ].each do |bad|
-      assert_raises(Timbre::Invalid, "Expected Timbre::Invalid for #{bad.inspect}") { Timbre.theme(bad) }
+      assert_raises(BauplanUI::Invalid, "Expected BauplanUI::Invalid for #{bad.inspect}") { BauplanUI.theme(bad) }
     end
 
-    assert_raises(Timbre::Invalid) { Timbre.theme({accent: "#ff5526"}, radius: 10) }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.theme({accent: "#ff5526"}, radius: 10) }
   end
 
   def test_extreme_theme_contrast_guarantees
     EXTREME_ACCENTS.each do |accent|
       %w[neutral cool warm].each do |surface|
-        css = Timbre.theme(accent: accent, surface: surface)
+        css = BauplanUI.theme(accent: accent, surface: surface)
         parse_color_blocks(css).each_with_index do |tokens, idx|
           mode = idx == 0 ? "light" : "dark"
           assert_equal tokens[:accent], tokens[:focus]
-          assert_operator Timbre::Theme.contrast(tokens[:accent], tokens[:on_accent]), :>=, 4.5,
+          assert_operator BauplanUI::Theme.contrast(tokens[:accent], tokens[:on_accent]), :>=, 4.5,
             "accent/on-accent failed for #{accent} on #{surface} (#{mode})"
-          assert_operator Timbre::Theme.contrast(tokens[:accent], tokens[:paper]), :>=, 4.5,
+          assert_operator BauplanUI::Theme.contrast(tokens[:accent], tokens[:paper]), :>=, 4.5,
             "accent/paper failed for #{accent} on #{surface} (#{mode})"
-          assert_operator Timbre::Theme.contrast(tokens[:signal], tokens[:paper]), :>=, 3.0,
+          assert_operator BauplanUI::Theme.contrast(tokens[:signal], tokens[:paper]), :>=, 3.0,
             "signal/paper failed for #{accent} on #{surface} (#{mode})"
         end
       end
@@ -164,18 +164,18 @@ class ThemeTest < Minitest::Test
 
     js_script = <<~JS
       const fs = require('node:fs');
-      require(#{File.join(Timbre::ROOT, "assets/theme.js").to_json});
+      require(#{File.join(BauplanUI::ROOT, "assets/theme.js").to_json});
       const cases = JSON.parse(fs.readFileSync(0, 'utf8'));
-      const outputs = cases.map(c => TimbreTheme.compile(c));
+      const outputs = cases.map(c => BauplanUITheme.compile(c));
       const contrasts = [
         ['#000000', '#ffffff'],
         ['#ff5526', '#1e1f1d'],
         ['#ffff00', '#fffefa'],
         ['#1747ad', '#191f2c']
-      ].map(([a, b]) => TimbreTheme.contrast(a, b));
+      ].map(([a, b]) => BauplanUITheme.contrast(a, b));
       process.stdout.write(JSON.stringify({
-        contract: TimbreTheme.contract,
-        defaults: TimbreTheme.defaults,
+        contract: BauplanUITheme.contract,
+        defaults: BauplanUITheme.defaults,
         outputs,
         contrasts
       }));
@@ -184,8 +184,8 @@ class ThemeTest < Minitest::Test
     result = JSON.parse(node_eval(js_script, JSON.generate(cases)))
 
     # Schema and defaults parity
-    assert_equal JSON.parse(JSON.generate(Timbre.theme_contract.except(:version))), result.fetch("contract")
-    assert_equal JSON.parse(JSON.generate(Timbre.theme_contract[:defaults])), result.fetch("defaults")
+    assert_equal JSON.parse(JSON.generate(BauplanUI.theme_contract.except(:version))), result.fetch("contract")
+    assert_equal JSON.parse(JSON.generate(BauplanUI.theme_contract[:defaults])), result.fetch("defaults")
 
     # Contrast math parity
     [
@@ -194,12 +194,12 @@ class ThemeTest < Minitest::Test
       %w[#ffff00 #fffefa],
       %w[#1747ad #191f2c]
     ].zip(result.fetch("contrasts")).each do |(a, b), js_ratio|
-      assert_in_delta js_ratio, Timbre::Theme.contrast(a, b), 1e-12
+      assert_in_delta js_ratio, BauplanUI::Theme.contrast(a, b), 1e-12
     end
 
     # Byte-for-byte CSS parity across all cases
     cases.zip(result.fetch("outputs")).each do |input, js_css|
-      rb_css = Timbre.theme(input)
+      rb_css = BauplanUI.theme(input)
       assert_equal js_css, rb_css, "Ruby/JS parity mismatch for #{input.inspect}"
     end
   end

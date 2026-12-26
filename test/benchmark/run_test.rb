@@ -23,7 +23,7 @@ class RailsUIBenchmarkTest < Minitest::Test
       assert_includes brief, task.fetch("brief")
       refute_includes brief, task.fetch("edit")
       assert_includes edit, task["edit"]
-      refute_match(/timbre|rubyui|tailwind|phlex/i, brief + edit)
+      refute_match(/bauplan|rubyui|tailwind|phlex/i, brief + edit)
       %w[human functional visual human_edit functional_edit].each do |field|
         refute_empty review.fetch(field).strip
         refute_includes brief + edit, review[field]
@@ -42,7 +42,7 @@ class RailsUIBenchmarkTest < Minitest::Test
         assert_equal Suite::STACKS.sort, [first.last, second.last].sort
       end
       pairs.group_by { |pair| Suite.task(pair.first.first)["group"] }.each_value do |group|
-        assert_equal({"timbre" => 2, "rubyui_tailwind" => 2}, group.map { |pair| pair.first.last }.tally)
+        assert_equal({"bauplan_ui" => 2, "rubyui_tailwind" => 2}, group.map { |pair| pair.first.last }.tally)
       end
     end
   end
@@ -64,19 +64,19 @@ class RailsUIBenchmarkTest < Minitest::Test
 
   def test_gates_human_outcome_and_costs_are_separate_for_each_phase_and_stack
     result = completed_card
-    a, b, c, d = result["trials"].select { |t| t["stack"] == "timbre" }
+    a, b, c, d = result["trials"].select { |t| t["stack"] == "bauplan_ui" }
     a["build"].merge!("repairs" => 2, "css_lines" => 6, "js_lines" => 3)
     b["build"].merge!("visual" => false, "human_success" => false, "css_lines" => 3)
     c["build"].merge!("timed_out" => true, "seconds" => 90)
     d["build"]["keyboard"] = false
     a["edit"].merge!("functional" => false, "input_tokens" => "unavailable")
     summary = Suite.score(result).fetch("summary")
-    build = summary["build"]["timbre"]
+    build = summary["build"]["bauplan_ui"]
     assert_equal [12, 8, 9, 11, 1], build.values_at("n", "first_pass", "accepted", "human_success", "timed_out")
     assert_equal [2, 1], build.values_at("with_css", "with_js")
     assert_equal [9, 3, 200, 1200, 2], build["totals"].values_at("css_lines", "js_lines", "seconds", "input_tokens", "repairs")
-    assert_equal 11, summary["edit"]["timbre"]["first_pass"]
-    assert_nil summary["edit"]["timbre"]["totals"]["input_tokens"]
+    assert_equal 11, summary["edit"]["bauplan_ui"]["first_pass"]
+    assert_nil summary["edit"]["bauplan_ui"]["totals"]["input_tokens"]
     assert_equal 12, summary["build"]["rubyui_tailwind"]["first_pass"]
     assert_equal 1200, summary["edit"]["rubyui_tailwind"]["totals"]["input_tokens"]
   end

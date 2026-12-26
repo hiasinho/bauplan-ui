@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 require "json"
-require "timbre_ui"
+require "bauplan_ui"
 
-module TimbreProperties
-  # Reads Timbre.registry the way Timbre.check does. Trees here are JSON: string keys only.
+module BauplanUIProperties
+  # Reads BauplanUI.registry the way BauplanUI.check does. Trees here are JSON: string keys only.
   module Schema
-    REGISTRY = Timbre.registry
+    REGISTRY = BauplanUI.registry
     Site = Struct.new(:kind, :path, :type, :container, :key, :spec, :allowed)
     module_function
 
@@ -29,7 +29,7 @@ module TimbreProperties
       type[:record] ? type[:record].each_value.any? { |field| needs_nodes?(field) } : false
     end
 
-    # Every typed location in an authored tree, with the path Timbre reports for it.
+    # Every typed location in an authored tree, with the path BauplanUI reports for it.
     def sites(node, path = "$", allowed = nil, container = nil, key = nil, out = [])
       return out unless node.is_a?(Hash) && (spec = REGISTRY[node["ui"].to_s])
       out << Site.new(:node, path, nil, container, key, spec, allowed)
@@ -52,7 +52,7 @@ module TimbreProperties
         if value.is_a?(Array)
           value.each_index { |i| walk(value, i, type[:row], "#{path}[#{i}]", out) }
         else
-          record(value, {record: {label: :text, cells: {list: type[:row]}}, optional: Timbre::INTERACTION}, path, out)
+          record(value, {record: {label: :text, cells: {list: type[:row]}}, optional: BauplanUI::INTERACTION}, path, out)
         end
       elsif type[:list]
         value.each_index { |i| walk(value, i, type[:list], "#{path}[#{i}]", out) }
@@ -103,8 +103,8 @@ module TimbreProperties
         if recipe
           # Renderer diagnostics name the expanded tree. Check the named
           # recipe at this exact location before following its output.
-          return false unless here.is_a?(Hash) && here["ui"] == recipe && Timbre.recipes.key?(recipe)
-          here = copy(Timbre.normalize(here))
+          return false unless here.is_a?(Hash) && here["ui"] == recipe && BauplanUI.recipes.key?(recipe)
+          here = copy(BauplanUI.normalize(here))
         elsif name
           return i == steps.length - 1 unless here.is_a?(Hash) && here.key?(name)
           here = here[name]
@@ -143,7 +143,7 @@ module TimbreProperties
   #   1  from its catalog example with some props redrawn from the schema
   #   2  the catalog example as written
   # Types cannot express cross-field rules, so a drawn node is validated on its own and
-  # replaced by its example when Timbre rejects it. The result is valid by construction.
+  # replaced by its example when BauplanUI rejects it. The result is valid by construction.
   class TreeGen
     TEXT = ["Save", "A", "Très bien 界 🎹", "<i data-pwn>x</i>", "\" data-pwn=\"1", "Tom & Jerry's", "line\nbreak",
             "A label long enough to wrap on a narrow screen and push its neighbours around"].freeze
@@ -151,7 +151,7 @@ module TimbreProperties
     SKIP = %i[attribute].freeze # Model bindings belong to the Rails differential suite.
     attr_reader :crashes, :rejections
 
-    # ids: true gives every node an id, which is what makes Timbre derive further ids from it.
+    # ids: true gives every node an id, which is what makes BauplanUI derive further ids from it.
     def initialize(draw, budget: 12, depth: 3, ids: false)
       @draw, @budget, @depth, @force_ids = draw, budget, depth, ids
       @ids, @serial, @crashes, @rejections = {}, 0, [], []
@@ -175,17 +175,17 @@ module TimbreProperties
       Coverage.count(name, :example)
       node = example(name)
       return node unless allowed && Schema::REGISTRY.fetch(name)[:kind] == :layout
-      Timbre.validate(Schema.copy(node), "$", allowed: allowed)
+      BauplanUI.validate(Schema.copy(node), "$", allowed: allowed)
       node
-    rescue Timbre::Invalid
+    rescue BauplanUI::Invalid
       {"ui" => name, "children" => []}
     end
 
     def accept(candidate, allowed, mode)
-      Timbre.validate(Schema.copy(candidate), "$", allowed: allowed)
+      BauplanUI.validate(Schema.copy(candidate), "$", allowed: allowed)
       Coverage.count(candidate["ui"], mode.zero? ? :schema : :override)
       candidate
-    rescue Timbre::Invalid => e
+    rescue BauplanUI::Invalid => e
       Coverage.count(candidate["ui"], :rejected)
       Coverage::REASONS["#{candidate["ui"]}: #{e.detail.to_s.gsub(/"[^"]*"|\d+/, "_")[0, 90]}"] += 1
       @rejections << {"node" => candidate, "allowed" => allowed&.map(&:to_s)} if @rejections.length < 3
@@ -206,7 +206,7 @@ module TimbreProperties
     def overridden(name, allowed, depth)
       spec = Schema::REGISTRY.fetch(name)
       node = example(name)
-      keys = Schema.props(spec).keys - Timbre::INTERACTION.keys - SKIP - %i[id]
+      keys = Schema.props(spec).keys - BauplanUI::INTERACTION.keys - SKIP - %i[id]
       Array.new(@draw.int(1, 3)) { @draw.pick(keys) }.uniq.each do |key|
         node[key.to_s] = value(Schema.props(spec)[key], key, allowed, depth)
       end
@@ -216,7 +216,7 @@ module TimbreProperties
 
     # A catalog example whose ids, and the references to them, are unique to this instance.
     def example(name)
-      node = Schema.copy(Timbre.catalog.fetch(name).fetch("example"))
+      node = Schema.copy(BauplanUI.catalog.fetch(name).fetch("example"))
       ids = Schema.sites(node).select { |site| site.type == :id && site.container[site.key].is_a?(String) }
       renamed = ids.select { |site| site.key == "id" }.to_h { |site| [site.container["id"], "#{site.container["id"]}-x#{@serial += 1}"] }
       ids.each { |site| site.container[site.key] = renamed.fetch(site.container[site.key], site.container[site.key]) }
@@ -228,7 +228,7 @@ module TimbreProperties
       required.each { |key, type| out[key.to_s] = value(type, key, allowed, depth) }
       interactive = required.merge(optional)[:action] == :action
       optional.each do |key, type|
-        next if SKIP.include?(key) || (interactive && key != :disabled && Timbre::INTERACTION.key?(key))
+        next if SKIP.include?(key) || (interactive && key != :disabled && BauplanUI::INTERACTION.key?(key))
         out[key.to_s] = value(type, key, allowed, depth) if (key == :id && @force_ids) || @draw.rarely(@force_ids ? 2 : 4)
       end
       interact(out, required.merge(optional)) if interactive && !out.key?("href") && !out.key?("action")
@@ -249,7 +249,7 @@ module TimbreProperties
         set.call(:method, @draw.pick(%w[post put patch delete]))
         set.call(:confirm, text) if @draw.bool
       end
-      # A bound target is neither a form control nor a closer (Timbre.validate_interaction).
+      # A bound target is neither a form control nor a closer (BauplanUI.validate_interaction).
       return unless out.key?("href") || out.key?("action")
       (%w[type close] + (out.key?("href") ? %w[pressed form value name] : [])).each { |key| out.delete(key) }
     end
@@ -291,7 +291,7 @@ module TimbreProperties
       when :action then @draw.pick(%w[player#play queue-item#moveUp])
       when :href then @draw.pick(HREFS)
       when :src then @draw.pick(%w[/art/cover.jpg https://example.com/a.png])
-      when :icon then @draw.pick(Timbre::ICONS.keys.sort)
+      when :icon then @draw.pick(BauplanUI::ICONS.keys.sort)
       when :labels then Array.new(@draw.int(1, 3)) { text }
       when :attrs then key == :aria ? @draw.pick([{}, {"description" => text}]) : @draw.pick([{}, {"qa" => "row"}, {"track-id" => "42", "qa" => text}])
       when :choices then Array.new(@draw.int(1, 3)) { |i| ["option-#{i}", text] }.to_h
@@ -319,7 +319,7 @@ module TimbreProperties
 
     def text = @draw.pick(TEXT)
 
-    # Author ids are unique, yet close to the ids Timbre derives (title and title-hint).
+    # Author ids are unique, yet close to the ids BauplanUI derives (title and title-hint).
     def uid
       base = @draw.pick(%w[n title owner]) + @draw.pick(["", "-hint", "-error", "-help", "-label", "-input", "-1"])
       # n-1 can be a direct draw before two draws of n; skip occupied suffixes.
@@ -330,7 +330,7 @@ module TimbreProperties
     end
   end
 
-  # Breaks exactly one thing in a valid tree and says where Timbre must report it.
+  # Breaks exactly one thing in a valid tree and says where BauplanUI must report it.
   module Corrupt
     module_function
 
@@ -371,7 +371,7 @@ module TimbreProperties
         ["#{target["ui"]} without required #{key}", "#{site.path}.#{key}"]
       else
         name = draw.pick(outsiders)
-        site.container[site.key] = Schema.copy(Timbre.catalog.fetch(name).fetch("example"))
+        site.container[site.key] = Schema.copy(BauplanUI.catalog.fetch(name).fetch("example"))
         ["#{name} where only #{site.allowed.join("/")} fits", site.path]
       end
     end

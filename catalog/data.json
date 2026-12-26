@@ -3,13 +3,13 @@
     "description": "Compare records in rows and add an optional action to each row.",
     "example": {
       "ui": "table",
-      "label": "Studio sessions",
+      "label": "Workshop hours",
       "headers": [
         {
           "label": "Collaborator"
         },
         {
-          "label": "Track"
+          "label": "Project"
         },
         {
           "label": "Hours",
@@ -25,12 +25,12 @@
           {
             "ui": "person",
             "label": "Maya Chen",
-            "detail": "Vocals",
+            "detail": "Architect",
             "src": "/people/maya.jpg"
           },
           {
             "ui": "text",
-            "text": "Blue Meridian"
+            "text": "Garden court"
           },
           {
             "ui": "text",
@@ -45,12 +45,12 @@
           {
             "ui": "person",
             "label": "Leo Kim",
-            "detail": "Mix engineer",
+            "detail": "Model maker",
             "src": "/people/leo.jpg"
           },
           {
             "ui": "text",
-            "text": "Night Swim"
+            "text": "Glass pavilion"
           },
           {
             "ui": "text",
@@ -65,12 +65,12 @@
           {
             "ui": "person",
             "label": "June Park",
-            "detail": "Strings",
+            "detail": "Landscape architect",
             "src": "/people/june.jpg"
           },
           {
             "ui": "text",
-            "text": "Paper Suns"
+            "text": "Reading room"
           },
           {
             "ui": "text",
@@ -90,7 +90,7 @@
           },
           {
             "ui": "text",
-            "text": "3 tracks",
+            "text": "3 projects",
             "role": "muted"
           },
           {
@@ -108,18 +108,18 @@
     "variants": {
       "Scrolling with sticky headers": {
         "ui": "table",
-        "label": "Session log",
+        "label": "Revision log",
         "height": "sm",
         "striped": true,
         "headers": [
           {
-            "label": "Take"
+            "label": "Revision"
           },
           {
-            "label": "Track"
+            "label": "Project"
           },
           {
-            "label": "Length",
+            "label": "Sheet",
             "align": "end"
           }
         ],
@@ -127,169 +127,169 @@
           [
             {
               "ui": "text",
-              "text": "Take 1"
+              "text": "Revision 1"
             },
             {
               "ui": "text",
-              "text": "Blue Meridian"
+              "text": "Garden court"
             },
             {
               "ui": "text",
-              "text": "3:17"
+              "text": "A-101"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 2"
+              "text": "Revision 2"
             },
             {
               "ui": "text",
-              "text": "Night Swim"
+              "text": "Glass pavilion"
             },
             {
               "ui": "text",
-              "text": "4:34"
+              "text": "A-102"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 3"
+              "text": "Revision 3"
             },
             {
               "ui": "text",
-              "text": "Paper Suns"
+              "text": "Reading room"
             },
             {
               "ui": "text",
-              "text": "2:51"
+              "text": "A-103"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 4"
+              "text": "Revision 4"
             },
             {
               "ui": "text",
-              "text": "Afterglow"
+              "text": "Atrium house"
             },
             {
               "ui": "text",
-              "text": "3:08"
+              "text": "A-104"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 5"
+              "text": "Revision 5"
             },
             {
               "ui": "text",
-              "text": "Low Tide"
+              "text": "Canal house"
             },
             {
               "ui": "text",
-              "text": "4:25"
+              "text": "A-105"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 6"
+              "text": "Revision 6"
             },
             {
               "ui": "text",
-              "text": "Glass Hours"
+              "text": "Stair hall"
             },
             {
               "ui": "text",
-              "text": "2:42"
+              "text": "A-106"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 7"
+              "text": "Revision 7"
             },
             {
               "ui": "text",
-              "text": "Second Sun"
+              "text": "Timber annex"
             },
             {
               "ui": "text",
-              "text": "3:59"
+              "text": "A-107"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 8"
+              "text": "Revision 8"
             },
             {
               "ui": "text",
-              "text": "Copper Rain"
+              "text": "Brick gallery"
             },
             {
               "ui": "text",
-              "text": "4:16"
+              "text": "A-108"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 9"
+              "text": "Revision 9"
             },
             {
               "ui": "text",
-              "text": "Halcyon"
+              "text": "Corner library"
             },
             {
               "ui": "text",
-              "text": "2:33"
+              "text": "A-109"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 10"
+              "text": "Revision 10"
             },
             {
               "ui": "text",
-              "text": "Static Bloom"
+              "text": "Orchard shed"
             },
             {
               "ui": "text",
-              "text": "3:50"
+              "text": "A-110"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 11"
+              "text": "Revision 11"
             },
             {
               "ui": "text",
-              "text": "Northbound"
+              "text": "North entrance"
             },
             {
               "ui": "text",
-              "text": "4:07"
+              "text": "A-111"
             }
           ],
           [
             {
               "ui": "text",
-              "text": "Take 12"
+              "text": "Revision 12"
             },
             {
               "ui": "text",
-              "text": "Velvet Drift"
+              "text": "Linen workshop"
             },
             {
               "ui": "text",
-              "text": "2:24"
+              "text": "A-112"
             }
           ]
         ]
@@ -315,7 +315,7 @@
           [
             {
               "ui": "text",
-              "text": "Blue Meridian stems.zip"
+              "text": "Garden court drawings.zip"
             },
             {
               "ui": "badge",
@@ -324,7 +324,7 @@
             },
             {
               "ui": "button",
-              "label": "More options for Blue Meridian stems.zip",
+              "label": "More options for Garden court drawings.zip",
               "icon": "ellipsis",
               "icon_only": true,
               "size": "sm",
@@ -334,7 +334,7 @@
           [
             {
               "ui": "text",
-              "text": "Night Swim master.wav"
+              "text": "Glass pavilion model.ifc"
             },
             {
               "ui": "badge",
@@ -343,7 +343,7 @@
             },
             {
               "ui": "button",
-              "label": "More options for Night Swim master.wav",
+              "label": "More options for Glass pavilion model.ifc",
               "icon": "ellipsis",
               "icon_only": true,
               "size": "sm",
@@ -355,7 +355,7 @@
       },
       "Empty": {
         "ui": "table",
-        "label": "Guest list",
+        "label": "Visitor list",
         "headers": [
           {
             "label": "Name"
@@ -364,14 +364,14 @@
             "label": "Role"
           }
         ],
-        "message": "No guests invited yet"
+        "message": "No visitors invited yet"
       },
       "Row actions": {
         "ui": "table",
-        "label": "Mix review",
+        "label": "Walkthrough review",
         "headers": [
           {
-            "label": "Track"
+            "label": "Project"
           },
           {
             "label": "Preview",
@@ -380,16 +380,16 @@
         ],
         "rows": [
           {
-            "label": "Open Afterglow",
+            "label": "Open Atrium house",
             "href": "#preview",
             "cells": [
               {
                 "ui": "text",
-                "text": "Afterglow"
+                "text": "Atrium house"
               },
               {
                 "ui": "button",
-                "label": "Play Afterglow",
+                "label": "Play Atrium house",
                 "icon": "play",
                 "icon_only": true,
                 "size": "sm",
@@ -399,16 +399,16 @@
             ]
           },
           {
-            "label": "Open Low Tide",
+            "label": "Open Canal house",
             "href": "#preview",
             "cells": [
               {
                 "ui": "text",
-                "text": "Low Tide"
+                "text": "Canal house"
               },
               {
                 "ui": "button",
-                "label": "Play Low Tide",
+                "label": "Play Canal house",
                 "icon": "play",
                 "icon_only": true,
                 "size": "sm",
@@ -422,14 +422,14 @@
       "Adaptive rows": {
         "ui": "table",
         "presentation": "adaptive",
-        "label": "Session fees",
+        "label": "Design fees",
         "headers": [
           {
-            "label": "Track",
+            "label": "Project",
             "priority": "primary"
           },
           {
-            "label": "Engineer"
+            "label": "Lead"
           },
           {
             "label": "Hours",
@@ -445,7 +445,7 @@
           [
             {
               "ui": "text",
-              "text": "Afterglow"
+              "text": "Atrium house"
             },
             {
               "ui": "text",
@@ -463,7 +463,7 @@
           [
             {
               "ui": "text",
-              "text": "Night Swim"
+              "text": "Glass pavilion"
             },
             {
               "ui": "text",
@@ -487,7 +487,7 @@
             },
             {
               "ui": "text",
-              "text": "2 engineers"
+              "text": "2 designers"
             },
             {
               "ui": "text",
@@ -516,16 +516,16 @@
     "description": "Let users search, filter, sort and select records in the browser.",
     "example": {
       "ui": "data_table",
-      "label": "Tracks",
-      "placeholder": "Search tracks or artists",
+      "label": "Projects",
+      "placeholder": "Search projects or leads",
       "columns": [
         {
-          "key": "track",
-          "label": "Track"
+          "key": "project",
+          "label": "Project"
         },
         {
-          "key": "artist",
-          "label": "Artist",
+          "key": "lead",
+          "label": "Lead",
           "filter": true
         },
         {
@@ -534,20 +534,20 @@
           "filter": true
         },
         {
-          "key": "streams",
-          "label": "Streams",
+          "key": "views",
+          "label": "Views",
           "type": "number"
         },
         {
           "key": "updated",
-          "label": "Released",
+          "label": "Issued",
           "type": "date"
         }
       ],
       "rows": [
         [
           {
-            "value": "Blue Meridian"
+            "value": "Garden court"
           },
           {
             "value": "Maya Chen"
@@ -570,7 +570,7 @@
         ],
         [
           {
-            "value": "Night Swim"
+            "value": "Glass pavilion"
           },
           {
             "value": "Leo Kim"
@@ -593,7 +593,7 @@
         ],
         [
           {
-            "value": "Paper Suns"
+            "value": "Reading room"
           },
           {
             "value": "June Park"
@@ -616,7 +616,7 @@
         ],
         [
           {
-            "value": "Afterglow"
+            "value": "Atrium house"
           },
           {
             "value": "Maya Chen"
@@ -639,16 +639,16 @@
         ],
         [
           {
-            "value": "Low Tide"
+            "value": "Canal house"
           },
           {
             "value": "Felix Moreau"
           },
           {
-            "value": "Mastering",
+            "value": "Detailing",
             "content": {
               "ui": "badge",
-              "label": "Mastering",
+              "label": "Detailing",
               "tone": "accent",
               "dot": true
             }
@@ -662,7 +662,7 @@
         ],
         [
           {
-            "value": "Glass Hours"
+            "value": "Stair hall"
           },
           {
             "value": "Leo Kim"
@@ -685,7 +685,7 @@
         ],
         [
           {
-            "value": "Second Sun"
+            "value": "Timber annex"
           },
           {
             "value": "June Park"
@@ -708,7 +708,7 @@
         ],
         [
           {
-            "value": "Copper Rain"
+            "value": "Brick gallery"
           },
           {
             "value": "Felix Moreau"
@@ -731,7 +731,7 @@
         ],
         [
           {
-            "value": "Halcyon"
+            "value": "Corner library"
           },
           {
             "value": "Maya Chen"
@@ -754,7 +754,7 @@
         ],
         [
           {
-            "value": "Static Bloom"
+            "value": "Orchard shed"
           },
           {
             "value": "Leo Kim"
@@ -777,16 +777,16 @@
         ],
         [
           {
-            "value": "Northbound"
+            "value": "North entrance"
           },
           {
             "value": "June Park"
           },
           {
-            "value": "Mastering",
+            "value": "Detailing",
             "content": {
               "ui": "badge",
-              "label": "Mastering",
+              "label": "Detailing",
               "tone": "accent",
               "dot": true
             }
@@ -800,7 +800,7 @@
         ],
         [
           {
-            "value": "Velvet Drift"
+            "value": "Linen workshop"
           },
           {
             "value": "Felix Moreau"
@@ -823,34 +823,34 @@
         ]
       ],
       "page_size": 5,
-      "sort": "streams",
+      "sort": "views",
       "direction": "desc",
       "column_menu": true,
-      "select_name": "track_ids[]",
-      "row_key": "track",
+      "select_name": "project_ids[]",
+      "row_key": "project",
       "bulk_actions": [
         {
           "ui": "button",
-          "label": "Add to release",
+          "label": "Add to drawing set",
           "size": "sm",
           "icon": "folder-plus"
         }
       ]
     },
-    "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nTimbre uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The timbre:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
+    "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nBauplanUI uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The bauplan-ui:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
     "variants": {
       "Simple search": {
         "ui": "data_table",
-        "label": "Sample packs",
+        "label": "Material samples",
         "page_size": 5,
         "columns": [
           {
-            "key": "pack",
-            "label": "Pack"
+            "key": "set",
+            "label": "Set"
           },
           {
-            "key": "samples",
-            "label": "Samples",
+            "key": "swatches",
+            "label": "Swatches",
             "type": "number"
           },
           {
@@ -862,7 +862,7 @@
         "rows": [
           [
             {
-              "value": "Dusty Breaks"
+              "value": "Oiled timber"
             },
             {
               "value": "240"
@@ -873,7 +873,7 @@
           ],
           [
             {
-              "value": "Tape Choirs"
+              "value": "Fired brick"
             },
             {
               "value": "86"
@@ -884,7 +884,7 @@
           ],
           [
             {
-              "value": "Modular Rain"
+              "value": "Cast glass"
             },
             {
               "value": "132"
@@ -895,7 +895,7 @@
           ],
           [
             {
-              "value": "Room Tones"
+              "value": "Lime plaster"
             },
             {
               "value": "58"
@@ -908,17 +908,17 @@
       },
       "Row actions": {
         "ui": "data_table",
-        "label": "Listening queue",
+        "label": "Walkthrough queue",
         "column_menu": true,
         "columns": [
           {
-            "key": "mix",
-            "label": "Mix",
+            "key": "version",
+            "label": "Version",
             "hidden": true
           },
           {
             "key": "title",
-            "label": "Track"
+            "label": "Project"
           },
           {
             "key": "plays",
@@ -928,14 +928,14 @@
         ],
         "rows": [
           {
-            "label": "Play Copper Rain",
+            "label": "Play Brick gallery",
             "action": "player#play",
             "cells": [
               {
-                "value": "Radio edit"
+                "value": "Short cut"
               },
               {
-                "value": "Copper Rain"
+                "value": "Brick gallery"
               },
               {
                 "value": "812"
@@ -943,14 +943,14 @@
             ]
           },
           {
-            "label": "Play Night Swim",
+            "label": "Play Glass pavilion",
             "action": "player#play",
             "cells": [
               {
-                "value": "Album mix"
+                "value": "Full tour"
               },
               {
-                "value": "Night Swim"
+                "value": "Glass pavilion"
               },
               {
                 "value": "1200"
@@ -958,15 +958,15 @@
             ]
           },
           {
-            "label": "Play Glass Hours",
+            "label": "Play Stair hall",
             "action": "player#play",
             "disabled": true,
             "cells": [
               {
-                "value": "Instrumental"
+                "value": "Silent cut"
               },
               {
-                "value": "Glass Hours"
+                "value": "Stair hall"
               },
               {
                 "value": "94"
@@ -978,20 +978,20 @@
       "Adaptive rows": {
         "ui": "data_table",
         "presentation": "adaptive",
-        "label": "Mix approvals",
+        "label": "Design approvals",
         "column_menu": true,
-        "select_name": "mixes[]",
-        "row_key": "track",
+        "select_name": "reviews[]",
+        "row_key": "project",
         "page_size": 2,
         "columns": [
           {
-            "key": "track",
-            "label": "Track",
+            "key": "project",
+            "label": "Project",
             "priority": "primary"
           },
           {
-            "key": "artist",
-            "label": "Artist",
+            "key": "lead",
+            "label": "Lead",
             "filter": true
           },
           {
@@ -1014,11 +1014,11 @@
         ],
         "rows": [
           {
-            "label": "Open Afterglow",
+            "label": "Open Atrium house",
             "href": "#preview",
             "cells": [
               {
-                "value": "Afterglow"
+                "value": "Atrium house"
               },
               {
                 "value": "Maya Chen"
@@ -1033,7 +1033,7 @@
                 "value": "",
                 "content": {
                   "ui": "button",
-                  "label": "Play Afterglow",
+                  "label": "Play Atrium house",
                   "icon": "play",
                   "icon_only": true,
                   "action": "player#play",
@@ -1043,11 +1043,11 @@
             ]
           },
           {
-            "label": "Open Night Swim",
+            "label": "Open Glass pavilion",
             "href": "#preview",
             "cells": [
               {
-                "value": "Night Swim"
+                "value": "Glass pavilion"
               },
               {
                 "value": "Leo Kim"
@@ -1062,7 +1062,7 @@
                 "value": "",
                 "content": {
                   "ui": "button",
-                  "label": "Play Night Swim",
+                  "label": "Play Glass pavilion",
                   "icon": "play",
                   "icon_only": true,
                   "action": "player#play",
@@ -1072,11 +1072,11 @@
             ]
           },
           {
-            "label": "Open Copper Rain",
+            "label": "Open Brick gallery",
             "href": "#preview",
             "cells": [
               {
-                "value": "Copper Rain"
+                "value": "Brick gallery"
               },
               {
                 "value": "Leo Kim"
@@ -1091,7 +1091,7 @@
                 "value": "",
                 "content": {
                   "ui": "button",
-                  "label": "Play Copper Rain",
+                  "label": "Play Brick gallery",
                   "icon": "play",
                   "icon_only": true,
                   "action": "player#play",
@@ -1118,8 +1118,8 @@
     "description": "Compare values, plot changes over time or show how much each category contributes to a total.",
     "example": {
       "ui": "chart",
-      "label": "Plays this week",
-      "description": "Streams and saves across the catalog",
+      "label": "Project views this week",
+      "description": "Views and saves across published projects",
       "type": "bar",
       "axis": "Day",
       "labels": [
@@ -1133,7 +1133,7 @@
       ],
       "series": [
         {
-          "name": "Streams",
+          "name": "Views",
           "values": [
             4200,
             5100,
@@ -1162,7 +1162,7 @@
     "variants": {
       "Lines": {
         "ui": "chart",
-        "label": "Monthly listeners",
+        "label": "Monthly visitors",
         "description": "2025 compared with 2026",
         "type": "line",
         "axis": "Month",
@@ -1234,7 +1234,7 @@
         ],
         "series": [
           {
-            "name": "Audio",
+            "name": "Models",
             "values": [
               112,
               134,
@@ -1260,7 +1260,7 @@
         ],
         "series": [
           {
-            "name": "Streaming",
+            "name": "Design",
             "values": [
               4200,
               5100,
@@ -1269,7 +1269,7 @@
             ]
           },
           {
-            "name": "Sync",
+            "name": "Consulting",
             "values": [
               1800,
               900,
@@ -1278,7 +1278,7 @@
             ]
           },
           {
-            "name": "Merch",
+            "name": "Workshops",
             "values": [
               700,
               1300,
@@ -1302,7 +1302,7 @@
         ],
         "series": [
           {
-            "name": "Listeners",
+            "name": "Visitors",
             "values": [
               18420,
               15210,
@@ -1315,18 +1315,18 @@
       },
       "Donut": {
         "ui": "chart",
-        "label": "Listening by device",
+        "label": "Visits by device",
         "type": "donut",
         "axis": "Device",
         "labels": [
           "Phone",
           "Desktop",
-          "Speaker",
-          "Car"
+          "Tablet",
+          "Kiosk"
         ],
         "series": [
           {
-            "name": "Streams",
+            "name": "Views",
             "values": [
               68200,
               31400,
@@ -1388,31 +1388,31 @@
       "events": [
         {
           "date": "2026-12-18",
-          "label": "Vocal session",
-          "detail": "Room A, 14:00 with Maya",
+          "label": "Model session",
+          "detail": "West studio, 14:00 with Maya",
           "tone": "accent"
         },
         {
           "date": "2026-12-18",
-          "label": "Mix review",
+          "label": "Design review",
           "detail": "17:30 with Leo",
           "tone": "positive"
         },
         {
           "date": "2026-12-22",
-          "label": "String overdubs",
-          "detail": "Room B, 10:00",
+          "label": "Daylight study",
+          "detail": "Garden court, 10:00",
           "tone": "accent"
         },
         {
           "date": "2026-12-29",
-          "label": "Master due",
-          "detail": "Paper Suns",
+          "label": "Drawings due",
+          "detail": "Reading room",
           "tone": "warning"
         }
       ]
     },
-    "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling timbre:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
+    "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling bauplan-ui:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
     "variants": {
       "Date range": {
         "ui": "calendar",
@@ -1439,7 +1439,7 @@
       },
       "Month and year menus": {
         "ui": "calendar",
-        "label": "Recording date",
+        "label": "Site visit date",
         "dropdowns": true,
         "value": "2019-06-14",
         "min": "1990-01-01",
@@ -1458,18 +1458,18 @@
     "description": "Enter a date or date range by typing or using a calendar.",
     "example": {
       "ui": "date_picker",
-      "label": "Release date",
-      "name": "release_on",
+      "label": "Issue date",
+      "name": "issue_on",
       "value": "2027-01-15",
       "min": "2026-12-28",
-      "hint": "Allow two weeks for stores to process the release.",
+      "hint": "Allow two weeks for the permit office to check the drawings.",
       "disabled_weekdays": [
         0,
         6
       ],
       "clearable": true
     },
-    "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and timbre:change events bubble to it.",
+    "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and bauplan-ui:change events bubble to it.",
     "variants": {
       "Range with presets": {
         "ui": "date_picker",

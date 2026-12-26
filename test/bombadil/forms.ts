@@ -6,7 +6,7 @@ export * from "./semantics.ts";
 
 type Values = { name: string; description: string; public: boolean; status: string; tags: string[] };
 type Submission = { at: number; sent: Values; shown: Values; status: number; summary: boolean; reloaded: boolean };
-type Observed = Window & { timbreProbe?: { submissions: Submission[] } };
+type Observed = Window & { bauplanUiProbe?: { submissions: Submission[] } };
 
 // `initial` reads what the server rendered, which later typing does not change.
 function values(form: HTMLFormElement, initial: boolean): Values {
@@ -29,17 +29,17 @@ function values(form: HTMLFormElement, initial: boolean): Values {
 // Record what each Turbo submission sent next to what the server kept: the redisplayed
 // form after a rejection, the persisted record after a save.
 function observe(document: Document, window: Observed) {
-  if (window.timbreProbe) return;
-  const { submissions } = window.timbreProbe = { submissions: [] as Submission[] };
+  if (window.bauplanUiProbe) return;
+  const { submissions } = window.bauplanUiProbe = { submissions: [] as Submission[] };
   type Pending = { sent: Values; tags: string[]; removes: boolean };
   let current: Pending | null = null;
   // A fast second save can start before the first response renders, so tie each response to its own.
   const answered = new WeakMap<object, Pending>();
   const record = (sent: Values, shown: Values, status: number, reloaded = false) => submissions.push({
-    at: Date.now(), sent, shown, status, reloaded, summary: !!document.querySelector(".tmb-error-summary") });
+    at: Date.now(), sent, shown, status, reloaded, summary: !!document.querySelector(".bpu-error-summary") });
 
   // A reload must render the last save. Going back may show an older cached page instead.
-  const saved = window.sessionStorage.getItem("timbreSaved");
+  const saved = window.sessionStorage.getItem("bauplanUiSaved");
   const [entry] = window.performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   const loaded = document.querySelector<HTMLFormElement>("#editor form");
   if (saved && loaded && entry?.type === "reload" && window.location.pathname.endsWith("/edit")) {
@@ -47,11 +47,11 @@ function observe(document: Document, window: Observed) {
   }
 
   document.addEventListener("turbo:submit-start", (event) => {
-    window.sessionStorage.removeItem("timbreSaved");
+    window.sessionStorage.removeItem("bauplanUiSaved");
     const form: HTMLFormElement = (event as CustomEvent).detail.formSubmission.formElement;
     current = {
       sent: values(form, false),
-      tags: [...form.querySelectorAll<HTMLInputElement>("[data-tmb-label]:checked")].map((box) => box.dataset.tmbLabel!),
+      tags: [...form.querySelectorAll<HTMLInputElement>("[data-bpu-label]:checked")].map((box) => box.dataset.bpuLabel!),
       removes: !!form.querySelector('[name$="[_destroy]"]:checked'),
     };
   });
@@ -78,7 +78,7 @@ function observe(document: Document, window: Observed) {
     const sameTags = JSON.stringify(saved.tags) === JSON.stringify(tags);
     record(sent, { name: saved.name, description: saved.description.replace(/\r\n?/g, "\n"), public: saved.public,
       status: saved.status, tags: sameTags ? sent.tags : saved.tags }, fetchResponse.statusCode);
-    window.sessionStorage.setItem("timbreSaved", JSON.stringify(sent));
+    window.sessionStorage.setItem("bauplanUiSaved", JSON.stringify(sent));
     if (removes) window.location.reload();
   });
 }
@@ -110,7 +110,7 @@ export const exploration = weighted([
   [100, clicks], [60, inputs], [40, edits], [40, saves], [30, scroll], [10, hovers], [5, navigation], [5, viewports],
 ]);
 
-const submissions = extract((state) => (state.window as Observed).timbreProbe?.submissions ?? [])
+const submissions = extract((state) => (state.window as Observed).bauplanUiProbe?.submissions ?? [])
   .named("submissions").setStateKeyBehavior("excluded");
 
 /** Rejections, saves and reloads all keep the values that were sent. */
@@ -125,7 +125,7 @@ export const submissionsSucceedOrExplain = always(() => submissions.current.ever
 const navigated = extract((state) => {
   const [entry] = state.window.performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   return { status: entry?.responseStatus ?? 0, path: state.window.location.pathname,
-    summary: !!state.document.querySelector(".tmb-error-summary") };
+    summary: !!state.document.querySelector(".bpu-error-summary") };
 });
 export const pagesLoadOrExplain = always(() => {
   const { status, path, summary } = navigated.current;
@@ -152,7 +152,7 @@ const unexplainedErrors = extract((state) => {
       const message = id && state.document.getElementById(id);
       return message && message.matches("[data-error]") && message.textContent!.trim();
     })).map((control) => control.id);
-  const links = [...state.document.querySelectorAll(".tmb-error-summary a")].filter((link) =>
+  const links = [...state.document.querySelectorAll(".bpu-error-summary a")].filter((link) =>
     !state.document.getElementById(link.getAttribute("href")!.slice(1))?.matches("[aria-invalid=true]"))
     .map((link) => link.getAttribute("href")!);
   return [...invalid, ...links];
@@ -174,11 +174,11 @@ const brokenForm = extract((state) => {
 export const formKeepsItsRailsContract = always(() => brokenForm.current.length === 0);
 
 const miscounted = extract((state) =>
-  [...state.document.querySelectorAll("[data-tmb-multi-select]")].filter((select) => {
+  [...state.document.querySelectorAll("[data-bpu-multi-select]")].filter((select) => {
     const count = select.querySelectorAll("input[type=checkbox]:checked").length;
-    return [...select.querySelectorAll("[data-tmb-selected]")].some((label) => label.textContent !== String(count));
+    return [...select.querySelectorAll("[data-bpu-selected]")].some((label) => label.textContent !== String(count));
   }).length);
-// timbre.js updates the count after the change event, so allow it a moment.
+// bauplan-ui.js updates the count after the change event, so allow it a moment.
 export const selectionCountIsTrue = always(() =>
   miscounted.current === 0 || eventually(() => miscounted.current === 0).within(1, "seconds"));
 

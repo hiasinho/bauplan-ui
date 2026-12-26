@@ -1,5 +1,5 @@
 // A route-opened edit sheet in a real Rails app: a Turbo Frame loads a
-// model-bound timbre_form whose root is {ui: "sheet", open: true}. Covers the
+// model-bound bauplan_ui_form whose root is {ui: "sheet", open: true}. Covers the
 // rejected save (frame replacement and morph), focus, persistence, scope
 // stability, pointer and touch input, and the same route without JavaScript.
 // SHOTS=1 also writes review screenshots to build/14-rails/.
@@ -161,7 +161,7 @@ async function frameFlow(browser, url, { morph, theme }) {
   assert.equal(await activeId(page), 'objective_title', 'autofocus lands on the first field');
   assert.equal(await page.getByRole('textbox', { name: 'Objective', exact: true }).inputValue(), FIRST);
   assert(await page.getByText('One outcome, written so the team can tell when it is reached.').isVisible());
-  assert.match(await sheet(page).getAttribute('id'), /^tmb-edit_objective_1-\d+$/);
+  assert.match(await sheet(page).getAttribute('id'), /^bpu-edit_objective_1-\d+$/);
   const before = await wiring(page);
   assert.deepEqual(before.broken, [], 'every reference in the sheet resolves');
   await axe(page, `${name} open`);
@@ -233,7 +233,7 @@ async function frameFlow(browser, url, { morph, theme }) {
   // Dismissal, focus return, and a fresh load of the same route afterwards.
   const second = await editLink(page, LONG);
   await assertOpen(page, 'second record');
-  assert.match(await sheet(page).getAttribute('id'), /^tmb-edit_objective_2-\d+$/);
+  assert.match(await sheet(page).getAttribute('id'), /^bpu-edit_objective_2-\d+$/);
   await page.fill('#objective_title', 'Discarded draft');
   await page.keyboard.press('Escape');
   await page.locator('#sheet dialog:not([open])').waitFor({ state: 'attached' });
@@ -336,16 +336,16 @@ async function scopeStability(browser, url) {
     assert.equal(response.status(), 200);
     const html = (await response.text()).match(/<turbo-frame[^]*<\/turbo-frame>/)[0]
       .replace(/name="authenticity_token" value="[^"]+"/, 'name="authenticity_token"');
-    return { html, ids: [...html.matchAll(/\sid="(tmb-[^"]+)"/g)].map(match => match[1]) };
+    return { html, ids: [...html.matchAll(/\sid="(bpu-[^"]+)"/g)].map(match => match[1]) };
   };
   const [record, again, other] = [await frame(2), await frame(2), await frame(3)];
   assert(record.ids.length > 0);
-  assert(record.ids.every(id => id.startsWith('tmb-edit_objective_2-')), record.ids.join());
+  assert(record.ids.every(id => id.startsWith('bpu-edit_objective_2-')), record.ids.join());
   assert.equal(record.html, again.html, 'record scope: repeated renders are identical');
-  assert(other.ids.every(id => id.startsWith('tmb-edit_objective_3-')), 'each record has its own scope');
+  assert(other.ids.every(id => id.startsWith('bpu-edit_objective_3-')), 'each record has its own scope');
 
   const [named, namedAgain] = [await frame(2, 'string'), await frame(2, 'string')];
-  assert(named.ids.every(id => id.startsWith('tmb-objective-editor-2-')), named.ids.join());
+  assert(named.ids.every(id => id.startsWith('bpu-objective-editor-2-')), named.ids.join());
   assert.equal(named.html, namedAgain.html, 'string scope: repeated renders are identical');
 
   // Control: without a scope the IDs are random per render, so the comparison above can fail.

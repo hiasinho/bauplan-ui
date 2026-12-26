@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 require "minitest/autorun"
-require_relative "../lib/timbre_ui"
-require_relative "../lib/timbre_ui/schema"
+require_relative "../lib/bauplan_ui"
+require_relative "../lib/bauplan_ui/schema"
 
 class SchemaTest < Minitest::Test
   def test_export_is_json_and_covers_the_live_registry
-    schema = Timbre.schema
+    schema = BauplanUI.schema
     assert_equal "https://json-schema.org/draft/2020-12/schema", schema.fetch("$schema")
     assert_equal schema, JSON.parse(JSON.generate(schema))
     definitions = schema.fetch("$defs")
-    Timbre.registry.each do |name, spec|
+    BauplanUI.registry.each do |name, spec|
       node = definitions.fetch(name)
       assert_equal name, node.dig("properties", "ui", "const")
       assert_equal ["ui", *spec[:required].keys.map(&:to_s)], node.fetch("required")
@@ -18,11 +18,11 @@ class SchemaTest < Minitest::Test
   end
 
   def test_component_export_only_includes_reachable_definitions
-    schema = Timbre.schema(:text)
-    assert_equal schema, Timbre.schema("text")
+    schema = BauplanUI.schema(:text)
+    assert_equal schema, BauplanUI.schema("text")
     assert_equal "#/$defs/text", schema.fetch("$ref")
     refute schema.fetch("$defs").key?("button")
     refute schema.fetch("$defs").key?("Icon")
-    assert_equal "$.ui", assert_raises(Timbre::Invalid) { Timbre.schema("buton") }.path
+    assert_equal "$.ui", assert_raises(BauplanUI::Invalid) { BauplanUI.schema("buton") }.path
   end
 end

@@ -11,9 +11,9 @@ const ruby = code => execFileSync('bundle', ['exec', 'ruby', '-e', code], { cwd:
 
 const long = 'blue-meridian-final-master-approved-by-everyone-24bit-96khz-take-17.wav';
 const [form, retry] = JSON.parse(ruby(`
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   url = {"direct-upload-url" => "/direct"}
-  render = ->(node) { Timbre.render(node, scope: node[:id]) }
+  render = ->(node) { BauplanUI.render(node, scope: node[:id]) }
   cover = {ui: :file_upload, id: "cover", label: "Cover", name: "r[cover]", required: true, data: url, files: [{value: "saved-cover", label: "cover.png", detail: "42 KB"}]}
   stems = {ui: :file_upload, id: "stems", label: "Stems", name: "r[stems][]", multiple: true, data: url, description: "WAV or FLAC",
     files: [{value: "s1", label: "drums.wav", detail: "6 MB"}, {value: "s2", label: "${long}", detail: "88 MB"}]}
@@ -22,7 +22,7 @@ const [form, retry] = JSON.parse(ruby(`
   failed = stems.merge(files: stems[:files] + [{value: "signed-1", label: "a.wav", detail: "1 KB"}])
   puts JSON.generate([[cover, stems, notes, save].map(&render).join, render.(failed)])
 `));
-const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/forms.css', 'assets/modules/fields.css'].map(read).join('\n');
+const css = ['assets/bauplan-ui.css', 'assets/patterns.css', 'assets/modules/forms.css', 'assets/modules/fields.css'].map(read).join('\n');
 const storage = ruby('puts File.join(Gem.loaded_specs.fetch("activestorage").full_gem_path, "app/assets/javascripts/activestorage.js")').trim();
 const file = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(1024, name) });
 
@@ -45,8 +45,8 @@ const file = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(1024, 
       }
       if (pathname === '/store') { await hold; return route.fulfill({ status: 204 }); }
       return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Uploads</title><link rel="icon" href="data:,">
-        <style>${css} body { margin:0 } .tmb { background:var(--paper); padding:16px } form { display:grid; gap:18px }</style></head>
-        <body><main class="tmb"><form id="form">${form}</form></main></body></html>` });
+        <style>${css} body { margin:0 } .bpu { background:var(--paper); padding:16px } form { display:grid; gap:18px }</style></head>
+        <body><main class="bpu"><form id="form">${form}</form></main></body></html>` });
     });
     const load = async () => {
       await page.goto('https://uploads.test/');
@@ -117,23 +117,23 @@ const file = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(1024, 
     await bar.waitFor();
     await page.locator('#stems').evaluate(el => ActiveStorage.dispatchEvent(el, 'direct-upload:progress', { detail: { file: el.files[0], progress: 60 } }));
     assert.equal(await bar.evaluate(el => el.value), 60);
-    const [track, row] = await Promise.all([bar.boundingBox(), page.locator('.tmb-file-list .tmb-file-item').first().boundingBox()]);
+    const [track, row] = await Promise.all([bar.boundingBox(), page.locator('.bpu-file-list .bpu-file-item').first().boundingBox()]);
     assert(track.x - row.x >= 8 && row.x + row.width - track.x - track.width >= 8, 'the bar stays inside its row');
     assert.notEqual(await bar.evaluate(el => getComputedStyle(el, '::-webkit-progress-value').backgroundColor), 'rgba(0, 0, 0, 0)');
     await page.getByRole('button', { name: 'Remove a.wav' }).click();
-    assert.equal(await page.locator('.tmb-file-list .tmb-file-item').count(), 2, 'rows are fixed while uploading');
+    assert.equal(await page.locator('.bpu-file-list .bpu-file-item').count(), 2, 'rows are fixed while uploading');
     await shot('progress');
     release();
 
     // A failure anywhere clears every signed ID, so the retry sends each file once
     await page.waitForFunction(() => !document.querySelector('#form').hasAttribute('data-direct-uploads-processing'));
     assert.deepEqual(await sent(), []);
-    assert.equal(await page.locator('.tmb-file-drop input[type=hidden], .tmb-input input[type=hidden]').count(), 0);
+    assert.equal(await page.locator('.bpu-file-drop input[type=hidden], .bpu-input input[type=hidden]').count(), 0);
     assert.equal(await page.locator('progress:visible').count(), 0);
     errors.splice(0, errors.length, ...errors.filter(e => !e.startsWith('dialog:'))); // the plain input keeps Rails' alert
     reject = `b-${long}`;
     await page.locator('#save').click();
-    await page.locator('.tmb-file-error:visible', { hasText: 'Upload failed. Submit again to retry.' }).waitFor();
+    await page.locator('.bpu-file-error:visible', { hasText: 'Upload failed. Submit again to retry.' }).waitFor();
     await page.waitForFunction(() => !document.querySelector('#stems').disabled);
     await shot('error');
     reject = null;
@@ -148,7 +148,7 @@ const file = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(1024, 
     await page.evaluate(html => {
       const next = document.createElement('template');
       next.innerHTML = html;
-      Turbo.morphElements(document.querySelector('.tmb-field:has(#stems)'), next.content.firstElementChild);
+      Turbo.morphElements(document.querySelector('.bpu-field:has(#stems)'), next.content.firstElementChild);
     }, retry);
     await kept('a.wav').waitFor();
     assert.deepEqual(await page.locator('#stems').evaluate(el => [el.files.length, el.disabled]), [0, false]);
@@ -162,11 +162,11 @@ const file = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(1024, 
     await page.waitForFunction(() => window.sent.length);
     assert(await page.locator('#stems').isDisabled());
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache')));
-    assert.equal(await page.locator('.tmb-file-drop input[type=hidden]').count(), 0);
+    assert.equal(await page.locator('.bpu-file-drop input[type=hidden]').count(), 0);
     assert.equal(await page.locator('#stems').isDisabled(), false);
 
     // Dropping still reaches the file input when a signed ID sits before it
-    await page.locator('.tmb-file-drop:has(#stems)').evaluate(zone => {
+    await page.locator('.bpu-file-drop:has(#stems)').evaluate(zone => {
       zone.insertAdjacentHTML('afterbegin', '<input type="hidden" name="r[stems][]" value="x">');
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(new File(['x'], 'dropped.wav'));

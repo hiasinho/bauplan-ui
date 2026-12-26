@@ -11,11 +11,11 @@ const root = path.resolve(__dirname, '../..');
 
 const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   require "json"
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   catalog = JSON.parse(File.read("catalog/core.json"))
   html = +""
   html << "<form id='redisplay'>"
-  html << Timbre.render(ui: :card, title: "Edit project", description: "Fix the highlighted fields and save again.", scope: "rd-card", children: [
+  html << BauplanUI.render(ui: :card, title: "Edit project", description: "Fix the highlighted fields and save again.", scope: "rd-card", children: [
     {ui: :error_summary, id: "summary", title: "6 problems prevented this project from being saved", errors: [
       {message: "Name is too long (maximum is 12 characters)", field: "project_name"},
       {message: "Slug is too long (maximum is 10 characters)", field: "project_slug"},
@@ -27,7 +27,7 @@ const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     {ui: :input, id: "project_name", label: "Project name", name: "project[name]", required: true,
      maxlength: 12, count: true, value: "Midnight Sessions Extended Cut",
      hint: "Shown on your release page.", error: "is too long (maximum is 12 characters)"},
-    {ui: :input_group, id: "project_slug", label: "Public slug", name: "project[slug]", prefix: "timbre.fm/",
+    {ui: :input_group, id: "project_slug", label: "Public slug", name: "project[slug]", prefix: "bauplan-ui.test/",
      maxlength: 10, value: "midnight-sessions-deluxe", error: "is too long (maximum is 10 characters)"},
     {ui: :textarea, id: "project_description", label: "Description", name: "project[description]",
      maxlength: 24, count: true, rows: 3,
@@ -51,15 +51,15 @@ const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     {ui: :button, label: "Save project", type: "submit", variant: "primary"}
   ])
   html << "</form>"
-  html << "<section id='catalog-choices' class='tmb-stack'>"
+  html << "<section id='catalog-choices' class='bpu-stack'>"
   %w[checkbox switch].each do |name|
     entry = catalog.fetch(name)
     [entry.fetch("example"), *entry.fetch("variants").values].each_with_index do |node, i|
-      html << Timbre.render(node, scope: "cat-#{name}-#{i}")
+      html << BauplanUI.render(node, scope: "cat-#{name}-#{i}")
     end
   end
   html << "</section>"
-  puts JSON.generate({ html: html, css: Timbre.asset("css"), js: Timbre.asset("js") })
+  puts JSON.generate({ html: html, css: BauplanUI.asset("css"), js: BauplanUI.asset("js") })
 `], { cwd: root, encoding: 'utf8' }));
 
 (async () => {
@@ -72,8 +72,8 @@ const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     page.setDefaultTimeout(3000);
 
     await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Redisplay</title>
-      <style>${bundle.css} body { margin:0; background:var(--canvas) } .tmb { min-height:100vh; background:var(--canvas); padding:20px; display:grid; gap:20px; align-content:start }</style></head>
-      <body><main class="tmb" id="preview">${bundle.html}</main></body></html>`);
+      <style>${bundle.css} body { margin:0; background:var(--canvas) } .bpu { min-height:100vh; background:var(--canvas); padding:20px; display:grid; gap:20px; align-content:start }</style></head>
+      <body><main class="bpu" id="preview">${bundle.html}</main></body></html>`);
     await page.addScriptTag({ content: bundle.js });
     await page.addScriptTag({ content: bundle.js }); // idempotent second evaluation
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -104,14 +104,14 @@ const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
 
     // 3. Over-length value redisplay and live character counts
     assert.equal(await page.inputValue('#project_name'), 'Midnight Sessions Extended Cut');
-    assert.equal(await page.textContent('.tmb-field:has(#project_name) [data-tmb-count]'), '30/12');
+    assert.equal(await page.textContent('.bpu-field:has(#project_name) [data-bpu-count]'), '30/12');
     assert.equal(await page.inputValue('#project_slug'), 'midnight-sessions-deluxe');
     assert.equal(await page.inputValue('#project_description'), 'Recorded live to analog tape across three late nights.');
-    assert.equal(await page.textContent('.tmb-field:has(#project_description) [data-tmb-count]'), '54/24');
+    assert.equal(await page.textContent('.bpu-field:has(#project_description) [data-bpu-count]'), '54/24');
 
     // Editing down updates the live counter without losing reactivity
     await page.fill('#project_name', 'Midnight');
-    assert.equal(await page.textContent('.tmb-field:has(#project_name) [data-tmb-count]'), '8/12');
+    assert.equal(await page.textContent('.bpu-field:has(#project_name) [data-bpu-count]'), '8/12');
 
     // 4. Empty native_select and multi_select prevent silent clearing in FormData
     const submitted = await page.evaluate(() => [...new FormData(document.querySelector('#redisplay')).entries()].map(([k, v]) => `${k}=${v}`));
@@ -125,7 +125,7 @@ const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     assert.equal(await page.textContent('#project_category option'), 'Create a category first');
     assert(await page.locator('#project_tags-trigger').isDisabled());
     assert.equal(await page.textContent('#project_tags-value'), 'No options available');
-    assert.equal(await page.textContent('#project_genres .tmb-multi-select-empty'), 'No genres created yet');
+    assert.equal(await page.textContent('#project_genres .bpu-multi-select-empty'), 'No genres created yet');
 
     // 5. Switch and checkbox errors: focus from error_summary, ARIA wiring, keyboard toggle
     await page.locator('#summary a', { hasText: 'Accept the publishing terms' }).click();
@@ -148,7 +148,7 @@ const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     });
     await frame();
     assert.equal(await page.inputValue('#project_name'), 'Midnight Sessions Extended Cut');
-    assert.equal(await page.textContent('.tmb-field:has(#project_name) [data-tmb-count]'), '30/12');
+    assert.equal(await page.textContent('.bpu-field:has(#project_name) [data-bpu-count]'), '30/12');
     assert.equal(await page.isChecked('#project_terms'), false);
     assert.equal(await page.isChecked('#project_public'), false);
 

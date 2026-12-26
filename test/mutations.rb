@@ -25,23 +25,23 @@ module Mutations
   Mutation = Struct.new(:name, :file, :target, :fault, :test_file, :test)
 
   ALL = [
-    Mutation.new("generated part IDs ignore authored IDs", "lib/timbre_ui.rb",
+    Mutation.new("generated part IDs ignore authored IDs", "lib/bauplan_ui.rb",
       "||= if @reserved_ids[preferred]", "||= if false",
       "test/integrity_test.rb", "test_part_ids_respect_explicit_ids_across_siblings_in_either_order"),
-    Mutation.new("ampersands in attributes stay unescaped", "lib/timbre_ui.rb",
+    Mutation.new("ampersands in attributes stay unescaped", "lib/bauplan_ui.rb",
       'value.gsub("&", "&amp;")', "value",
       "test/integrity_test.rb", "test_attribute_values_are_text_not_character_references"),
-    Mutation.new("textarea loses its first line break", "lib/timbre_ui/modules/forms.rb",
+    Mutation.new("textarea loses its first line break", "lib/bauplan_ui/modules/forms.rb",
       'plain "\n" if value.start_with?("\n", "\r")', "",
       "test/integrity_test.rb", "test_textarea_preserves_the_first_line_break_and_escapes_text"),
-    Mutation.new("controls do not reference their error", "lib/timbre_ui/modules/forms.rb",
+    Mutation.new("controls do not reference their error", "lib/bauplan_ui/modules/forms.rb",
       'ids = [(n[:hint] && part_id(key, "hint")), (n[:error] && part_id(key, "error"))].compact',
       'ids = [(n[:hint] && part_id(key, "hint"))].compact',
       "test/modules/forms_test.rb", "test_fields_wire_label_help_and_constraints"),
-    Mutation.new("bound names lose their model scope", "lib/timbre_ui/form_binding.rb",
+    Mutation.new("bound names lose their model scope", "lib/bauplan_ui/form_binding.rb",
       "builder.field_name(attribute, multiple: multiple).to_s", "attribute.to_s",
       "test/form_binding_test.rb", "test_resolves_an_ordinary_node"),
-    Mutation.new("required ignores the validation context", "lib/timbre_ui/form_binding.rb",
+    Mutation.new("required ignores the validation context", "lib/bauplan_ui/form_binding.rb",
       "on.empty? || on.include?(saved ? :update : :create)", "true",
       "test/form_binding_test.rb", "test_required_needs_an_unconditional_presence_validation")
   ].freeze
@@ -51,7 +51,7 @@ module Mutations
   def run
     Encoding.default_external = Encoding::UTF_8 # Same result in a bare C locale.
     started = now
-    Dir.mktmpdir("timbre-mutations-") do |tmp|
+    Dir.mktmpdir("bauplan-ui-mutations-") do |tmp|
       clean = File.join(tmp, "clean")
       [*%w[lib assets catalog], *ALL.map(&:test_file).uniq].each do |path|
         FileUtils.mkdir_p(File.dirname(File.join(clean, path)))

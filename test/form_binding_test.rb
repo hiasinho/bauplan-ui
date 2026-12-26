@@ -4,7 +4,7 @@ require "nokogiri"
 require "active_record"
 require "action_view"
 require "action_view/helpers"
-require_relative "../lib/timbre_ui"
+require_relative "../lib/bauplan_ui"
 
 class FormBindingTest < Minitest::Test
   # Own connection and model names, so the suite can share one process with other Rails fixtures.
@@ -86,11 +86,11 @@ class FormBindingTest < Minitest::Test
   end
 
   def resolve(ui, attribute, record: @album, path: "$", **props)
-    Timbre::FormBinding.new(builder(record)).resolve(props.merge(ui: ui, attribute: attribute), path)
+    BauplanUI::FormBinding.new(builder(record)).resolve(props.merge(ui: ui, attribute: attribute), path)
   end
 
   def invalid(path, &block)
-    error = assert_raises(Timbre::Invalid, &block)
+    error = assert_raises(BauplanUI::Invalid, &block)
     assert_equal path, error.path, error.message
     error
   end
@@ -99,11 +99,11 @@ class FormBindingTest < Minitest::Test
     node = resolve(:input, "name", "placeholder" => "Untitled")
     assert_equal({ui: "input", placeholder: "Untitled", label: "Album title", id: "album_name",
       hint: "As printed on the sleeve.", required: true, name: "album[name]", value: "Meridian"}, node)
-    assert Timbre.validate(node)
+    assert BauplanUI.validate(node)
     assert_equal "Plays", resolve(:field, :plays)[:label]
     assert_equal "Liner notes", resolve(:textarea, :notes)[:label]
-    assert_equal "main_album_name", Timbre::FormBinding.new(builder(namespace: :main)).resolve({ui: :input, attribute: :name})[:id]
-    scoped = Timbre::FormBinding.new(builder(nil, :search)).resolve({ui: :input, attribute: :query})
+    assert_equal "main_album_name", BauplanUI::FormBinding.new(builder(namespace: :main)).resolve({ui: :input, attribute: :name})[:id]
+    scoped = BauplanUI::FormBinding.new(builder(nil, :search)).resolve({ui: :input, attribute: :query})
     assert_equal({ui: "input", label: "Query", id: "search_query", name: "search[query]"}, scoped)
   end
 
@@ -157,13 +157,13 @@ class FormBindingTest < Minitest::Test
     assert_equal ["Genres", "Can't be blank"], genres.values_at(:label, :error)
     @album.errors.add(:public, "must be accepted")
     assert_equal "Must be accepted", resolve(:switch, :public)[:error]
-    assert Timbre.validate(owner) && Timbre.validate(genres)
+    assert BauplanUI.validate(owner) && BauplanUI.validate(genres)
   end
 
   def test_summary_maps_association_errors_to_controls
     @album.errors.add(:label, "must exist")
     @album.errors.add(:genres, "can't be blank")
-    html = Timbre::FormContext.new(builder).render({ui: :error_summary})
+    html = BauplanUI::FormContext.new(builder).render({ui: :error_summary})
     links = Nokogiri::HTML5.fragment(html).css("a").map { |a| a["href"] }
     assert_equal %w[#album_label_id #album_genre_ids], links
   end
@@ -212,7 +212,7 @@ class FormBindingTest < Minitest::Test
     assert_equal [{value: @label.id.to_s, label: "Blue Note", hint: "NYC"}], passthrough[:options]
     invalid("$.options") { resolve(:select, :label_id) }
     invalid("$.label_method") { resolve(:select, :label_id, options: [AlbumGenre.new(id: 1)]) }
-    [status, pairs, map, records, passthrough].each { |node| assert Timbre.validate(node) }
+    [status, pairs, map, records, passthrough].each { |node| assert BauplanUI.validate(node) }
   end
 
   def test_stale_choices_and_array_values_survive
@@ -234,7 +234,7 @@ class FormBindingTest < Minitest::Test
     typed = resolve(:multi_select, :genre_ids, record: Search.new(["", 3, "3", "old"]), options: [["Jazz", 3]])
     assert_equal [%w[3 old], %w[3 old]], [typed[:values], typed[:options].map { |option| option[:value] }]
     refute resolve(:select, :label_id, options: Label.all, record: Album.new).key?(:value)
-    [owner, genres, empty, typed].each { |node| assert Timbre.validate(node) }
+    [owner, genres, empty, typed].each { |node| assert BauplanUI.validate(node) }
   end
 
   def test_nested_builders_keep_rails_indices
@@ -242,7 +242,7 @@ class FormBindingTest < Minitest::Test
     @album.songs.build.valid?
     nodes = []
     builder.fields_for(:songs) do |child|
-      nodes << Timbre::FormBinding.new(child).resolve({ui: :input, attribute: :title})
+      nodes << BauplanUI::FormBinding.new(child).resolve({ui: :input, attribute: :title})
       ""
     end
     assert_equal %w[album[songs_attributes][0][title] album[songs_attributes][1][title]], nodes.map { |node| node[:name] }
@@ -259,14 +259,14 @@ class FormBindingTest < Minitest::Test
     range = resolve(:date_picker, :released_on, attribute_end: :withdrawn_on, mode: :range)
     assert_equal ["album[withdrawn_on]", "2026-04-02"], range.values_at(:name_end, :value_end)
     refute resolve(:date_picker, :released_on, record: Album.new(released_on: "soon")).key?(:value)
-    assert Timbre.validate(range)
+    assert BauplanUI.validate(range)
     invalid("$.attribute_end") { resolve(:date_picker, :released_on, attribute_end: "destroy!") }
   end
 
   def test_file_controls_ask_uploads_before_naming
-    original = Timbre::FormUploads.method(:resolve)
+    original = BauplanUI::FormUploads.method(:resolve)
     seen = nil
-    Timbre::FormUploads.define_singleton_method(:resolve) do |form, attribute, props, path|
+    BauplanUI::FormUploads.define_singleton_method(:resolve) do |form, attribute, props, path|
       seen = [form.object, attribute, props.dup, path]
       props.merge(multiple: true, required: false)
     end
@@ -275,9 +275,9 @@ class FormBindingTest < Minitest::Test
     assert_equal [@album, :booklets, "$.files"], seen.values_at(0, 1, 3)
     assert_equal({ui: "file_upload", accept: "application/pdf", required: true, label: "Booklets", id: "album_booklets", error: "Is too large"}, seen[2])
     assert_equal ["album[booklets][]", true, false], node.values_at(:name, :multiple, :required)
-    assert Timbre.validate(node)
+    assert BauplanUI.validate(node)
   ensure
-    Timbre::FormUploads.define_singleton_method(:resolve, original)
+    BauplanUI::FormUploads.define_singleton_method(:resolve, original)
   end
 
   def test_plain_file_input_has_no_value
@@ -292,7 +292,7 @@ class FormBindingTest < Minitest::Test
       {ui: :select, attribute: :status, options: Album.statuses.keys},
       {ui: :multi_select, attribute: :genre_ids, options: Genre.all}, {ui: :file_upload, attribute: :cover}
     ]}
-    doc = Nokogiri::HTML5.fragment(Timbre::FormContext.new(builder).render(tree.transform_keys(&:to_s)))
+    doc = Nokogiri::HTML5.fragment(BauplanUI::FormContext.new(builder).render(tree.transform_keys(&:to_s)))
     name = doc.at_css('input#album_name[name="album[name]"][required][aria-invalid=true]')
     assert_equal "Album title*", doc.at_css("label[for=album_name]").text
     assert_includes doc.at_css("##{name["aria-describedby"].split.last}").text, "Can't be blank"

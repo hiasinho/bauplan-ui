@@ -1,5 +1,5 @@
 // Browser checks for the forms module: axe in both themes, narrow widths, keyboard and state.
-// Run: NODE_PATH=/tmp/timbre-deps/node_modules node test/modules/forms.cjs
+// Run: NODE_PATH=/tmp/bauplan-ui-deps/node_modules node test/modules/forms.cjs
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,32 +9,32 @@ const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   catalog = JSON.parse(File.read("catalog/forms.json"))
   catalog.each do |name, entry|
     nodes = [entry.fetch("example"), *entry.fetch("variants").values]
-    nodes.each_with_index { |node, i| puts "<div data-demo='#{name}-#{i}'>" + Timbre.render(node, scope: "#{name}-#{i}") + "</div>" }
+    nodes.each_with_index { |node, i| puts "<div data-demo='#{name}-#{i}'>" + BauplanUI.render(node, scope: "#{name}-#{i}") + "</div>" }
   end
   people = [{value: "maya", label: "Maya Okafor", hint: "Mixing", group: "Studio"}, {value: "leo", label: "Léo Brandt", group: "Studio"},
             {value: "june", label: "June Park", disabled: true}, {value: "felix", label: "Felix Amara"}]
   puts "<form id='kit'>"
-  puts Timbre.render(ui: :combobox, id: "who", label: "Engineer", name: "engineer", value: "maya", options: people, scope: "kit-a")
-  puts Timbre.render(ui: :input_otp, id: "code", label: "Code", name: "code", group: 3, autosubmit: true, scope: "kit-b")
-  puts Timbre.render(ui: :input_otp, id: "pair", label: "Pairing", name: "pair", length: 4, mode: "alphanumeric", scope: "kit-c")
-  puts Timbre.render(ui: :slider, id: "gain", label: "Gain", name: "gain", min: -60, max: 6, step: 0.5, value: -8.5, unit: "dB", scope: "kit-d")
-  puts Timbre.render(ui: :textarea, id: "notes", label: "Notes", name: "notes", value: "Tape", maxlength: 20, count: true, scope: "kit-e")
-  puts Timbre.render(ui: :input_group, id: "secret", label: "API key", name: "secret", type: "password", value: "hunter2", reveal: true, scope: "kit-f")
-  puts Timbre.render(ui: :toggle, id: "solo", label: "Solo", name: "solo", scope: "kit-g")
-  puts Timbre.render(ui: :toggle_group, id: "stems", label: "Stems", name: "stems[]", type: "multiple", values: ["drums"], scope: "kit-h",
+  puts BauplanUI.render(ui: :combobox, id: "who", label: "Engineer", name: "engineer", value: "maya", options: people, scope: "kit-a")
+  puts BauplanUI.render(ui: :input_otp, id: "code", label: "Code", name: "code", group: 3, autosubmit: true, scope: "kit-b")
+  puts BauplanUI.render(ui: :input_otp, id: "pair", label: "Pairing", name: "pair", length: 4, mode: "alphanumeric", scope: "kit-c")
+  puts BauplanUI.render(ui: :slider, id: "gain", label: "Gain", name: "gain", min: -60, max: 6, step: 0.5, value: -8.5, unit: "dB", scope: "kit-d")
+  puts BauplanUI.render(ui: :textarea, id: "notes", label: "Notes", name: "notes", value: "Tape", maxlength: 20, count: true, scope: "kit-e")
+  puts BauplanUI.render(ui: :input_group, id: "secret", label: "API key", name: "secret", type: "password", value: "hunter2", reveal: true, scope: "kit-f")
+  puts BauplanUI.render(ui: :toggle, id: "solo", label: "Solo", name: "solo", scope: "kit-g")
+  puts BauplanUI.render(ui: :toggle_group, id: "stems", label: "Stems", name: "stems[]", type: "multiple", values: ["drums"], scope: "kit-h",
     options: [{value: "drums", label: "Drums"}, {value: "bass", label: "Bass", disabled: true}, {value: "keys", label: "Keys"}])
-  puts Timbre.render(ui: :toggle_group, id: "view", label: "View", name: "view", value: "grid", scope: "kit-i",
+  puts BauplanUI.render(ui: :toggle_group, id: "view", label: "View", name: "view", value: "grid", scope: "kit-i",
     options: [{value: "grid", label: "Grid"}, {value: "list", label: "List"}])
-  puts Timbre.render(ui: :radio_group, id: "format", label: "Format", name: "format", value: "wav", scope: "kit-j",
+  puts BauplanUI.render(ui: :radio_group, id: "format", label: "Format", name: "format", value: "wav", scope: "kit-j",
     options: [{value: "wav", label: "WAV"}, {value: "flac", label: "FLAC"}])
   puts "</form>"
 `], { cwd: root, encoding: 'utf8' });
 
-const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/forms.css'].map(read).join('\n');
+const css = ['assets/bauplan-ui.css', 'assets/patterns.css', 'assets/modules/forms.css'].map(read).join('\n');
 const js = read('assets/modules/forms.js');
 
 (async () => {
@@ -45,14 +45,14 @@ const js = read('assets/modules/forms.js');
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(3000);
     await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Forms</title>
-      <style>${css} body { margin:0 } .tmb { background:var(--paper); padding:16px; display:grid; gap:18px }</style></head>
-      <body><main class="tmb" id="preview">${markup}</main></body></html>`);
+      <style>${css} body { margin:0 } .bpu { background:var(--paper); padding:16px; display:grid; gap:18px }</style></head>
+      <body><main class="bpu" id="preview">${markup}</main></body></html>`);
     await page.addScriptTag({ content: js });
     await page.addScriptTag({ content: js }); // a second evaluation must not double any listener
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     await page.evaluate(() => {
       window.seen = [];
-      for (const type of ['change', 'timbre:otp-complete', 'tmb:otp-complete', 'submit']) {
+      for (const type of ['change', 'bauplan-ui:otp-complete', 'bpu:otp-complete', 'submit']) {
         document.addEventListener(type, event => {
           if (type === 'submit') event.preventDefault();
           window.seen.push(`${type}:${event.target.name || event.target.id}:${event.detail?.value ?? event.target.value ?? ''}`);
@@ -79,23 +79,23 @@ const js = read('assets/modules/forms.js');
 
     // Slider: native keys, live value, fill and value text
     const gain = page.locator('#gain');
-    assert.equal(await gain.evaluate(el => el.style.getPropertyValue('--tmb-ratio')), String((-8.5 + 60) / 66));
+    assert.equal(await gain.evaluate(el => el.style.getPropertyValue('--bpu-ratio')), String((-8.5 + 60) / 66));
     await gain.focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await gain.inputValue(), '-8');
-    assert.equal(await page.textContent('output[for=gain] [data-tmb-value]'), '-8');
+    assert.equal(await page.textContent('output[for=gain] [data-bpu-value]'), '-8');
     assert.equal(await gain.getAttribute('aria-valuetext'), '-8 dB');
     await page.keyboard.press('End');
-    assert.equal(await gain.evaluate(el => el.style.getPropertyValue('--tmb-ratio')), '1');
+    assert.equal(await gain.evaluate(el => el.style.getPropertyValue('--bpu-ratio')), '1');
     assert.deepEqual(await seen(), ['change:gain:-8', 'change:gain:6']);
 
     // Character count
     await page.fill('#notes', 'Recorded to tape');
-    assert.equal(await page.textContent('[data-tmb-count]:near(#notes)'), '16/20');
+    assert.equal(await page.textContent('[data-bpu-count]:near(#notes)'), '16/20');
     await seen();
 
     // Password reveal
-    const reveal = page.locator('[data-tmb-reveal]').last();
+    const reveal = page.locator('[data-bpu-reveal]').last();
     await page.locator('#secret').focus();
     await page.keyboard.press('Tab');
     assert(await reveal.evaluate(el => el === document.activeElement));
@@ -105,28 +105,28 @@ const js = read('assets/modules/forms.js');
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache')));
     assert.equal(await page.getAttribute('#secret', 'type'), 'password');
     assert.equal(await reveal.getAttribute('aria-pressed'), 'false');
-    assert.equal(await page.locator('.tmb-otp[data-tmb-ready]').count(), 0, 'snapshots keep the plain input');
+    assert.equal(await page.locator('.bpu-otp[data-bpu-ready]').count(), 0, 'snapshots keep the plain input');
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:load'))); // restoration visit
     await frame();
 
     // One-time code: slots, filtering, completion, autosubmit
-    const slots = id => page.locator(`.tmb-otp:has(#${id}) .tmb-otp-slot`).allTextContents();
-    assert(await page.locator('.tmb-otp:has(#code)').evaluate(el => el.hasAttribute('data-tmb-ready')));
+    const slots = id => page.locator(`.bpu-otp:has(#${id}) .bpu-otp-slot`).allTextContents();
+    assert(await page.locator('.bpu-otp:has(#code)').evaluate(el => el.hasAttribute('data-bpu-ready')));
     await page.locator('#code').focus();
-    assert.equal(await page.locator('.tmb-otp:has(#code) .tmb-otp-slot[data-active]').count(), 1);
+    assert.equal(await page.locator('.bpu-otp:has(#code) .bpu-otp-slot[data-active]').count(), 1);
     await page.keyboard.type('12x3');
     assert.equal(await page.inputValue('#code'), '123');
     assert.deepEqual(await slots('code'), ['1', '2', '3', '', '', '']);
     await page.keyboard.press('Backspace');
     await page.keyboard.type('3456');
     assert.deepEqual(await slots('code'), ['1', '2', '3', '4', '5', '6']);
-    assert.deepEqual((await seen()).filter(e => !e.startsWith('change')), ['timbre:otp-complete:code:123456', 'tmb:otp-complete:code:123456', 'submit:kit:']);
+    assert.deepEqual((await seen()).filter(e => !e.startsWith('change')), ['bauplan-ui:otp-complete:code:123456', 'bpu:otp-complete:code:123456', 'submit:kit:']);
     await page.locator('#pair').focus();
     await page.keyboard.type('k7-q');
     assert.equal(await page.inputValue('#pair'), 'K7Q');
     await page.locator('#pair').evaluate(el => el.blur());
     await frame();
-    assert.equal(await page.locator('.tmb-otp:has(#pair) .tmb-otp-slot[data-active]').count(), 0);
+    assert.equal(await page.locator('.bpu-otp:has(#pair) .bpu-otp-slot[data-active]').count(), 0);
     await seen();
 
     // Toggle and groups: native state, keyboard
@@ -163,9 +163,9 @@ const js = read('assets/modules/forms.js');
     await who.focus();
     await page.keyboard.press('ArrowDown');
     assert.equal(await who.getAttribute('aria-expanded'), 'true');
-    assert(await page.locator('.tmb-combobox-pop:popover-open').count());
+    assert(await page.locator('.bpu-combobox-pop:popover-open').count());
     assert.equal(await active(), 'maya');
-    const [box, pop] = await Promise.all([page.locator('.tmb-combobox:has(#who)').boundingBox(), page.locator('.tmb-combobox-pop:popover-open').boundingBox()]);
+    const [box, pop] = await Promise.all([page.locator('.bpu-combobox:has(#who)').boundingBox(), page.locator('.bpu-combobox-pop:popover-open').boundingBox()]);
     assert(Math.abs(box.x - pop.x) < 1 && Math.abs(box.width - pop.width) < 1 && pop.y >= box.y + box.height, 'list sits under its input');
     await page.keyboard.press('ArrowDown');
     assert.equal(await active(), 'leo');
@@ -192,7 +192,7 @@ const js = read('assets/modules/forms.js');
 
     await who.fill('zzz');
     assert.deepEqual(await visible(), []);
-    assert(await page.locator('.tmb-combobox:has(#who) .tmb-combobox-empty').isVisible());
+    assert(await page.locator('.bpu-combobox:has(#who) .bpu-combobox-empty').isVisible());
     await page.keyboard.press('Enter'); // nothing to choose
     await page.locator('#notes').focus();
     assert.equal(await who.inputValue(), 'Léo Brandt', 'unfinished text falls back to the choice');
@@ -203,13 +203,13 @@ const js = read('assets/modules/forms.js');
     await page.locator('#who-list [data-value=maya]').click();
     assert.equal(await hidden(), 'maya');
     assert(await who.evaluate(el => el === document.activeElement), 'focus stays in the input');
-    await page.locator('.tmb-combobox:has(#who) .tmb-combobox-toggle').click();
+    await page.locator('.bpu-combobox:has(#who) .bpu-combobox-toggle').click();
     assert.deepEqual(await visible(), ['maya', 'leo', 'june', 'felix']);
     await page.locator('#who-list [data-value=june]').click({ force: true }); // disabled: ignored
     assert.equal(await hidden(), 'maya');
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache')));
     assert.equal(await who.getAttribute('aria-expanded'), 'false');
-    assert.equal(await page.locator('.tmb-combobox-pop:popover-open').count(), 0);
+    assert.equal(await page.locator('.bpu-combobox-pop:popover-open').count(), 0);
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:load')));
     await frame();
 
@@ -221,18 +221,18 @@ const js = read('assets/modules/forms.js');
     await page.waitForFunction(() => document.querySelector('input[name=engineer]').value === 'maya');
     assert.equal(await who.inputValue(), 'Maya Okafor');
     await frame();
-    assert.equal(await page.textContent('output[for=gain] [data-tmb-value]'), '-8.5');
+    assert.equal(await page.textContent('output[for=gain] [data-bpu-value]'), '-8.5');
     assert.deepEqual(await slots('code'), ['', '', '', '', '', '']);
 
     // Content inserted later (Turbo streams, frames, morphs) is picked up without registration
     await page.evaluate(() => {
-      const source = document.querySelector('.tmb-slider:has(#gain)').cloneNode(true);
+      const source = document.querySelector('.bpu-slider:has(#gain)').cloneNode(true);
       source.querySelector('input').removeAttribute('style');
       source.querySelector('input').id = 'late';
       document.querySelector('main').append(source);
     });
     await frame();
-    assert.notEqual(await page.locator('#late').evaluate(el => el.style.getPropertyValue('--tmb-ratio')), '');
+    assert.notEqual(await page.locator('#late').evaluate(el => el.style.getPropertyValue('--bpu-ratio')), '');
 
     assert.deepEqual(errors, []);
     console.log('forms browser checks passed');

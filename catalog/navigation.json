@@ -5,14 +5,14 @@
       "ui": "accordion",
       "items": [
         {
-          "title": "Audio masters",
-          "detail": "WAV or AIFF, 24-bit",
-          "icon": "audio-lines",
+          "title": "Drawing sets",
+          "detail": "PDF or DWG, A1",
+          "icon": "file-text",
           "open": true,
           "children": [
             {
               "ui": "text",
-              "text": "Upload one stereo master per track. Leave at least 1 dB of true-peak headroom, and name each file with its track number."
+              "text": "Upload one PDF set per project. Keep line weights legible at half size, and name each file with its sheet number."
             },
             {
               "ui": "cluster",
@@ -20,17 +20,17 @@
               "children": [
                 {
                   "ui": "badge",
-                  "label": "48 kHz",
+                  "label": "A1",
                   "tone": "neutral"
                 },
                 {
                   "ui": "badge",
-                  "label": "24-bit",
+                  "label": "1:100",
                   "tone": "neutral"
                 },
                 {
                   "ui": "badge",
-                  "label": "-1 dBTP",
+                  "label": "North up",
                   "tone": "accent"
                 }
               ]
@@ -38,18 +38,18 @@
           ]
         },
         {
-          "title": "Cover artwork",
+          "title": "Cover image",
           "detail": "Square, 3000 px",
           "icon": "image",
           "children": [
             {
               "ui": "text",
-              "text": "Use an RGB JPEG or PNG. Stores reject covers with web addresses, prices or social handles."
+              "text": "Use an RGB JPEG or PNG. Leave out web addresses, prices and social handles."
             }
           ]
         },
         {
-          "title": "Credits and splits",
+          "title": "Team and fees",
           "detail": "Every contributor needs a share",
           "icon": "users",
           "children": [
@@ -57,25 +57,25 @@
               "ui": "person",
               "src": "/people/maya.jpg",
               "label": "Maya Chen",
-              "detail": "Writer and producer · 60%"
+              "detail": "Architect and project lead · 60%"
             },
             {
               "ui": "person",
               "src": "/people/leo.jpg",
               "label": "Leo Martins",
-              "detail": "Writer · 40%"
+              "detail": "Structural engineer · 40%"
             }
           ]
         },
         {
-          "title": "Dolby Atmos",
-          "detail": "Included in the Label plan",
-          "icon": "headphones",
+          "title": "3D model export",
+          "detail": "Included in the Practice plan",
+          "icon": "layers",
           "disabled": true,
           "children": [
             {
               "ui": "text",
-              "text": "Upload an ADM BWF file."
+              "text": "Upload an IFC file."
             }
           ]
         }
@@ -89,27 +89,27 @@
         "multiple": true,
         "items": [
           {
-            "title": "When do royalties arrive?",
+            "title": "When do fee payments arrive?",
             "open": true,
             "children": [
               {
                 "ui": "text",
-                "text": "Stores report monthly. Most payments arrive within 60 days of the end of the sales month."
+                "text": "Invoices go out monthly. Most payments arrive within 60 days of the end of the billing month."
               }
             ]
           },
           {
-            "title": "Can I change a release date?",
+            "title": "Can I change an issue date?",
             "open": true,
             "children": [
               {
                 "ui": "text",
-                "text": "Yes, until the release is delivered to stores. After that, contact support."
+                "text": "Yes, until the drawings are submitted to the permit office. After that, contact support."
               }
             ]
           },
           {
-            "title": "Who can approve a master?",
+            "title": "Who can approve a drawing?",
             "children": [
               {
                 "ui": "text",
@@ -125,39 +125,39 @@
     "description": "Hide optional details or advanced settings until the user asks for them.",
     "example": {
       "ui": "collapsible",
-      "label": "Show 2 more tracks",
-      "open_label": "Show fewer tracks",
-      "icon": "list-music",
+      "label": "Show 2 more projects",
+      "open_label": "Show fewer projects",
+      "icon": "layers",
       "preview": [
         {
           "ui": "media_row",
-          "src": "/art/sunset.webp",
-          "label": "Golden Hour",
+          "src": "/art/studio.webp",
+          "label": "West studio",
           "detail": "Maya Chen",
-          "meta": "3:42"
+          "meta": "84 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/ocean.webp",
-          "label": "Blue Meridian",
+          "src": "/art/court.webp",
+          "label": "Garden court",
           "detail": "Leo Martins",
-          "meta": "4:08"
+          "meta": "210 m²"
         }
       ],
       "children": [
         {
           "ui": "media_row",
-          "src": "/art/violet.webp",
-          "label": "Night Signal",
+          "src": "/art/pavilion.webp",
+          "label": "Glass pavilion",
           "detail": "June Park",
-          "meta": "2:56"
+          "meta": "46 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/sunset.webp",
-          "label": "Afterglow",
+          "src": "/art/studio.webp",
+          "label": "Atrium house",
           "detail": "Maya Chen",
-          "meta": "3:15"
+          "meta": "132 m²"
         }
       ]
     },
@@ -166,7 +166,7 @@
       "Advanced settings": {
         "ui": "collapsible",
         "label": "Export options",
-        "detail": "WAV, 48 kHz",
+        "detail": "PDF, A1",
         "icon": "sliders-horizontal",
         "open": true,
         "children": [
@@ -178,35 +178,35 @@
                 "ui": "select",
                 "label": "Format",
                 "options": {
-                  "wav": "WAV",
-                  "flac": "FLAC",
-                  "mp3": "MP3"
+                  "pdf": "PDF",
+                  "dwg": "DWG",
+                  "ifc": "IFC"
                 },
-                "value": "wav"
+                "value": "pdf"
               },
               {
                 "ui": "select",
-                "label": "Sample rate",
+                "label": "Sheet size",
                 "options": {
-                  "44": "44.1 kHz",
-                  "48": "48 kHz",
-                  "96": "96 kHz"
+                  "a3": "A3",
+                  "a1": "A1",
+                  "a0": "A0"
                 },
-                "value": "48"
+                "value": "a1"
               }
             ]
           },
           {
             "ui": "switch",
-            "label": "Include stems",
-            "hint": "Adds one file per track group"
+            "label": "Include layers",
+            "hint": "Adds one file per drawing layer"
           }
         ]
       },
       "Unavailable": {
         "ui": "collapsible",
         "label": "Version history",
-        "detail": "Starts after the first bounce",
+        "detail": "Starts after the first issue",
         "icon": "clock",
         "disabled": true,
         "children": [
@@ -227,10 +227,10 @@
         {
           "label": "Studio",
           "href": "#preview",
-          "icon": "disc-3"
+          "icon": "layers"
         },
         {
-          "label": "Artists",
+          "label": "Clients",
           "href": "#preview"
         },
         {
@@ -238,19 +238,19 @@
           "href": "#preview"
         },
         {
-          "label": "Albums",
+          "label": "Projects",
           "href": "#preview"
         },
         {
-          "label": "Golden Hour",
+          "label": "West studio",
           "href": "#preview"
         },
         {
-          "label": "Mixes",
+          "label": "Drawings",
           "href": "#preview"
         },
         {
-          "label": "Mix 07"
+          "label": "Revision 07"
         }
       ]
     },
@@ -265,11 +265,11 @@
             "icon": "library"
           },
           {
-            "label": "Singles",
+            "label": "Competitions",
             "href": "#preview"
           },
           {
-            "label": "Night Signal"
+            "label": "Glass pavilion"
           }
         ]
       },
@@ -288,11 +288,11 @@
             "disabled": true
           },
           {
-            "label": "Stems",
+            "label": "Drawings",
             "action": "folders#open"
           },
           {
-            "label": "Drums"
+            "label": "Details"
           }
         ]
       }
@@ -306,46 +306,46 @@
       "items": [
         {
           "label": "Create",
-          "intro": "From first take to final master",
+          "intro": "From first sketch to final handover",
           "feature": {
-            "title": "Session 12",
-            "detail": "Record with your whole band, anywhere.",
+            "title": "Study 12",
+            "detail": "Design with your whole team, anywhere.",
             "href": "#preview",
-            "src": "/art/violet.webp"
+            "src": "/art/pavilion.webp"
           },
           "links": [
             {
-              "label": "Recorder",
-              "detail": "Capture takes in the browser",
+              "label": "Sketchbook",
+              "detail": "Capture site notes in the browser",
               "href": "#preview",
-              "icon": "audio-lines"
+              "icon": "pencil"
             },
             {
-              "label": "Mixer",
-              "detail": "Balance stems and automate levels",
+              "label": "Planner",
+              "detail": "Lay out rooms and check areas",
               "href": "#preview",
               "icon": "sliders-horizontal"
             },
             {
-              "label": "Sample library",
-              "detail": "12,400 cleared sounds",
+              "label": "Material library",
+              "detail": "12,400 catalogued materials",
               "href": "#preview",
               "icon": "library"
             }
           ]
         },
         {
-          "label": "Release",
+          "label": "Delivery",
           "links": [
             {
-              "label": "Distribution",
-              "detail": "Deliver to 40 stores",
+              "label": "Permits",
+              "detail": "Submit to local authorities",
               "href": "#preview",
               "icon": "globe"
             },
             {
-              "label": "Royalties",
-              "detail": "Split payments automatically",
+              "label": "Fees",
+              "detail": "Split invoices automatically",
               "href": "#preview",
               "icon": "wallet"
             }
@@ -369,9 +369,9 @@
         "label": "Project views",
         "items": [
           {
-            "label": "Tracks",
+            "label": "Drawings",
             "href": "#preview",
-            "icon": "list-music",
+            "icon": "layers",
             "current": true
           },
           {
@@ -393,16 +393,16 @@
       },
       "Actions and states": {
         "ui": "navigation_menu",
-        "label": "Session tools",
+        "label": "Project tools",
         "items": [
           {
             "label": "Export",
             "links": [
               {
-                "label": "Bounce mix",
-                "detail": "Render a stereo WAV",
-                "icon": "audio-lines",
-                "action": "exports#bounce"
+                "label": "Publish sheets",
+                "detail": "Render a PDF set",
+                "icon": "pencil",
+                "action": "exports#publish"
               },
               {
                 "label": "Delivery guide",
@@ -412,8 +412,8 @@
                 "target": "_blank"
               },
               {
-                "label": "Stem archive",
-                "detail": "Available after mixing",
+                "label": "Model archive",
+                "detail": "Available after design review",
                 "icon": "library",
                 "disabled": true
               }
@@ -442,13 +442,13 @@
     "example": {
       "ui": "pagination",
       "mode": "pages",
-      "label": "Track pages",
+      "label": "Project pages",
       "page": 6,
       "pages": 24,
       "href": "#preview-{page}",
-      "summary": "Tracks 126–150 of 594"
+      "summary": "Projects 126–150 of 594"
     },
-    "notes": "Use links so users can bookmark results or open them in another tab. In pages mode, set page between 1 and pages. Include {page} in href, for example /tracks?page={page}. Timbre also accepts %7Bpage%7D from Rails URL helpers.\n\nUse frame to update a Turbo Frame. For Stimulus, replace href with action. Read the destination page in event.params.page or data-page. In cursor mode, provide previous and next URLs. Omit a URL when there are no more results in that direction.\n\nSet disabled while loading. When the numbers no longer fit, the controls show a page count. In the narrowest spaces only the navigation icons remain.",
+    "notes": "Use links so users can bookmark results or open them in another tab. In pages mode, set page between 1 and pages. Include {page} in href, for example /projects?page={page}. BauplanUI also accepts %7Bpage%7D from Rails URL helpers.\n\nUse frame to update a Turbo Frame. For Stimulus, replace href with action. Read the destination page in event.params.page or data-page. In cursor mode, provide previous and next URLs. Omit a URL when there are no more results in that direction.\n\nSet disabled while loading. When the numbers no longer fit, the controls show a page count. In the narrowest spaces only the navigation icons remain.",
     "variants": {
       "Cursor": {
         "ui": "pagination",
@@ -469,11 +469,11 @@
       "Action": {
         "ui": "pagination",
         "mode": "pages",
-        "label": "Take pages",
+        "label": "Revision pages",
         "page": 2,
         "pages": 5,
-        "action": "takes#page",
-        "summary": "Takes 11–20 of 48"
+        "action": "revisions#page",
+        "summary": "Revisions 11–20 of 48"
       },
       "Large numbers": {
         "ui": "pagination",
@@ -502,9 +502,9 @@
       "mode": "embedded",
       "label": "Studio navigation",
       "brand": {
-        "title": "North Room",
-        "detail": "Recording studio",
-        "icon": "audio-lines",
+        "title": "North Atelier",
+        "detail": "Design workshop",
+        "icon": "layers",
         "href": "#preview"
       },
       "groups": [
@@ -519,7 +519,7 @@
             {
               "label": "Sessions",
               "href": "#preview",
-              "icon": "audio-lines",
+              "icon": "pencil",
               "badge": "4",
               "current": true
             },
@@ -528,16 +528,16 @@
               "icon": "library",
               "links": [
                 {
-                  "label": "Masters",
+                  "label": "Drawings",
                   "href": "#preview"
                 },
                 {
-                  "label": "Stems",
+                  "label": "Models",
                   "href": "#preview",
                   "badge": "128"
                 },
                 {
-                  "label": "Samples",
+                  "label": "Materials",
                   "href": "#preview"
                 }
               ]
@@ -545,12 +545,12 @@
           ]
         },
         {
-          "label": "Release",
+          "label": "Delivery",
           "links": [
             {
               "label": "Catalog",
               "href": "#preview",
-              "icon": "disc-3"
+              "icon": "layers"
             },
             {
               "label": "Calendar",
@@ -558,7 +558,7 @@
               "icon": "calendar-days"
             },
             {
-              "label": "Audience",
+              "label": "Clients",
               "href": "#preview",
               "icon": "chart-spline"
             }
@@ -605,7 +605,7 @@
             },
             {
               "ui": "badge",
-              "label": "2 recording",
+              "label": "2 in review",
               "tone": "positive",
               "dot": true
             }
@@ -617,29 +617,29 @@
           "children": [
             {
               "ui": "card",
-              "title": "Golden Hour",
-              "description": "Room A · Maya Chen",
+              "title": "West studio",
+              "description": "Concept · Maya Chen",
               "children": [
                 {
                   "ui": "media_row",
-                  "src": "/art/sunset.webp",
-                  "label": "Vocal take 14",
-                  "detail": "24-bit WAV",
-                  "meta": "3:42"
+                  "src": "/art/studio.webp",
+                  "label": "Ground floor plan",
+                  "detail": "A1 PDF",
+                  "meta": "1:100"
                 }
               ]
             },
             {
               "ui": "card",
-              "title": "Blue Meridian",
-              "description": "Room B · Leo Martins",
+              "title": "Garden court",
+              "description": "Detail · Leo Martins",
               "children": [
                 {
                   "ui": "media_row",
-                  "src": "/art/ocean.webp",
-                  "label": "Bass overdub",
-                  "detail": "24-bit WAV",
-                  "meta": "4:08"
+                  "src": "/art/court.webp",
+                  "label": "Stair section",
+                  "detail": "A1 PDF",
+                  "meta": "1:20"
                 }
               ]
             }
@@ -647,7 +647,7 @@
         }
       ]
     },
-    "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for timbre:change and read component and collapsed from event.detail.",
+    "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.",
     "variants": {
       "Collapsed rail": {
         "ui": "sidebar",
@@ -655,8 +655,8 @@
         "collapsed": true,
         "label": "Catalog navigation",
         "brand": {
-          "title": "North Room",
-          "src": "/art/ocean.webp",
+          "title": "North Atelier",
+          "src": "/art/court.webp",
           "href": "#preview"
         },
         "groups": [
@@ -671,7 +671,7 @@
               {
                 "label": "Sessions",
                 "href": "#preview",
-                "icon": "audio-lines",
+                "icon": "pencil",
                 "badge": "4"
               },
               {
@@ -679,16 +679,16 @@
                 "icon": "library",
                 "links": [
                   {
-                    "label": "Masters",
+                    "label": "Drawings",
                     "href": "#preview"
                   },
                   {
-                    "label": "Stems",
+                    "label": "Models",
                     "href": "#preview",
                     "badge": "128"
                   },
                   {
-                    "label": "Samples",
+                    "label": "Materials",
                     "href": "#preview"
                   }
                 ]
@@ -696,12 +696,12 @@
             ]
           },
           {
-            "label": "Release",
+            "label": "Delivery",
             "links": [
               {
                 "label": "Catalog",
                 "href": "#preview",
-                "icon": "disc-3",
+                "icon": "layers",
                 "current": true
               },
               {
@@ -710,7 +710,7 @@
                 "icon": "calendar-days"
               },
               {
-                "label": "Audience",
+                "label": "Clients",
                 "href": "#preview",
                 "icon": "chart-spline"
               }
@@ -727,24 +727,24 @@
         "children": [
           {
             "ui": "media_row",
-            "src": "/art/violet.webp",
-            "label": "Night Signal",
-            "detail": "June Park · Single",
-            "meta": "2:56"
+            "src": "/art/pavilion.webp",
+            "label": "Glass pavilion",
+            "detail": "June Park · Competition",
+            "meta": "46 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/ocean.webp",
-            "label": "Blue Meridian",
-            "detail": "Leo Martins · Album",
-            "meta": "4:08"
+            "src": "/art/court.webp",
+            "label": "Garden court",
+            "detail": "Leo Martins · Housing",
+            "meta": "210 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Afterglow",
-            "detail": "Maya Chen · Single",
-            "meta": "3:15"
+            "src": "/art/studio.webp",
+            "label": "Atrium house",
+            "detail": "Maya Chen · Residence",
+            "meta": "132 m²"
           }
         ],
         "content": "compact"
@@ -754,9 +754,9 @@
         "mode": "embedded",
         "label": "Project navigation",
         "brand": {
-          "title": "Golden Hour",
+          "title": "West studio",
           "detail": "Switch project",
-          "icon": "disc-3",
+          "icon": "layers",
           "action": "projects#switch"
         },
         "groups": [
@@ -764,8 +764,8 @@
             "label": "Project",
             "links": [
               {
-                "label": "Tracks",
-                "icon": "list-music",
+                "label": "Drawings",
+                "icon": "layers",
                 "href": "#preview",
                 "current": true
               },
@@ -780,18 +780,18 @@
                 "open": true,
                 "links": [
                   {
-                    "label": "Bounce mix",
-                    "action": "exports#bounce"
+                    "label": "Publish sheets",
+                    "action": "exports#publish"
                   },
                   {
-                    "label": "Stem archive",
+                    "label": "Model archive",
                     "badge": "Soon",
                     "disabled": true
                   }
                 ]
               },
               {
-                "label": "Release plan",
+                "label": "Delivery plan",
                 "icon": "calendar-days",
                 "href": "#preview",
                 "disabled": true
@@ -802,12 +802,12 @@
         "children": [
           {
             "ui": "text",
-            "text": "Tracks",
+            "text": "Drawings",
             "role": "heading"
           },
           {
             "ui": "text",
-            "text": "Choose a track to open its takes.",
+            "text": "Choose a drawing to open its revisions.",
             "role": "muted"
           }
         ],
@@ -818,9 +818,9 @@
         "mode": "embedded",
         "label": "Studio navigation",
         "brand": {
-          "title": "North Room",
-          "detail": "Recording studio",
-          "icon": "audio-lines",
+          "title": "North Atelier",
+          "detail": "Design workshop",
+          "icon": "layers",
           "href": "#preview"
         },
         "groups": [
@@ -836,7 +836,7 @@
               {
                 "label": "Sessions",
                 "href": "#preview",
-                "icon": "audio-lines",
+                "icon": "pencil",
                 "badge": "4",
                 "current": true,
                 "primary": true
@@ -855,7 +855,7 @@
             ]
           },
           {
-            "label": "Release",
+            "label": "Delivery",
             "links": [
               {
                 "label": "Calendar",
@@ -864,7 +864,7 @@
                 "primary": true
               },
               {
-                "label": "Audience",
+                "label": "Clients",
                 "href": "#preview",
                 "icon": "chart-spline"
               }
@@ -881,17 +881,17 @@
         "children": [
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Golden Hour",
-            "detail": "Room A · Maya Chen",
-            "meta": "3:42"
+            "src": "/art/studio.webp",
+            "label": "West studio",
+            "detail": "Concept · Maya Chen",
+            "meta": "84 m²"
           },
           {
             "ui": "media_row",
-            "src": "/art/ocean.webp",
-            "label": "Blue Meridian",
-            "detail": "Room B · Leo Martins",
-            "meta": "4:08"
+            "src": "/art/court.webp",
+            "label": "Garden court",
+            "detail": "Detail · Leo Martins",
+            "meta": "210 m²"
           }
         ]
       }
@@ -919,7 +919,7 @@
         },
         {
           "label": "Sessions",
-          "icon": "audio-lines",
+          "icon": "pencil",
           "href": "#preview",
           "badge": "4",
           "current": true
@@ -941,11 +941,11 @@
       "Actions and states": {
         "ui": "bottom_navigation",
         "mode": "embedded",
-        "label": "Recorder",
+        "label": "Sketchbook",
         "items": [
           {
-            "label": "Takes",
-            "icon": "list-music",
+            "label": "Sketches",
+            "icon": "layers",
             "href": "#preview",
             "current": true
           },
@@ -955,13 +955,13 @@
             "action": "search#open"
           },
           {
-            "label": "New take",
+            "label": "New sketch",
             "icon": "plus",
-            "href": "/takes",
+            "href": "/sketches",
             "method": "post"
           },
           {
-            "label": "Stem archive",
+            "label": "Model archive",
             "icon": "folder",
             "badge": "Soon",
             "disabled": true
@@ -985,60 +985,60 @@
     "description": "Switch between views of the same record without leaving the page.",
     "example": {
       "ui": "tabs",
-      "label": "Golden Hour",
-      "value": "tracks",
+      "label": "West studio",
+      "value": "drawings",
       "items": [
         {
-          "value": "tracks",
-          "label": "Tracks",
-          "icon": "list-music",
+          "value": "drawings",
+          "label": "Drawings",
+          "icon": "layers",
           "badge": "3",
           "children": [
             {
               "ui": "media_row",
-              "src": "/art/sunset.webp",
-              "label": "Golden Hour",
+              "src": "/art/studio.webp",
+              "label": "West studio",
               "detail": "Maya Chen",
-              "meta": "3:42"
+              "meta": "84 m²"
             },
             {
               "ui": "media_row",
-              "src": "/art/ocean.webp",
-              "label": "Blue Meridian",
+              "src": "/art/court.webp",
+              "label": "Garden court",
               "detail": "Leo Martins",
-              "meta": "4:08"
+              "meta": "210 m²"
             },
             {
               "ui": "media_row",
-              "src": "/art/violet.webp",
-              "label": "Night Signal",
+              "src": "/art/pavilion.webp",
+              "label": "Glass pavilion",
               "detail": "June Park",
-              "meta": "2:56"
+              "meta": "46 m²"
             }
           ]
         },
         {
-          "value": "credits",
-          "label": "Credits",
+          "value": "team",
+          "label": "Team",
           "icon": "users",
           "children": [
             {
               "ui": "person",
               "src": "/people/maya.jpg",
               "label": "Maya Chen",
-              "detail": "Vocals, production"
+              "detail": "Architecture, project lead"
             },
             {
               "ui": "person",
               "src": "/people/leo.jpg",
               "label": "Leo Martins",
-              "detail": "Bass"
+              "detail": "Structure"
             },
             {
               "ui": "person",
               "src": "/people/june.jpg",
               "label": "June Park",
-              "detail": "Mix engineer"
+              "detail": "Landscape architect"
             }
           ]
         },
@@ -1049,7 +1049,7 @@
           "children": [
             {
               "ui": "text",
-              "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro."
+              "text": "Lower the upper window sills by 20 cm. Keep the oak screen at the entrance."
             },
             {
               "ui": "button",
@@ -1063,52 +1063,52 @@
           ]
         },
         {
-          "value": "video",
-          "label": "Video",
+          "value": "walkthrough",
+          "label": "Walkthrough",
           "icon": "play",
           "disabled": true,
           "children": [
             {
               "ui": "text",
-              "text": "No video yet."
+              "text": "No walkthrough yet."
             }
           ]
         }
       ]
     },
-    "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends timbre:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
+    "notes": "Set value to an enabled tab. Arrow keys, Home and End move focus and skip disabled tabs. Automatic activation selects the focused tab. Use manual activation if loading the panel takes time.\n\nThe browser keeps the selection across Turbo morphs and sends bauplan-ui:change with component and value. To load a panel with Stimulus, give the tab an action. Read the tab value in event.params.value.\n\nBelow 480 pixels, vertical tabs become a row. Use Left and Right to move through it. If the row scrolls, a faded edge marks hidden tabs. The selected tab stays visible. Without JavaScript, the page shows all panels. For views with separate URLs, use navigation_menu or sidebar.",
     "variants": {
       "Pill": {
         "ui": "tabs",
-        "label": "Mix comparison",
+        "label": "Option comparison",
         "variant": "pill",
         "items": [
           {
             "value": "a",
-            "label": "Mix A",
+            "label": "Option A",
             "children": [
               {
                 "ui": "text",
-                "text": "Wide stereo image, vocal forward."
+                "text": "Wide courtyard, entrance facing south."
               },
               {
                 "ui": "badge",
-                "label": "-13.8 LUFS",
+                "label": "212 m²",
                 "tone": "neutral"
               }
             ]
           },
           {
             "value": "b",
-            "label": "Mix B",
+            "label": "Option B",
             "children": [
               {
                 "ui": "text",
-                "text": "Tighter low end, darker reverb."
+                "text": "Compact core, deeper shade."
               },
               {
                 "ui": "badge",
-                "label": "-14.1 LUFS",
+                "label": "198 m²",
                 "tone": "neutral"
               }
             ]
@@ -1122,21 +1122,21 @@
         "activation": "manual",
         "items": [
           {
-            "value": "audio",
-            "label": "Audio",
-            "icon": "volume-2",
+            "value": "drawing",
+            "label": "Drawing",
+            "icon": "pencil",
             "children": [
               {
                 "ui": "select",
-                "label": "Input",
+                "label": "Default scale",
                 "options": {
-                  "a": "Room A interface",
-                  "b": "Built-in microphone"
+                  "a": "1:100",
+                  "b": "1:50"
                 }
               },
               {
                 "ui": "switch",
-                "label": "Monitor input",
+                "label": "Snap to grid",
                 "checked": true
               }
             ]
@@ -1150,7 +1150,7 @@
                 "ui": "person",
                 "src": "/people/felix.jpg",
                 "label": "Felix Braun",
-                "detail": "Assistant engineer"
+                "detail": "Assistant architect"
               }
             ]
           },
@@ -1170,8 +1170,8 @@
       },
       "Scrolling row": {
         "ui": "tabs",
-        "label": "Release",
-        "value": "artwork",
+        "label": "Project",
+        "value": "renderings",
         "items": [
           {
             "value": "overview",
@@ -1180,62 +1180,62 @@
             "children": [
               {
                 "ui": "text",
-                "text": "Golden Hour is due on 14 March."
+                "text": "West studio is due on 14 March."
               }
             ]
           },
           {
-            "value": "tracks",
-            "label": "Track list",
-            "icon": "list-music",
+            "value": "drawings",
+            "label": "Drawing list",
+            "icon": "layers",
             "children": [
               {
                 "ui": "text",
-                "text": "Nine tracks, 34 minutes."
+                "text": "Nine sheets, three phases."
               }
             ]
           },
           {
-            "value": "artwork",
-            "label": "Artwork",
+            "value": "renderings",
+            "label": "Renderings",
             "icon": "image",
             "children": [
               {
                 "ui": "text",
-                "text": "The cover is approved. The back sleeve needs credits."
+                "text": "The main view is approved. The section needs labels."
               }
             ]
           },
           {
-            "value": "credits",
-            "label": "Credits",
+            "value": "team",
+            "label": "Team",
             "icon": "users",
             "children": [
               {
                 "ui": "text",
-                "text": "Eight people are credited."
+                "text": "Eight people are on the project team."
               }
             ]
           },
           {
-            "value": "stores",
-            "label": "Stores and regions",
+            "value": "permits",
+            "label": "Permits and zoning",
             "icon": "globe",
             "children": [
               {
                 "ui": "text",
-                "text": "Delivering to 40 stores."
+                "text": "Submitting to four authorities."
               }
             ]
           },
           {
-            "value": "royalties",
-            "label": "Royalties",
+            "value": "fees",
+            "label": "Fees",
             "icon": "wallet",
             "children": [
               {
                 "ui": "text",
-                "text": "Splits are signed by everyone."
+                "text": "Everyone has signed the fee split."
               }
             ]
           },
@@ -1246,7 +1246,7 @@
             "children": [
               {
                 "ui": "text",
-                "text": "Pre-save opens on 21 February."
+                "text": "Tender opens on 21 February."
               }
             ]
           }
@@ -1260,18 +1260,18 @@
     }
   },
   "carousel": {
-    "description": "Browse a set of images or releases one slide at a time.",
+    "description": "Browse a set of images or projects one slide at a time.",
     "example": {
       "ui": "carousel",
-      "label": "New releases",
+      "label": "New projects",
       "show": "3",
       "slides": [
         {
           "children": [
             {
               "ui": "artwork",
-              "src": "/art/sunset.webp",
-              "alt": "Golden Hour cover",
+              "src": "/art/studio.webp",
+              "alt": "West studio model",
               "ratio": "landscape"
             },
             {
@@ -1280,25 +1280,25 @@
               "children": [
                 {
                   "ui": "text",
-                  "text": "Golden Hour",
+                  "text": "West studio",
                   "role": "heading"
                 },
                 {
                   "ui": "text",
-                  "text": "Maya Chen · Album",
+                  "text": "Maya Chen · Studio",
                   "role": "caption"
                 }
               ]
             }
           ],
-          "label": "Golden Hour"
+          "label": "West studio"
         },
         {
           "children": [
             {
               "ui": "artwork",
-              "src": "/art/ocean.webp",
-              "alt": "Blue Meridian cover",
+              "src": "/art/court.webp",
+              "alt": "Garden court model",
               "ratio": "landscape"
             },
             {
@@ -1307,25 +1307,25 @@
               "children": [
                 {
                   "ui": "text",
-                  "text": "Blue Meridian",
+                  "text": "Garden court",
                   "role": "heading"
                 },
                 {
                   "ui": "text",
-                  "text": "Leo Martins · EP",
+                  "text": "Leo Martins · Landscape",
                   "role": "caption"
                 }
               ]
             }
           ],
-          "label": "Blue Meridian"
+          "label": "Garden court"
         },
         {
           "children": [
             {
               "ui": "artwork",
-              "src": "/art/violet.webp",
-              "alt": "Night Signal cover",
+              "src": "/art/pavilion.webp",
+              "alt": "Glass pavilion model",
               "ratio": "landscape"
             },
             {
@@ -1334,25 +1334,25 @@
               "children": [
                 {
                   "ui": "text",
-                  "text": "Night Signal",
+                  "text": "Glass pavilion",
                   "role": "heading"
                 },
                 {
                   "ui": "text",
-                  "text": "June Park · Single",
+                  "text": "June Park · Competition",
                   "role": "caption"
                 }
               ]
             }
           ],
-          "label": "Night Signal"
+          "label": "Glass pavilion"
         },
         {
           "children": [
             {
               "ui": "artwork",
-              "src": "/art/sunset.webp",
-              "alt": "Afterglow cover",
+              "src": "/art/studio.webp",
+              "alt": "Atrium house model",
               "ratio": "landscape"
             },
             {
@@ -1361,25 +1361,25 @@
               "children": [
                 {
                   "ui": "text",
-                  "text": "Afterglow",
+                  "text": "Atrium house",
                   "role": "heading"
                 },
                 {
                   "ui": "text",
-                  "text": "Maya Chen · Single",
+                  "text": "Maya Chen · Residence",
                   "role": "caption"
                 }
               ]
             }
           ],
-          "label": "Afterglow"
+          "label": "Atrium house"
         },
         {
           "children": [
             {
               "ui": "artwork",
-              "src": "/art/ocean.webp",
-              "alt": "Low Tide cover",
+              "src": "/art/court.webp",
+              "alt": "Canal house model",
               "ratio": "landscape"
             },
             {
@@ -1388,18 +1388,18 @@
               "children": [
                 {
                   "ui": "text",
-                  "text": "Low Tide",
+                  "text": "Canal house",
                   "role": "heading"
                 },
                 {
                   "ui": "text",
-                  "text": "Felix Braun · Album",
+                  "text": "Felix Braun · Residence",
                   "role": "caption"
                 }
               ]
             }
           ],
-          "label": "Low Tide"
+          "label": "Canal house"
         }
       ]
     },
@@ -1407,42 +1407,42 @@
     "variants": {
       "Single slide view": {
         "ui": "carousel",
-        "label": "Studio rooms",
+        "label": "Studio projects",
         "hidden_label": true,
         "slides": [
           {
-            "label": "Room A",
+            "label": "Glass pavilion",
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/violet.webp",
-                "alt": "Violet light across Room A",
+                "src": "/art/pavilion.webp",
+                "alt": "Model of the Glass pavilion",
                 "ratio": "wide",
-                "label": "Room A · Live room"
+                "label": "Glass pavilion · Exhibition"
               }
             ]
           },
           {
-            "label": "Room B",
+            "label": "Garden court",
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/ocean.webp",
-                "alt": "Blue light across Room B",
+                "src": "/art/court.webp",
+                "alt": "Model of the Garden court",
                 "ratio": "wide",
-                "label": "Room B · Mixing"
+                "label": "Garden court · Landscape"
               }
             ]
           },
           {
-            "label": "Room C",
+            "label": "West studio",
             "children": [
               {
                 "ui": "artwork",
-                "src": "/art/sunset.webp",
-                "alt": "Warm light across Room C",
+                "src": "/art/studio.webp",
+                "alt": "Model of the West studio",
                 "ratio": "wide",
-                "label": "Room C · Vocals"
+                "label": "West studio · Drafting"
               }
             ]
           }
@@ -1454,36 +1454,36 @@
     "description": "Let users drag a divider to give either panel more room.",
     "example": {
       "ui": "resizable",
-      "label": "Resize track list",
+      "label": "Resize project list",
       "size": "40",
       "min": 25,
       "max": 70,
       "first": [
         {
           "ui": "text",
-          "text": "Tracks",
+          "text": "Projects",
           "role": "heading"
         },
         {
           "ui": "media_row",
-          "src": "/art/sunset.webp",
-          "label": "Golden Hour",
+          "src": "/art/studio.webp",
+          "label": "West studio",
           "detail": "Maya Chen",
-          "meta": "3:42"
+          "meta": "84 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/ocean.webp",
-          "label": "Blue Meridian",
+          "src": "/art/court.webp",
+          "label": "Garden court",
           "detail": "Leo Martins",
-          "meta": "4:08"
+          "meta": "210 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/violet.webp",
-          "label": "Night Signal",
+          "src": "/art/pavilion.webp",
+          "label": "Glass pavilion",
           "detail": "June Park",
-          "meta": "2:56"
+          "meta": "46 m²"
         }
       ],
       "second": [
@@ -1492,19 +1492,19 @@
           "children": [
             {
               "ui": "text",
-              "text": "Golden Hour",
+              "text": "West studio",
               "role": "title"
             },
             {
               "ui": "badge",
-              "label": "Mix 07",
+              "label": "Revision 07",
               "tone": "accent"
             }
           ]
         },
         {
           "ui": "text",
-          "text": "Vocals sit 2 dB lower in the second chorus. Keep the room mic on the outro.",
+          "text": "Lower the upper window sills by 20 cm. Keep the oak screen at the entrance.",
           "role": "muted"
         },
         {
@@ -1513,24 +1513,24 @@
           "children": [
             {
               "ui": "badge",
-              "label": "92 BPM",
+              "label": "1:100",
               "tone": "neutral"
             },
             {
               "ui": "badge",
-              "label": "D minor",
+              "label": "212 m²",
               "tone": "neutral"
             },
             {
               "ui": "badge",
-              "label": "-14 LUFS",
+              "label": "3 floors",
               "tone": "neutral"
             }
           ]
         }
       ]
     },
-    "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. timbre:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
+    "notes": "The handle is a focusable separator. Arrow keys move it by 2 percent, Shift by 10, Home and End jump to min and max, Escape cancels a drag and double-click restores the initial size. bauplan-ui:change reports the final size. Horizontal panes stack below 480 px of container width. Nest another resizable as the only child of a pane for three areas. size uses fixed steps so the first paint needs no inline style.",
     "variants": {
       "Vertical": {
         "ui": "resizable",
@@ -1541,26 +1541,26 @@
         "first": [
           {
             "ui": "text",
-            "text": "Arrangement",
+            "text": "Programme",
             "role": "heading"
           },
           {
             "ui": "text",
-            "text": "Intro, verse, chorus, bridge, outro",
+            "text": "Entrance, hall, studio, court, terrace",
             "role": "muted"
           },
           {
             "ui": "media_row",
-            "src": "/art/sunset.webp",
-            "label": "Lead vocal",
-            "detail": "Take 14",
-            "meta": "3:42"
+            "src": "/art/studio.webp",
+            "label": "Ground floor plan",
+            "detail": "Revision 14",
+            "meta": "1:100"
           }
         ],
         "second": [
           {
             "ui": "text",
-            "text": "Mixer",
+            "text": "Areas",
             "role": "heading"
           },
           {
@@ -1569,17 +1569,17 @@
             "children": [
               {
                 "ui": "badge",
-                "label": "Vocal -3 dB",
+                "label": "Studio 84 m²",
                 "tone": "neutral"
               },
               {
                 "ui": "badge",
-                "label": "Bass -6 dB",
+                "label": "Court 60 m²",
                 "tone": "neutral"
               },
               {
                 "ui": "badge",
-                "label": "Keys -9 dB",
+                "label": "Store 12 m²",
                 "tone": "neutral"
               }
             ]
@@ -1588,7 +1588,7 @@
       },
       "Fixed split": {
         "ui": "resizable",
-        "label": "Resize mix notes",
+        "label": "Resize review notes",
         "size": "35",
         "disabled": true,
         "first": [
@@ -1596,7 +1596,7 @@
             "ui": "person",
             "src": "/people/june.jpg",
             "label": "June Park",
-            "detail": "Mix engineer"
+            "detail": "Landscape architect"
           },
           {
             "ui": "badge",
@@ -1608,12 +1608,12 @@
         "second": [
           {
             "ui": "text",
-            "text": "Mix 07",
+            "text": "Revision 07",
             "role": "heading"
           },
           {
             "ui": "text",
-            "text": "Room mic stays on through the outro. Ready for mastering.",
+            "text": "The oak screen stays at the entrance. Ready for tender.",
             "role": "muted"
           }
         ]
@@ -1624,50 +1624,50 @@
     "description": "Scroll a list without moving the rest of the page.",
     "example": {
       "ui": "scroll_area",
-      "label": "Queue",
+      "label": "Project queue",
       "height": "sm",
       "children": [
         {
           "ui": "media_row",
-          "src": "/art/sunset.webp",
-          "label": "Golden Hour",
+          "src": "/art/studio.webp",
+          "label": "West studio",
           "detail": "Maya Chen",
-          "meta": "3:42"
+          "meta": "84 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/ocean.webp",
-          "label": "Blue Meridian",
+          "src": "/art/court.webp",
+          "label": "Garden court",
           "detail": "Leo Martins",
-          "meta": "4:08"
+          "meta": "210 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/violet.webp",
-          "label": "Night Signal",
+          "src": "/art/pavilion.webp",
+          "label": "Glass pavilion",
           "detail": "June Park",
-          "meta": "2:56"
+          "meta": "46 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/sunset.webp",
-          "label": "Afterglow",
+          "src": "/art/studio.webp",
+          "label": "Atrium house",
           "detail": "Maya Chen",
-          "meta": "3:15"
+          "meta": "132 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/ocean.webp",
-          "label": "Low Tide",
+          "src": "/art/court.webp",
+          "label": "Canal house",
           "detail": "Felix Braun",
-          "meta": "5:21"
+          "meta": "96 m²"
         },
         {
           "ui": "media_row",
-          "src": "/art/violet.webp",
-          "label": "Ultraviolet",
+          "src": "/art/pavilion.webp",
+          "label": "Ferry kiosk",
           "detail": "June Park",
-          "meta": "3:33"
+          "meta": "18 m²"
         }
       ]
     },
@@ -1675,57 +1675,57 @@
     "variants": {
       "Horizontal": {
         "ui": "scroll_area",
-        "label": "Mood tags",
+        "label": "Design tags",
         "axis": "horizontal",
         "children": [
           {
             "ui": "badge",
-            "label": "Ambient",
+            "label": "Adaptive reuse",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Cinematic",
+            "label": "Brick",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Downtempo",
+            "label": "Courtyard",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Electronic",
+            "label": "Daylight",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Hopeful",
+            "label": "Low-carbon",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Late-night",
+            "label": "Modular",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Melancholic",
+            "label": "Passive",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Organic",
+            "label": "Timber",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Spacious",
+            "label": "Universal access",
             "tone": "neutral"
           },
           {
             "ui": "badge",
-            "label": "Warm",
+            "label": "Warm tones",
             "tone": "neutral"
           }
         ]
@@ -1748,35 +1748,35 @@
               "href": "#preview"
             },
             {
-              "label": "الألبومات",
+              "label": "المشاريع",
               "href": "#preview"
             },
             {
-              "label": "الساعة الذهبية"
+              "label": "الاستوديو الغربي"
             }
           ]
         },
         {
           "ui": "card",
-          "title": "الساعة الذهبية",
-          "description": "ألبوم جديد من مايا تشن",
+          "title": "الاستوديو الغربي",
+          "description": "مشروع جديد من مايا تشن",
           "children": [
             {
               "ui": "person",
               "src": "/people/maya.jpg",
               "label": "مايا تشن",
-              "detail": "غناء وإنتاج"
+              "detail": "تصميم معماري"
             },
             {
               "ui": "field",
-              "label": "اسم الأغنية",
-              "value": "ضوء المساء"
+              "label": "اسم المشروع",
+              "value": "فناء الحديقة"
             }
           ],
           "footer": [
             {
               "ui": "button",
-              "label": "نشر الألبوم",
+              "label": "نشر المشروع",
               "icon": "upload",
               "variant": "primary"
             }
@@ -1784,7 +1784,7 @@
         }
       ]
     },
-    "notes": "Sets the native dir and lang attributes; Timbre layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
+    "notes": "Sets the native dir and lang attributes; BauplanUI layouts use logical properties, and directional icons and arrow keys in navigation components follow. Set dir on the html element for a whole translated app and use this node for exceptions. auto picks a direction from the first strong character and suits user-written text. lang takes a BCP 47 tag such as ar or he.",
     "variants": {
       "User content, automatic": {
         "ui": "direction",
@@ -1792,7 +1792,7 @@
         "children": [
           {
             "ui": "text",
-            "text": "תודה על המיקס, הוא נשמע מצוין!"
+            "text": "תודה על השרטוטים, הם נראים מצוין!"
           }
         ]
       }
@@ -1805,12 +1805,12 @@
       "ratio": "16/9",
       "child": {
         "ui": "artwork",
-        "src": "/art/sunset.webp",
-        "alt": "Orange light over layered dunes",
+        "src": "/art/studio.webp",
+        "alt": "Model of the West studio",
         "ratio": "wide",
-        "label": "Official visual"
+        "label": "Site view"
       },
-      "caption": "Golden Hour, directed by June Park"
+      "caption": "West studio, rendered by June Park"
     },
     "notes": "The frame holds its shape before the image loads, which prevents layout shift. Artwork fills the frame; fit chooses cover or contain. It is a media node, so card accepts it as media and it meets the card edges. Other content can grow the frame rather than being clipped.",
     "variants": {
@@ -1823,8 +1823,8 @@
             "ratio": "3/4",
             "child": {
               "ui": "artwork",
-              "src": "/art/sunset.webp",
-              "alt": "Warm dunes",
+              "src": "/art/studio.webp",
+              "alt": "West studio model",
               "ratio": "landscape"
             }
           },
@@ -1833,8 +1833,8 @@
             "ratio": "3/4",
             "child": {
               "ui": "artwork",
-              "src": "/art/ocean.webp",
-              "alt": "Blue waves",
+              "src": "/art/court.webp",
+              "alt": "Garden court model",
               "ratio": "landscape"
             }
           },
@@ -1843,8 +1843,8 @@
             "ratio": "3/4",
             "child": {
               "ui": "artwork",
-              "src": "/art/violet.webp",
-              "alt": "Violet haze",
+              "src": "/art/pavilion.webp",
+              "alt": "Glass pavilion model",
               "ratio": "landscape"
             }
           }
@@ -1857,17 +1857,17 @@
           "ratio": "21/9",
           "child": {
             "ui": "artwork",
-            "src": "/art/ocean.webp",
-            "alt": "Blue waves at dusk",
+            "src": "/art/court.webp",
+            "alt": "Garden court model at dusk",
             "ratio": "landscape"
           }
         },
-        "title": "Blue Meridian",
-        "description": "Leo Martins · EP",
+        "title": "Garden court",
+        "description": "Leo Martins · Landscape",
         "children": [
           {
             "ui": "text",
-            "text": "Five tracks recorded live in Room B.",
+            "text": "Five rooms arranged around a planted court.",
             "role": "muted"
           }
         ]

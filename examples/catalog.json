@@ -1,21 +1,21 @@
 {
   "ui": "index",
-  "title": "Track library",
-  "description": "Studio masters and release status",
+  "title": "Project register",
+  "description": "Design stage and upcoming reviews",
   "headers": [
-    "Track",
+    "Project",
     "Status",
-    "Duration",
-    "Streams",
+    "Area",
+    "Next review",
     "Action"
   ],
   "actions": [
     {
       "ui": "field",
-      "label": "Filter tracks",
+      "label": "Filter projects",
       "type": "search",
       "hidden_label": true,
-      "placeholder": "Find a track",
+      "placeholder": "Find a project",
       "icon": "search",
       "data": {
         "cmd": "filter"
@@ -26,75 +26,42 @@
     [
       {
         "ui": "person",
-        "label": "Golden Hour",
-        "detail": "Mira Sol",
-        "src": "/art/sunset.webp"
+        "label": "West studio",
+        "detail": "Timber studio extension",
+        "src": "/art/studio.webp"
       },
       {
         "ui": "badge",
-        "label": "Published",
-        "tone": "positive",
-        "dot": true
-      },
-      {
-        "ui": "text",
-        "text": "3:44",
-        "role": "body"
-      },
-      {
-        "ui": "text",
-        "text": "84,315",
-        "role": "body"
-      },
-      {
-        "ui": "button",
-        "label": "Play",
-        "data": {
-          "cmd": "track-0"
-        },
-        "icon": "play",
-        "size": "sm"
-      }
-    ],
-    [
-      {
-        "ui": "person",
-        "label": "Blue Meridian",
-        "detail": "Kaito Sato",
-        "src": "/art/ocean.webp"
-      },
-      {
-        "ui": "badge",
-        "label": "Scheduled",
+        "label": "In review",
         "tone": "warning",
         "dot": true
       },
       {
         "ui": "text",
-        "text": "4:12",
+        "text": "130 m²",
         "role": "body"
       },
       {
         "ui": "text",
-        "text": "44,115",
+        "text": "Tue 12 Jan",
         "role": "body"
       },
       {
         "ui": "button",
-        "label": "Play",
+        "label": "Open",
         "data": {
-          "cmd": "track-1"
+          "cmd": "open-0"
         },
-        "icon": "play",
+        "icon": "arrow-up-right",
         "size": "sm"
       }
     ],
     [
       {
         "ui": "person",
-        "label": "Afterimage",
-        "detail": "Nova Lane",
-        "src": "/art/violet.webp"
+        "label": "Garden court",
+        "detail": "Courtyard house",
+        "src": "/art/court.webp"
       },
       {
         "ui": "badge",
@@ -104,21 +71,54 @@
       },
       {
         "ui": "text",
-        "text": "3:28",
+        "text": "144 m²",
         "role": "body"
       },
       {
         "ui": "text",
-        "text": "—",
+        "text": "Thu 21 Jan",
         "role": "body"
       },
       {
         "ui": "button",
-        "label": "Play",
+        "label": "Open",
         "data": {
-          "cmd": "track-2"
+          "cmd": "open-1"
         },
-        "icon": "play",
+        "icon": "arrow-up-right",
+        "size": "sm"
+      }
+    ],
+    [
+      {
+        "ui": "person",
+        "label": "Glass pavilion",
+        "detail": "Park visitor pavilion",
+        "src": "/art/pavilion.webp"
+      },
+      {
+        "ui": "badge",
+        "label": "Approved",
+        "tone": "positive",
+        "dot": true
+      },
+      {
+        "ui": "text",
+        "text": "170 m²",
+        "role": "body"
+      },
+      {
+        "ui": "text",
+        "text": "Mon 8 Feb",
+        "role": "body"
+      },
+      {
+        "ui": "button",
+        "label": "Open",
+        "data": {
+          "cmd": "open-2"
+        },
+        "icon": "arrow-up-right",
         "size": "sm"
       }
     ]

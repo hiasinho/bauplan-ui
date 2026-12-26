@@ -7,11 +7,11 @@
         {
           "ui": "page_header",
           "title": "Studio overview",
-          "description": "Releases and upcoming delivery dates.",
+          "description": "Projects and upcoming delivery dates.",
           "actions": [
             {
               "ui": "button",
-              "label": "New session",
+              "label": "New project",
               "icon": "plus",
               "variant": "primary"
             }
@@ -21,19 +21,19 @@
       "main": [
         {
           "ui": "card",
-          "title": "Recent masters",
+          "title": "Recent drawings",
           "children": [
             {
               "ui": "media_row",
-              "label": "Golden Hour",
-              "detail": "Maya Chen · 3:44",
-              "src": "/art/sunset.webp"
+              "label": "West studio",
+              "detail": "Maya Chen · Floor plan",
+              "src": "/art/studio.webp"
             },
             {
               "ui": "media_row",
-              "label": "Blue Meridian",
-              "detail": "Leo Kim · 4:18",
-              "src": "/art/ocean.webp"
+              "label": "Garden court",
+              "detail": "Leo Kim · Section",
+              "src": "/art/court.webp"
             }
           ]
         }
@@ -92,7 +92,7 @@
                     "ui": "input",
                     "label": "Display name",
                     "hidden_label": true,
-                    "name": "artist[name]",
+                    "name": "designer[name]",
                     "value": "Maya Chen"
                   }
                 ]
@@ -105,12 +105,12 @@
                     "ui": "switch",
                     "label": "New comments",
                     "checked": true,
-                    "name": "artist[comments]"
+                    "name": "designer[comments]"
                   },
                   {
                     "ui": "checkbox",
                     "label": "Weekly summary",
-                    "name": "artist[weekly]"
+                    "name": "designer[weekly]"
                   }
                 ]
               }
@@ -134,11 +134,11 @@
     "example": {
       "ui": "page_header",
       "title": "Studio overview",
-      "description": "Releases and upcoming delivery dates.",
+      "description": "Projects and upcoming delivery dates.",
       "actions": [
         {
           "ui": "button",
-          "label": "New session",
+          "label": "New project",
           "icon": "plus",
           "variant": "primary"
         }
@@ -158,19 +158,19 @@
       "first": [
         {
           "ui": "card",
-          "title": "Recent masters",
+          "title": "Recent drawings",
           "children": [
             {
               "ui": "media_row",
-              "label": "Golden Hour",
-              "detail": "Maya Chen · 3:44",
-              "src": "/art/sunset.webp"
+              "label": "West studio",
+              "detail": "Maya Chen · Floor plan",
+              "src": "/art/studio.webp"
             },
             {
               "ui": "media_row",
-              "label": "Blue Meridian",
-              "detail": "Leo Kim · 4:18",
-              "src": "/art/ocean.webp"
+              "label": "Garden court",
+              "detail": "Leo Kim · Section",
+              "src": "/art/court.webp"
             }
           ]
         }
@@ -219,7 +219,7 @@
             "children": [
               {
                 "ui": "text",
-                "text": "Mix review · 11:00",
+                "text": "Design review · 11:00",
                 "role": "body"
               }
             ]
@@ -232,7 +232,7 @@
             "children": [
               {
                 "ui": "text",
-                "text": "Master delivery · 16:00",
+                "text": "Drawing delivery · 16:00",
                 "role": "body"
               }
             ]
@@ -254,7 +254,7 @@
               "ui": "input",
               "label": "Display name",
               "hidden_label": true,
-              "name": "artist[name]",
+              "name": "designer[name]",
               "value": "Maya Chen"
             }
           ]
@@ -267,12 +267,12 @@
               "ui": "switch",
               "label": "New comments",
               "checked": true,
-              "name": "artist[comments]"
+              "name": "designer[comments]"
             },
             {
               "ui": "checkbox",
               "label": "Weekly summary",
-              "name": "artist[weekly]"
+              "name": "designer[weekly]"
             }
           ]
         }
@@ -301,17 +301,17 @@
       "master": [
         {
           "ui": "card",
-          "title": "Playlists",
+          "title": "Collections",
           "children": [
             {
               "ui": "link",
-              "label": "Morning",
+              "label": "Housing",
               "current": true,
               "href": "#preview"
             },
             {
               "ui": "link",
-              "label": "Late night",
+              "label": "Public buildings",
               "href": "#preview"
             }
           ]
@@ -320,19 +320,19 @@
       "detail": [
         {
           "ui": "card",
-          "title": "Recent masters",
+          "title": "Recent drawings",
           "children": [
             {
               "ui": "media_row",
-              "label": "Golden Hour",
-              "detail": "Maya Chen · 3:44",
-              "src": "/art/sunset.webp"
+              "label": "West studio",
+              "detail": "Maya Chen · Floor plan",
+              "src": "/art/studio.webp"
             },
             {
               "ui": "media_row",
-              "label": "Blue Meridian",
-              "detail": "Leo Kim · 4:18",
-              "src": "/art/ocean.webp"
+              "label": "Garden court",
+              "detail": "Leo Kim · Section",
+              "src": "/art/court.webp"
             }
           ]
         }
@@ -353,14 +353,14 @@
     "description": "Group search and filter controls with an optional action.",
     "example": {
       "ui": "filter_bar",
-      "label": "Search releases",
+      "label": "Search projects",
       "filters": [
         {
           "ui": "field",
-          "label": "Track or artist",
+          "label": "Project or lead",
           "hidden_label": true,
           "name": "query",
-          "placeholder": "Search releases…",
+          "placeholder": "Search projects…",
           "icon": "search",
           "type": "search"
         },
@@ -433,9 +433,9 @@
       "mode": "embedded",
       "label": "Studio navigation",
       "brand": {
-        "title": "North Room",
-        "icon": "audio-lines",
-        "detail": "Recording studio"
+        "title": "North Atelier",
+        "icon": "layers",
+        "detail": "Design workshop"
       },
       "groups": [
         {
@@ -450,7 +450,7 @@
             {
               "label": "Sessions",
               "href": "#preview",
-              "icon": "audio-lines",
+              "icon": "pencil",
               "badge": "4"
             },
             {
@@ -464,7 +464,7 @@
       "header": [
         {
           "ui": "text",
-          "text": "North Room",
+          "text": "North Atelier",
           "role": "heading"
         },
         {
@@ -517,19 +517,19 @@
         },
         {
           "ui": "card",
-          "title": "Recent masters",
+          "title": "Recent drawings",
           "children": [
             {
               "ui": "media_row",
-              "label": "Golden Hour",
-              "detail": "Maya Chen · 3:44",
-              "src": "/art/sunset.webp"
+              "label": "West studio",
+              "detail": "Maya Chen · Floor plan",
+              "src": "/art/studio.webp"
             },
             {
               "ui": "media_row",
-              "label": "Blue Meridian",
-              "detail": "Leo Kim · 4:18",
-              "src": "/art/ocean.webp"
+              "label": "Garden court",
+              "detail": "Leo Kim · Section",
+              "src": "/art/court.webp"
             }
           ]
         }

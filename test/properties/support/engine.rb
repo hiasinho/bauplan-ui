@@ -4,14 +4,14 @@ require "digest"
 require "fileutils"
 require "stringio"
 
-# Property testing for Timbre UI. A property is two pure halves:
+# Property testing for BauplanUI. A property is two pure halves:
 #
 #   generate.call(draw) -> JSON-able input   (the only half that touches Hegel)
 #   check.call(input)   -> raises on a broken invariant
 #
 # Keeping the halves apart is what makes a failure portable: the shrunk input is written as
 # plain JSON and replays through `check` alone, on a machine without the hegeltest gem.
-module TimbreProperties
+module BauplanUIProperties
   ROOT = File.expand_path("../../..", __dir__)
   FIXTURES = File.join(ROOT, "test/properties/fixtures")
   Failure = Class.new(StandardError)
@@ -135,7 +135,7 @@ module TimbreProperties
       relative = path.delete_prefix("#{ROOT}/")
       File.write(path, JSON.pretty_generate(
         property: property.name, invariant: property.doc, message: describe(last[:error]), portable: portable,
-        timbre: Timbre::VERSION, seed: seed, cases: cases, blob: blob,
+        bauplan_ui: BauplanUI::VERSION, seed: seed, cases: cases, blob: blob,
         replay: "REPLAY=#{relative} ruby test/properties.rb",
         replay_with_hegel: blob && "PROPERTY=#{property.name} BLOB='#{blob}' ruby test/properties.rb",
         input: input) + "\n")

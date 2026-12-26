@@ -7,7 +7,7 @@ const urls=Object.keys(require('../contract.json').components).map(id=>'componen
 urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
-  const origin='https://timbre.test/';
+  const origin='https://bauplan-ui.test/';
   async function local(p){
     await p.route(origin+'**',route=>{
       const file=path.resolve(base,new URL(route.request().url()).pathname.slice(1));
@@ -83,54 +83,54 @@ urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html',
     const p=await b.newPage();p.setDefaultTimeout(3000);
     await local(p);
     await p.goto(origin+'components/pagination.html');
-    const pager=p.locator('#preview .tmb-pages');
+    const pager=p.locator('#preview .bpu-pages');
     for(const width of [1280,390,320]){
       await p.setViewportSize({width,height:800});
-      assert.equal(await pager.locator('.tmb-pages-list').isVisible(),width>800);
+      assert.equal(await pager.locator('.bpu-pages-list').isVisible(),width>800);
       assert(await pager.evaluate(n=>n.offsetWidth>200 && n.scrollWidth<=n.clientWidth+1));
-      await pager.locator('[data-tmb-step=next]').click();
+      await pager.locator('[data-bpu-step=next]').click();
       assert.equal(await pager.locator('[aria-current=page]').innerText(),'7');
       assert.match(await pager.innerText(),/151–175/);
-      await pager.locator('[data-tmb-step=prev]').click();
+      await pager.locator('[data-bpu-step=prev]').click();
     }
     await p.setViewportSize({width:1280,height:800});
     const million=p.locator('nav[aria-label="Event pages"]');
-    await million.locator('[data-tmb-step=next]').click();
+    await million.locator('[data-bpu-step=next]').click();
     assert.equal(await million.locator('[aria-current=page]').innerText(),'499999');
-    const takes=p.locator('nav[aria-label="Take pages"]');
-    await takes.locator('[data-tmb-step=next]').click();
-    assert.match(await takes.innerText(),/21–30/);
-    for (const [component,selector] of [['separator','hr.tmb-separator'],['marker','.tmb-marker'],['grid','.tmb-grid']]){
+    const revisions=p.locator('nav[aria-label="Revision pages"]');
+    await revisions.locator('[data-bpu-step=next]').click();
+    assert.match(await revisions.innerText(),/21–30/);
+    for (const [component,selector] of [['separator','hr.bpu-separator'],['marker','.bpu-marker'],['grid','.bpu-grid']]){
       await p.goto(origin+'components/'+component+'.html');
       assert(await p.locator(selector).first().evaluate(n=>n.offsetWidth>260),component+' collapsed');
     }
     await p.goto(origin+'components/button-group.html');
     assert(await p.locator('[data-orientation=vertical] [data-square]').first().evaluate(n=>n.offsetWidth===n.offsetHeight));
-    assert(await p.locator('.tmb-button-group[data-full]').first().evaluate(n=>[...n.querySelectorAll('.tmb-btn-body')].every(b=>b.offsetHeight<26)));
+    assert(await p.locator('.bpu-button-group[data-full]').first().evaluate(n=>[...n.querySelectorAll('.bpu-btn-body')].every(b=>b.offsetHeight<26)));
     await p.goto(origin+'components/grid.html');
-    assert(await p.locator('.tmb-grid > .tmb-panel').first().evaluate(n=>n.offsetTop===n.nextElementSibling.offsetTop && n.querySelector('.tmb-badge').offsetWidth<n.offsetWidth*0.7));
+    assert(await p.locator('.bpu-grid > .bpu-panel').first().evaluate(n=>n.offsetTop===n.nextElementSibling.offsetTop && n.querySelector('.bpu-badge').offsetWidth<n.offsetWidth*0.7));
     await p.goto(origin+'components/alert-dialog.html');
     await p.evaluate(()=>document.body.dataset.theme='dark');
-    await p.locator('#preview [data-tmb-opener]').click();
+    await p.locator('#preview [data-bpu-opener]').click();
     assert(await p.locator('dialog[open]').evaluate(n=>parseFloat(getComputedStyle(n,'::backdrop').backgroundColor.match(/[\d.]+/)[0])<64));
     await p.keyboard.press('Escape');
     await p.setViewportSize({width:390,height:844});
     await p.goto(origin+'components/questionnaire.html');
-    assert(await p.locator('.tmb-q-prompt + .tmb-q-options:visible').first().evaluate(n=>n.getBoundingClientRect().top-n.previousElementSibling.getBoundingClientRect().bottom>=5));
+    assert(await p.locator('.bpu-q-prompt + .bpu-q-options:visible').first().evaluate(n=>n.getBoundingClientRect().top-n.previousElementSibling.getBoundingClientRect().bottom>=5));
     await p.goto(origin+'components/message-scroller.html');
-    assert(await p.locator('#preview .tmb-scroller-jump').evaluate(n=>n.getBoundingClientRect().top>=n.previousElementSibling.getBoundingClientRect().bottom));
+    assert(await p.locator('#preview .bpu-scroller-jump').evaluate(n=>n.getBoundingClientRect().top>=n.previousElementSibling.getBoundingClientRect().bottom));
     await p.goto(origin+'components/data-table.html');
-    assert(await p.locator('#preview .tmb-data-steps').evaluate(n=>n.firstElementChild.offsetTop===n.lastElementChild.offsetTop&&n.offsetWidth<100));
+    assert(await p.locator('#preview .bpu-data-steps').evaluate(n=>n.firstElementChild.offsetTop===n.lastElementChild.offsetTop&&n.offsetWidth<100));
     await p.setViewportSize({width:1280,height:800});
     await p.goto(origin+'forms.html');
-    await p.fill('#project_name','Midnight <mix>');
+    await p.fill('#project_name','Atrium <east>');
     await p.locator('#project_public').press('Space');
     await p.click('#project_tag_ids-trigger');
-    await p.getByText('Jazz',{exact:true}).click();
+    await p.getByText('Landscape',{exact:true}).click();
     await p.keyboard.press('Escape');
     await p.click('#project-preview [type=submit]');
     assert.deepEqual(JSON.parse(await p.locator('.form-lab .params code').textContent()),{
-      name:'Midnight <mix>',status:'draft',tag_ids:['','3','8'],public:'0'
+      name:'Atrium <east>',status:'draft',tag_ids:['','3','8'],public:'0'
     });
     await p.goto(origin+'actions.html');
     assert(await p.locator('.sample > .snippet').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>getComputedStyle(n).margin==='0px')));
@@ -143,8 +143,20 @@ urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html',
     assert(await p.locator('[data-glyph=chevron-left]').isVisible());
     assert(!await p.locator('[data-glyph=trash]').isVisible());
     await p.goto(origin+'index.html');
-    await p.click('[data-site=start]');await p.waitForSelector('[data-site=start].is-on');await p.click('[data-site=pause]');
-    await p.click('[data-site=invite]');await p.fill('#invite input','new@example.org');await p.click('#invite [type=submit]');assert.equal(await p.locator('[data-sample=team] .tmb-person').count(),4);
+    for(const drawing of ['plan','elevation','model']){
+      const button=p.locator('[data-drawing='+drawing+']');
+      await button.press('Enter');
+      await p.locator('.model img').evaluate(img=>img.decode());
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      assert.equal(await p.locator('.model img').getAttribute('src'),drawing+'.webp');
+      assert.equal(await p.locator('.model button[aria-pressed=true]').count(),1);
+    }
+    const bookmark=p.locator('[data-site=bookmark]');
+    for(const pressed of ['true','false']){
+      await bookmark.click();
+      assert.equal(await bookmark.getAttribute('aria-pressed'),pressed);
+    }
+    await p.click('[data-site=invite]');await p.fill('#invite input','new@example.org');await p.click('#invite [type=submit]');assert.equal(await p.locator('[data-sample=team] .bpu-person').count(),4);
     await p.click('[data-sample-tab="2"]');assert(await p.locator('[data-sample-view="2"]').isVisible());
     await p.keyboard.press('Control+k');await p.fill('#finder input','combobox');await p.keyboard.press('Enter');await p.waitForURL('**/combobox.html');
     await p.click('article [data-site=tune]');await p.fill('#corners','0');await p.keyboard.press('Escape');

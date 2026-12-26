@@ -1,489 +1,489 @@
-@layer timbre.patterns {
+@layer bauplan_ui.patterns {
   /* Toast safe areas: keep JS bottom stacking intact while clearing display cutouts and home indicators. */
-  .tmb .tmb-toast {
-    --tmb-safe-top: env(safe-area-inset-top, 0px);
-    --tmb-safe-right: env(safe-area-inset-right, 0px);
-    --tmb-safe-bottom: env(safe-area-inset-bottom, 0px);
-    --tmb-safe-left: env(safe-area-inset-left, 0px);
-    inset-inline-end: calc(16px + var(--tmb-safe-right));
-    margin-block-end: var(--tmb-safe-bottom);
-    width: min(360px, calc(100vw - 32px - var(--tmb-safe-left) - var(--tmb-safe-right)));
-    max-width: calc(100vw - 16px - var(--tmb-safe-left) - var(--tmb-safe-right));
-    max-height: calc(100dvh - 32px - var(--tmb-safe-top) - var(--tmb-safe-bottom));
+  .bpu .bpu-toast {
+    --bpu-safe-top: env(safe-area-inset-top, 0px);
+    --bpu-safe-right: env(safe-area-inset-right, 0px);
+    --bpu-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --bpu-safe-left: env(safe-area-inset-left, 0px);
+    inset-inline-end: calc(16px + var(--bpu-safe-right));
+    margin-block-end: var(--bpu-safe-bottom);
+    width: min(360px, calc(100vw - 32px - var(--bpu-safe-left) - var(--bpu-safe-right)));
+    max-width: calc(100vw - 16px - var(--bpu-safe-left) - var(--bpu-safe-right));
+    max-height: calc(100dvh - 32px - var(--bpu-safe-top) - var(--bpu-safe-bottom));
   }
-  .tmb .tmb-toast:dir(rtl) {
-    inset-inline-end: calc(16px + var(--tmb-safe-left));
+  .bpu .bpu-toast:dir(rtl) {
+    inset-inline-end: calc(16px + var(--bpu-safe-left));
   }
 
   /* Coarse pointer tap ergonomics: 44px targets, 16px editing floor, spacing and focus clarity. */
   @media (pointer: coarse) {
-    .tmb {
-      --tmb-tap: 44px;
+    .bpu {
+      --bpu-tap: 44px;
     }
 
     /* Common buttons, icon buttons, toggles, button groups, overlay close & dismiss */
-    .tmb .tmb-btn {
-      --h: max(var(--tmb-tap), var(--control));
-      min-width: var(--tmb-tap);
+    .bpu .bpu-btn {
+      --h: max(var(--bpu-tap), var(--control));
+      min-width: var(--bpu-tap);
       min-height: var(--h);
       touch-action: manipulation;
     }
-    .tmb .tmb-btn[data-size=sm] {
-      --h: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-btn[data-size=sm] {
+      --h: max(var(--bpu-tap), var(--control));
       padding-block: 6px;
     }
-    .tmb .tmb-btn[data-size=sm]:not([data-square]) {
+    .bpu .bpu-btn[data-size=sm]:not([data-square]) {
       padding-inline: 12px;
     }
-    .tmb .tmb-btn[data-size=lg] {
+    .bpu .bpu-btn[data-size=lg] {
       --h: max(48px, calc(var(--control) + 8px));
     }
-    .tmb .tmb-btn[data-square] {
+    .bpu .bpu-btn[data-square] {
       width: var(--h);
       min-width: var(--h);
       min-height: var(--h);
       padding: 0;
     }
-    .tmb .tmb-button-group:not([data-orientation=vertical]) > .tmb-btn {
+    .bpu .bpu-button-group:not([data-orientation=vertical]) > .bpu-btn {
       flex: 0 1 auto;
     }
-    .tmb .tmb-toggle-row {
+    .bpu .bpu-toggle-row {
       row-gap: 8px;
     }
-    .tmb .tmb-toast > .tmb-btn {
+    .bpu .bpu-toast > .bpu-btn {
       margin-block-start: -6px;
       margin-inline-end: -4px;
     }
-    .tmb .tmb-alert-dismiss {
+    .bpu .bpu-alert-dismiss {
       margin: -6px -8px -6px auto;
     }
-    .tmb .tmb-drawer-handle {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-drawer-handle {
+      min-height: var(--bpu-tap);
       padding: 18px 0 22px;
     }
-    .tmb .tmb-command-search {
+    .bpu .bpu-command-search {
       gap: 10px;
       padding-block: calc(var(--unit) * 1.5);
     }
-    .tmb .tmb-command-input {
-      min-height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-command-input {
+      min-height: max(var(--bpu-tap), var(--control));
       font-size: 16px;
     }
-    .tmb .tmb-menu-trigger,
-    .tmb .tmb-menu-item,
-    .tmb .tmb-command-list > .tmb-menu-item {
-      min-height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-menu-trigger,
+    .bpu .bpu-menu-item,
+    .bpu .bpu-command-list > .bpu-menu-item {
+      min-height: max(var(--bpu-tap), var(--control));
       touch-action: manipulation;
     }
 
     /* Sidebar toggle and navigation controls */
-    .tmb .tmb-sidebar-toggle {
-      width: max(var(--tmb-tap), var(--control));
-      height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-sidebar-toggle {
+      width: max(var(--bpu-tap), var(--control));
+      height: max(var(--bpu-tap), var(--control));
       touch-action: manipulation;
     }
-    .tmb .tmb-sidebar-bar {
-      min-height: calc(max(var(--tmb-tap), var(--control)) + 16px);
+    .bpu .bpu-sidebar-bar {
+      min-height: calc(max(var(--bpu-tap), var(--control)) + 16px);
     }
-    .tmb .tmb-sidebar-panel ul {
+    .bpu .bpu-sidebar-panel ul {
       gap: 4px;
     }
-    .tmb .tmb-nav-link,
-    .tmb .tmb-sidebar-brand,
-    .tmb .tmb-navmenu-top,
-    .tmb .tmb-navmenu-link,
-    .tmb .tmb-collapsible-head,
-    .tmb .tmb-disclosure-head {
-      min-height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-nav-link,
+    .bpu .bpu-sidebar-brand,
+    .bpu .bpu-navmenu-top,
+    .bpu .bpu-navmenu-link,
+    .bpu .bpu-collapsible-head,
+    .bpu .bpu-disclosure-head {
+      min-height: max(var(--bpu-tap), var(--control));
       touch-action: manipulation;
     }
-    .tmb .tmb-tab,
-    .tmb .tmb-tabs[data-tmb-variant=pill] > .tmb-tabs-list > .tmb-tab {
-      min-height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-tab,
+    .bpu .bpu-tabs[data-bpu-variant=pill] > .bpu-tabs-list > .bpu-tab {
+      min-height: max(var(--bpu-tap), var(--control));
       touch-action: manipulation;
     }
-    .tmb .tmb-crumbs > ol {
+    .bpu .bpu-crumbs > ol {
       row-gap: 4px;
     }
-    .tmb .tmb-crumb:is(a, button) {
-      min-width: var(--tmb-tap);
-      min-height: var(--tmb-tap);
+    .bpu .bpu-crumb:is(a, button) {
+      min-width: var(--bpu-tap);
+      min-height: var(--bpu-tap);
       padding: 6px 10px;
       touch-action: manipulation;
     }
-    .tmb .tmb-carousel-head {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-carousel-head {
+      min-height: var(--bpu-tap);
       gap: 10px;
     }
-    .tmb .tmb-carousel-step {
-      width: var(--tmb-tap);
-      height: var(--tmb-tap);
+    .bpu .bpu-carousel-step {
+      width: var(--bpu-tap);
+      height: var(--bpu-tap);
       touch-action: manipulation;
     }
-    @container tmb-sidebar (min-width: 720px) {
-      .tmb .tmb-sidebar[data-tmb-content=compact][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel,
-      .tmb .tmb-sidebar:not([data-tmb-content])[data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel {
-        width: calc(max(var(--tmb-tap), var(--control)) + 20px);
+    @container bpu-sidebar (min-width: 720px) {
+      .bpu .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel,
+      .bpu .bpu-sidebar:not([data-bpu-content])[data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel {
+        width: calc(max(var(--bpu-tap), var(--control)) + 20px);
       }
     }
-    @container tmb-sidebar (min-width: 992px) {
-      .tmb .tmb-sidebar[data-tmb-content=wide][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel {
-        width: calc(max(var(--tmb-tap), var(--control)) + 20px);
+    @container bpu-sidebar (min-width: 992px) {
+      .bpu .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel {
+        width: calc(max(var(--bpu-tap), var(--control)) + 20px);
       }
     }
 
     /* Pagination */
-    .tmb .tmb-pages-row {
+    .bpu .bpu-pages-row {
       gap: 10px;
     }
-    .tmb .tmb-pages-list {
+    .bpu .bpu-pages-list {
       gap: 6px 4px;
     }
-    .tmb .tmb-page {
-      min-width: max(var(--tmb-tap), var(--control));
-      min-height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-page {
+      min-width: max(var(--bpu-tap), var(--control));
+      min-height: max(var(--bpu-tap), var(--control));
       padding-block: 6px;
       touch-action: manipulation;
     }
 
     /* Slider: 44px vertical touch target, 28px thumb centered on 8px track */
-    .tmb .tmb-slider {
+    .bpu .bpu-slider {
       gap: 8px;
     }
-    .tmb .tmb-slider input {
-      height: var(--tmb-tap);
-      --tmb-thumb: 28px;
+    .bpu .bpu-slider input {
+      height: var(--bpu-tap);
+      --bpu-thumb: 28px;
       touch-action: pan-y;
     }
-    .tmb .tmb-slider input::-webkit-slider-runnable-track {
+    .bpu .bpu-slider input::-webkit-slider-runnable-track {
       height: 8px;
     }
-    .tmb .tmb-slider input::-webkit-slider-thumb {
+    .bpu .bpu-slider input::-webkit-slider-thumb {
       margin-top: -10px;
     }
-    .tmb .tmb-slider input::-moz-range-track,
-    .tmb .tmb-slider input::-moz-range-progress {
+    .bpu .bpu-slider input::-moz-range-track,
+    .bpu .bpu-slider input::-moz-range-progress {
       height: 8px;
     }
-    .tmb .tmb-slider input:focus-visible::-webkit-slider-thumb {
+    .bpu .bpu-slider input:focus-visible::-webkit-slider-thumb {
       outline: 2px solid var(--focus);
       outline-offset: 3px;
     }
-    .tmb .tmb-slider input:focus-visible::-moz-range-thumb {
+    .bpu .bpu-slider input:focus-visible::-moz-range-thumb {
       outline: 2px solid var(--focus);
       outline-offset: 3px;
     }
 
     /* Fields & 16px editing floor (prevents iOS Safari zoom on focus) */
-    .tmb .tmb-input :is(input, select),
-    .tmb .tmb-field[data-size] .tmb-input :is(input, select),
-    .tmb .tmb-person .tmb-input select,
-    .tmb .tmb-panel-head .tmb-input select,
-    .tmb .tmb-data-foot .tmb-input select,
-    .tmb .tmb-cal-jump .tmb-input select {
-      min-height: max(var(--tmb-tap), var(--control));
-      height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-input :is(input, select),
+    .bpu .bpu-field[data-size] .bpu-input :is(input, select),
+    .bpu .bpu-person .bpu-input select,
+    .bpu .bpu-panel-head .bpu-input select,
+    .bpu .bpu-data-foot .bpu-input select,
+    .bpu .bpu-cal-jump .bpu-input select {
+      min-height: max(var(--bpu-tap), var(--control));
+      height: max(var(--bpu-tap), var(--control));
       font-size: 16px;
     }
-    .tmb .tmb-field[data-size=lg] .tmb-input :is(input, select) {
+    .bpu .bpu-field[data-size=lg] .bpu-input :is(input, select) {
       height: max(48px, calc(var(--control) + 8px));
     }
-    .tmb .tmb-input[data-type=file] input {
-      line-height: calc(max(var(--tmb-tap), var(--control)) - 2px);
+    .bpu .bpu-input[data-type=file] input {
+      line-height: calc(max(var(--bpu-tap), var(--control)) - 2px);
     }
-    .tmb .tmb-input[data-type=color] input {
+    .bpu .bpu-input[data-type=color] input {
       width: max(64px, calc(var(--control) * 1.6));
-      height: max(var(--tmb-tap), var(--control));
+      height: max(var(--bpu-tap), var(--control));
     }
-    .tmb .tmb-textarea {
+    .bpu .bpu-textarea {
       min-height: max(96px, calc(var(--control) * 2));
       padding: 10px 12px;
       font-size: 16px;
     }
-    .tmb .tmb-input-group {
-      min-height: max(46px, calc(var(--tmb-control, var(--control)) + 2px));
+    .bpu .bpu-input-group {
+      min-height: max(46px, calc(var(--bpu-control, var(--control)) + 2px));
     }
-    .tmb .tmb-input-group > input {
-      height: max(var(--tmb-tap), var(--tmb-control, var(--control)));
+    .bpu .bpu-input-group > input {
+      height: max(var(--bpu-tap), var(--bpu-control, var(--control)));
       font-size: 16px;
     }
-    .tmb .tmb-input-group-actions {
+    .bpu .bpu-input-group-actions {
       gap: 2px;
       padding-inline: 0;
     }
-    .tmb .tmb-input-group-actions .tmb-btn {
-      --h: var(--tmb-tap);
-      min-width: var(--tmb-tap);
-      min-height: var(--tmb-tap);
+    .bpu .bpu-input-group-actions .bpu-btn {
+      --h: var(--bpu-tap);
+      min-width: var(--bpu-tap);
+      min-height: var(--bpu-tap);
       border-radius: calc(var(--corner) - 1px);
     }
-    .tmb .tmb-combobox .tmb-input input {
+    .bpu .bpu-combobox .bpu-input input {
       padding-inline-end: 46px;
       font-size: 16px;
     }
-    .tmb .tmb-combobox-toggle {
+    .bpu .bpu-combobox-toggle {
       inset-block: 0;
       inset-inline-end: 0;
-      width: var(--tmb-tap);
+      width: var(--bpu-tap);
       height: 100%;
       touch-action: manipulation;
     }
-    .tmb .tmb-combobox-option {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-combobox-option {
+      min-height: var(--bpu-tap);
       padding: 8px 10px;
       touch-action: manipulation;
     }
-    .tmb .tmb-otp {
-      --tmb-slot: max(var(--tmb-tap), calc(var(--control) + 4px));
+    .bpu .bpu-otp {
+      --bpu-slot: max(var(--bpu-tap), calc(var(--control) + 4px));
     }
-    .tmb .tmb-otp input {
-      min-height: var(--tmb-slot);
+    .bpu .bpu-otp input {
+      min-height: var(--bpu-slot);
       font-size: 18px;
     }
-    .tmb .tmb-otp[data-tmb-ready] input {
+    .bpu .bpu-otp[data-bpu-ready] input {
       font-size: 16px;
     }
-    .tmb .tmb-multi-select-trigger {
-      min-height: max(var(--tmb-tap), var(--tmb-control));
+    .bpu .bpu-multi-select-trigger {
+      min-height: max(var(--bpu-tap), var(--bpu-control));
       font-size: 16px;
       touch-action: manipulation;
     }
-    .tmb .tmb-multi-select[data-size=lg] .tmb-multi-select-trigger {
+    .bpu .bpu-multi-select[data-size=lg] .bpu-multi-select-trigger {
       min-height: max(48px, calc(var(--control) + 8px));
     }
-    .tmb .tmb-multi-select-search input {
-      height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-multi-select-search input {
+      height: max(var(--bpu-tap), var(--control));
       font-size: 16px;
     }
-    .tmb .tmb-multi-select-list {
+    .bpu .bpu-multi-select-list {
       gap: 2px;
     }
-    .tmb .tmb-multi-select-option {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-multi-select-option {
+      min-height: var(--bpu-tap);
       padding: 8px 10px;
       touch-action: manipulation;
     }
-    .tmb .tmb-multi-select-foot {
+    .bpu .bpu-multi-select-foot {
       padding: 4px 6px 4px 13px;
     }
-    .tmb .tmb-file-drop input {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-file-drop input {
+      min-height: var(--bpu-tap);
     }
-    .tmb .tmb-file-drop input::file-selector-button {
-      height: var(--tmb-tap);
+    .bpu .bpu-file-drop input::file-selector-button {
+      height: var(--bpu-tap);
       padding-inline: 14px;
     }
-    .tmb .tmb-file-item {
+    .bpu .bpu-file-item {
       gap: 8px;
       padding: 4px 6px 4px 12px;
     }
-    .tmb .tmb-file-item .tmb-btn {
-      --h: var(--tmb-tap);
-      min-width: var(--tmb-tap);
-      min-height: var(--tmb-tap);
+    .bpu .bpu-file-item .bpu-btn {
+      --h: var(--bpu-tap);
+      min-width: var(--bpu-tap);
+      min-height: var(--bpu-tap);
     }
 
     /* Choices: checkboxes, switches, radios, segments, questionnaire, table picks */
-    .tmb .tmb-choice,
-    .tmb .tmb-choice-field > .tmb-choice,
-    .tmb .tmb-file-keep {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-choice,
+    .bpu .bpu-choice-field > .bpu-choice,
+    .bpu .bpu-file-keep {
+      min-height: var(--bpu-tap);
       padding-block: 8px;
       touch-action: manipulation;
     }
-    .tmb .tmb-choice-field[data-kind=checkbox] > .tmb-choice,
-    .tmb .tmb-radio-group .tmb-choice {
+    .bpu .bpu-choice-field[data-kind=checkbox] > .bpu-choice,
+    .bpu .bpu-radio-group .bpu-choice {
       padding-block: 10px;
     }
-    .tmb .tmb-file-keep {
+    .bpu .bpu-file-keep {
       padding-inline: 8px;
     }
-    .tmb .tmb-radio-options {
+    .bpu .bpu-radio-options {
       gap: calc(var(--unit) * 1.5);
     }
-    .tmb .tmb-radio-group[data-variant=card] .tmb-choice {
+    .bpu .bpu-radio-group[data-variant=card] .bpu-choice {
       padding: calc(var(--unit) * 3.5) calc(var(--unit) * 4);
     }
-    .tmb .tmb-choice[data-kind=switch] .tmb-indicator {
+    .bpu .bpu-choice[data-kind=switch] .bpu-indicator {
       width: 40px;
       height: 24px;
       padding: 3px;
     }
-    .tmb .tmb-choice[data-kind=switch] .tmb-indicator::after {
+    .bpu .bpu-choice[data-kind=switch] .bpu-indicator::after {
       width: 18px;
       height: 18px;
     }
-    .tmb .tmb-choice[data-kind=switch] :checked + .tmb-indicator::after {
+    .bpu .bpu-choice[data-kind=switch] :checked + .bpu-indicator::after {
       transform: translateX(16px);
     }
-    .tmb .tmb-choice[data-kind=switch]:dir(rtl) :checked + .tmb-indicator::after {
+    .bpu .bpu-choice[data-kind=switch]:dir(rtl) :checked + .bpu-indicator::after {
       transform: translateX(-16px);
     }
-    .tmb .tmb-data-pick .tmb-choice {
-      min-width: var(--tmb-tap);
-      min-height: var(--tmb-tap);
+    .bpu .bpu-data-pick .bpu-choice {
+      min-width: var(--bpu-tap);
+      min-height: var(--bpu-tap);
       justify-content: center;
       padding: 0;
     }
-    .tmb .tmb-segments > div {
+    .bpu .bpu-segments > div {
       gap: 4px;
     }
-    .tmb .tmb-segments label {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-segments label {
+      min-height: var(--bpu-tap);
       touch-action: manipulation;
     }
-    .tmb .tmb-segments span {
-      min-height: max(var(--tmb-tap), var(--control));
+    .bpu .bpu-segments span {
+      min-height: max(var(--bpu-tap), var(--control));
       padding: 8px 12px;
     }
-    .tmb .tmb-q-option {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-q-option {
+      min-height: var(--bpu-tap);
       padding: 10px 12px;
       touch-action: manipulation;
     }
 
     /* Form validation and error summary */
-    .tmb .tmb-error-summary {
+    .bpu .bpu-error-summary {
       scroll-margin-block: 16px;
     }
-    .tmb .tmb-error-summary ul {
+    .bpu .bpu-error-summary ul {
       gap: 4px;
     }
-    .tmb .tmb-error-summary li:has(> a) {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-error-summary li:has(> a) {
+      min-height: var(--bpu-tap);
     }
-    .tmb .tmb-error-summary a {
+    .bpu .bpu-error-summary a {
       display: inline-flex;
       align-items: center;
-      min-height: var(--tmb-tap);
+      min-height: var(--bpu-tap);
       padding-block: 8px;
       vertical-align: middle;
       touch-action: manipulation;
     }
-    .tmb .tmb-form-help[data-error],
-    .tmb .tmb-field > [data-error] {
+    .bpu .bpu-form-help[data-error],
+    .bpu .bpu-field > [data-error] {
       font-size: 13px;
       line-height: 1.45;
     }
-    .tmb :is(.tmb-field, .tmb-fieldset, .tmb-radio-group, .tmb-multi-select, .tmb-choice-field, .tmb-slider, .tmb-file-upload) {
+    .bpu :is(.bpu-field, .bpu-fieldset, .bpu-radio-group, .bpu-multi-select, .bpu-choice-field, .bpu-slider, .bpu-file-upload) {
       scroll-margin-block: 16px;
     }
 
     /* Date picker, calendar, data sort, links & disclosure rows */
-    .tmb .tmb-picker > .tmb-input > input:nth-last-child(2) {
+    .bpu .bpu-picker > .bpu-input > input:nth-last-child(2) {
       padding-inline-end: 46px;
     }
-    .tmb .tmb-picker-open {
+    .bpu .bpu-picker-open {
       inset-block: 0;
       inset-inline-end: 0;
-      width: var(--tmb-tap);
+      width: var(--bpu-tap);
       height: 100%;
       touch-action: manipulation;
     }
-    .tmb .tmb-picker-open:focus-visible {
+    .bpu .bpu-picker-open:focus-visible {
       outline-offset: -2px;
     }
-    .tmb .tmb-picker .tmb-input[data-tmb-range] {
+    .bpu .bpu-picker .bpu-input[data-bpu-range] {
       min-height: max(46px, calc(var(--control) + 2px));
       height: auto;
     }
     @media (max-width: 360px) {
-      .tmb .tmb-picker .tmb-input[data-tmb-range] {
+      .bpu .bpu-picker .bpu-input[data-bpu-range] {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
       }
-      .tmb .tmb-picker .tmb-input[data-tmb-range] > input {
+      .bpu .bpu-picker .bpu-input[data-bpu-range] > input {
         grid-column: 1;
-        height: max(var(--tmb-tap), var(--control));
+        height: max(var(--bpu-tap), var(--control));
         padding-inline: 11px 6px;
       }
-      .tmb .tmb-picker .tmb-input[data-tmb-range] > input:nth-last-child(2) {
+      .bpu .bpu-picker .bpu-input[data-bpu-range] > input:nth-last-child(2) {
         padding-inline: 11px 6px;
         border-block-start: 1px solid var(--line);
         border-radius: 0;
       }
-      .tmb .tmb-picker .tmb-input[data-tmb-range] > .tmb-icon {
+      .bpu .bpu-picker .bpu-input[data-bpu-range] > .bpu-icon {
         display: none;
       }
-      .tmb .tmb-picker .tmb-input[data-tmb-range] > .tmb-picker-open {
+      .bpu .bpu-picker .bpu-input[data-bpu-range] > .bpu-picker-open {
         position: static;
         grid-column: 2;
         grid-row: 1 / span 2;
         height: 100%;
-        min-height: var(--tmb-tap);
+        min-height: var(--bpu-tap);
         border-inline-start: 1px solid var(--line);
         border-start-start-radius: 0;
         border-end-start-radius: 0;
       }
     }
-    .tmb .tmb-cal {
-      --day: max(var(--tmb-tap), calc(var(--control) + 2px));
+    .bpu .bpu-cal {
+      --day: max(var(--bpu-tap), calc(var(--control) + 2px));
     }
-    .tmb .tmb-cal-head {
+    .bpu .bpu-cal-head {
       flex-wrap: wrap;
     }
-    .tmb .tmb-cal-jump {
+    .bpu .bpu-cal-jump {
       min-width: 0;
       flex: 1 1 auto;
       justify-content: center;
     }
-    .tmb .tmb-cal-jump .tmb-input {
+    .bpu .bpu-cal-jump .bpu-input {
       min-width: 0;
     }
-    .tmb .tmb-cal-jump .tmb-input select {
+    .bpu .bpu-cal-jump .bpu-input select {
       padding-inline: 8px 24px;
     }
-    .tmb .tmb-cal-step {
-      width: var(--tmb-tap);
-      height: var(--tmb-tap);
+    .bpu .bpu-cal-step {
+      width: var(--bpu-tap);
+      height: var(--bpu-tap);
       touch-action: manipulation;
     }
-    .tmb .tmb-cal-foot {
+    .bpu .bpu-cal-foot {
       gap: 8px;
     }
-    .tmb .tmb-data-sort {
-      --sort-height: var(--tmb-tap);
-      min-height: var(--tmb-tap);
+    .bpu .bpu-data-sort {
+      --sort-height: var(--bpu-tap);
+      min-height: var(--bpu-tap);
       padding-inline: 8px;
       touch-action: manipulation;
     }
-    .tmb .tmb-link,
-    .tmb .tmb-toast-link {
+    .bpu .bpu-link,
+    .bpu .bpu-toast-link {
       display: inline-flex;
       align-items: center;
-      min-height: var(--tmb-tap);
+      min-height: var(--bpu-tap);
       padding-block: 8px;
       touch-action: manipulation;
     }
-    .tmb .tmb-toast-link {
+    .bpu .bpu-toast-link {
       margin-block: -2px -8px;
     }
-    .tmb .tmb-item-trailing,
-    .tmb .tmb-attachment-actions {
+    .bpu .bpu-item-trailing,
+    .bpu .bpu-attachment-actions {
       gap: 6px;
     }
-    .tmb .tmb-media-row {
-      min-height: var(--tmb-tap);
+    .bpu .bpu-media-row {
+      min-height: var(--bpu-tap);
       padding-block: 4px;
       touch-action: manipulation;
     }
-    .tmb summary.tmb-trace-head,
-    .tmb summary.tmb-trace-row {
-      min-height: var(--tmb-tap);
+    .bpu summary.bpu-trace-head,
+    .bpu summary.bpu-trace-row {
+      min-height: var(--bpu-tap);
       touch-action: manipulation;
     }
-    .tmb .tmb-viz-data summary {
+    .bpu .bpu-viz-data summary {
       display: inline-flex;
       align-items: center;
-      min-height: var(--tmb-tap);
+      min-height: var(--bpu-tap);
       padding-inline: 8px;
       margin-inline-start: -8px;
       touch-action: manipulation;
     }
 
     /* Suppress opaque native tap flash on controls that already render state feedback */
-    .tmb :is(.tmb-btn, .tmb-page, .tmb-sidebar-toggle, .tmb-nav-link, .tmb-tab, .tmb-choice, .tmb-crumb, .tmb-carousel-step, .tmb-cal-step, .tmb-day, .tmb-combobox-toggle, .tmb-picker-open, .tmb-q-option) {
+    .bpu :is(.bpu-btn, .bpu-page, .bpu-sidebar-toggle, .bpu-nav-link, .bpu-tab, .bpu-choice, .bpu-crumb, .bpu-carousel-step, .bpu-cal-step, .bpu-day, .bpu-combobox-toggle, .bpu-picker-open, .bpu-q-option) {
       -webkit-tap-highlight-color: transparent;
     }
   }

@@ -1,27 +1,27 @@
 {
   "link": {
     "description": "Link to another page or run an action from a line of text.",
-    "example": {"ui":"link","label":"Explore Timbre on GitHub","href":"https://github.com/hiasinho/timbre-ui","target":"_blank","trailing":"external-link"},
-    "notes": "Set href to render an anchor or action to call Stimulus from a button. For a more prominent link, use button with href. Use frame to target a Turbo Frame. Timbre adds noopener to links that open a new tab.",
+    "example": {"ui":"link","label":"Explore BauplanUI on GitHub","href":"https://github.com/hiasinho/bauplan-ui","target":"_blank","trailing":"external-link"},
+    "notes": "Set href to render an anchor or action to call Stimulus from a button. For a more prominent link, use button with href. Use frame to target a Turbo Frame. BauplanUI adds noopener to links that open a new tab.",
     "variants": {
       "In this page": {"ui":"link","label":"Back to preview","icon":"arrow-up","href":"#preview"},
-      "Stimulus action": {"ui":"link","label":"Preview track","icon":"play","action":"player#play","params":{"track-id":"42"}}
+      "Stimulus action": {"ui":"link","label":"Play walkthrough","icon":"play","action":"player#play","params":{"walkthrough-id":"42"}}
     }
   },
   "button": {
     "description": "Trigger an action, submit a form, or dismiss a dialog.",
     "example": {
       "ui": "button",
-      "label": "Publish track",
+      "label": "Publish project",
       "variant": "primary",
       "icon": "upload"
     },
-    "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js. On a submit button, formaction sends the surrounding form to another local path. Set window.Timbre.config.confirm to replace the browser's confirmation dialog.",
+    "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
     "variants": {
       "Navigate": {"ui":"button","label":"Open project","href":"#preview","trailing":"arrow-right"},
-      "Stimulus": {"ui":"button","label":"Play","icon":"play","action":"player#play","params":{"track-id":"42"}},
-      "Confirm a Rails request": {"ui":"button","label":"Delete track","variant":"danger","icon":"trash","href":"/tracks/42","method":"delete","confirm":"Delete this track?"},
-      "Submit elsewhere": {"ui":"button","label":"Save as copy","icon":"copy","type":"submit","formaction":"/tracks/42/copies"},
+      "Stimulus": {"ui":"button","label":"Play","icon":"play","action":"player#play","params":{"walkthrough-id":"42"}},
+      "Confirm a Rails request": {"ui":"button","label":"Delete drawing","variant":"danger","icon":"trash","href":"/drawings/42","method":"delete","confirm":"Delete this drawing?"},
+      "Submit elsewhere": {"ui":"button","label":"Save as copy","icon":"copy","type":"submit","formaction":"/drawings/42/copies"},
       "Hierarchy": {
         "ui": "cluster",
         "children": [
@@ -134,7 +134,7 @@
           },
           {
             "ui": "badge",
-            "label": "Recording",
+            "label": "In review",
             "tone": "accent",
             "dot": true
           },
@@ -161,13 +161,13 @@
     "description": "Group related details and actions in one panel.",
     "example": {
       "ui": "card",
-      "title": "Listening party",
-      "description": "Friday · Studio A",
+      "title": "Design review",
+      "description": "Friday · Review room",
       "children": [
         {
           "ui": "person",
           "label": "Maya Chen",
-          "detail": "Audio engineer",
+          "detail": "Project architect",
           "src": "/people/maya.jpg"
         }
       ],
@@ -182,21 +182,21 @@
     },
     "notes": "Use children for the main content, actions beside the title, and footer for the next step. A card with href or action needs a title or label. Its primary action is separate from controls inside it.",
     "variants": {
-      "Primary and secondary actions": {"ui":"card","title":"Afterglow","href":"#preview","children":[{"ui":"text","text":"Studio session · 3:42"}],"actions":[{"ui":"button","label":"Play","icon":"play","action":"player#play"}]},
+      "Primary and secondary actions": {"ui":"card","title":"Garden court","href":"#preview","children":[{"ui":"text","text":"Walkthrough · 3:42"}],"actions":[{"ui":"button","label":"Play","icon":"play","action":"player#play"}]},
       "Cover": {
         "ui": "card",
-        "title": "Golden Hour",
+        "title": "West studio",
         "media": {
           "ui": "artwork",
-          "src": "/art/sunset.webp",
-          "alt": "A coral sun above the hills",
-          "label": "Golden Hour",
-          "icon": "audio-lines"
+          "src": "/art/studio.webp",
+          "alt": "The West studio exterior",
+          "label": "West studio",
+          "icon": "layers"
         },
         "children": [
           {
             "ui": "text",
-            "text": "Mira Sol · 3:44",
+            "text": "Mira Sol · Courtyard study",
             "role": "muted"
           }
         ]
@@ -212,7 +212,7 @@
       "name": "user[email]",
       "icon": "mail",
       "type": "email",
-      "placeholder": "you@studio.fm",
+      "placeholder": "you@studio.example",
       "hint": "Use your work email."
     },
     "notes": "The error replaces the hint and sets aria-invalid and aria-describedby. Use a stable id when morphing with Turbo.",
@@ -223,17 +223,17 @@
         "name": "user[email]",
         "icon": "mail",
         "type": "email",
-        "placeholder": "you@studio.fm",
+        "placeholder": "you@studio.example",
         "hint": "Use your work email.",
         "value": "maya@",
         "error": "Enter a complete email address."
       },
       "Search": {
         "ui": "field",
-        "label": "Search tracks",
+        "label": "Search drawings",
         "icon": "search",
         "type": "search",
-        "placeholder": "Title or artist"
+        "placeholder": "Title or drawing number"
       }
     },
     "defaults": {
@@ -244,12 +244,12 @@
     "description": "Choose one option with the browser's built-in picker.",
     "example": {
       "ui": "select",
-      "label": "Track quality",
+      "label": "Drawing quality",
       "name": "quality",
       "options": {
         "low": "Standard",
         "high": "High",
-        "max": "Lossless"
+        "max": "Print"
       },
       "value": "high"
     },
@@ -257,12 +257,12 @@
     "variants": {
       "Disabled": {
         "ui": "select",
-        "label": "Track quality",
+        "label": "Drawing quality",
         "name": "quality",
         "options": {
           "low": "Standard",
           "high": "High",
-          "max": "Lossless"
+          "max": "Print"
         },
         "value": "high",
         "disabled": true
@@ -275,7 +275,7 @@
     "example": {
       "ui": "checkbox",
       "label": "Allow downloads",
-      "name": "track[downloads]",
+      "name": "drawing[downloads]",
       "hint": "Applies to everyone with access."
     },
     "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
@@ -287,9 +287,9 @@
       },
       "Error": {
         "ui": "checkbox",
-        "label": "I confirm I hold the rights to this audio",
-        "name": "track[rights]",
-        "hint": "Required before publishing to stores.",
+        "label": "I confirm I hold the rights to these drawings",
+        "name": "drawing[rights]",
+        "hint": "Required before issuing to consultants.",
         "required": true,
         "error": "Confirm rights before publishing."
       }
@@ -304,10 +304,10 @@
     "description": "Turn one setting on or off with a native checkbox.",
     "example": {
       "ui": "switch",
-      "label": "Autoplay",
+      "label": "Autosave",
       "checked": true,
-      "hint": "Continue with the next track.",
-      "name": "player[autoplay]"
+      "hint": "Save changes as you draw.",
+      "name": "drawing[autosave]"
     },
     "notes": "Space toggles the setting. The value is persisted only when your app saves it. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
     "variants": {
@@ -318,11 +318,11 @@
       },
       "Error": {
         "ui": "switch",
-        "label": "Public release",
-        "name": "release[public]",
-        "hint": "Anyone with the link can listen.",
+        "label": "Public project",
+        "name": "project[public]",
+        "hint": "Anyone with the link can view.",
         "required": true,
-        "error": "Enable public release or choose a private share link."
+        "error": "Enable public access or choose a private share link."
       }
     },
     "defaults": {
@@ -335,7 +335,7 @@
     "description": "Render a short heading, label, paragraph or tabular number.",
     "example": {
       "ui": "text",
-      "text": "Track details",
+      "text": "Project details",
       "role": "title"
     },
     "notes": "Use typography for editorial content. Pass plain strings rather than markup.",
@@ -350,7 +350,7 @@
           },
           {
             "ui": "text",
-            "text": "New listeners",
+            "text": "New visitors",
             "role": "muted"
           },
           {
@@ -378,17 +378,17 @@
       "children": [
         {
           "ui": "text",
-          "text": "Now playing",
+          "text": "Now reviewing",
           "role": "muted"
         },
         {
           "ui": "text",
-          "text": "Blue Meridian",
+          "text": "Garden court",
           "role": "title"
         },
         {
           "ui": "text",
-          "text": "Kaito Sato · 4:12",
+          "text": "Kaito Sato · Revision C",
           "role": "body"
         }
       ]
@@ -434,19 +434,19 @@
         "children": [
           {
             "ui": "badge",
-            "label": "Vocal",
+            "label": "Timber",
             "tone": "neutral",
             "dot": true
           },
           {
             "ui": "badge",
-            "label": "Piano",
+            "label": "Brick",
             "tone": "neutral",
             "dot": true
           },
           {
             "ui": "badge",
-            "label": "Keys",
+            "label": "Glass",
             "tone": "neutral",
             "dot": true
           }
@@ -465,7 +465,7 @@
       "children": [
         {
           "ui": "card",
-          "title": "Studio A",
+          "title": "Model room",
           "children": [
             {
               "ui": "badge",
@@ -477,7 +477,7 @@
         },
         {
           "ui": "card",
-          "title": "Studio B",
+          "title": "Review room",
           "children": [
             {
               "ui": "badge",
@@ -505,7 +505,7 @@
         {
           "ui": "person",
           "label": "Maya Chen",
-          "detail": "Audio engineer",
+          "detail": "Project architect",
           "src": "/people/maya.jpg"
         },
         {
@@ -546,7 +546,7 @@
     "example": {
       "ui": "person",
       "label": "Maya Chen",
-      "detail": "Audio engineer",
+      "detail": "Project architect",
       "src": "/people/maya.jpg"
     },
     "notes": "For rows with actions, keep labels short enough for small screens.",
@@ -554,7 +554,7 @@
       "Role": {
         "ui": "person",
         "label": "Maya Chen",
-        "detail": "Audio engineer",
+        "detail": "Project architect",
         "src": "/people/maya.jpg",
         "actions": [
           {
@@ -575,26 +575,26 @@
     "description": "Group related preferences on a page of form controls.",
     "example": {
       "ui": "settings",
-      "title": "Playback settings",
+      "title": "Workshop settings",
       "groups": [
         {
           "ui": "card",
-          "title": "Queue",
+          "title": "Drawing defaults",
           "children": [
             {
               "ui": "switch",
-              "label": "Autoplay",
+              "label": "Autosave",
               "checked": true
             },
             {
               "ui": "switch",
-              "label": "Shuffle"
+              "label": "Snap to grid"
             }
           ]
         }
       ]
     },
-    "notes": "Wrap the settings in timbre_form to save them in Rails. Give each group its own labels and controls.",
+    "notes": "Wrap the settings in bauplan_ui_form to save them in Rails. Give each group its own labels and controls.",
     "variants": {},
     "defaults": {}
   },
@@ -602,7 +602,7 @@
     "description": "List records with actions and show when the list is empty, loading or unavailable.",
     "example": {
       "ui": "index",
-      "title": "Tracks",
+      "title": "Drawings",
       "headers": [
         "Name",
         "State"
@@ -611,7 +611,7 @@
         [
           {
             "ui": "text",
-            "text": "Afterimage",
+            "text": "Glass pavilion",
             "role": "body"
           },
           {
@@ -624,7 +624,7 @@
         [
           {
             "ui": "text",
-            "text": "Golden Hour",
+            "text": "West studio",
             "role": "body"
           },
           {
@@ -638,10 +638,10 @@
     },
     "notes": "Rows must contain a node for every header. Use data table for client-side sorting. For clickable rows pass a record with cells, label and either href or action.",
     "variants": {
-      "Row actions": {"ui":"index","title":"Tracks","headers":["Title","Actions"],"rows":[{"label":"Open Afterglow","href":"#preview","cells":[{"ui":"text","text":"Afterglow"},{"ui":"button","label":"Play","action":"player#play","variant":"outline"}]}]},
+      "Row actions": {"ui":"index","title":"Drawings","headers":["Title","Actions"],"rows":[{"label":"Open Garden court","href":"#preview","cells":[{"ui":"text","text":"Garden court"},{"ui":"button","label":"Play","action":"player#play","variant":"outline"}]}]},
       "empty": {
         "ui": "index",
-        "title": "Tracks",
+        "title": "Drawings",
         "headers": [
           "Name"
         ],
@@ -649,7 +649,7 @@
       },
       "loading": {
         "ui": "index",
-        "title": "Tracks",
+        "title": "Drawings",
         "headers": [
           "Name"
         ],
@@ -657,12 +657,12 @@
       },
       "error": {
         "ui": "index",
-        "title": "Tracks",
+        "title": "Drawings",
         "headers": [
           "Name"
         ],
         "state": "error",
-        "message": "Could not load tracks."
+        "message": "Could not load drawings."
       }
     },
     "defaults": {}
@@ -685,7 +685,7 @@
           "name": "user[email]",
           "icon": "mail",
           "type": "email",
-          "placeholder": "you@studio.fm",
+          "placeholder": "you@studio.example",
           "hint": "Use your work email."
         }
       ],
@@ -711,12 +711,12 @@
     "description": "Show a short row of options and let users pick one.",
     "example": {
       "ui": "segments",
-      "label": "Track quality",
+      "label": "Drawing quality",
       "name": "quality",
       "options": {
         "low": "Standard",
         "high": "High",
-        "max": "Lossless"
+        "max": "Print"
       },
       "value": "high"
     },
@@ -728,7 +728,7 @@
     "description": "Show a value and its trend in a small chart.",
     "example": {
       "ui": "metric",
-      "title": "Total streams",
+      "title": "Model views",
       "value": "128,430",
       "delta": "18.6%",
       "points": [
@@ -775,20 +775,20 @@
     "defaults": {}
   },
   "artwork": {
-    "description": "Display cover art with a fixed aspect ratio and optional caption.",
+    "description": "Display a project image with a fixed aspect ratio and optional caption.",
     "example": {
       "ui": "artwork",
-      "src": "/art/sunset.webp",
-      "alt": "A coral sun above the hills",
-      "label": "Golden Hour",
-      "icon": "audio-lines"
+      "src": "/art/studio.webp",
+      "alt": "The West studio exterior",
+      "label": "West studio",
+      "icon": "layers"
     },
     "notes": "Provide descriptive alt text, or an empty string when the adjacent title already conveys the content.",
     "variants": {
       "Square": {
         "ui": "artwork",
-        "src": "/art/ocean.webp",
-        "alt": "A blue ridge",
+        "src": "/art/court.webp",
+        "alt": "The Garden court arcade",
         "ratio": "square"
       }
     },
@@ -797,15 +797,15 @@
     }
   },
   "media_row": {
-    "description": "Put a track and its actions in one row.",
+    "description": "Put a recording and its actions in one row.",
     "example": {
       "ui": "media_row",
-      "src": "/art/violet.webp",
-      "label": "Afterimage",
+      "src": "/art/pavilion.webp",
+      "label": "Glass pavilion",
       "detail": "Nova Lane",
       "meta": "3:28"
     },
-    "notes": "Set href to open a page or action to call your playback controller. Your app supplies the audio.",
+    "notes": "Set href to open a page or action to call your playback controller. Your app supplies the audio or video.",
     "variants": {},
     "defaults": {}
   }

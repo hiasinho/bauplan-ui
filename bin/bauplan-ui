@@ -1,0 +1,89 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+require_relative "../lib/bauplan_ui"
+require "fileutils"
+args = ARGV.dup
+begin
+  extensions = []
+  while args.first == "-r"
+    args.shift
+    extensions << (args.shift || BauplanUI.fail_at("$", "-r requires a Ruby file"))
+  end
+  cmd = args.shift
+  report = cmd == "lint" || (cmd == "check" && args.delete("--all"))
+  if cmd == "verify" && extensions.any?
+    BauplanUI.fail_at("$", "verify checks the shipped registry only; use check --all for an extension")
+  end
+  extensions.each { |file| require File.expand_path(file) }
+  case cmd
+  when "schema"
+    puts JSON.pretty_generate(BauplanUI.schema(args.shift))
+  when "contract"
+    puts JSON.pretty_generate(BauplanUI.contract(args.shift))
+  when "list"
+    puts JSON.generate(BauplanUI.registry.to_h { |name,spec| [name, spec[:kind]] })
+  when "example"
+    name = args.shift
+    puts JSON.pretty_generate(BauplanUI.catalog.fetch(name) { BauplanUI.unknown("$.ui", name, BauplanUI.catalog.keys) }.fetch("example"))
+  when "theme"
+    if args.first == "--contract"
+      puts JSON.pretty_generate(BauplanUI.theme_contract)
+    else
+      input = args.first && args.first != "-" ? File.read(args.first) : STDIN.read
+      puts BauplanUI.theme(JSON.parse(input))
+    end
+  when "verify"
+    actual = JSON.parse(BauplanUI.contract.to_json)
+    expected = JSON.parse(File.read(File.join(BauplanUI::ROOT,"contract.json")))
+    BauplanUI.fail_at("$", "contract.json is stale: run ruby bin/build") unless actual == expected
+    total = 0
+    BauplanUI.registry.each_key do |name|
+      entry = BauplanUI.catalog.fetch(name) { BauplanUI.fail_at(name, "no catalog entry") }
+      ([entry.fetch("example")] + entry.fetch("variants", {}).values).each do |node|
+        BauplanUI.render(node)
+        total += 1
+      end
+    end
+    puts JSON.generate(valid:true, components:BauplanUI.registry.size, examples:total)
+  when "check", "render", "lint"
+    document = cmd == "lint" && args.delete("--document")
+    if args.size > 1 || args.first.to_s.start_with?("--") || (args.empty? && STDIN.tty?)
+      BauplanUI.fail_at("$", "expected a single input file or -")
+    end
+    input = args.first && args.first != "-" ? File.read(args.first) : STDIN.read
+    raise JSON::ParserError, "input must be valid UTF-8" unless input.force_encoding("UTF-8").valid_encoding?
+    tree = JSON.parse(input)
+    if report
+      issues = cmd == "lint" ? BauplanUI.lint(tree, document: !!document) : BauplanUI.diagnose(tree)
+      valid = issues.none? { |issue| issue[:severity] == "error" }
+      puts JSON.generate(valid: valid, issues: issues)
+      exit 1 unless valid
+    elsif cmd == "check"
+      BauplanUI.render(tree) # includes cross-field constraints checked by native renderers
+      puts JSON.generate(valid: true)
+    else
+      puts BauplanUI.render(tree)
+    end
+  when "install"
+    dest = args.shift || "public/bauplan-ui"
+    FileUtils.mkdir_p(dest)
+    %w[css js].each { |kind| File.write(File.join(dest,"bauplan-ui.#{kind}"), BauplanUI.asset(kind)) }
+    puts "Installed bauplan-ui.css and bauplan-ui.js in #{dest}"
+  else
+    abort "Usage: bauplan-ui [-r extension.rb] list | contract [node] | example node | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory]"
+  end
+rescue BauplanUI::Invalid, JSON::ParserError, SystemCallError, LoadError => e
+  if report
+    code = case e
+           when JSON::ParserError then "invalid_json"
+           when Errno::ENOENT, LoadError then "missing_file"
+           else "invalid_input"
+           end
+    puts JSON.generate(valid: false, issues: [{code: code, severity: "error", path: "$", message: e.message}])
+    exit 1
+  end
+  failure = {valid:false, error:e.message}
+  failure.merge!(path:e.path, detail:e.detail) if e.is_a?(BauplanUI::Invalid)
+  warn JSON.generate(failure)
+  exit 1
+end

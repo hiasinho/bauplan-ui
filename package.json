@@ -1,5 +1,5 @@
 {
-  "name": "timbre-ui-checks",
+  "name": "bauplan-ui-checks",
   "private": true,
   "scripts": {
     "engines": "RAILS=1 ENGINES=chromium,firefox,webkit node test/engines.cjs",

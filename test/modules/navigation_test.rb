@@ -2,15 +2,15 @@
 require "minitest/autorun"
 require "nokogiri"
 require "json"
-require_relative "../../lib/timbre_ui"
+require_relative "../../lib/bauplan_ui"
 
 class NavigationModuleTest < Minitest::Test
   NODES = %w[accordion collapsible breadcrumb navigation_menu pagination sidebar bottom_navigation tabs carousel resizable scroll_area direction aspect_ratio].freeze
-  CATALOG = JSON.parse(File.read(File.join(Timbre::ROOT, "catalog/navigation.json"))).freeze
+  CATALOG = JSON.parse(File.read(File.join(BauplanUI::ROOT, "catalog/navigation.json"))).freeze
   TEXT = {ui: :text, text: "Take 14"}.freeze
 
-  def doc(**node) = Nokogiri::HTML5.fragment(Timbre.render(node))
-  def invalid(pattern, **node) = assert_match(pattern, assert_raises(Timbre::Invalid) { Timbre.render(node) }.message)
+  def doc(**node) = Nokogiri::HTML5.fragment(BauplanUI.render(node))
+  def invalid(pattern, **node) = assert_match(pattern, assert_raises(BauplanUI::Invalid) { BauplanUI.render(node) }.message)
 
   def test_catalog_is_complete_and_renders_closed_markup
     assert_equal NODES.sort, CATALOG.keys.sort
@@ -19,9 +19,9 @@ class NavigationModuleTest < Minitest::Test
       assert_equal name, entry.dig("example", "ui")
       assert_equal %w[description example notes variants], entry.keys - %w[adaptive]
       [entry["example"], *entry["variants"].values].each_with_index do |node, i|
-        fragment = Nokogiri::HTML5.fragment(Timbre.render(node, scope: "#{name}-#{i}"))
+        fragment = Nokogiri::HTML5.fragment(BauplanUI.render(node, scope: "#{name}-#{i}"))
         assert_empty fragment.css("[style]"), name
-        fragment.css("[class]").each { |el| el["class"].split.each { |token| assert_match(/\Atmb-/, token) } }
+        fragment.css("[class]").each { |el| el["class"].split.each { |token| assert_match(/\Abpu-/, token) } }
         ids = fragment.css("[id]").map { |el| el["id"] }
         assert_equal ids.uniq, ids, name
         %w[aria-controls aria-labelledby popovertarget].each do |ref|
@@ -34,7 +34,7 @@ class NavigationModuleTest < Minitest::Test
   def test_every_example_and_variant_passes_semantic_lint
     NODES.each do |name|
       CATALOG.fetch(name).then { |entry| [entry["example"], *entry["variants"].values] }.each do |node|
-        assert_empty Timbre.lint(node, document: true), name
+        assert_empty BauplanUI.lint(node, document: true), name
       end
     end
   end
@@ -44,7 +44,7 @@ class NavigationModuleTest < Minitest::Test
       root = doc(**entry["example"].transform_keys(&:to_sym), id: "host", data: {controller: "studio"}).element_children.first
       assert_equal %w[host studio], [root["id"], root["data-controller"]], name
     end
-    html = Timbre.render(ui: :tabs, label: "<x>", items: [{value: "a", label: "<img src=x>", children: [TEXT]}])
+    html = BauplanUI.render(ui: :tabs, label: "<x>", items: [{value: "a", label: "<img src=x>", children: [TEXT]}])
     refute_includes html, "<img"
   end
 
@@ -87,7 +87,7 @@ class NavigationModuleTest < Minitest::Test
     assert_equal %w[1 16 17 18 19 20], numbers.(pages.(20, 20))
     assert_equal %w[1 2 3 4 5 6 7], numbers.(pages.(4, 7))
     assert_equal "/tracks?page=9", pages.(10, 20).at_css("[rel=prev]")["href"]
-    assert_equal "true", pages.(20, 20).at_css("[data-tmb-step=next]")["aria-disabled"]
+    assert_equal "true", pages.(20, 20).at_css("[data-bpu-step=next]")["aria-disabled"]
     base = {ui: :pagination, mode: :pages, pages: 3, page: 1, href: "/?p={page}"}
     invalid(/expected 1 to 3, got 9/, **base, page: 9)
     invalid(/\{page\} placeholder/, **base, href: "/tracks")
@@ -112,14 +112,14 @@ class NavigationModuleTest < Minitest::Test
     assert_equal ["click->takes#page"], acting.css("button").map { |b| b["data-action"] }.uniq
     assert_equal "2", acting.at_css("[aria-current=page]").text
     assert acting.css("[rel]").empty?
-    edge = doc(**base, page: 3, action: "takes#page").at_css("[data-tmb-step=next]")
+    edge = doc(**base, page: 3, action: "takes#page").at_css("[data-bpu-step=next]")
     assert edge["disabled"]
     assert_nil edge["data-action"]
     off = doc(**base, href: "/t?page={page}", disabled: true)
     assert_equal 5, off.css("button[disabled]").size
     assert_nil off.at_css("nav")["disabled"]
     assert_equal %w[sm md lg], [[6, 24, 1], [4, 1_000_000, 2], [500_000, 1_000_000, 2]].map { |page, pages, siblings|
-      doc(**base, page: page, pages: pages, siblings: siblings, href: "?p={page}").at_css("nav")["data-tmb-room"] }
+      doc(**base, page: page, pages: pages, siblings: siblings, href: "?p={page}").at_css("nav")["data-bpu-room"] }
     invalid(/choose href or action/, **base, href: "?p={page}", action: "takes#page")
     invalid(/incompatible/, ui: :pagination, mode: :cursor, action: "takes#page")
     cursor = doc(ui: :pagination, mode: :cursor, next: "?after=9", frame: "events")
@@ -135,23 +135,23 @@ class NavigationModuleTest < Minitest::Test
       assert_equal "main", items[0]["data-turbo-frame"]
       assert_equal "click->nav#go", items[1]["data-action"]
       assert_equal "noopener", items[2]["rel"]
-      assert_equal %w[patch /c Archive?], %w[data-tmb-method data-tmb-url data-tmb-question].map { |key| items[3][key] }
+      assert_equal %w[patch /c Archive?], %w[data-bpu-method data-bpu-url data-bpu-question].map { |key| items[3][key] }
       items.to_a.last(2).each { |el| assert el["disabled"]; assert_nil el["href"] }
     end
     side = ->(list) { doc(ui: :sidebar, label: "Studio", brand: {title: "North", action: "org#open"}, groups: [{links: list}], children: [TEXT]) }
-    check.(side.(links), ".tmb-nav-link")
-    check.(side.([{label: "More", links: links}]), "details li > .tmb-nav-link")
-    assert_equal "click->org#open", side.(links).at_css("button.tmb-sidebar-brand")["data-action"]
-    check.(doc(ui: :navigation_menu, label: "Main", items: links), ".tmb-navmenu-top")
-    menu = ->(**feature) { doc(ui: :navigation_menu, label: "Main", items: [{label: "More", feature: {title: "Hi", src: "/art/ocean.webp", **feature}, links: links}]) }
-    check.(menu.(href: "/x"), ".tmb-navmenu-link")
-    assert_equal "button", menu.(action: "nav#go").at_css(".tmb-navmenu-feature").name
+    check.(side.(links), ".bpu-nav-link")
+    check.(side.([{label: "More", links: links}]), "details li > .bpu-nav-link")
+    assert_equal "click->org#open", side.(links).at_css("button.bpu-sidebar-brand")["data-action"]
+    check.(doc(ui: :navigation_menu, label: "Main", items: links), ".bpu-navmenu-top")
+    menu = ->(**feature) { doc(ui: :navigation_menu, label: "Main", items: [{label: "More", feature: {title: "Hi", src: "/art/court.webp", **feature}, links: links}]) }
+    check.(menu.(href: "/x"), ".bpu-navmenu-link")
+    assert_equal "button", menu.(action: "nav#go").at_css(".bpu-navmenu-feature").name
     invalid(/items\[0\]\.feature.*href or action/, ui: :navigation_menu, label: "Main", items: [{label: "More", feature: {title: "Hi", src: "/a.webp"}, links: links}])
     invalid(/links\[0\].*href or action/, ui: :navigation_menu, label: "Main", items: [{label: "More", links: [{label: "Nowhere"}]}])
     invalid(/disabled: .*not links/, ui: :navigation_menu, label: "Main", items: [{label: "More", disabled: true, links: links}])
-    check.(doc(ui: :breadcrumb, max: 12, items: links[0..4] + [{label: "Off", action: "nav#go", disabled: true}]), "ol .tmb-crumb")
+    check.(doc(ui: :breadcrumb, max: 12, items: links[0..4] + [{label: "Off", action: "nav#go", disabled: true}]), "ol .bpu-crumb")
     hidden = doc(ui: :breadcrumb, max: 2, items: links[0..3] + [{label: "Here"}])
-    assert_equal %w[button a button], hidden.css("[popover] .tmb-nav-link").map(&:name)
+    assert_equal %w[button a button], hidden.css("[popover] .bpu-nav-link").map(&:name)
     tab = doc(ui: :tabs, label: "Mix", items: [{value: "a", label: "A", action: "mix#load", children: [TEXT]}]).at_css("[role=tab]")
     assert_equal %w[click->mix#load a button], %w[data-action data-mix-value-param type].map { |key| tab[key] }
   end
@@ -160,11 +160,11 @@ class NavigationModuleTest < Minitest::Test
     node = {ui: :sidebar, label: "Studio", brand: {title: "North"}, groups: [{label: "Work", links: [
       {label: "Library", icon: "library", links: [{label: "Stems", href: "/stems", current: true}]}]}], children: [TEXT]}
     page = doc(**node)
-    assert_equal "##{page.at_css('main')['id']}", page.at_css(".tmb-sidebar-skip")["href"]
+    assert_equal "##{page.at_css('main')['id']}", page.at_css(".bpu-sidebar-skip")["href"]
     assert page.at_css("details[open] a[aria-current=page]")
-    assert_empty doc(**node, mode: :embedded).css("main,.tmb-sidebar-skip")
+    assert_empty doc(**node, mode: :embedded).css("main,.bpu-sidebar-skip")
     rail = doc(**node, collapsed: true)
-    assert_equal "false", rail.at_css("[data-tmb-toggle=rail]")["aria-expanded"]
+    assert_equal "false", rail.at_css("[data-bpu-toggle=rail]")["aria-expanded"]
     assert_equal "Library", rail.at_css("summary")["title"]
   end
 
@@ -172,18 +172,18 @@ class NavigationModuleTest < Minitest::Test
     link = ->(label, **own) { {label: label, icon: "folder", href: "/#{label.downcase}", **own} }
     side = ->(links, **own) { {ui: :sidebar, label: "Studio", brand: {title: "North"}, groups: [{links: links}], children: [TEXT], **own} }
     plain = doc(**side.([link.("Home")]))
-    assert_equal "wide", plain.at_css(".tmb-sidebar")["data-tmb-content"]
-    assert_empty plain.css(".tmb-bottomnav")
-    assert_equal "compact", doc(**side.([link.("Home")], content: :compact)).at_css(".tmb-sidebar")["data-tmb-content"]
+    assert_equal "wide", plain.at_css(".bpu-sidebar")["data-bpu-content"]
+    assert_empty plain.css(".bpu-bottomnav")
+    assert_equal "compact", doc(**side.([link.("Home")], content: :compact)).at_css(".bpu-sidebar")["data-bpu-content"]
     both = [link.("Home", primary: true, current: true), link.("Files"), {label: "New", icon: "plus", href: "/takes", method: "post", badge: "2", primary: true}]
     html = doc(**side.(both))
-    bar = html.at_css(".tmb-sidebar-main > nav.tmb-bottomnav")
+    bar = html.at_css(".bpu-sidebar-main > nav.bpu-bottomnav")
     assert_equal ["Home", "New2"], bar.css("li").map(&:text)
     assert_equal "Studio shortcuts", bar["aria-label"]
     assert_equal "page", bar.at_css("a")["aria-current"]
-    assert_equal "post", bar.at_css("button")["data-tmb-method"]
-    assert_empty html.css("main .tmb-bottomnav")
-    assert_equal 3, html.css(".tmb-sidebar-panel li").size, "primary links stay in the drawer"
+    assert_equal "post", bar.at_css("button")["data-bpu-method"]
+    assert_empty html.css("main .bpu-bottomnav")
+    assert_equal 3, html.css(".bpu-sidebar-panel li").size, "primary links stay in the drawer"
     invalid(/2 to 5 destinations, got 1/, **side.([link.("Home", primary: true)]))
     invalid(/links\[0\]\.primary.*requires icon/, **side.([link.("Home", primary: true).except(:icon), link.("Files", primary: true)]))
     invalid(/links\[0\]\.primary.*not links/, **side.([{label: "More", icon: "folder", primary: true, links: [link.("Home").except(:icon)]}, link.("Files", primary: true)]))
@@ -194,8 +194,8 @@ class NavigationModuleTest < Minitest::Test
     bar = ->(items, **own) { {ui: :bottom_navigation, label: "Main", items: items, **own} }
     html = doc(**bar.([item.("Home", current: true), {label: "Search", icon: "search", action: "search#open", badge: "9"}, item.("Later", disabled: true)]))
     nav = html.at_css("nav")
-    assert_equal ["Main", "page"], [nav["aria-label"], nav["data-tmb-mode"]]
-    assert_equal %w[a button button], html.css(".tmb-bottomnav-link").map(&:name)
+    assert_equal ["Main", "page"], [nav["aria-label"], nav["data-bpu-mode"]]
+    assert_equal %w[a button button], html.css(".bpu-bottomnav-link").map(&:name)
     assert_equal ["Home"], html.css("[aria-current=page]").map(&:text)
     assert_equal ["click->search#open", "Search9"], html.at_css("button").then { |el| [el["data-action"], el.text] }
     assert html.css("button").last["disabled"]
@@ -208,7 +208,7 @@ class NavigationModuleTest < Minitest::Test
 
   def test_navigation_menu_is_complete_without_script
     html = doc(ui: :navigation_menu, label: "Main", items: [{label: "Home", href: "/"}, {label: "More", links: [{label: "Files", href: "/files", current: true}]}])
-    toggle, list = html.at_css(".tmb-navmenu-toggle"), html.at_css(".tmb-navmenu-list")
+    toggle, list = html.at_css(".bpu-navmenu-toggle"), html.at_css(".bpu-navmenu-list")
     assert_nil toggle["popovertarget"], "a list that is not a popover cannot be targeted"
     assert_nil list["popover"]
     assert_equal list["id"], toggle["aria-controls"]

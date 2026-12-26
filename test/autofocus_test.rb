@@ -4,7 +4,7 @@ require "active_model"
 require "action_view"
 require "action_view/helpers"
 require "nokogiri"
-require_relative "../lib/timbre_ui"
+require_relative "../lib/bauplan_ui"
 
 class AutofocusTest < Minitest::Test
   class Release
@@ -19,43 +19,43 @@ class AutofocusTest < Minitest::Test
 
   def setup
     @view = ActionView::Base.with_empty_template_cache.empty
-    @view.extend(Timbre::Helper)
+    @view.extend(BauplanUI::Helper)
     @record = Release.new(version: 12, tracks: [Release.new(id: 7, version: 2)])
     @record.valid?
   end
 
   def builder
-    Timbre::FormBuilder.new(:release, @record, @view, namespace: :main)
+    BauplanUI::FormBuilder.new(:release, @record, @view, namespace: :main)
   end
 
   def tree(node)
-    Nokogiri::HTML5.fragment(@view.timbre_form(node, model: @record, form_scope: :release, url: "/releases", namespace: :main))
+    Nokogiri::HTML5.fragment(@view.bauplan_ui_form(node, model: @record, form_scope: :release, url: "/releases", namespace: :main))
   end
 
   def invalid(path, &block)
-    assert_equal path, assert_raises(Timbre::Invalid, &block).path
+    assert_equal path, assert_raises(BauplanUI::Invalid, &block).path
   end
 
   def test_autofocus_is_a_boolean_on_the_native_control_only
     {input: "input", textarea: "textarea", native_select: "select"}.each do |ui, tag|
       props = {ui: ui, label: "Title"}
       props[:options] = [{value: "live", label: "Live"}] if ui == :native_select
-      doc = Nokogiri::HTML5.fragment(Timbre.render(**props, autofocus: true))
+      doc = Nokogiri::HTML5.fragment(BauplanUI.render(**props, autofocus: true))
       assert_equal [tag], doc.css("[autofocus]").map(&:name)
-      refute_includes Timbre.render(**props, autofocus: false), "autofocus"
-      invalid("$.autofocus") { Timbre.render(**props, autofocus: "false") }
+      refute_includes BauplanUI.render(**props, autofocus: false), "autofocus"
+      invalid("$.autofocus") { BauplanUI.render(**props, autofocus: "false") }
     end
-    invalid("$.autofocus") { Timbre.render(ui: :input_group, label: "Title", prefix: "#", autofocus: true) }
+    invalid("$.autofocus") { BauplanUI.render(ui: :input_group, label: "Title", prefix: "#", autofocus: true) }
   end
 
-  def test_builder_keeps_timbre_label_and_model_errors_with_autofocus
+  def test_builder_keeps_bauplan_ui_label_and_model_errors_with_autofocus
     f = builder
     doc = Nokogiri::HTML5.fragment(f.textarea(:notes, autofocus: true, label: "Credits", hint: "Include performers"))
-    assert doc.at_css("textarea.tmb-textarea#main_release_notes[required][autofocus][aria-invalid=true]")
+    assert doc.at_css("textarea.bpu-textarea#main_release_notes[required][autofocus][aria-invalid=true]")
     assert_equal "Credits*", doc.at_css('label[for="main_release_notes"]').text
     assert_equal %w[main_release_notes-hint main_release_notes-error], doc.at_css("textarea")["aria-describedby"].split
     assert_equal "Can't be blank", doc.at_css("#main_release_notes-error").text
-    assert_includes f.timbre(ui: :textarea, attribute: :notes, autofocus: false), "tmb-textarea"
+    assert_includes f.bauplan_ui(ui: :textarea, attribute: :notes, autofocus: false), "bpu-textarea"
     invalid("$.autofocus") { f.textarea(:notes, autofocus: 1, label: "Notes") }
     [{}, {spellcheck: false}, {rows: 1}, {placeholder: true}, {data: {foo_bar: 1}}, {autofocus: "autofocus"}].each do |opts|
       native = Nokogiri::HTML5.fragment(f.textarea(:notes, **{autofocus: true}.merge(opts)))
@@ -63,30 +63,30 @@ class AutofocusTest < Minitest::Test
       refute native.at_css("label"), opts.inspect
     end
     assert Nokogiri::HTML5.fragment(f.textarea(:notes, class: "native", autofocus: true)).at_css("textarea.native[autofocus]")
-    assert Nokogiri::HTML5.fragment(f.input(:notes, autofocus: true)).at_css(".tmb-input input[autofocus]")
-    assert Nokogiri::HTML5.fragment(f.select(:version, options: [12], autofocus: true)).at_css(".tmb-input select[autofocus]")
+    assert Nokogiri::HTML5.fragment(f.input(:notes, autofocus: true)).at_css(".bpu-input input[autofocus]")
+    assert Nokogiri::HTML5.fragment(f.select(:version, options: [12], autofocus: true)).at_css(".bpu-input select[autofocus]")
   end
 
   def test_hidden_errors_have_no_unfocusable_links
     @record.errors.add(:version, "is stale")
     doc = tree(ui: :stack, children: [{ui: :error_summary}, {ui: :hidden_field, attribute: :version},
       {ui: :input, attribute: :notes}])
-    assert_includes doc.at_css(".tmb-error-summary").text, "Version is stale"
-    assert_equal ["#main_release_notes"], doc.css(".tmb-error-summary a").map { |a| a["href"] }
+    assert_includes doc.at_css(".bpu-error-summary").text, "Version is stale"
+    assert_equal ["#main_release_notes"], doc.css(".bpu-error-summary a").map { |a| a["href"] }
   end
 
   def test_explicit_hidden_value_is_escaped_and_has_no_visible_frame
     node = {ui: :hidden_field, name: "release[source]", value: %q{"><b>&</b>}, data: {source: "page"}}
-    doc = Nokogiri::HTML5.fragment(Timbre.render(node))
+    doc = Nokogiri::HTML5.fragment(BauplanUI.render(node))
     assert_equal ["input"], doc.css("*").map(&:name)
     assert_equal node[:value], doc.at_css('input[type=hidden][name="release[source]"][data-source=page]')["value"]
-    assert_equal "", Nokogiri::HTML5.fragment(Timbre.render(node.merge(value: ""))).at_css("input")["value"]
-    invalid("$.name") { Timbre.render(node.except(:name)) }
-    invalid("$.name") { Timbre.render(node.merge(name: " ")) }
-    invalid("$.value") { Timbre.render(node.except(:value)) }
-    invalid("$.value") { Timbre.render(node.merge(value: 2)) }
-    invalid("$.autofocus") { Timbre.render(node.merge(autofocus: true)) }
-    invalid("$") { Timbre.render(ui: :hidden_field, attribute: :version) }
+    assert_equal "", Nokogiri::HTML5.fragment(BauplanUI.render(node.merge(value: ""))).at_css("input")["value"]
+    invalid("$.name") { BauplanUI.render(node.except(:name)) }
+    invalid("$.name") { BauplanUI.render(node.merge(name: " ")) }
+    invalid("$.value") { BauplanUI.render(node.except(:value)) }
+    invalid("$.value") { BauplanUI.render(node.merge(value: 2)) }
+    invalid("$.autofocus") { BauplanUI.render(node.merge(autofocus: true)) }
+    invalid("$") { BauplanUI.render(ui: :hidden_field, attribute: :version) }
   end
 
   def test_bound_hidden_values_and_overrides
@@ -96,7 +96,7 @@ class AutofocusTest < Minitest::Test
       doc = tree(node)
       input = doc.at_css('input#main_release_version[type=hidden][name="release[version]"]')
       assert_equal expected, input["value"]
-      assert_empty doc.css("label, .tmb-field, [aria-invalid], [required]")
+      assert_empty doc.css("label, .bpu-field, [aria-invalid], [required]")
     end
     @record.define_singleton_method(:version_before_type_cast) { "003" }
     assert_equal "003", tree(node).at_css("#main_release_version")["value"]
@@ -114,7 +114,7 @@ class AutofocusTest < Minitest::Test
     f = builder
     assert_equal ActionView::Helpers::FormBuilder, f.method(:hidden_field).owner
     assert Nokogiri::HTML5.fragment(f.hidden_field(:version, {class: "native"})).at_css("input.native[type=hidden]")
-    assert Nokogiri::HTML5.fragment(f.timbre(ui: :hidden_field, attribute: :version)).at_css("#main_release_version")
+    assert Nokogiri::HTML5.fragment(f.bauplan_ui(ui: :hidden_field, attribute: :version)).at_css("#main_release_version")
     version = {ui: :hidden_field, attribute: :version}
     [[version], [{ui: :hidden_field, attribute: :id}, version]].each do |children|
       doc = tree({ui: :fields_for, association: :tracks, children: children})
@@ -123,10 +123,10 @@ class AutofocusTest < Minitest::Test
     end
   end
 
-  def test_submit_keeps_alternate_url_and_turbo_options_on_the_timbre_button
+  def test_submit_keeps_alternate_url_and_turbo_options_on_the_bauplan_ui_button
     f = builder
     doc = Nokogiri::HTML5.fragment(f.submit("Preview", formaction: "/releases/preview", data: {turbo_submits_with: "Preparing"}))
-    assert doc.at_css('button.tmb-btn[type=submit][name=commit][value=Preview][formaction="/releases/preview"][data-turbo-submits-with=Preparing]')
+    assert doc.at_css('button.bpu-btn[type=submit][name=commit][value=Preview][formaction="/releases/preview"][data-turbo-submits-with=Preparing]')
     invalid("$.formaction") { f.submit("Preview", formaction: "https://example.org/preview") }
   end
 end

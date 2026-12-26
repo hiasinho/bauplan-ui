@@ -22,9 +22,9 @@ const shotDir = process.argv[2]
 
 fs.mkdirSync(shotDir, { recursive: true });
 
-// 1. Static CSS contract checks: layered, scoped under .tmb, toast safe-area env() support.
+// 1. Static CSS contract checks: layered, scoped under .bpu, toast safe-area env() support.
 const touchCss = read('assets/modules/touch.css');
-assert.match(touchCss, /@layer\s+timbre\.patterns\s*\{/, 'touch.css must live inside @layer timbre.patterns');
+assert.match(touchCss, /@layer\s+bauplan_ui\.patterns\s*\{/, 'touch.css must live inside @layer bauplan_ui.patterns');
 assert.match(touchCss, /@media\s*\(\s*pointer\s*:\s*coarse\s*\)/, 'touch.css must scope touch ergonomics to @media (pointer: coarse)');
 for (const edge of ['top', 'right', 'bottom', 'left']) {
   assert.match(touchCss, new RegExp(`env\\(safe-area-inset-${edge}`), `touch.css must account for safe-area-inset-${edge} on toast`);
@@ -35,20 +35,20 @@ const moduleCss = fs.readdirSync(path.join(root, 'assets/modules'))
   .filter(f => f.endsWith('.css') && f !== 'touch.css')
   .sort()
   .map(f => 'assets/modules/' + f);
-const baseCss = ['assets/timbre.css', 'assets/patterns.css', ...moduleCss].map(read).join('\n');
+const baseCss = ['assets/bauplan-ui.css', 'assets/patterns.css', ...moduleCss].map(read).join('\n');
 const fullCss = baseCss + '\n' + touchCss;
 
 const moduleJs = fs.readdirSync(path.join(root, 'assets/modules'))
   .filter(f => f.endsWith('.js'))
   .sort()
   .map(f => 'assets/modules/' + f);
-const scripts = ['assets/timbre.js', ...moduleJs].map(read);
+const scripts = ['assets/bauplan-ui.js', ...moduleJs].map(read);
 
-// Render both a focused interactive touch harness and the entire Timbre catalog from Ruby.
+// Render both a focused interactive touch harness and the entire BauplanUI catalog from Ruby.
 const rendered = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   require "json"
-  require_relative "lib/timbre_ui"
-  cat = Timbre.catalog
+  require_relative "lib/bauplan_ui"
+  cat = BauplanUI.catalog
 
   harness_sections = [
     ["buttons", { ui: :card, title: "Buttons & Toggles", children: [
@@ -126,24 +126,24 @@ const rendered = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
 
   harness = harness_sections.map do |id, node|
     extra = id == "compact" ? " data-density=\\"compact\\"" : ""
-    "<div class=\\"sec\\" id=\\"sec-#{id}\\"#{extra}>" + Timbre.render(node, scope: "t-#{id}") + "</div>"
+    "<div class=\\"sec\\" id=\\"sec-#{id}\\"#{extra}>" + BauplanUI.render(node, scope: "t-#{id}") + "</div>"
   end.join("\\n")
 
-  catalog_html = Timbre.catalog.sort.map do |name, entry|
-    parts = [Timbre.render(entry.fetch("example"), scope: "cat-#{name}")]
+  catalog_html = BauplanUI.catalog.sort.map do |name, entry|
+    parts = [BauplanUI.render(entry.fetch("example"), scope: "cat-#{name}")]
     (entry["variants"] || {}).each_with_index do |(vname, vnode), vi|
-      parts << "<div data-variant=\\"#{vi}\\">" + Timbre.render(vnode, scope: "catv-#{name}-#{vi}") + "</div>"
+      parts << "<div data-variant=\\"#{vi}\\">" + BauplanUI.render(vnode, scope: "catv-#{name}-#{vi}") + "</div>"
     end
-    wrap = %w[sidebar index settings].include?(name) ? "cat-screen" : "tmb-panel cat-panel"
+    wrap = %w[sidebar index settings].include?(name) ? "cat-screen" : "bpu-panel cat-panel"
     "<section class=\\"#{wrap}\\" data-component=\\"#{name}\\">#{parts.join}</section>"
   end.join("\\n")
 
-  puts JSON.generate({ harness: harness, catalog: catalog_html, count: Timbre.catalog.size })
+  puts JSON.generate({ harness: harness, catalog: catalog_html, count: BauplanUI.catalog.size })
 `], { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }));
 
 // setContent has no /art origin. Embed the demo covers so both the pixel
 // comparison and touch inspection exercise the actual images.
-const covers = new Map(['sunset','ocean','violet'].map(name => [
+const covers = new Map(['studio','court','pavilion'].map(name => [
   '/art/' + name + '.webp', 'data:image/webp;base64,' + fs.readFileSync(path.join(root, 'studio/art', name + '.webp')).toString('base64')
 ]));
 const wrapDoc = (body, css, title) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -152,10 +152,10 @@ const wrapDoc = (body, css, title) => `<!doctype html><html lang="en"><head><met
 <style>
 ${css}
 body { margin: 0; background: var(--canvas, #f7f7f5); }
-main.tmb { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1120px; margin: 0 auto; }
+main.bpu { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1120px; margin: 0 auto; }
 .sec, .cat-screen, .cat-panel { min-width: 0; }
 </style></head>
-<body><main class="tmb" id="preview">${body.replace(/\/art\/\w+\.webp/g, src => covers.get(src) || src)}</main></body></html>`;
+<body><main class="bpu" id="preview">${body.replace(/\/art\/\w+\.webp/g, src => covers.get(src) || src)}</main></body></html>`;
 
 const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -179,7 +179,7 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
         await page.setContent(wrapDoc(rendered.harness, css, 'Desktop Fine Pointer'));
         for (const js of scripts) await page.addScriptTag({ content: js });
         await frame(page);
-        await page.locator('#demo-toast-1 [data-tmb-overlay-dismiss]').click();
+        await page.locator('#demo-toast-1 [data-bpu-overlay-dismiss]').click();
         await frame(page);
         const metrics = await page.evaluate(() => {
           const coarse = matchMedia('(pointer: coarse)').matches;
@@ -196,8 +196,8 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
             inputSm: pick('#f-title'),
             selectSm: pick('#f-format'),
             slider: pick('#sec-slider_pager input[type=range]'),
-            pagerPrev: pick('#touch-pager [data-tmb-step=prev]'),
-            sidebarRail: pick('.tmb-sidebar-toggle[data-tmb-toggle=rail]'),
+            pagerPrev: pick('#touch-pager [data-bpu-step=prev]'),
+            sidebarRail: pick('.bpu-sidebar-toggle[data-bpu-toggle=rail]'),
             errLink: pick('#err-box a'),
           };
         });
@@ -249,15 +249,15 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
       assert(env.touchPoints > 0, 'Chromium hasTouch context must expose maxTouchPoints > 0');
 
       // Toast safe areas: auto-delivered toast + second toast stacked, LTR & RTL
-      assert(await page.locator('#demo-toast-1 .tmb-toast').isVisible());
+      assert(await page.locator('#demo-toast-1 .bpu-toast').isVisible());
       await page.locator('#open-toast-2').tap();
       await frame(page);
-      assert(await page.locator('#demo-toast-2 .tmb-toast').isVisible());
+      assert(await page.locator('#demo-toast-2 .bpu-toast').isVisible());
 
       // Check toast close buttons & link >= 44px
       const toastDims = await page.evaluate(() => {
-        const close1 = document.querySelector('#demo-toast-1 [data-tmb-overlay-dismiss]').getBoundingClientRect();
-        const link1 = document.querySelector('#demo-toast-1 .tmb-toast-link').getBoundingClientRect();
+        const close1 = document.querySelector('#demo-toast-1 [data-bpu-overlay-dismiss]').getBoundingClientRect();
+        const link1 = document.querySelector('#demo-toast-1 .bpu-toast-link').getBoundingClientRect();
         return { closeW: close1.width, closeH: close1.height, linkH: link1.height };
       });
       assert(toastDims.closeW >= 43.5 && toastDims.closeH >= 43.5, `toast close target too small: ${JSON.stringify(toastDims)}`);
@@ -265,15 +265,15 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
 
       // Simulate display cutout & home indicator safe-area insets in LTR
       const ltrSafe = await page.evaluate(() => {
-        const toasts = [...document.querySelectorAll('.tmb-toast')];
+        const toasts = [...document.querySelectorAll('.bpu-toast')];
         for (const el of toasts) {
-          el.style.setProperty('--tmb-safe-top', '44px');
-          el.style.setProperty('--tmb-safe-right', '20px');
-          el.style.setProperty('--tmb-safe-bottom', '34px');
-          el.style.setProperty('--tmb-safe-left', '24px');
+          el.style.setProperty('--bpu-safe-top', '44px');
+          el.style.setProperty('--bpu-safe-right', '20px');
+          el.style.setProperty('--bpu-safe-bottom', '34px');
+          el.style.setProperty('--bpu-safe-left', '24px');
         }
-        const r1 = document.querySelector('#demo-toast-1 .tmb-toast').getBoundingClientRect();
-        const r2 = document.querySelector('#demo-toast-2 .tmb-toast').getBoundingClientRect();
+        const r1 = document.querySelector('#demo-toast-1 .bpu-toast').getBoundingClientRect();
+        const r2 = document.querySelector('#demo-toast-2 .bpu-toast').getBoundingClientRect();
         return {
           vw: innerWidth, vh: innerHeight,
           t1BottomGap: Math.round(innerHeight - r1.bottom),
@@ -291,17 +291,17 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
       // Verify RTL toast safe-area clearance on inline-end (physical left edge)
       const rtlSafe = await page.evaluate(() => {
         document.documentElement.dir = 'rtl';
-        const r1 = document.querySelector('#demo-toast-1 .tmb-toast').getBoundingClientRect();
+        const r1 = document.querySelector('#demo-toast-1 .bpu-toast').getBoundingClientRect();
         document.documentElement.dir = 'ltr';
         return { leftGap: Math.round(r1.left) };
       });
       assert(rtlSafe.leftGap >= 39, `RTL toast must clear 16px + 24px left safe area, got ${rtlSafe.leftGap}px`);
 
       // Dismiss both toasts via real tap
-      await page.locator('#demo-toast-1 [data-tmb-overlay-dismiss]').tap();
-      await page.locator('#demo-toast-2 [data-tmb-overlay-dismiss]').tap();
+      await page.locator('#demo-toast-1 [data-bpu-overlay-dismiss]').tap();
+      await page.locator('#demo-toast-2 [data-bpu-overlay-dismiss]').tap();
       await frame(page);
-      assert.equal(await page.locator('.tmb-toast:popover-open').count(), 0);
+      assert.equal(await page.locator('.bpu-toast:popover-open').count(), 0);
 
       // Verify tap targets >= 44px across standard & compact density, buttons, pager, slider, fields, validation, sidebar
       const targetCheck = await page.evaluate(() => {
@@ -312,39 +312,39 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
           ['btn-icon-sm', '#btn-icon-sm', 44, 44],
           ['btn-icon-md', '#btn-icon-md', 44, 44],
           ['link', '#lnk-docs', 44, 44],
-          ['button_group btn', '#sec-buttons .tmb-button-group .tmb-btn', 44, 44],
-          ['toggle_group item', '#sec-buttons .tmb-toggle', 44, 44],
-          ['segments option', '#sec-buttons .tmb-segments label', 44, 44],
+          ['button_group btn', '#sec-buttons .bpu-button-group .bpu-btn', 44, 44],
+          ['toggle_group item', '#sec-buttons .bpu-toggle', 44, 44],
+          ['segments option', '#sec-buttons .bpu-segments label', 44, 44],
           ['compact btn sm', '#cmp-btn', 44, 44],
           ['compact icon sm', '#cmp-icon', 44, 44],
           ['compact input sm', '#cmp-input', 44, 44],
-          ['compact checkbox', '#sec-compact .tmb-choice', 44, 44],
+          ['compact checkbox', '#sec-compact .bpu-choice', 44, 44],
           ['slider range', '#sec-slider_pager input[type=range]', 100, 44],
-          ['pager prev', '#touch-pager [data-tmb-step=prev]', 44, 44],
-          ['pager next', '#touch-pager [data-tmb-step=next]', 44, 44],
-          ['breadcrumb link', '#sec-slider_pager a.tmb-crumb', 44, 44],
-          ['breadcrumb ellipsis', '#sec-slider_pager button.tmb-crumb', 44, 44],
-          ['carousel next', '#sec-slider_pager .tmb-carousel-step[data-tmb-slide=next]', 44, 44],
+          ['pager prev', '#touch-pager [data-bpu-step=prev]', 44, 44],
+          ['pager next', '#touch-pager [data-bpu-step=next]', 44, 44],
+          ['breadcrumb link', '#sec-slider_pager a.bpu-crumb', 44, 44],
+          ['breadcrumb ellipsis', '#sec-slider_pager button.bpu-crumb', 44, 44],
+          ['carousel next', '#sec-slider_pager .bpu-carousel-step[data-bpu-slide=next]', 44, 44],
           ['error_summary link', '#err-box a', 44, 44],
           ['input sm', '#f-title', 100, 44],
           ['input lg', '#f-lg', 100, 48],
           ['select sm', '#f-format', 100, 44],
           ['input_group input', '#f-pass', 100, 44],
-          ['input_group reveal', '#sec-fields_validation [data-tmb-reveal]', 44, 44],
+          ['input_group reveal', '#sec-fields_validation [data-bpu-reveal]', 44, 44],
           ['textarea', '#f-notes', 100, 88],
           ['combobox input', '#f-studio', 100, 44],
-          ['combobox toggle', '#sec-fields_validation .tmb-combobox-toggle', 44, 44],
+          ['combobox toggle', '#sec-fields_validation .bpu-combobox-toggle', 44, 44],
           ['multi_select trigger sm', '#f-crew-trigger', 100, 44],
-          ['otp slot', '#sec-fields_validation .tmb-otp-slot', 28, 44],
-          ['file keep checkbox', '#sec-fields_validation .tmb-file-keep', 44, 44],
-          ['date_picker open', '#sec-fields_validation .tmb-picker .tmb-picker-open', 44, 44],
-          ['date_picker range open', '#sec-fields_validation .tmb-input[data-tmb-range] .tmb-picker-open', 44, 44],
-          ['radio choice', '#f-tier .tmb-choice', 100, 44],
-          ['switch choice', '#sec-fields_validation .tmb-choice[data-kind=switch]', 100, 44],
-          ['checkbox choice', '#sec-fields_validation .tmb-choice-field .tmb-choice', 100, 44],
+          ['otp slot', '#sec-fields_validation .bpu-otp-slot', 28, 44],
+          ['file keep checkbox', '#sec-fields_validation .bpu-file-keep', 44, 44],
+          ['date_picker open', '#sec-fields_validation .bpu-picker .bpu-picker-open', 44, 44],
+          ['date_picker range open', '#sec-fields_validation .bpu-input[data-bpu-range] .bpu-picker-open', 44, 44],
+          ['radio choice', '#f-tier .bpu-choice', 100, 44],
+          ['switch choice', '#sec-fields_validation .bpu-choice[data-kind=switch]', 100, 44],
+          ['checkbox choice', '#sec-fields_validation .bpu-choice-field .bpu-choice', 100, 44],
           ['person inline select', '#f-role', 44, 44],
-          ['alert dismiss', '#sec-overlays .tmb-alert-dismiss', 44, 44],
-          ['sidebar drawer toggle', '#sec-sidebar .tmb-sidebar-toggle[data-tmb-toggle=drawer]', 44, 44],
+          ['alert dismiss', '#sec-overlays .bpu-alert-dismiss', 44, 44],
+          ['sidebar drawer toggle', '#sec-sidebar .bpu-sidebar-toggle[data-bpu-toggle=drawer]', 44, 44],
         ];
         const failures = [];
         for (const [label, sel, minW, minH] of checks) {
@@ -355,8 +355,8 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
             failures.push(`${label} (${sel}): ${Math.round(r.width * 10) / 10}x${Math.round(r.height * 10) / 10} < ${minW}x${minH}`);
           }
         }
-        const sliderThumb = getComputedStyle(document.querySelector('#sec-slider_pager input[type=range]')).getPropertyValue('--tmb-thumb').trim();
-        if (parseFloat(sliderThumb) < 26) failures.push(`slider --tmb-thumb too small: ${sliderThumb}`);
+        const sliderThumb = getComputedStyle(document.querySelector('#sec-slider_pager input[type=range]')).getPropertyValue('--bpu-thumb').trim();
+        if (parseFloat(sliderThumb) < 26) failures.push(`slider --bpu-thumb too small: ${sliderThumb}`);
         return failures;
       });
       assert.deepEqual(targetCheck, [], 'Coarse tap target failures:\n' + targetCheck.join('\n'));
@@ -377,11 +377,11 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
       // Verify no overlapping sibling interactive targets inside harness sections
       const overlapFailures = await page.evaluate(() => {
         const bad = [];
-        const sel = 'button, a[href], input:not([type=hidden]), select, textarea, summary, label.tmb-choice, label.tmb-toggle, .tmb-segments label';
+        const sel = 'button, a[href], input:not([type=hidden]), select, textarea, summary, label.bpu-choice, label.bpu-toggle, .bpu-segments label';
         for (const sec of document.querySelectorAll('.sec')) {
           const items = [...sec.querySelectorAll(sel)].filter(el => {
-            if (el.classList.contains('tmb-sr')) return false;
-            if (el.matches('input') && el.closest('label.tmb-choice, label.tmb-toggle, .tmb-segments label')) return false;
+            if (el.classList.contains('bpu-sr')) return false;
+            if (el.matches('input') && el.closest('label.bpu-choice, label.bpu-toggle, .bpu-segments label')) return false;
             if (typeof el.checkVisibility === 'function' && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
             const r = el.getBoundingClientRect();
             return r.width > 1 && r.height > 1;
@@ -392,8 +392,8 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
               const a = items[i], b = items[j];
               if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
               // Intentional composite input + padded end button (combobox toggle / date picker calendar button)
-              if (a.el.closest('.tmb-input') && a.el.closest('.tmb-input') === b.el.closest('.tmb-input') &&
-                  (a.el.matches('.tmb-combobox-toggle,.tmb-picker-open') || b.el.matches('.tmb-combobox-toggle,.tmb-picker-open'))) continue;
+              if (a.el.closest('.bpu-input') && a.el.closest('.bpu-input') === b.el.closest('.bpu-input') &&
+                  (a.el.matches('.bpu-combobox-toggle,.bpu-picker-open') || b.el.matches('.bpu-combobox-toggle,.bpu-picker-open'))) continue;
               const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
               const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
               if (ox > 1.5 && oy > 1.5) {
@@ -416,9 +416,9 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
       await page.locator('#err-box a[href="#f-title"]').tap();
       assert.equal(await page.evaluate(() => document.activeElement.id), 'f-title');
 
-      await page.locator('#sec-fields_validation [data-tmb-reveal]').tap();
+      await page.locator('#sec-fields_validation [data-bpu-reveal]').tap();
       assert.equal(await page.locator('#f-pass').getAttribute('type'), 'text');
-      await page.locator('#sec-fields_validation [data-tmb-reveal]').tap();
+      await page.locator('#sec-fields_validation [data-bpu-reveal]').tap();
       assert.equal(await page.locator('#f-pass').getAttribute('type'), 'password');
 
       await page.locator('#f-crew-trigger').tap();
@@ -426,64 +426,64 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
       assert(await page.locator('#f-crew-panel').evaluate(el => el.matches(':popover-open')));
       const msMetrics = await page.evaluate(() => {
         const search = document.querySelector('#f-crew-panel input[type=search]');
-        const opt = document.querySelector('#f-crew-panel .tmb-multi-select-option').getBoundingClientRect();
-        const clear = document.querySelector('#f-crew-panel [data-tmb-clear]').getBoundingClientRect();
+        const opt = document.querySelector('#f-crew-panel .bpu-multi-select-option').getBoundingClientRect();
+        const clear = document.querySelector('#f-crew-panel [data-bpu-clear]').getBoundingClientRect();
         return { searchFs: parseFloat(getComputedStyle(search).fontSize), optH: opt.height, clearH: clear.height };
       });
       assert(msMetrics.searchFs >= 16, `multi_select search font < 16px: ${msMetrics.searchFs}`);
       assert(msMetrics.optH >= 43.5, `multi_select option height < 44px: ${msMetrics.optH}`);
       assert(msMetrics.clearH >= 43.5, `multi_select clear height < 44px: ${msMetrics.clearH}`);
-      await page.locator('#f-crew-panel .tmb-multi-select-option').first().tap();
-      assert.equal(await page.textContent('#f-crew-count [data-tmb-selected]'), '1');
+      await page.locator('#f-crew-panel .bpu-multi-select-option').first().tap();
+      assert.equal(await page.textContent('#f-crew-count [data-bpu-selected]'), '1');
       await page.keyboard.press('Escape');
 
       // Open drawer, verify handle & close button >= 44px, capture screenshot, tap close
-      await page.locator('#sec-overlays [data-tmb-overlay="drawer"] > [data-tmb-opener]').tap();
+      await page.locator('#sec-overlays [data-bpu-overlay="drawer"] > [data-bpu-opener]').tap();
       await frame(page);
       const drawerDims = await page.evaluate(() => {
-        const close = document.querySelector('.tmb-drawer[open] [data-tmb-overlay-dismiss]').getBoundingClientRect();
-        const handle = document.querySelector('.tmb-drawer[open] .tmb-drawer-handle').getBoundingClientRect();
+        const close = document.querySelector('.bpu-drawer[open] [data-bpu-overlay-dismiss]').getBoundingClientRect();
+        const handle = document.querySelector('.bpu-drawer[open] .bpu-drawer-handle').getBoundingClientRect();
         return { closeW: close.width, closeH: close.height, handleH: handle.height, overlap: handle.bottom - close.top };
       });
       assert(drawerDims.closeW >= 43.5 && drawerDims.closeH >= 43.5, `drawer close < 44px: ${JSON.stringify(drawerDims)}`);
       assert(drawerDims.handleH >= 43.5, `drawer handle < 44px: ${JSON.stringify(drawerDims)}`);
       assert(drawerDims.overlap <= 1, `drawer handle overlaps close button by ${drawerDims.overlap}px`);
       await page.screenshot({ path: path.join(shotDir, 'phone-390-light-drawer.png'), animations: 'disabled' });
-      await page.locator('.tmb-drawer[open] [data-tmb-overlay-dismiss]').tap();
+      await page.locator('.bpu-drawer[open] [data-bpu-overlay-dismiss]').tap();
       await frame(page);
-      assert.equal(await page.locator('.tmb-drawer[open]').count(), 0);
+      assert.equal(await page.locator('.bpu-drawer[open]').count(), 0);
 
       // Open sheet, verify close button >= 44px, tap close
-      await page.locator('#sec-overlays [data-tmb-overlay="sheet"] > [data-tmb-opener]').tap();
+      await page.locator('#sec-overlays [data-bpu-overlay="sheet"] > [data-bpu-opener]').tap();
       await frame(page);
-      const sheetClose = await page.locator('.tmb-sheet[open] [data-tmb-overlay-dismiss]').boundingBox();
+      const sheetClose = await page.locator('.bpu-sheet[open] [data-bpu-overlay-dismiss]').boundingBox();
       assert(sheetClose.width >= 43.5 && sheetClose.height >= 43.5, `sheet close < 44px: ${JSON.stringify(sheetClose)}`);
-      await page.locator('.tmb-sheet[open] [data-tmb-overlay-dismiss]').tap();
+      await page.locator('.bpu-sheet[open] [data-bpu-overlay-dismiss]').tap();
       await frame(page);
-      assert.equal(await page.locator('.tmb-sheet[open]').count(), 0);
+      assert.equal(await page.locator('.bpu-sheet[open]').count(), 0);
 
       // Open command palette, verify 16px input & 44px close & 44px items, tap close
-      await page.locator('#sec-overlays [data-tmb-overlay="command"] > [data-tmb-opener]').tap();
+      await page.locator('#sec-overlays [data-bpu-overlay="command"] > [data-bpu-opener]').tap();
       await frame(page);
       const cmdMetrics = await page.evaluate(() => {
-        const input = document.querySelector('.tmb-command[open] .tmb-command-input');
-        const close = document.querySelector('.tmb-command[open] [data-tmb-overlay-dismiss]').getBoundingClientRect();
-        const item = document.querySelector('.tmb-command[open] .tmb-menu-item').getBoundingClientRect();
+        const input = document.querySelector('.bpu-command[open] .bpu-command-input');
+        const close = document.querySelector('.bpu-command[open] [data-bpu-overlay-dismiss]').getBoundingClientRect();
+        const item = document.querySelector('.bpu-command[open] .bpu-menu-item').getBoundingClientRect();
         return { fs: parseFloat(getComputedStyle(input).fontSize), closeW: close.width, closeH: close.height, itemH: item.height };
       });
       assert(cmdMetrics.fs >= 16, `command input font < 16px: ${cmdMetrics.fs}`);
       assert(cmdMetrics.closeW >= 43.5 && cmdMetrics.closeH >= 43.5, `command close < 44px: ${JSON.stringify(cmdMetrics)}`);
       assert(cmdMetrics.itemH >= 43.5, `command item < 44px: ${JSON.stringify(cmdMetrics)}`);
-      await page.locator('.tmb-command[open] [data-tmb-overlay-dismiss]').tap();
+      await page.locator('.bpu-command[open] [data-bpu-overlay-dismiss]').tap();
       await frame(page);
-      assert.equal(await page.locator('.tmb-command[open]').count(), 0);
+      assert.equal(await page.locator('.bpu-command[open]').count(), 0);
 
       // Open sidebar drawer, verify nav links >= 44px, capture screenshot, close
-      await page.locator('#sec-sidebar .tmb-sidebar-toggle[data-tmb-toggle="drawer"]').scrollIntoViewIfNeeded();
-      await page.locator('#sec-sidebar .tmb-sidebar-toggle[data-tmb-toggle="drawer"]').tap();
+      await page.locator('#sec-sidebar .bpu-sidebar-toggle[data-bpu-toggle="drawer"]').scrollIntoViewIfNeeded();
+      await page.locator('#sec-sidebar .bpu-sidebar-toggle[data-bpu-toggle="drawer"]').tap();
       await frame(page);
       const navLinkH = await page.evaluate(() =>
-        Math.min(...[...document.querySelectorAll('#sec-sidebar .tmb-nav-link')].map(el => el.getBoundingClientRect().height))
+        Math.min(...[...document.querySelectorAll('#sec-sidebar .bpu-nav-link')].map(el => el.getBoundingClientRect().height))
       );
       assert(navLinkH >= 43.5, `sidebar nav link height < 44px: ${navLinkH}`);
       await page.screenshot({ path: path.join(shotDir, 'phone-390-light-sidebar.png'), animations: 'disabled' });
@@ -504,10 +504,10 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
       // Turbo before-cache cleanup with open toast
       await page.locator('#open-toast-2').tap();
       await frame(page);
-      assert(await page.locator('#demo-toast-2 .tmb-toast').isVisible());
+      assert(await page.locator('#demo-toast-2 .bpu-toast').isVisible());
       await page.evaluate(() => document.dispatchEvent(new CustomEvent('turbo:before-cache')));
       await frame(page);
-      assert.equal(await page.locator('.tmb-toast:popover-open').count(), 0, 'turbo:before-cache must dismiss open toasts');
+      assert.equal(await page.locator('.bpu-toast:popover-open').count(), 0, 'turbo:before-cache must dismiss open toasts');
 
       // Capture phone 390 light + dark screenshots and run axe WCAG 2.1 A/AA in both schemes
       for (const theme of ['light', 'dark']) {
@@ -534,8 +534,8 @@ const frame = page => page.evaluate(() => new Promise(r => requestAnimationFrame
       await page.setViewportSize({ width: 1040, height: 900 });
       await frame(page);
       const tabletMetrics = await page.evaluate(() => {
-        const rail = document.querySelector('#sec-sidebar .tmb-sidebar-toggle[data-tmb-toggle=rail]').getBoundingClientRect();
-        const pages = [...document.querySelectorAll('#touch-pager .tmb-pages-list .tmb-page')].map(el => el.getBoundingClientRect());
+        const rail = document.querySelector('#sec-sidebar .bpu-sidebar-toggle[data-bpu-toggle=rail]').getBoundingClientRect();
+        const pages = [...document.querySelectorAll('#touch-pager .bpu-pages-list .bpu-page')].map(el => el.getBoundingClientRect());
         return {
           railW: rail.width, railH: rail.height,
           pageCount: pages.length,

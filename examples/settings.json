@@ -18,7 +18,7 @@
           "ui": "field",
           "type": "email",
           "label": "Email",
-          "value": "maya@studio.fm",
+          "value": "maya@example.com",
           "name": "email",
           "required": true
         }
@@ -51,12 +51,12 @@
         {
           "ui": "switch",
           "label": "New comments",
-          "hint": "When someone comments on your projects",
+          "hint": "When someone comments on your drawings",
           "checked": true
         },
         {
           "ui": "switch",
-          "label": "Weekly report",
+          "label": "Weekly review summary",
           "hint": "Every Monday morning"
         }
       ]
@@ -74,8 +74,19 @@
           }
         },
         {
+          "ui": "select",
+          "label": "Default drawing scale",
+          "name": "scale",
+          "options": {
+            "50": "1:50",
+            "100": "1:100",
+            "200": "1:200"
+          },
+          "value": "100"
+        },
+        {
           "ui": "checkbox",
-          "label": "Allow downloads",
+          "label": "Allow drawing downloads",
           "checked": true
         }
       ]

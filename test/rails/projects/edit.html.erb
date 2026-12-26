@@ -6,23 +6,23 @@
   <title>Edit project</title>
   <%= csrf_meta_tags %>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/timbre.css">
+  <link rel="stylesheet" href="/bauplan-ui.css">
   <script defer src="/activestorage.js"></script>
   <script type="module" src="/turbo.min.js"></script>
-  <script defer src="/timbre.js"></script>
+  <script defer src="/bauplan-ui.js"></script>
   <style>
     body { background:var(--paper); margin:0; padding:16px }
     main { max-width:32rem; margin:auto }
     form { display:grid; gap:16px }
   </style>
 </head>
-<body class="tmb" data-theme="<%= params[:theme] %>">
+<body class="bpu" data-theme="<%= params[:theme] %>">
   <main>
     <h1>Edit project</h1>
     <p id="result" role="status"></p>
     <%= turbo_frame_tag "editor" do %>
       <% if params[:declarative] %>
-        <%= timbre_form({ ui: :stack, children: [
+        <%= bauplan_ui_form({ ui: :stack, children: [
           { ui: :error_summary },
           { ui: :input, attribute: :name },
           { ui: :textarea, attribute: :description },
@@ -36,7 +36,7 @@
           { ui: :button, type: :submit, label: "Save project", variant: :primary }
         ] }, model: @project, url: project_path(@project, declarative: 1, theme: params[:theme])) %>
       <% else %>
-        <%= form_with model: @project, builder: Timbre::FormBuilder do |f| %>
+        <%= form_with model: @project, builder: BauplanUI::FormBuilder do |f| %>
           <%= f.error_summary %>
           <%= f.input :name %>
           <%= f.textarea :description %>

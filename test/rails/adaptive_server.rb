@@ -17,9 +17,9 @@ require "active_record/railtie"
 require "action_controller/railtie"
 require "turbo-rails"
 require "puma"
-require_relative "../../lib/timbre_ui"
+require_relative "../../lib/bauplan_ui"
 
-root = Dir.mktmpdir("timbre-adaptive-")
+root = Dir.mktmpdir("bauplan-ui-adaptive-")
 at_exit { FileUtils.remove_entry(root) }
 ENV["DATABASE_URL"] = "sqlite3:#{root}/test.sqlite3"
 
@@ -36,7 +36,7 @@ AdaptiveFixture.config.root = root
 public_dir = File.join(root, "public")
 FileUtils.mkdir_p(public_dir)
 # Assembled from the source modules on every boot, never from build/.
-%w[css js].each { |ext| File.write(File.join(public_dir, "timbre.#{ext}"), Timbre.asset(ext)) }
+%w[css js].each { |ext| File.write(File.join(public_dir, "bauplan-ui.#{ext}"), BauplanUI.asset(ext)) }
 turbo = File.join(Gem.loaded_specs.fetch("turbo-rails").full_gem_path, "app/assets/javascripts")
 %w[turbo.min.js turbo.min.js.map].each { |file| FileUtils.cp(File.join(turbo, file), public_dir) }
 AdaptiveFixture.routes.append do
@@ -74,7 +74,7 @@ Objective.create!(title: "Reach 40 design partners across independent labels and
 Objective.create!(title: "Retire the legacy importer", status: :done, shared: true, description: "")
 
 class ObjectivesController < ActionController::Base
-  helper Timbre::Helper
+  helper BauplanUI::Helper
   prepend_view_path __dir__
   layout -> { turbo_frame_request? ? "turbo_rails/frame" : "adaptive" }
   before_action { @objective = Objective.find(params[:id]) if params[:id] }

@@ -2,7 +2,7 @@
 require 'minitest/autorun'
 require 'active_model'
 require 'nokogiri'
-require_relative '../lib/timbre_ui'
+require_relative '../lib/bauplan_ui'
 require 'action_view'
 require 'action_view/helpers'
 
@@ -32,7 +32,7 @@ class FormBuilderTest < Minitest::Test
 
   def erb(body)
     html = @view.render(inline: <<~ERB, locals: {record: @session})
-      <%= form_with model: record, url: '/sessions', namespace: :main, builder: Timbre::FormBuilder do |f| %>
+      <%= form_with model: record, url: '/sessions', namespace: :main, builder: BauplanUI::FormBuilder do |f| %>
         #{body}
       <% end %>
     ERB
@@ -40,8 +40,8 @@ class FormBuilderTest < Minitest::Test
   end
 
   def tree(node, **options)
-    @view.extend(Timbre::Helper)
-    html = @view.timbre_form(node, model: @session, url: '/sessions', namespace: :main, **options)
+    @view.extend(BauplanUI::Helper)
+    html = @view.bauplan_ui_form(node, model: @session, url: '/sessions', namespace: :main, **options)
     Nokogiri::HTML5.fragment(html)
   end
 
@@ -56,10 +56,10 @@ class FormBuilderTest < Minitest::Test
       <%= f.multi_select :genre_ids, options: [{label: 'Jazz', value: '3'}] %>
       <%= f.submit 'Publish', variant: :primary %>
     ERB
-    assert_empty doc.css('.tmb-error-summary')
+    assert_empty doc.css('.bpu-error-summary')
     assert_equal '<demo>', doc.at_css('#main_form_builder_test_session_name[required]')['value']
     refute_includes doc.to_html, 'not-rendered'
-    assert doc.at_css('textarea.tmb-textarea')
+    assert doc.at_css('textarea.bpu-textarea')
     assert doc.at_css('input[role=switch][checked]')
     assert doc.at_css('select option[selected][value=draft]')
     assert doc.at_css('input[name="form_builder_test_session[genre_ids][]"][value="3"][checked]')
@@ -100,7 +100,7 @@ class FormBuilderTest < Minitest::Test
       assert_equal '<original>', doc.at_css('input[name="form_builder_test_session[takes_attributes][0][title]"]')['value']
       second = doc.at_css('input[name="form_builder_test_session[takes_attributes][1][title]"]')
       assert_equal 'true', second['aria-invalid']
-      assert_equal "##{second['id']}", doc.at_css('.tmb-error-summary a')['href']
+      assert_equal "##{second['id']}", doc.at_css('.bpu-error-summary a')['href']
       assert_equal 2, doc.css('input[type=file]').length
       ids = doc.css('[id]').map { |n| n['id'] }
       assert_equal ids.uniq, ids
@@ -108,15 +108,15 @@ class FormBuilderTest < Minitest::Test
   end
 
   def test_declarative_rails_scope_recipes_and_turbo
-    Timbre.compose(:session_editor, kind: :group) do |_|
+    BauplanUI.compose(:session_editor, kind: :group) do |_|
       {ui: :card, children: [{ui: :input, attribute: :name}, {ui: :switch, attribute: :public}]}
-    end unless Timbre.registry.key?('session_editor')
+    end unless BauplanUI.registry.key?('session_editor')
     doc = tree({ui: :settings, title: 'Manage', groups: [{ui: :session_editor}]},
       scope: 'editor', form_scope: :clip, data: {turbo_frame: 'editor', turbo_stream: true})
     assert doc.at_css('form[data-turbo-frame=editor][data-turbo-stream]')
     assert_equal '<demo>', doc.at_css('#main_clip_name[name="clip[name]"]')['value']
     assert doc.at_css('#main_clip_public[checked]')
-    assert_raises(Timbre::Invalid) { Timbre.render(ui: :session_editor) }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.render(ui: :session_editor) }
   end
 
   def test_summary_with_custom_ids_and_general_errors
@@ -137,13 +137,13 @@ class FormBuilderTest < Minitest::Test
       assert doc.at_css('fieldset')
       assert_empty doc.css('fieldset input, fieldset [role=alert]')
     end
-    assert_raises(Timbre::Invalid) { tree({ui: :fieldset, label: 'Empty', children: []}) }
+    assert_raises(BauplanUI::Invalid) { tree({ui: :fieldset, label: 'Empty', children: []}) }
   end
 
   def test_custom_uploads_and_explicit_multipart_policy
-    Timbre.register(:custom_picker, kind: :control) do |_|
+    BauplanUI.register(:custom_picker, kind: :control) do |_|
       input(type: 'file', name: 'document')
-    end unless Timbre.registry.key?('custom_picker')
+    end unless BauplanUI.registry.key?('custom_picker')
     assert tree({ui: :custom_picker}).at_css('form[enctype="multipart/form-data"]')
     refute tree({ui: :file_upload, attribute: :cover}, multipart: false).at_css('form[enctype]')
   end
@@ -157,10 +157,10 @@ class FormBuilderTest < Minitest::Test
     bad = [ {ui: :button, attribute: :name}, {ui: :fields_for, association: :name, children: []},
             {ui: :input, attribute: :name, name: 'other'}, {ui: :input, attribute: :name, colur: 'red'} ]
     bad.each do |node|
-      e = assert_raises(Timbre::Invalid) { tree(ui_tree(node)) }
+      e = assert_raises(BauplanUI::Invalid) { tree(ui_tree(node)) }
       assert e.path.start_with?('$.children[0]'), e.message
     end
-    assert_raises(Timbre::Invalid) { Timbre.render(ui: :input, attribute: :name) }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.render(ui: :input, attribute: :name) }
   end
 
   def ui_tree(node) = {ui: :stack, children: [node]}

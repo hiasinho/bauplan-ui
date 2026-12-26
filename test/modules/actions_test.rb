@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 require 'minitest/autorun'
 require 'nokogiri'
-require_relative '../../lib/timbre_ui'
+require_relative '../../lib/bauplan_ui'
 
 class ActionsTest < Minitest::Test
   def fragment(node)
-    Nokogiri::HTML5.fragment(Timbre.render(JSON.parse(node.to_json)))
+    Nokogiri::HTML5.fragment(BauplanUI.render(JSON.parse(node.to_json)))
   end
 
   def test_contract_exposes_all_binding_paths
-    specs = Timbre.contract[:components]
+    specs = BauplanUI.contract[:components]
     assert_includes specs.fetch("data_table")[:interactions].fetch("$.rows[]"), :confirm
     assert_includes specs.fetch("sidebar")[:interactions].fetch("$.groups[].links[].links[]"), :method
     assert_equal %i[action disabled], specs.fetch("tabs")[:interactions].fetch("$.items[]")
@@ -31,7 +31,7 @@ class ActionsTest < Minitest::Test
       assert_empty inactive.css('[data-action],a[href]')
       assert inactive.at_css('button[disabled]')
       mutation = fragment(node.merge(href: '/tracks/42', method: :patch, confirm: 'Archive?'))
-      assert mutation.at_css('button[type=button][data-tmb-method=patch][data-tmb-question="Archive?"]')
+      assert mutation.at_css('button[type=button][data-bpu-method=patch][data-bpu-question="Archive?"]')
       assert_empty mutation.css('form,a')
     end
     assert_empty fragment(btn.merge(loading: true, href: '/tracks')).css('a')
@@ -45,17 +45,17 @@ class ActionsTest < Minitest::Test
     menus << {ui:'menubar',label:'Browse',menus:[{label:'More', items:items}]}
     menus << {ui:'command', label:'Search',trigger:trigger,items:items}
     menus.each do |menu|
-      nodes = fragment(menu).css('.tmb-menu-item')
+      nodes = fragment(menu).css('.bpu-menu-item')
       assert_equal 'click->player#play', nodes[0]['data-action']
       assert_equal '?more=1', nodes[1]['href']
-      assert_equal 'delete', nodes[2]['data-tmb-method']
+      assert_equal 'delete', nodes[2]['data-bpu-method']
       assert_nil nodes[3]['data-action']
       assert_equal 'true', nodes[3]['aria-disabled']
     end
     dialog = fragment(ui: :alert_dialog, title: 'Remove?', description:'This will remove a track.',
       confirm:'Remove', trigger:trigger, accept:{href:'/tracks/4', method:'delete'})
-    assert dialog.at_css('button[data-tmb-confirm][data-tmb-method=delete]')
-    assert fragment(ui: :toast, title: 'Added', link: items[0]).at_css('button.tmb-toast-link[data-action]')
+    assert dialog.at_css('button[data-bpu-confirm][data-bpu-method=delete]')
+    assert fragment(ui: :toast, title: 'Added', link: items[0]).at_css('button.bpu-toast-link[data-action]')
   end
 
   def test_bad_combinations_have_precise_paths
@@ -65,13 +65,13 @@ class ActionsTest < Minitest::Test
      {href:'//host',method:'post'}, {href:'https://example.org',method:'delete'}, {href:'#preview',method:'delete'},
      {href:'?q=1',method:'patch'}, {href:'/x',method:'delete',target:'_blank'}, {href:'/x',method:'get',confirm:'Really?'},
      {href:'/x',method:'trace'}, {action:'a#b',close:true}, {params:{id:'17'}}, {action:'a#b',type: :reset}].each do |bad|
-      assert_raises(Timbre::Invalid, bad.inspect) { Timbre.validate(btn.merge(bad)) }
+      assert_raises(BauplanUI::Invalid, bad.inspect) { BauplanUI.validate(btn.merge(bad)) }
     end
-    e = assert_raises(Timbre::Invalid) { Timbre.validate(ui: :breadcrumb,items:[{label:'Home',href:'/'},{label:'Oops',method:'post'}]) }
+    e = assert_raises(BauplanUI::Invalid) { BauplanUI.validate(ui: :breadcrumb,items:[{label:'Home',href:'/'},{label:'Oops',method:'post'}]) }
     assert_equal '$.items[1].method', e.path
-    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :dialog,title:'Edit',trigger:btn.merge(action:'a#b'),children:[]) }
-    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :card,children:[],href:'/x') }
-    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :link,label:'Open') }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.validate(ui: :dialog,title:'Edit',trigger:btn.merge(action:'a#b'),children:[]) }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.validate(ui: :card,children:[],href:'/x') }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.validate(ui: :link,label:'Open') }
   end
 
   def test_formaction_submits_the_surrounding_form_elsewhere
@@ -79,23 +79,23 @@ class ActionsTest < Minitest::Test
     html = fragment(btn.merge(formaction: '/tracks/42/copies?draft=1', name: 'commit', value: 'copy', form: 'editor',
       data: {'turbo-confirm'=>'Copy it?'}))
     assert html.at_css('button[type=submit][formaction="/tracks/42/copies?draft=1"][form=editor][name=commit]')
-    assert_empty html.css('a,[data-tmb-method],[data-action]')
+    assert_empty html.css('a,[data-bpu-method],[data-action]')
     assert_nil fragment(btn).at_css('button')['formaction']
     ['https://example.org/x', '//example.org', '/\\example.org', '?copy=1', '#copy', 'mailto:a@b.c', 'javascript:x', ''].each do |url|
-      error = assert_raises(Timbre::Invalid, url) { Timbre.validate(btn.merge(formaction: url)) }
+      error = assert_raises(BauplanUI::Invalid, url) { BauplanUI.validate(btn.merge(formaction: url)) }
       assert_equal '$.formaction', error.path
     end
     [{type: :button}, {type: :reset}, {type: nil}, {href: '/x'}, {action: 'a#b'}, {type: :button, href: '/x'},
      {type: :button, action: 'a#b'}, {href: '/x', method: :post}, {method: :post}, {confirm: 'Sure?'}, {close: true}].each do |bad|
       node = btn.merge(formaction: '/copies').merge(bad).compact
-      assert_raises(Timbre::Invalid, bad.inspect) { Timbre.validate(node) }
+      assert_raises(BauplanUI::Invalid, bad.inspect) { BauplanUI.validate(node) }
     end
-    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :link, label: 'Copy', href: '/x', formaction: '/copies') }
+    assert_raises(BauplanUI::Invalid) { BauplanUI.validate(ui: :link, label: 'Copy', href: '/x', formaction: '/copies') }
   end
 
   def test_contract_documents_confirmation_and_formaction
-    contract = Timbre.contract[:interaction]
-    assert_match(/Timbre\.config\.confirm/, contract[:confirmation])
+    contract = BauplanUI.contract[:interaction]
+    assert_match(/BauplanUI\.config\.confirm/, contract[:confirmation])
     assert_match(/type submit/, contract[:formaction])
   end
 end

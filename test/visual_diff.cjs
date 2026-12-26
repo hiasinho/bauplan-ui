@@ -64,7 +64,7 @@ function html({ counts, results }, articles) {
   const matches = results.filter(r => r.status === 'unchanged').map(r => `<li>${escape(r.path)}</li>`);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timbre UI · Visual comparison</title><style>
+<title>BauplanUI · Visual comparison</title><style>
   :root { color-scheme:light dark; --accent:light-dark(#a63712,#ff9065) }
   body { margin:auto; max-width:1440px; padding:clamp(16px,4vw,48px); font:16px/1.5 system-ui;
     background:light-dark(#fff,#181816); color:light-dark(#1d1d19,#f3f3ef); overflow-wrap:anywhere }
@@ -83,7 +83,7 @@ function html({ counts, results }, articles) {
   body:has(input:checked) div { grid-auto-flow:row }
   @media(max-width:800px) { div { grid-auto-flow:row } label { display:none } }
 </style></head><body>
-<small>Timbre UI / Verify</small><h1>Visual comparison</h1>
+<small>BauplanUI / Verify</small><h1>Visual comparison</h1>
 <p><strong>${summary}</strong></p>
 ${counts.changed ? '<p>Red marks changed pixels. Yellow marks antialiasing ignored by Pixelmatch.</p>' : ''}
 ${articles.length ? '<label><input type="checkbox"> Stack images</label>' : '<p>All screenshots match.</p>'}

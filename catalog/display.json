@@ -4,26 +4,26 @@
     "example": {
       "ui": "alert",
       "tone": "positive",
-      "title": "Master bounced to 24-bit WAV",
-      "description": "Golden Hour (v4) passed loudness checks at -13.8 LUFS and is ready for distribution.",
+      "title": "Drawing set exported to PDF",
+      "description": "West studio (rev D) passed the stair headroom check at 2.1 m and is ready for planning.",
       "dismissible": true,
       "actions": [
-        { "ui": "button", "label": "Download WAV", "icon": "download", "size": "sm" }
+        { "ui": "button", "label": "Download PDF", "icon": "download", "size": "sm" }
       ]
     },
-    "notes": "Use danger or warning for role=alert. Neutral, accent and positive use role=status. The server sets initial visibility. When users dismiss an alert, Timbre hides it and sends a bubbling timbre:dismiss event. Handle that event in Stimulus or Turbo to save the preference.",
+    "notes": "Use danger or warning for role=alert. Neutral, accent and positive use role=status. The server sets initial visibility. When users dismiss an alert, BauplanUI hides it and sends a bubbling bauplan-ui:dismiss event. Handle that event in Stimulus or Turbo to save the preference.",
     "variants": {
       "Warning": {
         "ui": "alert",
         "tone": "warning",
-        "title": "True peak exceeds -1.0 dBTP",
-        "description": "Enable oversampling on the limiter before exporting for streaming platforms."
+        "title": "Stair headroom is below 2.0 m",
+        "description": "Raise the landing or adjust the stair pitch before issuing the planning set."
       },
       "Error": {
         "ui": "alert",
         "tone": "danger",
-        "title": "Stem upload failed",
-        "description": "Bass_DI_24bit.wav could not be verified after transfer. Retry from the session folder.",
+        "title": "Drawing upload failed",
+        "description": "Section_AA.dwg could not be verified after transfer. Retry from the project folder.",
         "actions": [
           { "ui": "button", "label": "Retry upload", "icon": "refresh-cw", "size": "sm", "variant": "danger" }
         ]
@@ -34,11 +34,11 @@
     "description": "Explain why a list has no results and suggest what to do next.",
     "example": {
       "ui": "empty",
-      "icon": "list-music",
-      "title": "No stems uploaded yet",
-      "description": "Drop 24-bit WAV or FLAC stems to start a collaborative mix review with your studio team.",
+      "icon": "folder-open",
+      "title": "No drawings uploaded yet",
+      "description": "Drop PDF or DWG drawings to start a shared design review with your workshop team.",
       "actions": [
-        { "ui": "button", "label": "Upload stems", "icon": "upload", "variant": "primary" },
+        { "ui": "button", "label": "Upload drawings", "icon": "upload", "variant": "primary" },
         { "ui": "button", "label": "Import from library", "variant": "ghost" }
       ]
     },
@@ -50,32 +50,32 @@
         "size": "sm",
         "tone": "danger",
         "icon": "circle-exclamation-point",
-        "title": "Could not load take history",
-        "description": "Check your studio connection and reload the session timeline.",
+        "title": "Could not load revision history",
+        "description": "Check your connection and reload the project timeline.",
         "actions": [
           { "ui": "button", "label": "Reload", "icon": "refresh-cw", "size": "sm" }
         ]
       },
       "With artwork": {
         "ui": "empty",
-        "title": "Start a release campaign",
-        "description": "Schedule artwork, credits, and pre-save links once your final master is approved.",
-        "media": { "ui": "artwork", "src": "/art/violet.webp", "alt": "Afterimage release artwork", "ratio": "wide" },
+        "title": "Start a planning submission",
+        "description": "Assemble drawings, statements and credits once your final design is approved.",
+        "media": { "ui": "artwork", "src": "/art/pavilion.webp", "alt": "Glass pavilion concept view", "ratio": "wide" },
         "actions": [
-          { "ui": "button", "label": "Create release", "icon": "plus", "variant": "solid" }
+          { "ui": "button", "label": "Create submission", "icon": "plus", "variant": "solid" }
         ]
       }
     }
   },
   "item": {
-    "description": "Show a file, track or setting in a row with an icon and actions.",
+    "description": "Show a file, drawing or setting in a row with an icon and actions.",
     "example": {
       "ui": "item",
       "variant": "outline",
-      "src": "/art/sunset.webp",
-      "title": "Golden Hour — Final Master",
-      "description": "24-bit / 96 kHz · Mixed by Maya Lin",
-      "meta": "3:44",
+      "src": "/art/studio.webp",
+      "title": "West studio — Planning set",
+      "description": "A1 sheets · Drawn by Maya Lin",
+      "meta": "12 sheets",
       "badge": { "ui": "badge", "label": "Approved", "tone": "positive", "dot": true },
       "href": "#preview"
     },
@@ -84,10 +84,10 @@
       "Selected with action": {
         "ui": "item",
         "variant": "outline",
-        "icon": "audio-lines",
+        "icon": "layers",
         "tone": "accent",
-        "title": "Studio B — Analog Chain",
-        "description": "Neve 1073 preamp into 1176 compressor",
+        "title": "Model room — Laser cutter",
+        "description": "600 mm bed set up for 2 mm grey card",
         "selected": true,
         "href": "#preview",
         "trailing": [
@@ -98,18 +98,18 @@
         "ui": "item",
         "variant": "outline",
         "icon": "play",
-        "title": "Cue monitor bus A",
-        "description": "Switch studio monitors to reference chain",
-        "meta": "Room B",
-        "action": "monitor#switch"
+        "title": "Open the site model",
+        "description": "Switch the review screen to the model camera",
+        "meta": "Model room",
+        "action": "viewport#switch"
       },
       "Disabled": {
         "ui": "item",
         "variant": "subtle",
         "size": "sm",
         "icon": "lock",
-        "title": "Archived tape reels",
-        "description": "Requires studio owner permissions to restore",
+        "title": "Archived site surveys",
+        "description": "Requires workshop owner permissions to restore",
         "meta": "14 files",
         "disabled": true
       }
@@ -141,25 +141,25 @@
     "description": "Show how much work is complete or that a task is still running.",
     "example": {
       "ui": "progress",
-      "label": "Exporting Golden Hour stems",
+      "label": "Exporting West studio drawings",
       "value": 68,
       "max": 100,
       "show_value": true,
       "tone": "accent",
-      "hint": "6 of 9 tracks rendered · ~18s remaining"
+      "hint": "6 of 9 sheets rendered · ~18s remaining"
     },
-    "notes": "Timbre renders a progress element with a visible label and aria-valuetext. Update value on the server or in your controller. Omit value if you do not know how much work remains.",
+    "notes": "BauplanUI renders a progress element with a visible label and aria-valuetext. Update value on the server or in your controller. Omit value if you do not know how much work remains.",
     "variants": {
       "Indeterminate": {
         "ui": "progress",
-        "label": "Analyzing loudness profile",
+        "label": "Checking the daylight model",
         "tone": "neutral",
         "size": "sm",
-        "hint": "Measuring integrated LUFS and true peak"
+        "hint": "Measuring daylight factor and glare"
       },
       "Complete": {
         "ui": "progress",
-        "label": "Distribution package verified",
+        "label": "Planning package verified",
         "value": 100,
         "max": 100,
         "tone": "positive",
@@ -171,7 +171,7 @@
     "description": "Show that a task is running and announce it to screen readers.",
     "example": {
       "ui": "spinner",
-      "label": "Syncing project stems",
+      "label": "Syncing project drawings",
       "show_label": true,
       "tone": "accent"
     },
@@ -179,13 +179,13 @@
     "variants": {
       "Compact icon only": {
         "ui": "spinner",
-        "label": "Checking mix bus",
+        "label": "Checking model layers",
         "size": "sm",
         "tone": "neutral"
       },
       "Large positive": {
         "ui": "spinner",
-        "label": "Publishing release",
+        "label": "Publishing project",
         "show_label": true,
         "size": "lg",
         "tone": "positive"
@@ -197,21 +197,21 @@
     "example": {
       "ui": "skeleton",
       "variant": "row",
-      "label": "Loading track row"
+      "label": "Loading drawing row"
     },
-    "notes": "Timbre sets role=status and aria-busy=true on the container. Screen readers ignore the placeholder bars. Each preset uses the theme spacing without inline styles.",
+    "notes": "BauplanUI sets role=status and aria-busy=true on the container. Screen readers ignore the placeholder bars. Each preset uses the theme spacing without inline styles.",
     "variants": {
       "Text block": {
         "ui": "skeleton",
         "variant": "text",
         "lines": 4,
-        "label": "Loading liner notes"
+        "label": "Loading design notes"
       },
       "Card": {
         "ui": "skeleton",
         "variant": "card",
         "height": "sm",
-        "label": "Loading release card"
+        "label": "Loading project card"
       }
     }
   },
@@ -219,7 +219,7 @@
     "description": "Divide sections or controls with a line and an optional label.",
     "example": {
       "ui": "separator",
-      "label": "Mastering chain"
+      "label": "Material schedule"
     },
     "notes": "An unlabeled divider uses an hr element. Vertical dividers use role=separator and aria-orientation. Set decorative=true to hide a purely visual divider from screen readers.",
     "variants": {
@@ -230,11 +230,11 @@
         "ui": "cluster",
         "gap": "sm",
         "children": [
-          { "ui": "badge", "label": "48 kHz", "tone": "neutral" },
+          { "ui": "badge", "label": "1:50", "tone": "neutral" },
           { "ui": "separator", "orientation": "vertical" },
-          { "ui": "badge", "label": "24-bit", "tone": "neutral" },
+          { "ui": "badge", "label": "A1", "tone": "neutral" },
           { "ui": "separator", "orientation": "vertical" },
-          { "ui": "badge", "label": "-14 LUFS", "tone": "positive" }
+          { "ui": "badge", "label": "Rev D", "tone": "positive" }
         ]
       }
     }
@@ -244,29 +244,29 @@
     "example": {
       "ui": "typography",
       "variant": "blockquote",
-      "text": "Leave two decibels of headroom on the drum bus before printing the final stereo stem.",
-      "cite": "Maya Lin, Mastering Notes — Room B"
+      "text": "Leave two hundred millimetres of headroom above the stair before fixing the ceiling height.",
+      "cite": "Maya Lin, Design Notes — Model room"
     },
-    "notes": "Pass items for ul and ol, and text for text variants. Only blockquote accepts cite. Timbre checks these rules before rendering HTML. No JavaScript is required.",
+    "notes": "Pass items for ul and ol, and text for text variants. Only blockquote accepts cite. BauplanUI checks these rules before rendering HTML. No JavaScript is required.",
     "variants": {
       "Heading": {
         "ui": "typography",
         "variant": "h2",
-        "text": "Autumn EP Mastering Brief"
+        "text": "Garden Court Design Brief"
       },
       "Checklist": {
         "ui": "typography",
         "variant": "ol",
         "items": [
-          "Confirm 24-bit / 96 kHz source bounce",
-          "Verify ISRC metadata on all four tracks",
-          "Export Apple Digital Masters reference"
+          "Confirm the site survey datum",
+          "Check room names on all four plans",
+          "Export the planning drawing set"
         ]
       },
       "Inline code": {
         "ui": "typography",
         "variant": "code",
-        "text": "loudnorm=I=-14:TP=-1.0:LRA=9"
+        "text": "scale=1:50; sheet=A1; north=up"
       }
     }
   },
@@ -274,20 +274,20 @@
     "description": "Show code with optional line numbers, highlighted lines and a copy button.",
     "example": {
       "ui": "code_block",
-      "filename": "scripts/master_check.sh",
+      "filename": "scripts/export_sheets.sh",
       "language": "bash",
       "line_numbers": true,
       "highlight_lines": [2],
-      "code": "ffmpeg -i golden_hour_v4.wav \\\n  -af loudnorm=I=-14:TP=-1.0:print_format=json \\\n  -f null -",
-      "caption": "Measures integrated loudness and true peak without re-encoding."
+      "code": "bin/rails drawings:export \\\n  PROJECT=west-studio SHEET=A1 SCALE=50 \\\n  FORMAT=pdf",
+      "caption": "Exports the West studio sheets without changing the model."
     },
-    "notes": "Press Tab to focus the scrollable code region. Copy skips the line numbers, announces the result and sends timbre:copy. Timbre clears the copy status before Turbo caches the page.",
+    "notes": "Press Tab to focus the scrollable code region. Copy skips the line numbers, announces the result and sends bauplan-ui:copy. BauplanUI clears the copy status before Turbo caches the page.",
     "variants": {
       "JSON metadata": {
         "ui": "code_block",
-        "filename": "release.json",
+        "filename": "project.json",
         "language": "json",
-        "code": "{\n  \"title\": \"Golden Hour\",\n  \"bpm\": 118,\n  \"lufs\": -13.8\n}"
+        "code": "{\n  \"title\": \"West studio\",\n  \"scale\": 50,\n  \"area_m2\": 184\n}"
       }
     }
   },
@@ -295,9 +295,9 @@
     "description": "Show a file preview, upload status and file actions.",
     "example": {
       "ui": "attachment",
-      "name": "Golden_Hour_Master_v4.wav",
-      "meta": "WAV · 64.2 MB · 24-bit / 96 kHz",
-      "file_type": "audio",
+      "name": "West_Studio_Plan_revD.pdf",
+      "meta": "PDF · 4.2 MB · A1",
+      "file_type": "document",
       "href": "#preview",
       "download": true
     },
@@ -305,7 +305,7 @@
     "variants": {
       "Uploading": {
         "ui": "attachment",
-        "name": "Blue_Meridian_Stems.zip",
+        "name": "Garden_Court_Models.zip",
         "meta": "Uploading · 42% (88 MB / 210 MB)",
         "file_type": "archive",
         "status": "uploading",
@@ -314,19 +314,19 @@
           { "ui": "button", "label": "Cancel upload", "icon": "x", "icon_only": true, "size": "sm", "variant": "ghost" }
         ]
       },
-      "Artwork error": {
+      "Image error": {
         "ui": "attachment",
-        "name": "cover_draft_rgb.webp",
-        "src": "/art/ocean.webp",
+        "name": "render_draft_rgb.webp",
+        "src": "/art/court.webp",
         "status": "error",
-        "error": "Minimum cover resolution is 3000 × 3000 px.",
+        "error": "Minimum render resolution is 3000 × 3000 px.",
         "actions": [
           { "ui": "button", "label": "Replace", "size": "sm" }
         ]
       },
       "Preview action": {
         "ui": "attachment",
-        "name": "Golden_Hour_MixNotes.pdf",
+        "name": "West_Studio_SiteNotes.pdf",
         "meta": "PDF · 1.8 MB · Updated today",
         "file_type": "document",
         "action": "preview#open",
@@ -345,7 +345,7 @@
       "icon": "sparkles",
       "tone": "accent"
     },
-    "notes": "Timbre combines label and detail in the accessible name of the separator. Use variant=line for a date and tone=accent for the first unread message.",
+    "notes": "BauplanUI combines label and detail in the accessible name of the separator. Use variant=line for a date and tone=accent for the first unread message.",
     "variants": {
       "Subtle date line": {
         "ui": "marker",
@@ -354,7 +354,7 @@
       },
       "Milestone": {
         "ui": "marker",
-        "label": "Mix v4 locked",
+        "label": "Revision D locked",
         "detail": "14:20",
         "icon": "check-check",
         "tone": "positive"
@@ -365,17 +365,17 @@
     "description": "Show the contents and delivery status of a message.",
     "example": {
       "ui": "bubble",
-      "text": "Pulled the vocal bus up 0.8 dB in the final chorus and tightened the low-mid shelf at 240 Hz.",
+      "text": "Moved the stair 300 mm north and widened the landing beside the tall west window by 240 mm.",
       "align": "start",
       "variant": "subtle",
       "timestamp": "14:18",
-      "meta": "Room B"
+      "meta": "Model room"
     },
-    "notes": "Pass text, child components or both. The server sets status to sent, pending, streaming or error. If status is streaming and the bubble has no content, Timbre shows a typing indicator that screen readers can announce.",
+    "notes": "Pass text, child components or both. The server sets status to sent, pending, streaming or error. If status is streaming and the bubble has no content, BauplanUI shows a typing indicator that screen readers can announce.",
     "variants": {
       "Outgoing accent": {
         "ui": "bubble",
-        "text": "Sounds much clearer on small monitors. Ship v4 to mastering.",
+        "text": "Reads much more clearly in section. Send rev D to planning.",
         "align": "end",
         "variant": "solid",
         "tone": "accent",
@@ -388,7 +388,7 @@
       },
       "Delivery error": {
         "ui": "bubble",
-        "text": "Uploading revised snare transient stem now.",
+        "text": "Uploading the revised window detail now.",
         "align": "end",
         "variant": "outline",
         "status": "error",
@@ -403,14 +403,14 @@
       "role": "assistant",
       "author": "Maya Lin",
       "avatar_src": "/people/maya.jpg",
-      "badge": "Mastering",
+      "badge": "Architecture",
       "timestamp": "14:18",
-      "text": "Uploaded the v4 stereo master for Golden Hour. Low end sits cleanly around 60 Hz now.",
+      "text": "Recorded a site walk note for West studio. The stair now clears 2.1 m on every step.",
       "attachments": [
         {
           "ui": "attachment",
-          "name": "Golden_Hour_Master_v4.wav",
-          "meta": "WAV · 64.2 MB",
+          "name": "West_Studio_SiteWalk.m4a",
+          "meta": "M4A · 2.1 MB",
           "file_type": "audio",
           "href": "#preview",
           "download": true
@@ -429,14 +429,14 @@
         "author": "Leo Kim",
         "avatar_src": "/people/leo.jpg",
         "timestamp": "14:20",
-        "text": "Listening on headphones now — chorus lift feels great."
+        "text": "Checking the section now — the double-height room feels great."
       },
       "System notice": {
         "ui": "message",
         "role": "system",
-        "author": "Timbre Studio",
+        "author": "BauplanUI Workshop",
         "timestamp": "14:21",
-        "text": "June Park joined the Golden Hour mix session."
+        "text": "June Park joined the West studio design review."
       }
     }
   },
@@ -444,7 +444,7 @@
     "description": "Let readers scroll through a conversation and jump to the latest message.",
     "example": {
       "ui": "message_scroller",
-      "label": "Golden Hour mix review thread",
+      "label": "West studio design review thread",
       "height": "sm",
       "unread_count": 2,
       "children": [
@@ -455,7 +455,7 @@
           "author": "Maya Lin",
           "avatar_src": "/people/maya.jpg",
           "timestamp": "14:12",
-          "text": "Checked the synth pad against the vocal reverb tail — carved 1.5 dB at 1.2 kHz."
+          "text": "Checked the west window against the shading study — moved the fin 150 mm out."
         },
         {
           "ui": "message",
@@ -463,7 +463,7 @@
           "author": "Leo Kim",
           "avatar_src": "/people/leo.jpg",
           "timestamp": "14:15",
-          "text": "Can we keep the intro tape hiss intact for the first four bars?"
+          "text": "Can we keep the old brick wall intact for the first four metres?"
         },
         {
           "ui": "marker",
@@ -478,7 +478,7 @@
           "author": "Maya Lin",
           "avatar_src": "/people/maya.jpg",
           "timestamp": "14:18",
-          "text": "Kept the intro hiss untouched and automated the de-esser to engage at bar 5."
+          "text": "Kept the brickwork untouched and moved the new opening to start at grid line 5."
         },
         {
           "ui": "message",
@@ -490,7 +490,7 @@
         }
       ],
       "footer": [
-        { "ui": "text", "text": "Connected to Room B notes", "role": "muted" },
+        { "ui": "text", "text": "Connected to model room notes", "role": "muted" },
         { "ui": "button", "label": "Add note", "icon": "send-horizontal", "size": "sm", "variant": "primary" }
       ]
     },
@@ -498,7 +498,7 @@
     "variants": {
       "Empty thread": {
         "ui": "message_scroller",
-        "label": "New session notes",
+        "label": "New design notes",
         "height": "sm",
         "children": [
           {
@@ -506,8 +506,8 @@
             "variant": "plain",
             "size": "sm",
             "icon": "messages-square",
-            "title": "No mix notes yet",
-            "description": "Timestamped feedback from collaborators will appear here."
+            "title": "No design notes yet",
+            "description": "Pinned feedback from collaborators will appear here."
           }
         ]
       }
@@ -517,8 +517,8 @@
     "description": "Collect answers on one page or ask one question at a time.",
     "example": {
       "ui": "questionnaire",
-      "title": "Mastering delivery brief",
-      "description": "Confirm target formats before Maya begins the final bounce.",
+      "title": "Drawing delivery brief",
+      "description": "Confirm target formats before Maya begins the final export.",
       "name": "brief",
       "mode": "stepped",
       "submit_type": "button",
@@ -526,63 +526,63 @@
       "questions": [
         {
           "id": "target",
-          "prompt": "Primary distribution target",
-          "description": "Sets integrated loudness and true-peak ceiling.",
+          "prompt": "Primary delivery target",
+          "description": "Sets the drawing scale and level of detail.",
           "required": true,
-          "value": "streaming",
+          "value": "planning",
           "options": {
-            "streaming": "Streaming (-14 LUFS / -1.0 dBTP)",
-            "vinyl": "Vinyl pre-master (de-essed, mono bass < 120 Hz)",
-            "club": "Club master (-9 LUFS / tight transient clip)"
+            "planning": "Planning (1:100 plans and elevations)",
+            "tender": "Tender (1:50 with a material schedule)",
+            "construction": "Construction (1:20 details with dimensions)"
           }
         },
         {
           "id": "deliverables",
           "prompt": "Included deliverables",
           "multiple": true,
-          "selected": ["wav24", "instrumental"],
+          "selected": ["plans", "model"],
           "allow_other": true,
-          "other_placeholder": "e.g. TV mix or radio edit",
+          "other_placeholder": "e.g. daylight study or site photos",
           "options": {
-            "wav24": "24-bit / 96 kHz WAV master",
-            "instrumental": "Instrumental pass",
-            "acapella": "Vocal-only stem"
+            "plans": "A1 plan set (PDF)",
+            "model": "3D model (IFC)",
+            "schedule": "Door and window schedule"
           }
         }
       ]
     },
-    "notes": "Rails can receive answers without JavaScript because each question uses native form controls. Timbre checks initial selections against the available options. In stepped mode, JavaScript moves focus when you choose Next or Back.",
+    "notes": "Rails can receive answers without JavaScript because each question uses native form controls. BauplanUI checks initial selections against the available options. In stepped mode, JavaScript moves focus when you choose Next or Back.",
     "variants": {
       "List mode with error": {
         "ui": "questionnaire",
-        "title": "Session intake",
+        "title": "Project intake",
         "mode": "list",
-        "error": "Select a sample rate before locking the session.",
+        "error": "Select a sheet size before locking the project.",
         "submit_type": "button",
         "questions": [
           {
-            "id": "rate",
-            "prompt": "Project sample rate",
+            "id": "sheet",
+            "prompt": "Project sheet size",
             "required": true,
             "options": {
-              "48k": "48 kHz (video & sync)",
-              "96k": "96 kHz (hi-res master)"
+              "a1": "A1 (workshop pin-up)",
+              "a3": "A3 (site handout)"
             }
           }
         ]
       },
       "Submitted": {
         "ui": "questionnaire",
-        "title": "Mastering delivery brief",
+        "title": "Drawing delivery brief",
         "status": "submitted",
         "questions": [
           {
             "id": "target",
-            "prompt": "Primary distribution target",
-            "value": "streaming",
+            "prompt": "Primary delivery target",
+            "value": "planning",
             "options": {
-              "streaming": "Streaming (-14 LUFS / -1.0 dBTP)",
-              "vinyl": "Vinyl pre-master"
+              "planning": "Planning (1:100 plans and elevations)",
+              "tender": "Tender"
             }
           }
         ]
@@ -593,60 +593,60 @@
     "description": "List the steps in a task and let users expand each step for details.",
     "example": {
       "ui": "trace",
-      "title": "Audio render pipeline",
-      "summary": "Golden Hour v4 · 3 of 4 steps complete",
+      "title": "Drawing export pipeline",
+      "summary": "West studio rev D · 3 of 4 steps complete",
       "duration": "4.8s",
       "collapsible": true,
       "open": true,
       "steps": [
         {
-          "label": "Validate 24-bit stem headers",
+          "label": "Validate drawing title blocks",
           "status": "done",
-          "meta": "9 files",
+          "meta": "9 sheets",
           "duration": "0.4s",
-          "detail": "All stems matched 96 kHz sample rate with zero clipped samples."
+          "detail": "All sheets use the A1 title block with no missing references."
         },
         {
-          "label": "Run loudness normalization pass",
+          "label": "Run room area calculation pass",
           "status": "done",
-          "meta": "loudnorm",
+          "meta": "areas",
           "duration": "2.9s",
           "open": true,
-          "detail": "Measured integrated loudness before limiting.",
-          "code": "input_i: -14.2 LUFS\ninput_tp: -1.3 dBTP\ntarget_offset: +0.4 dB"
+          "detail": "Measured room areas before rounding.",
+          "code": "gross_area: 184.2 m²\nnet_area: 156.8 m²\nrounding: +0.4 m²"
         },
         {
-          "label": "Encode lossless FLAC archive",
+          "label": "Export the IFC model archive",
           "status": "running",
-          "meta": "flac -8",
+          "meta": "ifc4",
           "duration": "1.5s"
         },
         {
-          "label": "Publish distribution checksums",
+          "label": "Publish drawing checksums",
           "status": "pending",
           "meta": "sha256"
         }
       ]
     },
-    "notes": "Press Tab to focus a step, then Enter or Space to expand it. Each step uses details and summary, so it works without JavaScript. The server sets each status and which steps start open. Timbre calculates the overall status unless you supply one.",
+    "notes": "Press Tab to focus a step, then Enter or Space to expand it. Each step uses details and summary, so it works without JavaScript. The server sets each status and which steps start open. BauplanUI calculates the overall status unless you supply one.",
     "variants": {
       "Failed step": {
         "ui": "trace",
-        "title": "Pre-release verification",
+        "title": "Pre-issue verification",
         "duration": "1.9s",
         "steps": [
           {
-            "label": "Check ISRC registry",
+            "label": "Check the drawing register",
             "status": "done",
             "duration": "0.6s"
           },
           {
-            "label": "Verify artwork dimensions",
+            "label": "Verify render dimensions",
             "status": "error",
             "meta": "cover.webp",
             "duration": "0.3s",
             "open": true,
-            "detail": "Found 1600 × 1600 px; minimum store requirement is 3000 × 3000 px."
+            "detail": "Found 1600 × 1600 px; minimum print requirement is 3000 × 3000 px."
           }
         ]
       }
@@ -657,8 +657,8 @@
     "example": {
       "ui": "description_list",
       "variant": "panel",
-      "title": "Release metadata",
-      "description": "Verified distribution details for Golden Hour (EP).",
+      "title": "Project details sheet",
+      "description": "Verified planning details for West studio (extension).",
       "actions": [
         { "ui": "button", "label": "Edit", "icon": "pencil", "size": "sm", "variant": "outline", "href": "#preview" }
       ],
@@ -666,30 +666,30 @@
         {
           "term": "Status",
           "icon": "circle-check",
-          "content": { "ui": "badge", "label": "Master approved", "tone": "positive", "dot": true }
+          "content": { "ui": "badge", "label": "Design approved", "tone": "positive", "dot": true }
         },
         {
-          "term": "ISRC",
-          "value": "US-TMB-26-00412",
-          "detail": "Assigned to 24-bit / 96 kHz stereo master",
+          "term": "Drawing number",
+          "value": "WS-A-101-D",
+          "detail": "Assigned to the A1 ground floor plan",
           "actions": [
-            { "ui": "button", "label": "Copy ISRC", "icon": "copy", "size": "sm", "variant": "ghost" }
+            { "ui": "button", "label": "Copy number", "icon": "copy", "size": "sm", "variant": "ghost" }
           ]
         },
         {
-          "term": "Mastering engineer",
+          "term": "Project architect",
           "icon": "user",
           "content": { "ui": "link", "label": "Maya Lin", "href": "#preview" },
-          "detail": "Room B · Analog chain"
+          "detail": "Model room · West bench"
         },
         {
-          "term": "Loudness",
-          "value": "-13.8 LUFS · -1.1 dBTP",
-          "detail": "Meets streaming and Apple Digital Masters targets"
+          "term": "Floor area",
+          "value": "184 m² · 2.9 m ceiling",
+          "detail": "Within the planning limit and daylight targets"
         }
       ]
     },
-    "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. Timbre renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
+    "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. BauplanUI renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
     "variants": {
       "Grid summary": {
         "ui": "description_list",
@@ -697,18 +697,18 @@
         "columns": "3",
         "dividers": true,
         "items": [
-          { "term": "Sample rate", "value": "96 kHz" },
-          { "term": "Bit depth", "value": "24-bit WAV" },
-          { "term": "Duration", "value": "3:44" },
+          { "term": "Scale", "value": "1:50" },
+          { "term": "Sheet size", "value": "A1 PDF" },
+          { "term": "Sheet count", "value": "12 sheets" },
           {
-            "term": "Distribution channels",
+            "term": "Issued to",
             "span": "full",
             "content": {
               "ui": "cluster",
               "gap": "sm",
               "children": [
-                { "ui": "link", "label": "Streaming feed", "href": "#preview", "trailing": "arrow-up-right" },
-                { "ui": "link", "label": "Vinyl pre-master", "href": "#preview", "trailing": "arrow-up-right" }
+                { "ui": "link", "label": "Planning portal", "href": "#preview", "trailing": "arrow-up-right" },
+                { "ui": "link", "label": "Tender", "href": "#preview", "trailing": "arrow-up-right" }
               ]
             }
           }
@@ -721,71 +721,71 @@
     "example": {
       "ui": "timeline",
       "variant": "panel",
-      "title": "Mastering history",
-      "description": "Audit log for Golden Hour v4.",
+      "title": "Design history",
+      "description": "Audit log for West studio revision D.",
       "actions": [
         { "ui": "link", "label": "Full log", "href": "#preview", "trailing": "arrow-right" }
       ],
       "items": [
         {
-          "title": "Final master approved",
+          "title": "Final design approved",
           "timestamp": "Today · 14:20",
-          "meta": "Maya Lin · Room B",
+          "meta": "Maya Lin · Model room",
           "tone": "positive",
           "icon": "circle-check",
-          "badge": { "ui": "badge", "label": "v4", "tone": "positive" },
-          "description": "Passed loudness and true-peak checks across all streaming references.",
+          "badge": { "ui": "badge", "label": "Rev D", "tone": "positive" },
+          "description": "Passed stair headroom and daylight checks across all planning drawings.",
           "content": [
             {
               "ui": "attachment",
-              "name": "Golden_Hour_Master_v4.wav",
-              "meta": "WAV · 64.2 MB · 24-bit / 96 kHz",
-              "file_type": "audio",
+              "name": "West_Studio_Plan_revD.pdf",
+              "meta": "PDF · 4.2 MB · A1",
+              "file_type": "document",
               "href": "#preview",
               "download": true
             }
           ],
           "actions": [
-            { "ui": "link", "label": "View loudness report", "href": "#preview" },
+            { "ui": "link", "label": "View daylight report", "href": "#preview" },
             { "ui": "button", "label": "Publish", "size": "sm", "variant": "solid", "href": "#preview" }
           ]
         },
         {
-          "title": "Chorus vocal ride updated",
+          "title": "Stair layout updated",
           "timestamp": "Yesterday · 18:05",
-          "meta": "Leo Kim · Studio A",
+          "meta": "Leo Kim · Review room",
           "tone": "accent",
           "icon": "sliders-horizontal",
-          "description": "Raised lead vocal bus 0.8 dB on the final chorus and tightened the 240 Hz shelf.",
+          "description": "Moved the stair 300 mm north and widened the west landing by 240 mm.",
           "actions": [
-            { "ui": "link", "label": "Compare with v3", "href": "#preview" }
+            { "ui": "link", "label": "Compare with rev C", "href": "#preview" }
           ]
         },
         {
-          "title": "Session opened",
+          "title": "Project opened",
           "timestamp": "Dec 22 · 09:30",
           "meta": "June Park",
-          "description": "Imported nine 24-bit stems from the autumn tracking session."
+          "description": "Imported nine survey drawings from the autumn site visit."
         }
       ]
     },
-    "notes": "Timbre renders an ordered list with time elements. Screen readers skip the decorative markers. Use the badge, content and actions slots for extra details, attachments or controls. The list works with Turbo and does not require JavaScript.",
+    "notes": "BauplanUI renders an ordered list with time elements. Screen readers skip the decorative markers. Use the badge, content and actions slots for extra details, attachments or controls. The list works with Turbo and does not require JavaScript.",
     "variants": {
       "Compact feed": {
         "ui": "timeline",
         "size": "sm",
         "items": [
           {
-            "title": "ISRC verified",
+            "title": "Drawing number verified",
             "timestamp": "12:14",
             "tone": "positive",
-            "description": "Registry accepted US-TMB-26-00412."
+            "description": "Register accepted WS-A-101-D."
           },
           {
-            "title": "Cover artwork flagged",
+            "title": "Cover render flagged",
             "timestamp": "11:40",
             "tone": "warning",
-            "description": "Uploaded draft was 1600 px; replaced with 3000 px master.",
+            "description": "Uploaded draft was 1600 px; replaced with a 3000 px render.",
             "actions": [
               { "ui": "link", "label": "Inspect file", "href": "#preview" }
             ]

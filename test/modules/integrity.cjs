@@ -3,13 +3,13 @@ const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const html = execFileSync('bundle',['exec','ruby','-e',String.raw`
-  require_relative 'lib/timbre_ui'
+  require_relative 'lib/bauplan_ui'
   tree = {ui: :stack, children: [
     {ui: :input, id: 'title', label: 'Title', value: '&amp;', name: 'title', hint: 'Use the release title.'},
     {ui: :input, id: 'title-hint', label: 'Subtitle'},
     {ui: :textarea, label: 'Notes', name: 'notes', value: "\nFirst line"}
   ]}
-  puts %(<style>#{Timbre.asset('css')} body{background:var(--paper)}form{max-width:450px;margin:24px auto}</style><body class="tmb"><form>#{Timbre.render(tree)}</form>)
+  puts %(<style>#{BauplanUI.asset('css')} body{background:var(--paper)}form{max-width:450px;margin:24px auto}</style><body class="bpu"><form>#{BauplanUI.render(tree)}</form>)
 `],{encoding:'utf8'});
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});

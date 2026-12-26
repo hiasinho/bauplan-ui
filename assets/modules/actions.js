@@ -1,19 +1,19 @@
 // Actions are delegated so Turbo replacements need no registration. GET and
 // Stimulus clicks are native. Non-GET actions never put a URL on an anchor.
 (() => {
-  const key = Symbol.for('timbre.actions.v1');
+  const key = Symbol.for('bauplan_ui.actions.v1');
   if (document[key]) return;
   document[key] = true;
-  // window.Timbre.config.confirm may be set before or after this file loads.
-  (window.Timbre ??= {}).config ??= {};
+  // window.BauplanUI.config.confirm may be set before or after this file loads.
+  (window.BauplanUI ??= {}).config ??= {};
   const interactive = 'a,button,input,select,textarea,label,summary,details,dialog,[popover],audio,video,[contenteditable],[tabindex],[role=button],[role=link],[role=checkbox],[aria-disabled=true],[data-action]';
   function surface(event) {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const host = event.target.closest('.tmb [data-tmb-surface]');
+    const host = event.target.closest('.bpu [data-bpu-surface]');
     if (!host) return;
     const control = event.target.closest(interactive);
     if (control && control !== host && host.contains(control)) return;
-    const primary = [...host.querySelectorAll('[data-tmb-primary]')].find(el => el.closest('[data-tmb-surface]') === host);
+    const primary = [...host.querySelectorAll('[data-bpu-primary]')].find(el => el.closest('[data-bpu-surface]') === host);
     if (!primary || primary.disabled || !getSelection()?.isCollapsed) return;
     if (event.button === 1 || event.metaKey || event.ctrlKey || event.shiftKey) {
       if (primary.href) { event.preventDefault(); window.open(primary.href, '_blank', 'noopener'); }
@@ -27,10 +27,10 @@
     Object.assign(input, {type: 'hidden', name, value});
     form.append(input);
   }
-  // Timbre's own handler, then the one Turbo already uses, then the browser's.
+  // BauplanUI's own handler, then the one Turbo already uses, then the browser's.
   // All share Turbo's signature: (message, form, submitter) => boolean or promise.
   function ask(question, form, button) {
-    const custom = [window.Timbre?.config?.confirm, window.Turbo?.config?.forms?.confirm].find(fn => typeof fn === 'function');
+    const custom = [window.BauplanUI?.config?.confirm, window.Turbo?.config?.forms?.confirm].find(fn => typeof fn === 'function');
     return custom ? custom(question, form, button) : window.confirm(question);
   }
   const report = error => (window.reportError || console.error)(error);
@@ -38,10 +38,10 @@
   const pending = new Map();
   // Allow menu selection cancellation and host click handlers to run first.
   window.addEventListener('click', event => {
-    const button = event.target.closest?.('.tmb button[data-tmb-method]');
+    const button = event.target.closest?.('.bpu button[data-bpu-method]');
     if (!button || button.matches(':disabled') || event.defaultPrevented) return;
     event.preventDefault();
-    const {tmbUrl: url, tmbMethod: method, tmbQuestion: question, tmbFrame: frame} = button.dataset;
+    const {bpuUrl: url, bpuMethod: method, bpuQuestion: question, bpuFrame: frame} = button.dataset;
     if (!['post','patch','put','delete'].includes(method) || !url?.startsWith('/') || new URL(url, document.baseURI).origin !== location.origin) return;
     // Everything is read now: a morph may reuse this button for another record,
     // or a toast may remove it, while the question is still open.
@@ -49,7 +49,7 @@
     form.hidden = true;
     form.method = 'post';
     form.action = url;
-    form.dataset.tmbSubmission = '';
+    form.dataset.bpuSubmission = '';
     const owner = button.closest('turbo-frame');
     const target = frame || owner?.getAttribute('target') || owner?.id;
     if (target) form.dataset.turboFrame = target;

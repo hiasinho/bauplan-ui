@@ -2,7 +2,7 @@
 
 # Differential properties for the Rails binding. For a generated record, the form a browser would
 # submit must be the same whether the controls come from Rails' own helpers (the oracle),
-# Timbre::FormBuilder or a declarative tree given to timbre_form. Control IDs must agree too, so
+# BauplanUI::FormBuilder or a declarative tree given to bauplan_ui_form. Control IDs must agree too, so
 # labels, system tests and error links written against Rails keep working.
 #
 #   ruby test/differential.rb                  100 cases per property, engine-chosen seed
@@ -17,7 +17,7 @@ require "nokogiri"
 require "active_record"
 require "action_view"
 require "action_view/helpers"
-require_relative "../lib/timbre_ui"
+require_relative "../lib/bauplan_ui"
 
 # What a generated Rails application configures. A bare ActionView would omit IDs from form_with.
 ActionView::Helpers::FormHelper.form_with_generates_ids = true
@@ -145,7 +145,7 @@ module Differential
 
   # ---- three renderings of one control list ------------------------------------------------------
 
-  # Timbre keeps a saved value that is no longer offered selectable. Rails given the same list is the oracle.
+  # BauplanUI keeps a saved value that is no longer offered selectable. Rails given the same list is the oracle.
   def offered(control)
     current = control[:current]
     stale = current.nil? || current.strip.empty? || control[:options].any? { |_, value| value == current }
@@ -171,7 +171,7 @@ module Differential
     end
   end
 
-  # The Timbre nodes for a control. Trees must survive JSON, so they name tags by pairs instead of records.
+  # The BauplanUI nodes for a control. Trees must survive JSON, so they name tags by pairs instead of records.
   def nodes(control, records:)
     attr = control[:attr].to_s
     case control[:kind]
@@ -197,15 +197,15 @@ module Differential
   end
 
   def render(record, controls, form)
-    view = VIEW.empty.extend(Timbre::Helper)
+    view = VIEW.empty.extend(BauplanUI::Helper)
     options = {model: record, url: "/projects", namespace: form[:namespace]}.compact
     tree = {ui: "stack", children: controls.flat_map { |c| nodes(c, records: false) }}
     {
       rails: view.form_with(**options, scope: form[:scope]) { |f| view.safe_join(controls.map { |c| native(view, f, c) }) },
-      builder: view.form_with(**options, scope: form[:scope], builder: Timbre::FormBuilder) do |f|
+      builder: view.form_with(**options, scope: form[:scope], builder: BauplanUI::FormBuilder) do |f|
         view.safe_join(controls.flat_map { |c| nodes(c, records: true) }.map { |n| built(view, f, n) })
       end,
-      tree: view.timbre_form(JSON.parse(tree.to_json), **options, form_scope: form[:scope])
+      tree: view.bauplan_ui_form(JSON.parse(tree.to_json), **options, form_scope: form[:scope])
     }.transform_values(&:to_s)
   end
 
@@ -332,7 +332,7 @@ module Differential
       end
       puts "ok    #{name} (#{count} cases)"
       true
-    rescue Mismatch, Timbre::Invalid, ActiveRecord::ActiveRecordError, ActionView::Template::Error, ArgumentError, NoMethodError => e
+    rescue Mismatch, BauplanUI::Invalid, ActiveRecord::ActiveRecordError, ActionView::Template::Error, ArgumentError, NoMethodError => e
       puts "FAIL  #{name}\n#{e.class}: #{e.message}"
       false
     end

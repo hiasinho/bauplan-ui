@@ -6,10 +6,10 @@
     clearTimeout(timer);$('.notice').textContent=message;
     timer=setTimeout(()=>$('.notice').textContent='',2400);
   }
-  function save(key,val){try{localStorage.setItem('timbre.'+key,val)}catch{}}
+  function save(key,val){try{localStorage.setItem('bauplan_ui.'+key,val)}catch{}}
   function apply(settings){
-    const t={...TimbreTheme.defaults,...settings};
-    const css=TimbreTheme.compile(t);
+    const t={...BauplanUITheme.defaults,...settings};
+    const css=BauplanUITheme.compile(t);
     $('#color').value=t.accent;$('#corners').value=t.radius;$('#base').value=t.surface;$('#face').value=t.font;
     $('#round').textContent=t.radius+'px';
     $(`[name=theme-spacing][value=${t.density}]`).checked=true;
@@ -21,10 +21,10 @@
   }
   function update(){apply({accent:$('#color').value,radius:Number($('#corners').value),surface:$('#base').value,font:$('#face').value,density:$('[name=theme-spacing]:checked').value,shadow:$('[name=theme-depth]:checked').value})}
   theme.addEventListener('input',update);
-  try{apply(JSON.parse(localStorage.getItem('timbre.settings')))}catch{apply({})}
+  try{apply(JSON.parse(localStorage.getItem('bauplan_ui.settings')))}catch{apply({})}
   function results(){
     const term=query.value.trim().toLowerCase().replace(/[-_]/g,' '), list=$('.results');list.replaceChildren();
-    for(const [name,url,category] of window.TimbreIndex){
+    for(const [name,url,category] of window.BauplanUIIndex){
       if(!`${name} ${category}`.toLowerCase().includes(term))continue;
       const a=document.createElement('a'),small=document.createElement('small');
       a.href=document.body.dataset.root+url;a.textContent=name;small.textContent=category;a.append(small);list.append(a);
@@ -83,9 +83,9 @@
   document.addEventListener('click',e=>{
     const glyph=e.target.closest('[data-glyph]');
     if(glyph)return copy(glyph.querySelector('span'));
-    const page=e.target.closest('.tmb-pages a[href^="#preview"], .tmb-pages button[data-page]');
+    const page=e.target.closest('.bpu-pages a[href^="#preview"], .bpu-pages button[data-page]');
     if(page&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
-      const host=page.closest('.preview'), number=page.dataset.page||page.hash?.slice(9)||page.dataset.tmbStep;
+      const host=page.closest('.preview'), number=page.dataset.page||page.hash?.slice(9)||page.dataset.bpuStep;
       const state=host?.querySelector('template[data-page="'+number+'"]')||host?.querySelector('template[data-middle]');
       if(state){
         e.preventDefault();
@@ -94,19 +94,19 @@
         if(state.hasAttribute('data-middle')){
           const delta=Number(number)-Number(state.dataset.page);
           const links=[...view.querySelectorAll('a[href]')];
-          const numbers=links.filter(a=>!a.dataset.tmbStep);
+          const numbers=links.filter(a=>!a.dataset.bpuStep);
           for(const a of links){
             if(a===numbers[0]||a===numbers.at(-1))continue;
             const target=Number(a.hash.slice(9))+delta;
             a.hash='preview-'+target;
-            if(!a.dataset.tmbStep){a.textContent=target;a.setAttribute('aria-label','Page '+target)}
+            if(!a.dataset.bpuStep){a.textContent=target;a.setAttribute('aria-label','Page '+target)}
           }
-          const count=view.querySelector('.tmb-pages-compact');
+          const count=view.querySelector('.bpu-pages-compact');
           count.textContent=count.textContent.replace(state.dataset.page,number);
         }
         mount.replaceChildren(view);
-        const step=page.dataset.tmbStep;
-        const focus=(step&&mount.querySelector(':is(a[href],button:enabled)[data-tmb-step="'+step+'"]'))||mount.querySelector('.tmb-pages-list:not(:has([disabled])) [aria-current=page]')||mount.querySelector('a[href],button:enabled');
+        const step=page.dataset.bpuStep;
+        const focus=(step&&mount.querySelector(':is(a[href],button:enabled)[data-bpu-step="'+step+'"]'))||mount.querySelector('.bpu-pages-list:not(:has([disabled])) [aria-current=page]')||mount.querySelector('a[href],button:enabled');
         focus?.focus({preventScroll:true});
         if(/^\d+$/.test(number)){
           for(const k of host.closest('.sample').querySelectorAll('code .prop')){
@@ -142,17 +142,17 @@
       case 'close':b.closest('dialog').close();break;
       case 'tune':if(tuner)tuner.open?tuner.close():tuner.show();break;
       case 'export':{
-        const a=document.createElement('a');a.download='timbre-theme.css';a.href=URL.createObjectURL(new Blob([$('#live-theme').textContent],{type:'text/css'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);break;
+        const a=document.createElement('a');a.download='bauplan-ui-theme.css';a.href=URL.createObjectURL(new Blob([$('#live-theme').textContent],{type:'text/css'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);break;
       }
     }
     if(b.dataset.cmd==='copy-notes'){copy(b.closest('[role=tabpanel]').querySelector('p'));return}
-    if(b.closest('.mount')&&b.matches('button.tmb-btn,button.tmb-media-row')&&!b.closest('.tmb-dialog,.tmb-overlay')&&!b.hasAttribute('popovertarget')&&!b.hasAttribute('data-site')&&!b.hasAttribute('aria-expanded')&&![...b.attributes].some(a=>a.name.startsWith('data-tmb-'))){
+    if(b.closest('.mount')&&b.matches('button.bpu-btn,button.bpu-media-row')&&!b.closest('.bpu-dialog,.bpu-overlay')&&!b.hasAttribute('popovertarget')&&!b.hasAttribute('data-site')&&!b.hasAttribute('aria-expanded')&&![...b.attributes].some(a=>a.name.startsWith('data-bpu-'))){
       if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
-      const n=b.closest('.tmb-data')?.querySelectorAll('[data-tmb-pick]:checked').length;
+      const n=b.closest('.bpu-data')?.querySelectorAll('[data-bpu-pick]:checked').length;
       notify((b.title||b.textContent.trim())+(n?' · '+n+' selected':'')+' · example action');
     }
   });
-  document.addEventListener('timbre:select',e=>{if(e.detail?.value)notify('Selected: '+e.detail.value)});
+  document.addEventListener('bauplan-ui:select',e=>{if(e.detail?.value)notify('Selected: '+e.detail.value)});
   const project = $('#project-preview');
   if (project) {
     // Reproduce Rails' last scalar wins and [] array conventions for this fixture.
@@ -173,7 +173,7 @@
   }
   // Sandbox request examples on the public documentation site.
   document.addEventListener('submit',e=>{
-    if(!e.target.matches('[data-tmb-submission]'))return;
+    if(!e.target.matches('[data-bpu-submission]'))return;
     e.preventDefault();
     const verb=new FormData(e.target).get('_method')||'post';
     notify(verb.toUpperCase()+' '+new URL(e.target.action).pathname+' · preview');
@@ -183,5 +183,5 @@
     for(const button of all('[data-glyph]'))button.hidden=!button.dataset.glyph.includes(term);
     $('#no-icons').hidden=!!$('[data-glyph]:not([hidden])');
   });
-  window.TimbreNotice=notify;
+  window.BauplanUINotice=notify;
 })();

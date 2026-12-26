@@ -9,41 +9,41 @@ const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   catalog = JSON.parse(File.read("catalog/fields.json"))
   catalog.each do |name, entry|
     nodes = [entry.fetch("example"), *entry.fetch("variants").values]
-    nodes.each_with_index { |node, i| puts "<div data-demo='#{name}-#{i}'>" + Timbre.render(node, scope: "#{name}-#{i}") + "</div>" }
+    nodes.each_with_index { |node, i| puts "<div data-demo='#{name}-#{i}'>" + BauplanUI.render(node, scope: "#{name}-#{i}") + "</div>" }
   end
   people = [{value: "maya", label: "Maya Okafor", hint: "Mixing", group: "Studio"}, {value: "leo", label: "Léo Brandt", group: "Studio"},
             {value: "june", label: "June Park", disabled: true}, {value: "felix", label: "Felix Amara"}, {value: "ines", label: "Inés Duarte", hint: "Mastering"}]
   stores = [{value: "stream", label: "Streaming"}, {value: "download", label: "Downloads"}, {value: "vinyl", label: "Vinyl"}]
   puts "<form id='kit' enctype='multipart/form-data'>"
-  puts Timbre.render(ui: :error_summary, id: "problems", title: "Fix these", scope: "kit-a", errors: [
+  puts BauplanUI.render(ui: :error_summary, id: "problems", title: "Fix these", scope: "kit-a", errors: [
     {message: "Enter a title", field: "title"}, {message: "Pick a format", field: "format"}, {message: "Add people", field: "crew"},
     {message: "Attach stems", field: "stems"}, {message: "Check the window", field: "window"}, {message: "Accept the terms", field: "terms"},
     {message: "Removed field", field: "missing"}, {message: "Edited elsewhere"}])
-  puts Timbre.render(ui: :input, id: "title", label: "Title", name: "title", error: "Enter a title", scope: "kit-b")
-  puts Timbre.render(ui: :radio_group, id: "format", label: "Format", name: "format", value: "flac", scope: "kit-c",
+  puts BauplanUI.render(ui: :input, id: "title", label: "Title", name: "title", error: "Enter a title", scope: "kit-b")
+  puts BauplanUI.render(ui: :radio_group, id: "format", label: "Format", name: "format", value: "flac", scope: "kit-c",
     options: [{value: "wav", label: "WAV"}, {value: "flac", label: "FLAC"}])
-  puts Timbre.render(ui: :multi_select, id: "crew", label: "Crew", name: "crew[]", values: ["maya", "june"], options: people,
+  puts BauplanUI.render(ui: :multi_select, id: "crew", label: "Crew", name: "crew[]", values: ["maya", "june"], options: people,
     placeholder: "Add people", scope: "kit-d")
-  puts Timbre.render(ui: :file_upload, id: "stems", label: "Stems", name: "stems[]", multiple: true, description: "WAV or FLAC", scope: "kit-e")
-  puts Timbre.render(ui: :file_upload, id: "cover", label: "Cover", name: "cover", accept: "image/png", scope: "kit-f")
-  puts Timbre.render(ui: :fieldset, id: "window", label: "Window", scope: "kit-g", children: [
+  puts BauplanUI.render(ui: :file_upload, id: "stems", label: "Stems", name: "stems[]", multiple: true, description: "WAV or FLAC", scope: "kit-e")
+  puts BauplanUI.render(ui: :file_upload, id: "cover", label: "Cover", name: "cover", accept: "image/png", scope: "kit-f")
+  puts BauplanUI.render(ui: :fieldset, id: "window", label: "Window", scope: "kit-g", children: [
     {ui: :input, id: "from", label: "From", name: "from", type: "date"}, {ui: :input, id: "to", label: "To", name: "to", type: "date"}])
-  puts Timbre.render(ui: :checkbox, id: "terms", label: "I accept the terms", name: "terms", scope: "kit-h")
-  puts Timbre.render(ui: :multi_select, id: "stores", label: "Stores", name: "stores[]", variant: "inline", values: ["vinyl"], options: stores, scope: "kit-i")
-  puts Timbre.render(ui: :button, id: "after", label: "Save", scope: "kit-j")
+  puts BauplanUI.render(ui: :checkbox, id: "terms", label: "I accept the terms", name: "terms", scope: "kit-h")
+  puts BauplanUI.render(ui: :multi_select, id: "stores", label: "Stores", name: "stores[]", variant: "inline", values: ["vinyl"], options: stores, scope: "kit-i")
+  puts BauplanUI.render(ui: :button, id: "after", label: "Save", scope: "kit-j")
   puts "</form>"
   puts "<form id='strict'>"
-  puts Timbre.render(ui: :multi_select, id: "need", label: "Needed", name: "need[]", required: true, searchable: false, options: stores, scope: "strict-a")
+  puts BauplanUI.render(ui: :multi_select, id: "need", label: "Needed", name: "need[]", required: true, searchable: false, options: stores, scope: "strict-a")
   puts "</form>"
-  puts Timbre.render(ui: :file_upload, id: "locked", label: "Master", name: "master", disabled: true, scope: "kit-k")
-  puts "<div id='tail'>" + Timbre.render(ui: :multi_select, id: "low", label: "Low", name: "low[]", options: people, scope: "kit-l") + "</div>"
+  puts BauplanUI.render(ui: :file_upload, id: "locked", label: "Master", name: "master", disabled: true, scope: "kit-k")
+  puts "<div id='tail'>" + BauplanUI.render(ui: :multi_select, id: "low", label: "Low", name: "low[]", options: people, scope: "kit-l") + "</div>"
 `], { cwd: root, encoding: 'utf8' });
 
-const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/forms.css', 'assets/modules/fields.css'].map(read).join('\n');
+const css = ['assets/bauplan-ui.css', 'assets/patterns.css', 'assets/modules/forms.css', 'assets/modules/fields.css'].map(read).join('\n');
 const scripts = ['assets/modules/forms.js', 'assets/modules/fields.js'].map(read);
 const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.length * 700, 1) });
 
@@ -56,11 +56,11 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.setDefaultTimeout(3000);
     await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fields</title>
-      <style>${css} body { margin:0 } .tmb { background:var(--paper); padding:16px; display:grid; gap:18px }</style></head>
-      <body><main class="tmb" id="preview">${markup}</main></body></html>`);
+      <style>${css} body { margin:0 } .bpu { background:var(--paper); padding:16px; display:grid; gap:18px }</style></head>
+      <body><main class="bpu" id="preview">${markup}</main></body></html>`);
 
     // Before the script: the native file input is in flow and visible, and nothing pretends to search.
-    assert.equal(await page.locator('.tmb-file-upload:has(#stems) .tmb-file-prompt').isVisible(), false);
+    assert.equal(await page.locator('.bpu-file-upload:has(#stems) .bpu-file-prompt').isVisible(), false);
     assert.equal(await page.locator('#stems').evaluate(el => getComputedStyle(el).opacity), '1');
     assert.equal(await page.locator('#stores input[type=search]').isVisible(), false);
     await page.locator('#crew-trigger').click(); // popovertarget opens the list with no script at all
@@ -100,7 +100,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     await frame();
 
     // Accessibility and layout at rest
-    assert.equal(await page.locator('[data-tmb-multi-select]:not([data-tmb-ready]),[data-tmb-upload]:not([data-tmb-ready])').count(), 0);
+    assert.equal(await page.locator('[data-bpu-multi-select]:not([data-bpu-ready]),[data-bpu-upload]:not([data-bpu-ready])').count(), 0);
     await axe('at rest');
     for (const width of [320, 375, 768, 1250]) {
       await page.setViewportSize({ width, height: 900 });
@@ -110,9 +110,9 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
 
     // Multi-select: opens under its trigger, search takes focus
     const trigger = page.locator('#crew-trigger'), value = () => page.textContent('#crew-value');
-    const shown = id => page.locator(`#${id}-list .tmb-multi-select-option:not([hidden]) input`).evaluateAll(list => list.map(box => box.value));
+    const shown = id => page.locator(`#${id}-list .bpu-multi-select-option:not([hidden]) input`).evaluateAll(list => list.map(box => box.value));
     assert.equal(await value(), 'Maya Okafor, June Park');
-    assert.equal(await page.textContent('#crew-count [data-tmb-selected]'), '2');
+    assert.equal(await page.textContent('#crew-count [data-bpu-selected]'), '2');
     await trigger.focus();
     await page.keyboard.press('Enter');
     assert(await open('crew'));
@@ -127,7 +127,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     await crewSearch.fill('rmi'); // must not match the join of "Okafor" and "Mixing"
     assert.deepEqual(await shown('crew'), []);
     await crewSearch.fill('mast');
-    assert.equal(await page.locator('#crew-list .tmb-multi-select-heading:visible').count(), 0);
+    assert.equal(await page.locator('#crew-list .bpu-multi-select-heading:visible').count(), 0);
     await page.evaluate(() => document.getElementById('strict').reset());
     await frame();
     assert.equal(await crewSearch.inputValue(), 'mast', 'reset stays in its own form');
@@ -145,8 +145,8 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert.equal(await focused(), 'leo');
     await page.keyboard.press('Space');
     assert.equal(await value(), 'Maya Okafor, Léo Brandt, June Park');
-    assert.equal(await page.textContent('#crew-count [data-tmb-selected]'), '3');
-    assert.equal(await page.textContent('#crew-panel .tmb-multi-select-foot > span'), '3 selected');
+    assert.equal(await page.textContent('#crew-count [data-bpu-selected]'), '3');
+    assert.equal(await page.textContent('#crew-panel .bpu-multi-select-foot > span'), '3 selected');
     assert.deepEqual(await seen(), ['change:crew[]:leo=true']);
     assert((await data('#kit')).includes('crew[]=maya'), 'a filtered-out option stays submitted');
     await page.keyboard.press('ArrowUp');
@@ -157,7 +157,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     await page.keyboard.press('Control+A');
     await page.keyboard.type('zzz');
     assert.deepEqual(await shown('crew'), []);
-    assert(await page.locator('#crew-panel .tmb-multi-select-empty').isVisible());
+    assert(await page.locator('#crew-panel .bpu-multi-select-empty').isVisible());
     await page.keyboard.press('ArrowDown'); // nowhere to go
     assert.equal(await page.evaluate(() => document.activeElement.type), 'search');
     await page.keyboard.press('Escape'); // first clears the search
@@ -191,10 +191,10 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert.deepEqual(await seen(), ['change:crew[]:felix=true']);
 
     // Clear leaves disabled choices alone and keeps focus inside the panel
-    await page.locator('#crew-panel [data-tmb-clear]').click();
+    await page.locator('#crew-panel [data-bpu-clear]').click();
     assert.equal(await value(), 'June Park');
     assert.deepEqual(await seen(), ['change:crew[]:maya=false', 'change:crew[]:leo=false', 'change:crew[]:felix=false']);
-    assert(await page.locator('#crew-panel [data-tmb-clear]').isDisabled());
+    assert(await page.locator('#crew-panel [data-bpu-clear]').isDisabled());
     assert.equal(await page.evaluate(() => document.activeElement.type), 'search');
     assert(await open('crew'));
     await page.locator('#crew-list input[value=ines]').check();
@@ -202,7 +202,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     await page.locator('#crew-trigger').click(); // the trigger toggles
     assert.equal(await open('crew'), false);
     await page.locator('#crew-trigger').click();
-    await page.locator('#crew-panel [data-tmb-clear]').focus();
+    await page.locator('#crew-panel [data-bpu-clear]').focus();
     await page.keyboard.press('Tab'); // leaving the control closes it
     assert.equal(await open('crew'), false);
     assert.notEqual(await focused(), 'crew-trigger');
@@ -218,10 +218,10 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert(lowPanel.x >= 0 && lowPanel.x + lowPanel.width <= 320 && lowPanel.y >= 0, 'stays inside a narrow viewport');
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache')));
     assert.equal(await open('low'), false, 'snapshots close the list');
-    assert.equal(await page.locator('#low[data-tmb-ready]').count(), 0);
+    assert.equal(await page.locator('#low[data-bpu-ready]').count(), 0);
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:load'))); // restoration visit
     await frame();
-    assert.equal(await page.locator('#low[data-tmb-ready]').count(), 1);
+    assert.equal(await page.locator('#low[data-bpu-ready]').count(), 1);
     await page.setViewportSize({ width: 720, height: 900 });
 
     // Inline list: same checkboxes and search, no popover
@@ -249,18 +249,18 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     await page.keyboard.press('Escape');
 
     // File upload: the native input covers the zone, the list mirrors input.files
-    const rows = id => page.locator(`.tmb-file-upload:has(#${id}) .tmb-file-item`).evaluateAll(list => list.map(item =>
-      [item.querySelector('.tmb-file-name').textContent, item.querySelector('.tmb-file-size').textContent, item.querySelector('button').textContent.trim()].join('|')));
+    const rows = id => page.locator(`.bpu-file-upload:has(#${id}) .bpu-file-item`).evaluateAll(list => list.map(item =>
+      [item.querySelector('.bpu-file-name').textContent, item.querySelector('.bpu-file-size').textContent, item.querySelector('button').textContent.trim()].join('|')));
     const count = id => page.locator(`#${id}`).evaluate(el => el.files.length);
-    const [zone, native] = await Promise.all([page.locator('.tmb-file-drop:has(#stems)').boundingBox(), page.locator('#stems').boundingBox()]);
+    const [zone, native] = await Promise.all([page.locator('.bpu-file-drop:has(#stems)').boundingBox(), page.locator('#stems').boundingBox()]);
     assert(Math.abs(zone.width - native.width) < 3 && Math.abs(zone.height - native.height) < 3, 'the input covers the drop zone');
-    assert(await page.locator('.tmb-file-upload:has(#stems) .tmb-file-prompt').isVisible());
+    assert(await page.locator('.bpu-file-upload:has(#stems) .bpu-file-prompt').isVisible());
     // Keep interception active across both gestures. Tearing down and
     // re-enabling Chromium's chooser between click and Enter can lose Enter.
     const choosers = [];
     const record = chooser => choosers.push(chooser);
     page.on('filechooser', record);
-    for (const act of [() => page.locator('.tmb-file-drop:has(#stems) .tmb-file-prompt').click({ force: true }), () => page.keyboard.press('Enter')]) {
+    for (const act of [() => page.locator('.bpu-file-drop:has(#stems) .bpu-file-prompt').click({ force: true }), () => page.keyboard.press('Enter')]) {
       await page.locator('#stems').focus();
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), act()]);
       assert(chooser.isMultiple());
@@ -268,7 +268,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     page.off('filechooser', record);
     assert.equal(choosers.length, 2);
     await page.setInputFiles('#stems', [wav('drums.wav'), wav('bass-take-2.wav'), wav('keys.wav')]);
-    assert.equal(await page.getAttribute('.tmb-file-upload:has(#stems) .tmb-file-name', 'title'), 'drums.wav');
+    assert.equal(await page.getAttribute('.bpu-file-upload:has(#stems) .bpu-file-name', 'title'), 'drums.wav');
     assert.deepEqual(await rows('stems'), ['drums.wav|6.2 KB|Remove drums.wav', 'bass-take-2.wav|10.3 KB|Remove bass-take-2.wav', 'keys.wav|5.5 KB|Remove keys.wav']);
     assert.deepEqual(await seen(), ['change:stems[]:3']);
     await axe('files selected');
@@ -277,7 +277,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     await page.setViewportSize({ width: 720, height: 900 });
 
     // Remove one by keyboard: the selection shrinks and focus lands on the next row, then on the input
-    await page.locator('.tmb-file-upload:has(#stems) .tmb-file-item button').first().focus();
+    await page.locator('.bpu-file-upload:has(#stems) .bpu-file-item button').first().focus();
     await page.keyboard.press('Enter');
     assert.deepEqual((await rows('stems')).map(row => row.split('|')[0]), ['bass-take-2.wav', 'keys.wav']);
     assert.equal(await page.evaluate(() => document.activeElement.title), 'Remove bass-take-2.wav');
@@ -290,7 +290,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert.deepEqual(await seen(), ['change:stems[]:2', 'change:stems[]:1', 'change:stems[]:0']);
 
     // Drop: highlight while dragging, one file for a single input, all of them for a multiple one
-    const drag = (id, type, names) => page.locator(`.tmb-file-drop:has(#${id})`).evaluate((zone, [type, names]) => {
+    const drag = (id, type, names) => page.locator(`.bpu-file-drop:has(#${id})`).evaluate((zone, [type, names]) => {
       const transfer = new DataTransfer();
       names.forEach(name => transfer.items.add(new File(['x'.repeat(2048)], name, { type: 'image/png' })));
       const event = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer });
@@ -298,16 +298,16 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
       return event.defaultPrevented;
     }, [type, names]);
     assert(await drag('cover', 'dragover', ['a.png', 'b.png']), 'the zone accepts the drag');
-    assert.equal(await page.locator('.tmb-file-drop:has(#cover)[data-tmb-drag]').count(), 1);
+    assert.equal(await page.locator('.bpu-file-drop:has(#cover)[data-bpu-drag]').count(), 1);
     await drag('cover', 'drop', ['a.png', 'b.png']);
-    assert.equal(await page.locator('.tmb-file-drop[data-tmb-drag]').count(), 0);
+    assert.equal(await page.locator('.bpu-file-drop[data-bpu-drag]').count(), 0);
     assert.deepEqual(await rows('cover'), ['a.png|2.0 KB|Remove a.png']);
     await drag('stems', 'drop', ['a.png', 'b.png']);
     assert.equal(await count('stems'), 2);
     assert.deepEqual(await seen(), ['change:cover:1', 'change:stems[]:2']);
     await drag('locked', 'dragover', ['a.png']);
     await drag('locked', 'drop', ['a.png']);
-    assert.equal(await page.locator('.tmb-file-drop:has(#locked)[data-tmb-drag]').count(), 0);
+    assert.equal(await page.locator('.bpu-file-drop:has(#locked)[data-bpu-drag]').count(), 0);
     assert.equal(await count('locked'), 0, 'a disabled field takes no files');
 
     // Turbo: snapshots drop the script-built rows, restoration repaints them from the live input
@@ -317,27 +317,27 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
       document.dispatchEvent(new Event('turbo:before-cache'));
     });
     await frame();
-    assert.equal(await page.locator('.tmb-file-list .tmb-file-item').count(), 0);
-    assert.equal(await page.locator('.tmb-file-kept .tmb-file-item').count(), 2);
-    assert.equal(await page.locator('[data-tmb-upload][data-tmb-ready]').count(), 0);
+    assert.equal(await page.locator('.bpu-file-list .bpu-file-item').count(), 0);
+    assert.equal(await page.locator('.bpu-file-kept .bpu-file-item').count(), 2);
+    assert.equal(await page.locator('[data-bpu-upload][data-bpu-ready]').count(), 0);
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:load')));
     await frame();
     assert.equal((await rows('stems')).length, 2);
     // A morph that only strips script-owned attributes and rows is repaired without any Turbo event
     await page.evaluate(() => {
-      document.querySelector('.tmb-file-upload:has(#stems)').removeAttribute('data-tmb-ready');
-      document.querySelector('.tmb-file-upload:has(#stems) .tmb-file-list').replaceChildren();
-      document.querySelector('#crew').removeAttribute('data-tmb-ready');
+      document.querySelector('.bpu-file-upload:has(#stems)').removeAttribute('data-bpu-ready');
+      document.querySelector('.bpu-file-upload:has(#stems) .bpu-file-list').replaceChildren();
+      document.querySelector('#crew').removeAttribute('data-bpu-ready');
     });
     await frame();
     assert.equal((await rows('stems')).length, 2);
-    assert.equal(await page.locator('#crew[data-tmb-ready]').count(), 1);
+    assert.equal(await page.locator('#crew[data-bpu-ready]').count(), 1);
 
     // Reset restores the server-rendered selection everywhere
     await page.evaluate(() => document.querySelector('#kit').reset());
-    await page.waitForFunction(() => !document.querySelector('.tmb-file-list .tmb-file-item'));
+    await page.waitForFunction(() => !document.querySelector('.bpu-file-list .bpu-file-item'));
     assert.equal(await value(), 'Maya Okafor, June Park');
-    assert.equal(await page.textContent('#stores .tmb-multi-select-foot > span'), '1 selected');
+    assert.equal(await page.textContent('#stores .bpu-multi-select-foot > span'), '1 selected');
     assert.deepEqual(await shown('stores'), ['stream', 'download', 'vinyl']);
     await seen();
 
@@ -366,7 +366,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     // Content inserted later (Turbo streams, frames, morphs) is picked up without registration
     await page.evaluate(() => {
       const source = document.querySelector('#need').cloneNode(true);
-      source.removeAttribute('data-tmb-ready');
+      source.removeAttribute('data-bpu-ready');
       source.id = 'late';
       source.querySelectorAll('[id]').forEach(el => { el.id = el.id.replace('need', 'late'); });
       source.querySelector('button[popovertarget]').setAttribute('popovertarget', 'late-panel');
@@ -374,7 +374,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
       document.querySelector('main').append(source);
     });
     await frame();
-    assert.equal(await page.locator('#late[data-tmb-ready]').count(), 1);
+    assert.equal(await page.locator('#late[data-bpu-ready]').count(), 1);
     assert.equal(await page.locator('#late input:invalid').count(), 1);
 
     // Resetting an earlier inline filter moves the next trigger. Its

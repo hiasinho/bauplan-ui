@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-module TimbreProperties
+module BauplanUIProperties
   def self.failure_of(tree)
     yield tree
     nil
-  rescue Timbre::Invalid => e
+  rescue BauplanUI::Invalid => e
     e
   rescue StandardError => e
-    raise Failure, "expected Timbre::Invalid, got #{e.class}: #{e.message} (#{e.backtrace&.first})"
+    raise Failure, "expected BauplanUI::Invalid, got #{e.class}: #{e.message} (#{e.backtrace&.first})"
   end
 
   property :corruption_paths, "one broken prop in a valid tree is rejected at exactly that prop, the same way every time",
@@ -18,21 +18,21 @@ module TimbreProperties
     },
     check: lambda { |input|
       tree, expected = input.fetch("tree"), input.fetch("path")
-      error = failure_of(Schema.copy(tree)) { |copy| Timbre.validate(copy) }
+      error = failure_of(Schema.copy(tree)) { |copy| BauplanUI.validate(copy) }
       ensure!(error) { "accepted a tree with #{input["mutation"]} at #{expected}" }
       ensure!(error.path == expected) { "#{input["mutation"]}: reported #{error.path} (#{error.detail}), expected #{expected}" }
       ensure!(!error.detail.to_s.strip.empty? && error.message == "#{error.path}: #{error.detail}", "error message is not \"path: detail\"")
 
       signature = [error.path, error.detail]
-      again = failure_of(Schema.copy(tree)) { |copy| Timbre.validate(copy) }
+      again = failure_of(Schema.copy(tree)) { |copy| BauplanUI.validate(copy) }
       ensure!(again && [again.path, again.detail] == signature, "the same tree fails differently the second time")
-      rendered = failure_of(Schema.copy(tree)) { |copy| Timbre.render(copy) }
+      rendered = failure_of(Schema.copy(tree)) { |copy| BauplanUI.render(copy) }
       ensure!(rendered && [rendered.path, rendered.detail] == signature) { "render reports #{rendered&.message.inspect}, validate #{error.message.inspect}" }
-      symbols = failure_of(Schema.symbolize(Schema.copy(tree))) { |copy| Timbre.validate(copy) }
+      symbols = failure_of(Schema.symbolize(Schema.copy(tree))) { |copy| BauplanUI.validate(copy) }
       ensure!(symbols && [symbols.path, symbols.detail] == signature) { "symbol keys report #{symbols&.message.inspect}, string keys #{error.message.inspect}" }
 
-      if Timbre.respond_to?(:diagnose)
-        issues = failure_of(Schema.copy(tree)) { |copy| break Timbre.diagnose(copy) }
+      if BauplanUI.respond_to?(:diagnose)
+        issues = failure_of(Schema.copy(tree)) { |copy| break BauplanUI.diagnose(copy) }
         paths = Array(issues).map { |issue| issue[:path] || issue["path"] }
         ensure!(paths.include?(expected)) { "diagnose reports #{paths.inspect}, not #{expected} for #{input["mutation"]}" }
         ensure!(paths.length == 1) { "one corruption at #{expected} produced #{paths.length} diagnostics: #{paths.inspect}" }

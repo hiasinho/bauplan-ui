@@ -5,14 +5,14 @@ require 'fileutils'
 require 'json'
 require 'pp'
 Dir.chdir(File.expand_path('..',__dir__))
-require_relative '../lib/timbre_ui'
+require_relative '../lib/bauplan_ui'
+require_relative 'brand'
 
 module Site
   extend self
   OUT = 'build/site'
-  REPO = 'https://github.com/hiasinho/timbre-ui'
-  URL = 'https://hiasinho.github.io/timbre-ui'
-  LOGO = '<svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.9" stroke-linecap="round"><path d="M4 15v7m7-13v19M18 5v26m7-22v18m7-13v7"/></svg>'
+  REPO = 'https://github.com/hiasinho/bauplan-ui'
+  URL = 'https://hiasinho.github.io/bauplan-ui'
   GITHUB = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>'
   CATEGORIES = {
     'Foundations'=>%w[button link button_group badge avatar text typography kbd label separator toggle toggle_group direction],
@@ -24,8 +24,8 @@ module Site
     'Feedback'=>%w[alert toast empty progress spinner skeleton],
     'Data & media'=>%w[table data_table description_list timeline index settings chart metric item person artwork media_row attachment code_block marker bubble message message_scroller trace]
   }
-  CATALOG = Timbre.catalog
-  DEFINITIONS = Timbre.registry.dup
+  CATALOG = BauplanUI.catalog
+  DEFINITIONS = BauplanUI.registry.dup
   NAMES = CATEGORIES.values.flatten.select { |id| CATALOG[id] }
   PAGES = {'Docs'=>'docs.html','Components'=>'components.html','Compositions'=>'compositions.html','Themes'=>'themes.html'}
   def h(obj) = CGI.escapeHTML(obj.to_s)
@@ -41,17 +41,17 @@ module Site
   end
   def render(node)
     @count = @count.to_i+1
-    Timbre.render(JSON.parse(node.to_json), scope:"demo-#{@count}").gsub(%r{src="/(art|people)/}) { %(src="#{prefix}#{$1}/) }
+    BauplanUI.render(JSON.parse(node.to_json), scope:"demo-#{@count}").gsub(%r{src="/(art|people)/}) { %(src="#{prefix}#{$1}/) }
   end
   def icon(name)
     @icons ||= {}
-    @icons[name] ||= Timbre.render(ui:'button',label:'Icon',icon:name).match(/<svg.*?<\/svg>/m)[0]
+    @icons[name] ||= BauplanUI.render(ui:'button',label:'Icon',icon:name).match(/<svg.*?<\/svg>/m)[0]
   end
   def btn(label,icon_name,action,variant='outline',only=false)
     render(ui:'button',label:label,icon:icon_name,icon_only:only,variant:variant,data:{site:action})
   end
   def anchor(label,href,kind='solid',symbol='arrow-right')
-    %(<a href="#{href}" class="tmb-btn" data-variant="#{kind}" data-size="lg"><span class="tmb-btn-body">#{h label}#{icon(symbol) if symbol}</span></a>)
+    %(<a href="#{href}" class="bpu-btn" data-variant="#{kind}" data-size="lg"><span class="bpu-btn-body">#{h label}#{icon(symbol) if symbol}</span></a>)
   end
   def swatches
     %w[#ff5526 #3675e9 #8655df #008968 #353637].zip(%w[Ember Cobalt Violet Jade Carbon]).map do |hex,name|
@@ -76,7 +76,7 @@ module Site
     nav=PAGES.map { |name,url| %(<a href="#{prefix}#{url}"#{' aria-current="page"' if name==active}>#{name}</a>) }.join
     <<~HTML
     <a class="jump" href="#content">Skip to content</a>
-    <header class="top"><div class="wrap top-inner"><a href="#{prefix}index.html" class="brand">#{LOGO}Timbre</a>
+    <header class="top"><div class="wrap top-inner"><a href="#{prefix}index.html" class="brand">#{Brand::LOGO}BauplanUI</a>
     <nav aria-label="Main">#{nav}</nav><div class="site-tools">
     <button class="find" type="button" data-site="search" aria-label="Search docs ⌘ K">#{icon('search')}<span>Search docs</span><kbd>⌘ K</kbd></button>
     <a class="repo" href="#{REPO}" aria-label="GitHub repository" title="GitHub repository">#{GITHUB}</a>
@@ -87,19 +87,19 @@ module Site
   def page(path,caption,active=nil,description:nil)
     @depth='../'*path.count('/')
     @count=0
-    name=caption.empty? ? 'Timbre UI | Rails components for coding agents' : "#{h caption} · Timbre UI"
+    name=caption.empty? ? 'BauplanUI | Rails components for coding agents' : "#{h caption} · BauplanUI"
     hero=path=='index.html'
-    desc=h(description || 'Timbre checks Ruby hashes and JSON objects against a component contract and renders HTML in Rails views. Try the examples and copy the code.')
+    desc=h(description || 'BauplanUI checks Ruby hashes and JSON objects against a component contract and renders HTML in Rails views. Try the examples and copy the code.')
     body=yield
     write(path,<<~HTML)
     <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>#{name}</title>
-    <meta name="description" content="#{desc}"><meta property="og:title" content="#{name}"><meta property="og:description" content="#{desc}"><meta property="og:image" content="#{URL}/instrument.webp">
+    <meta name="description" content="#{desc}"><meta property="og:title" content="#{name}"><meta property="og:description" content="#{desc}"><meta property="og:image" content="#{URL}/model.webp">
     <link rel="icon" href="#{prefix}favicon.svg"><link rel="preload" as="font" href="#{prefix}inter.woff2" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="#{prefix}timbre.css"><link rel="stylesheet" href="#{prefix}site.css"><style id="live-theme"></style>
-    <script defer src="#{prefix}timbre.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
-    <body class="tmb" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('timbre.mode')||'light'}catch{}</script>
+    <link rel="stylesheet" href="#{prefix}bauplan-ui.css"><link rel="stylesheet" href="#{prefix}site.css"><style id="live-theme"></style>
+    <script defer src="#{prefix}bauplan-ui.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
+    <body class="bpu" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('bauplan_ui.mode')||'light'}catch{}</script>
     #{header(active)}<main id="content">#{body}</main>
-    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{LOGO}Timbre</a><span>v#{Timbre::VERSION}</span><div><a href="#{prefix}layouts.html">Layouts</a><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
+    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{Brand::LOGO}BauplanUI</a><span>v#{BauplanUI::VERSION}</span><div><a href="#{prefix}layouts.html">Layouts</a><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
     <dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head">#{icon('search')}<input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off">#{btn('Close','x','close','ghost',true)}</div><div class="results"></div></dialog>
     #{unless path=='themes.html' then %(<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2>#{btn('Close','x','close','ghost',true)}</div>#{controls}</dialog>) end}
     <div class="notice" role="status"></div></body></html>
@@ -107,28 +107,28 @@ module Site
   end
   def home
     page('index.html','') do
-      album={ui:'card',data:{sample:'track'},media:example('artwork').except('label','icon'),children:[
-        {ui:'split',children:[{ui:'stack',gap:'xs',children:[{ui:'text',text:'Golden Hour',role:'heading'},{ui:'text',text:'Mira Sol',role:'muted'}]},
-        {ui:'button',label:'Play track',variant:'solid',icon_only:true,icon:'play',data:{site:'play'}}]}]}
+      project={ui:'card',data:{sample:'project'},media:{ui:'artwork',src:'/art/studio.webp',alt:'West studio windows and roof terrace'},children:[
+        {ui:'split',children:[{ui:'stack',gap:'xs',children:[{ui:'text',text:'West studio',role:'heading'},{ui:'text',text:'Window assembly',role:'muted'}]},
+        {ui:'button',label:'Bookmark West studio',variant:'ghost',pressed:false,icon_only:true,icon:'bookmark',data:{site:'bookmark'}}]}]}
       team={ui:'card',title:'Project access',data:{sample:'team'},actions:[{ui:'button',label:'Invite',icon:'plus',size:'sm',data:{site:'invite'}}],children:[
-        ['Maya Chen','maya','editor'],['Felix Hart','felix','viewer'],['June Park','june','editor']].map { |name,id,role| {ui:'person',label:name,src:"/people/#{id}.jpg",detail:"#{id}@studio.fm",actions:[{ui:'select',label:"Role for #{name}",hidden_label:true,value:role,options:{editor:'Can edit',viewer:'Can view'}}]} }}
+        ['Maya Chen','maya','editor'],['Felix Hart','felix','viewer'],['June Park','june','editor']].map { |name,id,role| {ui:'person',label:name,src:"/people/#{id}.jpg",detail:"#{id}@studio.example",actions:[{ui:'select',label:"Role for #{name}",hidden_label:true,value:role,options:{editor:'Can edit',viewer:'Can view'}}]} }}
       <<~HTML
-      <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v#{Timbre::VERSION}"><span></span>Timbre UI v#{Timbre::VERSION.split('.').first(2).join('.')} #{icon('arrow-up-right')}</a>
-      <h1>Rails UI for<br>coding agents<span>.</span></h1>
-      <p>Your agent can combine #{NAMES.size} components in Ruby or JSON. Timbre checks each property and renders HTML in your Rails view.</p>
+      <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v#{BauplanUI::VERSION}"><span></span>BauplanUI v#{BauplanUI::VERSION.split('.').first(2).join('.')} #{icon('arrow-up-right')}</a>
+      <h1>Form follows<br>specification<span>.</span></h1>
+      <p>A Rails UI library for coding agents. Combine #{NAMES.size} components in Ruby or JSON. BauplanUI checks each property and renders the HTML.</p>
       <div class="cta">#{anchor('Get started','docs.html')}#{anchor('Browse components','components.html','outline',nil)}</div></div>
-      <div class="device"><img fetchpriority="high" src="instrument.webp" width="1770" height="1424" alt="Timbre desktop sampler with a waveform display, rotary dial and transport keys">
-      <div class="device-keys">#{%w[Customize Overview Play Pause Restart].zip(%w[tune scroll start pause restart]).map.with_index { |(label,cmd),i| %(<button type="button" aria-label="#{label}" title="#{label}" data-site="#{cmd}" style="--index:#{i}"></button>) }.join}</div></div></section>
+      <figure class="model"><img fetchpriority="high" src="model.webp" width="1440" height="1040" alt="West studio scale model with a red tower, a blue stairwell and a roof terrace">
+      <figcaption><span>West studio</span><div role="group" aria-label="Drawing view">
+      #{[['Model','Scale model'],['Plan','Roof plan'],['Elevation','Front elevation']].map.with_index { |(view,description),i| %(<button type="button" data-drawing="#{view.downcase}" data-description="#{description} of West studio" aria-pressed="#{i.zero?}">#{view}</button>) }.join}</div></figcaption></figure></section>
       <section id="examples" class="wrap"><div class="sample-head"><div class="sample-tabs" role="group" aria-label="Preview screens">
       #{['Studio','Workspace','Settings'].map.with_index { |name,i| %(<button data-sample-tab="#{i}" aria-pressed="#{i.zero?}">#{name}</button>) }.join}</div>
       <div class="toolrow"><div class="palette">#{swatches}</div>#{btn('Customize','sliders-horizontal','tune')}</div></div>
-      <div class="sample-grid" data-sample-view="0">#{render(album)}#{render(example('metric'))}#{render(team)}</div>
-      <div data-sample-view="1" hidden>#{render(example('index').merge('title'=>'Studio masters','description'=>'Status by track'))}</div>
+      <div class="sample-grid" data-sample-view="0">#{render(project)}#{render(example('metric'))}#{render(team)}</div>
+      <div data-sample-view="1" hidden>#{render(example('index').merge('title'=>'Project register','description'=>'Status by project'))}</div>
       <div data-sample-view="2" hidden>#{render(example('settings'))}</div>
       <div class="inline-links"><a href="compositions.html">See combined examples #{icon('arrow-right')}</a><a href="studio.html">Open the studio #{icon('arrow-up-right')}</a></div></section>
-      <section class="wrap explain"><div><div class="eyebrow">Code example</div><h2>The same button in Ruby and JSON</h2><p>Switch between the Ruby hash and the JSON object. Timbre applies the same rules to both and renders identical HTML.</p><a class="text-link" href="docs.html#agents">Set up your agent #{icon('arrow-right')}</a></div>#{sample(example('button'),'button',compact:true)}</section>
-      <dialog class="site-pop invite" id="invite" aria-label="Invite to project"><form><div class="toolrow"><h2>Invite to project</h2>#{btn('Close','x','close','ghost',true)}</div><p>This demo adds a name to the list without sending an email.</p>#{render(ui:'field',label:'Email address',name:'email',required:true,type:'email',placeholder:'name@studio.fm')}#{render(ui:'button',label:'Add collaborator',variant:'primary',type:'submit',full:true)}</form></dialog>
-      <template id="play-glyph">#{icon('play')}</template><template id="pause-glyph">#{icon('pause')}</template>
+      <section class="wrap explain"><div><div class="eyebrow">Code example</div><h2>The same button in Ruby and JSON</h2><p>Switch between the Ruby hash and the JSON object. BauplanUI applies the same rules to both and renders identical HTML.</p><a class="text-link" href="docs.html#agents">Set up your agent #{icon('arrow-right')}</a></div>#{sample(example('button'),'button',compact:true)}</section>
+      <dialog class="site-pop invite" id="invite" aria-label="Invite to project"><form><div class="toolrow"><h2>Invite to project</h2>#{btn('Close','x','close','ghost',true)}</div><p>This demo adds a name to the list without sending an email.</p>#{render(ui:'field',label:'Email address',name:'email',required:true,type:'email',placeholder:'name@studio.example')}#{render(ui:'button',label:'Add collaborator',variant:'primary',type:'submit',full:true)}</form></dialog>
       HTML
     end
   end
@@ -153,8 +153,8 @@ module Site
     slim=%w[button link badge avatar kbd switch checkbox dialog command drawer sheet toggle toggle_group tabs alert_dialog toast dropdown_menu context_menu tooltip popover hover_card spinner label text].include?(id)
     <<~HTML
     <div class="sample#{' compact' if compact}" data-id="#{id}">
-      <div class="preview #{wide ? 'wide' : slim ? 'slim' : ''}"><div class="mount">#{render(node)}#{'<p class="tmb-text" data-role="muted">This field is hidden. The code shows its name and value.</p>' if node['ui']=='hidden_field'}</div>#{pager_states(node) if id=='pagination'}</div>
-      <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div>#{btn('Copy','copy','copy','ghost')}</div><pre tabindex="0"><code>#{h "<%= timbre(#{ruby}) %>"}</code></pre><pre tabindex="0" hidden><code>#{h json}</code></pre></div>
+      <div class="preview #{wide ? 'wide' : slim ? 'slim' : ''}"><div class="mount">#{render(node)}#{'<p class="bpu-text" data-role="muted">This field is hidden. The code shows its name and value.</p>' if node['ui']=='hidden_field'}</div>#{pager_states(node) if id=='pagination'}</div>
+      <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div>#{btn('Copy','copy','copy','ghost')}</div><pre tabindex="0"><code>#{h "<%= bauplan_ui(#{ruby}) %>"}</code></pre><pre tabindex="0" hidden><code>#{h json}</code></pre></div>
     </div>
     HTML
   end
@@ -195,7 +195,7 @@ module Site
     end
   end
   def component(id)
-    meta=CATALOG.fetch(id);definition=DEFINITIONS.fetch(id);bindings=Timbre.interaction_paths(definition);group=CATEGORIES.find { |_,ids| ids.include?(id) }.first
+    meta=CATALOG.fetch(id);definition=DEFINITIONS.fetch(id);bindings=BauplanUI.interaction_paths(definition);group=CATEGORIES.find { |_,ids| ids.include?(id) }.first
     page("components/#{slug(id)}.html",title(id),'Components',description:meta['description']) do
       table=%i[required optional].map do |field|
         definition[field].map { |k,v| %(<tr><td><code>#{h k}</code></td><td>#{field}</td><td>#{h describe(v)}</td></tr>) }.join
@@ -208,7 +208,7 @@ module Site
       <div class="toolrow"><h1>#{title(id)}</h1>#{btn('Customize','sliders-horizontal','tune')}</div>
       <p class="lead">#{h meta['description']}</p><div id="preview">#{sample(meta.fetch('example'),id)}</div>
       <h2>Usage</h2>#{meta.fetch('notes').split("\n\n").map { |paragraph| "<p>#{h paragraph}</p>" }.join}
-      <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if Timbre::FORM_CONTROLS.include?(id) || %w[error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
+      <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if BauplanUI::FORM_CONTROLS.include?(id) || %w[error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
       #{if meta['adaptive']
         %(<p class="assist"><a href="../layouts.html">How the layout adapts to the available width</a></p>)
       end}
@@ -221,12 +221,12 @@ module Site
       #{unless definition[:rules].empty? && meta.fetch('defaults',{}).empty?
         %(<details class="schema"><summary>Defaults and validation rules</summary>#{code(JSON.pretty_generate({defaults:meta.fetch('defaults',{}),rules:definition[:rules]}),'JSON')}</details>)
       end}
-      #{code("bundle exec timbre contract #{id}\nbundle exec timbre example #{id} | bundle exec timbre check",'Agent CLI')}
+      #{code("bundle exec bauplan-ui contract #{id}\nbundle exec bauplan-ui example #{id} | bundle exec bauplan-ui check",'Agent CLI')}
       <div class="inline-links"><a href="#{link(prev_id)}">#{icon('arrow-left')} #{title(prev_id)}</a><a href="#{link(next_id)}">#{title(next_id)} #{icon('arrow-right')}</a></div></article></div>
       HTML
     end
   end
-  def behavior(id) = CATALOG[id]['behavior'] || (Timbre::ENHANCED.include?(id) ? 'Load timbre.js for interactive controls.' : 'Timbre renders this component on the server.')
+  def behavior(id) = CATALOG[id]['behavior'] || (BauplanUI::ENHANCED.include?(id) ? 'Load bauplan-ui.js for interactive controls.' : 'BauplanUI renders this component on the server.')
 
   def generate
     raise "Missing or stale component pages" unless NAMES.sort == DEFINITIONS.keys.sort && CATALOG.keys.sort == NAMES.sort
@@ -236,23 +236,22 @@ module Site
       FileUtils.mkdir_p("#{OUT}/#{dir}")
       FileUtils.cp(Dir["studio/#{dir}/*.{jpg,webp}"],"#{OUT}/#{dir}")
     end
-    %w[instrument.webp site.css site.js].each { |f| FileUtils.cp("site/#{f}",OUT) }
+    %w[model.webp plan.webp elevation.webp site.css site.js home.js].each { |f| FileUtils.cp("site/#{f}",OUT) }
     FileUtils.cp('assets/theme.js',OUT)
     FileUtils.cp('build/index.html',"#{OUT}/studio.html") if File.file?('build/index.html')
-    write('timbre.css',Timbre.asset('css'))
-    write('timbre.js',Timbre.asset('js'))
-    write('home.js',File.read('site/home.js').sub('/* score */') { File.read('studio/player.js')[/  function score.*?\n  \}/m] })
-    write('favicon.svg',LOGO.sub('<svg','<svg xmlns="http://www.w3.org/2000/svg"').sub('currentColor','#ff5526'))
+    write('bauplan-ui.css',BauplanUI.asset('css'))
+    write('bauplan-ui.js',BauplanUI.asset('js'))
+    write('favicon.svg',Brand::FAVICON)
     write('.nojekyll','')
-    write('contract.json',JSON.pretty_generate(Timbre.contract))
-    write('schema.json', JSON.pretty_generate(Timbre.schema))
-    write('llms.txt',"# Timbre UI v#{Timbre::VERSION}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','Timbre Verify'=>'verify.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
-    write('search.js',"window.TimbreIndex=#{search.to_json};")
+    write('contract.json',JSON.pretty_generate(BauplanUI.contract))
+    write('schema.json', JSON.pretty_generate(BauplanUI.schema))
+    write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
+    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    write('search.js',"window.BauplanUIIndex=#{search.to_json};")
     home
     directory
     NAMES.each do |id|
-      write("contract/#{slug(id)}.json",JSON.pretty_generate(Timbre.contract(id)))
+      write("contract/#{slug(id)}.json",JSON.pretty_generate(BauplanUI.contract(id)))
       component(id)
     end
     guides

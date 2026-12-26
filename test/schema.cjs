@@ -5,12 +5,12 @@ const Ajv2020 = require('ajv/dist/2020')
 
 // Use the live registry in a separate process, including the shipped recipe.
 const ruby = (source, input) => JSON.parse(execFileSync('bundle', [
-  'exec', 'ruby', '-Ilib', '-rtimbre_ui', '-rtimbre_ui/schema', '-r./examples/extension', '-e', source
+  'exec', 'ruby', '-Ilib', '-rbauplan_ui', '-rbauplan_ui/schema', '-r./examples/extension', '-e', source
 ], {cwd: path.resolve(__dirname, '..'), input, encoding: 'utf8'}))
 const {schema, scoped, examples} = ruby(`
-  examples = Timbre.catalog.values.flat_map { |meta| [meta.fetch("example"), *meta.fetch("variants", {}).values] }
+  examples = BauplanUI.catalog.values.flat_map { |meta| [meta.fetch("example"), *meta.fetch("variants", {}).values] }
   %w[catalog settings extension].each { |name| examples << JSON.parse(File.read("examples/#{name}.json")) }
-  puts JSON.generate(schema: Timbre.schema, scoped: Timbre.schema("release_card"), examples: examples)
+  puts JSON.generate(schema: BauplanUI.schema, scoped: BauplanUI.schema("release_card"), examples: examples)
 `)
 const ajv = new Ajv2020({strict: true, allErrors: true})
 const validate = ajv.compile(schema)
@@ -50,7 +50,7 @@ const invalid = [
   {...table, rows: [{cells: [text], label: 'Open'}]}, {...table, rows: [[wrap(screen)]]},
   {...button, icon_only: true}, {...button, icon: 'missing-icon'}, {...button, disabled: 1},
   {...button, close: true, type: 'submit'}, {...button, data: {variant: 'solid'}},
-  {...button, aria: {'tmb-extra': '1'}}, {...button, id: 'two words'}, {...button, data: {n: 1}},
+  {...button, aria: {'bpu-extra': '1'}}, {...button, id: 'two words'}, {...button, data: {n: 1}},
   {...button, action: 'save'}, {...button, href: '/save', action: 'editor#save'},
   {...button, href: 'https://example.com', method: 'post'}, {...button, params: {id: '7'}},
   {ui: 'tooltip', text: 'Save', trigger: {...button, type: 'submit'}},
@@ -62,9 +62,9 @@ const fixtures = [...valid, ...invalid]
 const expected = fixtures.map((_, i) => i < valid.length)
 const rubyResults = ruby(`
   results = JSON.parse(STDIN.read).map do |node|
-    Timbre.validate(node)
+    BauplanUI.validate(node)
     true
-  rescue Timbre::Invalid
+  rescue BauplanUI::Invalid
     false
   end
   puts JSON.generate(results)

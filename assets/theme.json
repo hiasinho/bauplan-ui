@@ -1,5 +1,5 @@
 {
-  "layer": "timbre.tokens",
+  "layer": "bauplan_ui.tokens",
   "defaults": {
     "accent": "#ff5526",
     "radius": 16,

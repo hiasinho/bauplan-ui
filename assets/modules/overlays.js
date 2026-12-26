@@ -1,15 +1,15 @@
 // Native dialogs own modal focus. Manual popovers retain their parent theme and
 // form association in the top layer. All interaction is delegated for Turbo.
 (() => {
-  const key = Symbol.for('timbre.overlays.v1');
+  const key = Symbol.for('bauplan_ui.overlays.v1');
   if (document[key]) return;
   document[key] = true;
 
   const on = (name, fn, capture = false) => document.addEventListener(name, fn, capture);
-  const opener = '.tmb .tmb-overlay > [data-tmb-opener]';
-  const owner = el => el.closest('.tmb-overlay');
-  const kind = root => root.dataset.tmbOverlay;
-  const trigger = root => root.querySelector(':scope > [data-tmb-opener]');
+  const opener = '.bpu .bpu-overlay > [data-bpu-opener]';
+  const owner = el => el.closest('.bpu-overlay');
+  const kind = root => root.dataset.bpuOverlay;
+  const trigger = root => root.querySelector(':scope > [data-bpu-opener]');
   const panel = root => root.lastElementChild;
   const floats = new Map(), previews = new Map(), notices = new Map();
   const expanded = (root, value) => {
@@ -18,7 +18,7 @@
   };
   // The server may render a modal with a bare open attribute, which a browser
   // shows without a backdrop or focus trap. Promote it once; :modal marks it done.
-  const opened = '.tmb .tmb-modal[open], .tmb .tmb-dialog > dialog[open]';
+  const opened = '.bpu .bpu-modal[open], .bpu .bpu-dialog > dialog[open]';
   // The control that asked for a server-opened modal, and the one a removed modal leaves behind.
   const returns = new WeakMap();
   let orphan;
@@ -34,7 +34,7 @@
     if (from) returns.set(box, from);
     box.removeAttribute('open');
     box.showModal();
-    if (box.matches('.tmb-modal')) expanded(owner(box), true);
+    if (box.matches('.bpu-modal')) expanded(owner(box), true);
   }
   // The browser returns focus only to an element it saw before the modal opened
   // and that still exists. Otherwise use the remembered opener, then the trigger.
@@ -50,7 +50,7 @@
       if (!lost()) return;
     }
   }
-  const emit = (root, name, detail = {}) => root.dispatchEvent(new CustomEvent('timbre:' + name,
+  const emit = (root, name, detail = {}) => root.dispatchEvent(new CustomEvent('bauplan-ui:' + name,
     { bubbles: true, cancelable: true, detail }));
 
   function position(root, point) {
@@ -58,7 +58,7 @@
     const { width, height } = box.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
     const edge = 8, gap = point ? 0 : 6;
-    const align = root.dataset.tmbAlign || (box.matches('.tmb-menu') ? 'start' : 'center');
+    const align = root.dataset.bpuAlign || (box.matches('.bpu-menu') ? 'start' : 'center');
     const end = (align === 'end') !== root.matches(':dir(rtl)');
     const x = align === 'center' ? rect.left + (rect.width - width) / 2 : end ? rect.right - width : rect.left;
     const below = clientHeight - rect.bottom;
@@ -101,9 +101,9 @@
     if (!box?.isConnected || !trigger(root) || trigger(root).disabled) return;
     outside(root);
     expanded(root, true);
-    if (box.matches('.tmb-modal')) {
-      if (box.matches('.tmb-command')) {
-        const input = box.querySelector('.tmb-command-input');
+    if (box.matches('.bpu-modal')) {
+      if (box.matches('.bpu-command')) {
+        const input = box.querySelector('.bpu-command-input');
         input.value = '';
         filter(input);
       }
@@ -114,8 +114,8 @@
     if (!box.matches(':popover-open')) box.showPopover();
     position(root, point);
     resize.observe(box);
-    if (box.matches('.tmb-menu')) {
-      box.querySelectorAll('.tmb-menu-item')[last ? box.children.length - 1 : 0]?.focus();
+    if (box.matches('.bpu-menu')) {
+      box.querySelectorAll('.bpu-menu-item')[last ? box.children.length - 1 : 0]?.focus();
     } else if (!preview) box.focus({preventScroll: true});
   }
   function hover(root, enter) {
@@ -138,10 +138,10 @@
   }
 
   // Keep the command input focused while the active option moves.
-  const available = box => Array.from(box.querySelectorAll('.tmb-menu-item:not([hidden]):not([aria-disabled])'));
+  const available = box => Array.from(box.querySelectorAll('.bpu-menu-item:not([hidden]):not([aria-disabled])'));
   function highlight(box, item) {
     box.querySelector('[aria-selected=true]')?.setAttribute('aria-selected', 'false');
-    const input = box.querySelector('.tmb-command-input');
+    const input = box.querySelector('.bpu-command-input');
     if (!item) return input.removeAttribute('aria-activedescendant');
     input.setAttribute('aria-activedescendant', item.id);
     item.setAttribute('aria-selected', 'true');
@@ -149,15 +149,15 @@
   }
   function filter(input) {
     const query = input.value.toLocaleLowerCase().trim().split(/\s+/);
-    const box = input.closest('.tmb-command');
-    box.querySelectorAll('.tmb-menu-item').forEach(item => {
+    const box = input.closest('.bpu-command');
+    box.querySelectorAll('.bpu-menu-item').forEach(item => {
       const match = Array.from(item.children, el => el.textContent).join(' ').toLocaleLowerCase();
       item.hidden = !query.every(word => match.includes(word));
     });
-    box.querySelector('.tmb-command-empty').hidden = !!box.querySelector('.tmb-menu-item:not([hidden])');
+    box.querySelector('.bpu-command-empty').hidden = !!box.querySelector('.bpu-menu-item:not([hidden])');
     highlight(box, available(box)[0]);
   }
-  on('input', e => { if (e.target.matches('.tmb .tmb-command-input')) filter(e.target); });
+  on('input', e => { if (e.target.matches('.bpu .bpu-command-input')) filter(e.target); });
 
   // Preserve the remaining timeout during hover, keyboard use and background tabs.
   function stackNotices() {
@@ -186,33 +186,33 @@
     const root = owner(box);
     if (box.contains(document.activeElement)) trigger(root)?.focus();
     if (box.matches(':popover-open')) box.hidePopover();
-    const live = root?.querySelector('.tmb-toast-live');
+    const live = root?.querySelector('.bpu-toast-live');
     if (live) live.textContent = '';
     stackNotices();
   }
   function notify(box) {
     if (notices.has(box)) dismiss(box);
     box.showPopover();
-    notices.set(box, {remaining: Number(box.dataset.tmbDuration)});
+    notices.set(box, {remaining: Number(box.dataset.bpuDuration)});
     resize.observe(box);
     stackNotices();
-    const text = Array.from(box.querySelector('.tmb-stack').children, el => el.textContent).join(' ');
+    const text = Array.from(box.querySelector('.bpu-stack').children, el => el.textContent).join(' ');
     box.previousElementSibling.textContent = text;
     timeNotice(box);
   }
   on('visibilitychange', () => notices.forEach((_, box) => timeNotice(box)));
   on('focusout', e => {
-    const toast = e.target.closest('.tmb .tmb-toast');
+    const toast = e.target.closest('.bpu .bpu-toast');
     if (toast) queueMicrotask(() => timeNotice(toast));
   });
 
   // Cancellation has to precede a Stimulus listener on the target itself.
   on('click', e => {
-    const item = e.target.closest('.tmb .tmb-menu-item, .tmb [data-tmb-confirm]');
+    const item = e.target.closest('.bpu .bpu-menu-item, .bpu [data-bpu-confirm]');
     if (!item || e.defaultPrevented) return;
     const root = owner(item);
     const allowed = root && !item.hasAttribute('aria-disabled') &&
-      (item.hasAttribute('data-tmb-confirm') ? emit(root, 'confirm') : emit(root, 'select', {value: item.dataset.tmbValue}));
+      (item.hasAttribute('data-bpu-confirm') ? emit(root, 'confirm') : emit(root, 'select', {value: item.dataset.bpuValue}));
     if (!allowed) {
       e.preventDefault();
       e.stopPropagation();
@@ -220,7 +220,7 @@
   }, true);
   on('click', e => {
     const button = e.target.closest(opener);
-    const root = e.target.closest('.tmb .tmb-overlay');
+    const root = e.target.closest('.bpu .bpu-overlay');
     if (!root || e.defaultPrevented) return;
     const box = panel(root);
     if (button) {
@@ -230,29 +230,29 @@
       if (floats.has(root) && !floats.get(root).preview) return hide(root, true);
       return show(root);
     }
-    if (e.target.closest('[data-tmb-overlay-dismiss]')) {
+    if (e.target.closest('[data-bpu-overlay-dismiss]')) {
       e.preventDefault();
       return kind(root) === 'toast' ? dismiss(box) : box.close();
     }
-    const accept = e.target.closest('[data-tmb-confirm]');
+    const accept = e.target.closest('[data-bpu-confirm]');
     if (accept) {
       if (accept.hasAttribute('commandfor')) e.preventDefault();
       box.close('confirm');
       return;
     }
-    if (e.target.closest('.tmb-toast-link')) return dismiss(box);
-    const item = e.target.closest('.tmb-menu-item');
+    if (e.target.closest('.bpu-toast-link')) return dismiss(box);
+    const item = e.target.closest('.bpu-menu-item');
     if (item) {
-      return box.matches('.tmb-modal') ? box.close() : hide(root, true);
+      return box.matches('.bpu-modal') ? box.close() : hide(root, true);
     }
-    if (e.target === box && box.matches('.tmb-modal:not([role=alertdialog])')) {
+    if (e.target === box && box.matches('.bpu-modal:not([role=alertdialog])')) {
       const rect = box.getBoundingClientRect();
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) box.close();
     }
   });
   on('close', e => {
-    if (e.target.matches('.tmb dialog') && !e.target.open) {
-      if (e.target.matches('.tmb-modal')) expanded(owner(e.target), false);
+    if (e.target.matches('.bpu dialog') && !e.target.open) {
+      if (e.target.matches('.bpu-modal')) expanded(owner(e.target), false);
       floats.forEach((_, child) => { if (e.target.contains(child)) hide(child); });
       notices.forEach((_, box) => { if (e.target.contains(box)) dismiss(box); });
       // A calendar or column menu opened by the browser would stay open, unseen.
@@ -262,7 +262,7 @@
   }, true);
   on('turbo:before-morph-attribute', e => {
     const {attributeName: name, mutationType} = e.detail, el = e.target;
-    if (!el.matches?.('.tmb *')) return;
+    if (!el.matches?.('.bpu *')) return;
     // A refresh that no longer renders the modal open has to close it, not strip
     // the attribute: that would skip the close event and the focus return.
     if (name === 'open' && mutationType === 'remove' && el.matches(opened) && el.matches(':modal')) {
@@ -288,7 +288,7 @@
   function release(e) {
     const {box, start, time} = drag;
     drag = null;
-    box.removeAttribute('data-tmb-dragging');
+    box.removeAttribute('data-bpu-dragging');
     box.style.translate = '';
     if (!e) return;
     const pull = e.clientY - start;
@@ -296,14 +296,14 @@
   }
   on('pointerdown', e => {
     outside(e.target);
-    if (e.target.matches('.tmb .tmb-drawer-handle')) {
+    if (e.target.matches('.bpu .bpu-drawer-handle')) {
       e.target.setPointerCapture(e.pointerId);
-      drag = {box: e.target.closest('.tmb-drawer'), start: e.clientY, id: e.pointerId, time: e.timeStamp};
+      drag = {box: e.target.closest('.bpu-drawer'), start: e.clientY, id: e.pointerId, time: e.timeStamp};
     }
   }, true);
   on('pointermove', e => {
     if (drag?.id !== e.pointerId) return;
-    drag.box.setAttribute('data-tmb-dragging', '');
+    drag.box.setAttribute('data-bpu-dragging', '');
     drag.box.style.translate = '0 ' + Math.max(0, e.clientY - drag.start) + 'px';
   });
   on('pointerup', e => { if (drag?.id === e.pointerId) release(e); });
@@ -312,15 +312,15 @@
     on(name, e => {
       if (e.pointerType === 'touch') return;
       const enter = name === 'pointerover';
-      const root = e.target.closest('.tmb .tmb-overlay');
+      const root = e.target.closest('.bpu .bpu-overlay');
       if (root && !root.contains(e.relatedTarget)) hover(root, enter);
-      const toast = e.target.closest('.tmb .tmb-toast');
+      const toast = e.target.closest('.bpu .bpu-toast');
       if (toast && !toast.contains(e.relatedTarget)) timeNotice(toast, enter);
     });
   }
   on('focusin', e => {
     outside(e.target);
-    const toast = e.target.closest('.tmb .tmb-toast');
+    const toast = e.target.closest('.bpu .bpu-toast');
     if (toast) timeNotice(toast, true);
     if (!e.target.matches(opener)) return;
     const root = owner(e.target);
@@ -328,7 +328,7 @@
       show(root, {preview: true});
     }
     if (kind(root) === 'menubar') {
-      root.parentElement.querySelectorAll('.tmb-menu-trigger').forEach(b => b.tabIndex = b === e.target ? 0 : -1);
+      root.parentElement.querySelectorAll('.bpu-menu-trigger').forEach(b => b.tabIndex = b === e.target ? 0 : -1);
     }
   });
 
@@ -343,9 +343,9 @@
   on('keydown', e => {
     if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     let key = e.key;
-    if (key === 'Escape' && e.target.closest('.tmb .tmb-toast')) {
+    if (key === 'Escape' && e.target.closest('.bpu .bpu-toast')) {
       e.preventDefault();
-      return dismiss(e.target.closest('.tmb-toast'));
+      return dismiss(e.target.closest('.bpu-toast'));
     }
     if (key === 'Escape' && floats.size) {
       // An enclosing popover must survive Escape inside a nested modal.
@@ -357,13 +357,13 @@
       e.preventDefault();
       return hide(last, panel(last).contains(document.activeElement));
     }
-    const root = e.target.closest('.tmb .tmb-overlay');
+    const root = e.target.closest('.bpu .bpu-overlay');
     if (!root) return;
     const box = panel(root);
     const open = floats.has(root);
     const vertical = ['ArrowUp','ArrowDown'].includes(key);
     const edge = ['Home','End'].includes(key);
-    if (e.target.matches('.tmb-command-input')) {
+    if (e.target.matches('.bpu-command-input')) {
       const current = box.querySelector('[aria-selected=true]');
       if (key === 'Enter') { e.preventDefault(); current?.click(); }
       if (vertical || edge) {
@@ -372,12 +372,12 @@
       }
       return;
     }
-    if (!box.matches('.tmb-menu')) return;
+    if (!box.matches('.bpu-menu')) return;
     const button = trigger(root);
     if (kind(root) === 'menubar' && (['ArrowLeft','ArrowRight'].includes(key) || (edge && !open))) {
       e.preventDefault();
       if (!edge) key = (key === 'ArrowRight') !== root.matches(':dir(rtl)') ? 'ArrowDown' : 'ArrowUp';
-      const next = navigate(Array.from(root.parentElement.querySelectorAll('.tmb-menu-trigger')), button, key);
+      const next = navigate(Array.from(root.parentElement.querySelectorAll('.bpu-menu-trigger')), button, key);
       next.focus();
       if (open) show(owner(next));
       return;
@@ -400,7 +400,7 @@
       typeahead.set(box, {time: e.timeStamp, text});
       const index = items.indexOf(e.target) + 1;
       items.slice(index).concat(items.slice(0, index)).find(item =>
-        item.querySelector('.tmb-item-label').textContent.toLocaleLowerCase().startsWith(text))?.focus();
+        item.querySelector('.bpu-item-label').textContent.toLocaleLowerCase().startsWith(text))?.focus();
     }
   });
 
@@ -408,10 +408,10 @@
   window.addEventListener('resize', reposition);
   on('scroll', reposition, true);
 
-  const autoToast = '.tmb .tmb-overlay > .tmb-toast-live:first-child + .tmb-toast:not([data-tmb-delivered])';
+  const autoToast = '.bpu .bpu-overlay > .bpu-toast-live:first-child + .bpu-toast:not([data-bpu-delivered])';
   function flash(box) {
     // Turbo clones attributes when caching a snapshot. Don't replay old flashes.
-    box.dataset.tmbDelivered = 'true';
+    box.dataset.bpuDelivered = 'true';
     notify(box);
   }
   function mount(el) {
@@ -423,9 +423,9 @@
   }
   // A morph changes the attribute on a live element instead of inserting one.
   function settle(box) {
-    if (!box.matches('.tmb .tmb-modal, .tmb .tmb-dialog > dialog')) return;
+    if (!box.matches('.bpu .bpu-modal, .bpu .bpu-dialog > dialog')) return;
     if (box.hasAttribute('open')) return promote(box);
-    if (box.matches('.tmb-modal')) expanded(owner(box), false);
+    if (box.matches('.bpu-modal')) expanded(owner(box), false);
     if (!box.matches(':modal')) return;
     // Removing the attribute leaves the modal in the top layer and the page inert.
     box.setAttribute('open', '');
@@ -461,7 +461,7 @@
     previews.forEach((_, root) => cancelPreview(root));
     floats.forEach((_, root) => hide(root));
     notices.forEach((_, box) => dismiss(box));
-    document.querySelectorAll('.tmb .tmb-modal[open]').forEach(box => {
+    document.querySelectorAll('.bpu .bpu-modal[open]').forEach(box => {
       expanded(owner(box), false);
       box.close();
     });

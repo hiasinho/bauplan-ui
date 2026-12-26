@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const { PNG } = require('pngjs');
 const { chromium } = require('playwright-core');
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'timbre-visual-diff-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bauplan-ui-visual-diff-'));
 const out = path.join(root, 'build/visual-diff');
 const runner = path.join(__dirname, 'visual_diff.cjs');
 

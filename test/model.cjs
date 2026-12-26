@@ -1,4 +1,4 @@
-// Timbre Verify: model-based interaction property for multi_select.
+// BauplanUI Verify: model-based interaction property for multi_select.
 // A seeded generator drives real Chromium through pointer, keyboard, form and Turbo commands while a
 // small state model, written from the contract notes and the authored trees only, predicts what the
 // page must show and submit after every command. Nothing here reads assets/modules/fields.js.
@@ -196,14 +196,14 @@ function apply(model, cmd) {
 
 // ---- The page ----
 const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   JSON.parse(ENV.fetch("MODEL_FORMS")).each_with_index do |(form, nodes), i|
     puts "<form id='#{form}'>"
-    nodes.each_with_index { |node, j| puts Timbre.render(node, scope: "model-#{i}-#{j}") }
+    nodes.each_with_index { |node, j| puts BauplanUI.render(node, scope: "model-#{i}-#{j}") }
     puts "<button type='submit'>Save #{form}</button></form>"
   end
 `], { cwd: root, encoding: 'utf8', env: { ...process.env, MODEL_FORMS: JSON.stringify(FORMS) } });
-const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/forms.css', 'assets/modules/fields.css'].map(read).join('\n');
+const css = ['assets/bauplan-ui.css', 'assets/patterns.css', 'assets/modules/forms.css', 'assets/modules/fields.css'].map(read).join('\n');
 const scripts = ['assets/modules/forms.js', 'assets/modules/fields.js'].map(read);
 const IDS = Object.values(FORMS).flat().map(node => node.id);
 
@@ -214,8 +214,8 @@ async function open(browser) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Model</title>
-    <style>${css} body { margin:0 } .tmb { background:var(--paper); padding:16px; display:grid; gap:18px } #outside { margin:0; padding:24px }</style></head>
-    <body><main class="tmb"><p id="outside">Elsewhere</p><button type="button" id="before">Before</button>${markup}<button type="button" id="after">After</button></main></body></html>`);
+    <style>${css} body { margin:0 } .bpu { background:var(--paper); padding:16px; display:grid; gap:18px } #outside { margin:0; padding:24px }</style></head>
+    <body><main class="bpu"><p id="outside">Elsewhere</p><button type="button" id="before">Before</button>${markup}<button type="button" id="after">After</button></main></body></html>`);
   for (const js of scripts) await page.addScriptTag({ content: js });
   await page.evaluate(() => {
     window.modelLog = { events: [], submits: [] };
@@ -240,26 +240,26 @@ const observe = ({ page, errors }) => page.evaluate(ids => {
   const controls = {};
   for (const id of ids) {
     const control = document.getElementById(id), q = selector => control.querySelector(selector);
-    const panel = q('.tmb-multi-select-panel'), search = q('input[type=search]'), badge = q('.tmb-multi-select-count');
-    const boxes = [...control.querySelectorAll('.tmb-multi-select-list input[type=checkbox]')];
+    const panel = q('.bpu-multi-select-panel'), search = q('input[type=search]'), badge = q('.bpu-multi-select-count');
+    const boxes = [...control.querySelectorAll('.bpu-multi-select-list input[type=checkbox]')];
     controls[id] = {
       checked: boxes.filter(box => box.checked).map(box => box.value),
       open: panel.hasAttribute('popover') ? panel.matches(':popover-open') : null,
       query: search ? search.value : null,
       caret: search ? [search.selectionStart, search.selectionEnd] : null,
       visible: boxes.filter(box => seen(box.closest('label'))).map(box => box.value),
-      headings: [...control.querySelectorAll('.tmb-multi-select-heading')].filter(seen).map(heading => heading.textContent),
-      empty: seen(q('.tmb-multi-select-empty')),
-      summary: q('.tmb-multi-select-value')?.textContent ?? null,
-      count: badge ? (seen(badge) ? badge.querySelector('[data-tmb-selected]').textContent : null) : null,
-      total: parseInt(q('.tmb-multi-select-foot > span').textContent, 10),
-      clearable: !q('[data-tmb-clear]').matches(':disabled'),
+      headings: [...control.querySelectorAll('.bpu-multi-select-heading')].filter(seen).map(heading => heading.textContent),
+      empty: seen(q('.bpu-multi-select-empty')),
+      summary: q('.bpu-multi-select-value')?.textContent ?? null,
+      count: badge ? (seen(badge) ? badge.querySelector('[data-bpu-selected]').textContent : null) : null,
+      total: parseInt(q('.bpu-multi-select-foot > span').textContent, 10),
+      clearable: !q('[data-bpu-clear]').matches(':disabled'),
       invalid: !!q(':invalid')
     };
   }
-  const active = document.activeElement, home = active?.closest?.('fieldset.tmb-multi-select');
-  const focus = !home ? 'outside' : active.matches('.tmb-multi-select-trigger') ? `${home.id}/trigger` : active.type === 'search' ? `${home.id}/search`
-    : active.type === 'checkbox' ? `${home.id}/option/${active.value}` : active.matches('[data-tmb-clear]') ? `${home.id}/clear` : `${home.id}/other`;
+  const active = document.activeElement, home = active?.closest?.('fieldset.bpu-multi-select');
+  const focus = !home ? 'outside' : active.matches('.bpu-multi-select-trigger') ? `${home.id}/trigger` : active.type === 'search' ? `${home.id}/search`
+    : active.type === 'checkbox' ? `${home.id}/option/${active.value}` : active.matches('[data-bpu-clear]') ? `${home.id}/clear` : `${home.id}/other`;
   const forms = {};
   for (const form of document.forms) forms[form.id] = [...new FormData(form)].map(pair => pair.join('='));
   const log = window.modelLog;
@@ -276,7 +276,7 @@ async function perform({ page }, cmd, plan, before) {
       : `#${cmd.c}-list input[value="${cmd.v}"]`).focus();
     case 'key': return page.keyboard.press(cmd.key);
     case 'tab': return page.keyboard.press(cmd.back ? 'Shift+Tab' : 'Tab');
-    case 'clear': return page.locator(`#${cmd.c}-panel [data-tmb-clear]`).click({ force });
+    case 'clear': return page.locator(`#${cmd.c}-panel [data-bpu-clear]`).click({ force });
     case 'dismiss': return page.locator('#outside').click();
     case 'reset': return page.evaluate(id => document.getElementById(id).reset(), cmd.form);
     case 'submit': return page.evaluate(id => document.getElementById(id).requestSubmit(), cmd.form);
@@ -284,17 +284,17 @@ async function perform({ page }, cmd, plan, before) {
       document.dispatchEvent(new Event('turbo:before-cache'));
       const stale = id => {
         const control = document.getElementById(id), search = control.querySelector('input[type=search]');
-        return !!search?.value || !!control.querySelector('.tmb-multi-select-option[hidden], .tmb-multi-select-list[hidden]');
+        return !!search?.value || !!control.querySelector('.bpu-multi-select-option[hidden], .bpu-multi-select-list[hidden]');
       };
       const cached = { open: ids.filter(id => document.querySelector(`#${id}-panel`).matches(':popover-open')), filtered: ids.filter(stale) };
       document.dispatchEvent(new Event('turbo:load'));
       return cached;
     }, IDS);
     case 'morph': return page.evaluate(({ id, text, count }) => {
-      const control = document.getElementById(id), value = control.querySelector('.tmb-multi-select-value');
+      const control = document.getElementById(id), value = control.querySelector('.bpu-multi-select-value');
       if (value) value.textContent = text;
-      control.querySelectorAll('[data-tmb-selected]').forEach(total => { total.textContent = count; });
-      control.removeAttribute('data-tmb-ready');
+      control.querySelectorAll('[data-bpu-selected]').forEach(total => { total.textContent = count; });
+      control.removeAttribute('data-bpu-ready');
     }, before);
   }
 }

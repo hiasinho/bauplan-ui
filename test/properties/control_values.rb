@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require "cgi"
 
-module TimbreProperties
+module BauplanUIProperties
   PIECES = ["a", " ", "\n", "\r\n", "\r", "\t", "🎹", "界", "<b>", "&", "&amp;", "</textarea>", "\"", "'"].freeze
 
   # What a browser holds after parsing: the HTML parser drops one line feed straight after
@@ -19,13 +19,13 @@ module TimbreProperties
     check: lambda { |input|
       value = input.fetch("value")
       wrap = ->(node) { input["wrapped"] ? {"ui" => "stack", "children" => [node]} : node }
-      html = Timbre.render(wrap.call({"ui" => "textarea", "label" => "Notes", "value" => value}))
+      html = BauplanUI.render(wrap.call({"ui" => "textarea", "label" => "Notes", "value" => value}))
       expected = value.gsub(/\r\n?/, "\n")
       ensure!(parsed_textarea(html) == expected) { "textarea holds #{parsed_textarea(html).inspect}, authored #{value.inspect}" }
 
       single = value.delete("\r\n")
       %w[input field].each do |ui|
-        html = Timbre.render(wrap.call({"ui" => ui, "label" => "Title", "value" => single}))
+        html = BauplanUI.render(wrap.call({"ui" => ui, "label" => "Title", "value" => single}))
         found = html[/<input\b[^>]*\svalue="([^"]*)"/, 1]
         ensure!(CGI.unescapeHTML(found.to_s) == single) { "#{ui} holds #{found.inspect}, authored #{single.inspect}" }
       end

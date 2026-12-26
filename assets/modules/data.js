@@ -1,7 +1,7 @@
 // Data tables, calendars, date pickers and chart readouts. All state lives in the
 // markup, so Turbo can cache, replace or morph any part and it is read back again.
 (() => {
-  const key = Symbol.for('timbre.data.v1');
+  const key = Symbol.for('bauplan_ui.data.v1');
   if (document[key]) return;
   document[key] = true;
 
@@ -12,7 +12,7 @@
     else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
   };
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
-  const announce = (el, detail) => el.dispatchEvent(new CustomEvent('timbre:change', {bubbles: true, detail}));
+  const announce = (el, detail) => el.dispatchEvent(new CustomEvent('bauplan-ui:change', {bubbles: true, detail}));
 
   /* ---------- data table ---------- */
   const compare = {
@@ -20,40 +20,40 @@
     date: (a, b) => a < b ? -1 : a > b ? 1 : 0,
     text: (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'})
   };
-  const cellOf = (row, index) => row.querySelector(`:scope > [data-tmb-col="${index}"]`);
+  const cellOf = (row, index) => row.querySelector(`:scope > [data-bpu-col="${index}"]`);
 
   function refreshTable(root) {
-    const body = root.querySelector('[data-tmb-rows]');
+    const body = root.querySelector('[data-bpu-rows]');
     if (!body) return;
-    const rows = [...body.rows], heads = all(root, 'thead [data-tmb-col]');
-    let next = Math.max(-1, ...rows.map(row => Number(row.dataset.tmbIndex ?? -1)));
-    rows.forEach(row => { if (row.dataset.tmbIndex === undefined) row.dataset.tmbIndex = ++next; });
-    all(root, '[data-tmb-live]').forEach(el => flag(el, 'hidden', false));
+    const rows = [...body.rows], heads = all(root, 'thead [data-bpu-col]');
+    let next = Math.max(-1, ...rows.map(row => Number(row.dataset.bpuIndex ?? -1)));
+    rows.forEach(row => { if (row.dataset.bpuIndex === undefined) row.dataset.bpuIndex = ++next; });
+    all(root, '[data-bpu-live]').forEach(el => flag(el, 'hidden', false));
 
     // Columns
-    const toggles = all(root, '[data-tmb-column]');
+    const toggles = all(root, '[data-bpu-column]');
     const shown = toggles.filter(box => box.checked);
     toggles.forEach(box => {
       box.disabled = shown.length === 1 && box.checked;
-      [heads.find(h => h.dataset.tmbCol === box.dataset.tmbColumn), ...rows.map(r => cellOf(r, box.dataset.tmbColumn))]
+      [heads.find(h => h.dataset.bpuCol === box.dataset.bpuColumn), ...rows.map(r => cellOf(r, box.dataset.bpuColumn))]
         .forEach(cell => cell && flag(cell, 'hidden', !box.checked));
     });
     // Keep one keyboard action per row when its original column is hidden.
     if (toggles.length) rows.forEach(row => {
-      if (!row.hasAttribute('data-tmb-surface')) return;
-      const primary = row.querySelector(':scope > td > [data-tmb-primary]');
+      if (!row.hasAttribute('data-bpu-surface')) return;
+      const primary = row.querySelector(':scope > td > [data-bpu-primary]');
       const first = row.querySelector(':scope > td:not([hidden])');
       if (primary && first && primary.parentElement !== first) first.prepend(primary);
     });
 
     // Sort. Blank values stay last in either direction; ties keep the served order.
     const head = heads.find(h => h.hasAttribute('aria-sort'));
-    const served = (a, b) => a.dataset.tmbIndex - b.dataset.tmbIndex;
+    const served = (a, b) => a.dataset.bpuIndex - b.dataset.bpuIndex;
     const order = rows.slice().sort((a, b) => {
       if (!head) return served(a, b);
-      const x = cellOf(a, head.dataset.tmbCol)?.dataset.tmbValue ?? '', y = cellOf(b, head.dataset.tmbCol)?.dataset.tmbValue ?? '';
+      const x = cellOf(a, head.dataset.bpuCol)?.dataset.bpuValue ?? '', y = cellOf(b, head.dataset.bpuCol)?.dataset.bpuValue ?? '';
       if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1) || served(a, b);
-      return compare[head.dataset.tmbType](x, y) * (head.getAttribute('aria-sort') === 'descending' ? -1 : 1) || served(a, b);
+      return compare[head.dataset.bpuType](x, y) * (head.getAttribute('aria-sort') === 'descending' ? -1 : 1) || served(a, b);
     });
     if (order.some((row, i) => row !== rows[i])) {
       const focused = body.contains(document.activeElement) ? document.activeElement : null;
@@ -62,68 +62,68 @@
     }
 
     // Filter
-    const search = root.querySelector('[data-tmb-search]');
+    const search = root.querySelector('[data-bpu-search]');
     const terms = (search?.value ?? '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const filters = all(root, '[data-tmb-filter]').filter(el => el.value);
+    const filters = all(root, '[data-bpu-filter]').filter(el => el.value);
     const matches = order.filter(row => {
-      if (filters.some(el => cellOf(row, el.dataset.tmbFilter)?.dataset.tmbValue !== el.value)) return false;
+      if (filters.some(el => cellOf(row, el.dataset.bpuFilter)?.dataset.bpuValue !== el.value)) return false;
       if (!terms.length) return true;
-      const text = all(row, '[data-tmb-col]').map(td => `${td.dataset.tmbValue} ${td.textContent}`).join(' ').toLocaleLowerCase();
+      const text = all(row, '[data-bpu-col]').map(td => `${td.dataset.bpuValue} ${td.textContent}`).join(' ').toLocaleLowerCase();
       return terms.every(term => text.includes(term));
     });
 
     // Paginate
-    const size = Number(root.querySelector('[data-tmb-size]:is(select)')?.value) || 10;
+    const size = Number(root.querySelector('[data-bpu-size]:is(select)')?.value) || 10;
     const pages = Math.max(1, Math.ceil(matches.length / size));
-    const page = Math.min(pages, Math.max(1, Number(root.dataset.tmbData) || 1));
-    set(root, 'data-tmb-data', page);
+    const page = Math.min(pages, Math.max(1, Number(root.dataset.bpuData) || 1));
+    set(root, 'data-bpu-data', page);
     const visible = new Set(matches.slice((page - 1) * size, page * size));
     rows.forEach(row => flag(row, 'hidden', !visible.has(row)));
-    const none = root.querySelector('[data-tmb-none]');
+    const none = root.querySelector('[data-bpu-none]');
     if (none) flag(none, 'hidden', matches.length > 0);
     const narrowed = terms.length > 0 || filters.length > 0;
-    const reset = root.querySelector('[data-tmb-reset]');
+    const reset = root.querySelector('[data-bpu-reset]');
     if (reset) {
       if (!narrowed && document.activeElement === reset) search?.focus();
       flag(reset, 'hidden', !narrowed);
     }
     const from = matches.length ? (page - 1) * size + 1 : 0;
-    write(root.querySelector('[data-tmb-status]'),
+    write(root.querySelector('[data-bpu-status]'),
       `${from}–${Math.min(page * size, matches.length)} of ${matches.length}${narrowed ? ` (${rows.length} total)` : ''}`);
-    write(root.querySelector('[data-tmb-pages]'), `Page ${page} of ${pages}`);
-    const steps = all(root, '[data-tmb-page]');
+    write(root.querySelector('[data-bpu-pages]'), `Page ${page} of ${pages}`);
+    const steps = all(root, '[data-bpu-page]');
     steps.forEach(button => {
-      const off = button.dataset.tmbPage < 0 ? page <= 1 : page >= pages;
+      const off = button.dataset.bpuPage < 0 ? page <= 1 : page >= pages;
       const moved = off && document.activeElement === button;
       flag(button, 'disabled', off);
-      if (moved) steps.find(other => other !== button && !(other.dataset.tmbPage < 0 ? page <= 1 : page >= pages))?.focus();
+      if (moved) steps.find(other => other !== button && !(other.dataset.bpuPage < 0 ? page <= 1 : page >= pages))?.focus();
     });
 
     // Selection survives sorting, filtering and paging.
-    const picks = rows.map(row => row.querySelector('[data-tmb-pick]')).filter(Boolean);
+    const picks = rows.map(row => row.querySelector('[data-bpu-pick]')).filter(Boolean);
     const here = picks.filter(box => visible.has(box.closest('tr')));
-    const everyone = root.querySelector('[data-tmb-all]');
+    const everyone = root.querySelector('[data-bpu-all]');
     if (everyone) {
       const on = here.filter(box => box.checked).length;
       everyone.checked = here.length > 0 && on === here.length;
       everyone.indeterminate = on > 0 && on < here.length;
       everyone.disabled = here.length === 0;
     }
-    picks.forEach(box => set(box.closest('tr'), 'data-tmb-picked', box.checked ? '' : null));
+    picks.forEach(box => set(box.closest('tr'), 'data-bpu-picked', box.checked ? '' : null));
     const chosen = picks.filter(box => box.checked).length;
-    const bulk = root.querySelector('[data-tmb-bulk]');
+    const bulk = root.querySelector('[data-bpu-bulk]');
     if (bulk) flag(bulk, 'hidden', chosen === 0);
-    write(root.querySelector('[data-tmb-selected]'), `${chosen} selected`);
+    write(root.querySelector('[data-bpu-selected]'), `${chosen} selected`);
   }
 
   function tableChanged(root, page) {
-    if (page) root.dataset.tmbData = page;
+    if (page) root.dataset.bpuData = page;
     refreshTable(root);
     const head = root.querySelector('thead [aria-sort]');
     announce(root, {
-      page: Number(root.dataset.tmbData), search: root.querySelector('[data-tmb-search]')?.value ?? '',
+      page: Number(root.dataset.bpuData), search: root.querySelector('[data-bpu-search]')?.value ?? '',
       sort: head?.querySelector('button')?.textContent.trim() ?? null, direction: head?.getAttribute('aria-sort') ?? null,
-      selected: all(root, '[data-tmb-pick]:checked').map(box => box.value)
+      selected: all(root, '[data-bpu-pick]:checked').map(box => box.value)
     });
   }
 
@@ -142,18 +142,18 @@
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
   const long = new Intl.DateTimeFormat('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'});
   const title = new Intl.DateTimeFormat('en-US', {year: 'numeric', month: 'long', timeZone: 'UTC'});
-  const inputs = el => { const host = el.closest('[data-tmb-dates]'); return ['start', 'end'].map(part => host?.querySelector(`[data-tmb-date=${part}]`)); };
+  const inputs = el => { const host = el.closest('[data-bpu-dates]'); return ['start', 'end'].map(part => host?.querySelector(`[data-bpu-date=${part}]`)); };
   const values = cal => inputs(cal).map(input => input?.value ?? '');
-  const isRange = cal => cal.hasAttribute('data-tmb-range');
+  const isRange = cal => cal.hasAttribute('data-bpu-range');
   const words = value => (value ?? '').split(' ').filter(Boolean);
   const blocked = (cal, value) => {
-    const {tmbMin: min, tmbMax: max, tmbBlocked, tmbWeekdays} = cal.dataset;
-    return !!(min && value < min || max && value > max || words(tmbBlocked).includes(value) ||
-      words(tmbWeekdays).includes(String(parse(value).getUTCDay())));
+    const {bpuMin: min, bpuMax: max, bpuBlocked, bpuWeekdays} = cal.dataset;
+    return !!(min && value < min || max && value > max || words(bpuBlocked).includes(value) ||
+      words(bpuWeekdays).includes(String(parse(value).getUTCDay())));
   };
-  const events = cal => { try { return JSON.parse(cal.dataset.tmbEvents ?? '[]'); } catch { return []; } };
+  const events = cal => { try { return JSON.parse(cal.dataset.bpuEvents ?? '[]'); } catch { return []; } };
   const clamp = (cal, value) => {
-    const {tmbMin: min, tmbMax: max} = cal.dataset;
+    const {bpuMin: min, bpuMax: max} = cal.dataset;
     return min && value < min ? min : max && value > max ? max : value;
   };
 
@@ -162,27 +162,27 @@
     const pending = isRange(cal) && from && !to && preview;
     const low = pending && preview < from ? preview : from;
     const high = pending ? (preview < from ? from : preview) : to || from;
-    all(cal, '[data-tmb-day]').forEach(button => {
-      const day = button.dataset.tmbDay, cell = button.parentElement;
+    all(cal, '[data-bpu-day]').forEach(button => {
+      const day = button.dataset.bpuDay, cell = button.parentElement;
       const within = !!from && day >= low && day <= high;
       set(cell, 'aria-selected', String(within && (!pending || day === from)));
-      set(cell, 'data-tmb-part', within && low !== high ? day === low ? 'start' : day === high ? 'end' : 'middle' : null);
-      set(cell, 'data-tmb-preview', pending && within && day !== from ? '' : null);
+      set(cell, 'data-bpu-part', within && low !== high ? day === low ? 'start' : day === high ? 'end' : 'middle' : null);
+      set(cell, 'data-bpu-preview', pending && within && day !== from ? '' : null);
       set(button, 'aria-current', day === now ? 'date' : null);
     });
   }
 
   function fill(cal, value, focus) {
-    const month = value.slice(0, 7), first = `${month}-01`, buttons = all(cal, '[data-tmb-day]');
+    const month = value.slice(0, 7), first = `${month}-01`, buttons = all(cal, '[data-bpu-day]');
     // The served week start is recovered from the first column.
-    const offset = parse(buttons[0].dataset.tmbDay).getUTCDay();
+    const offset = parse(buttons[0].dataset.bpuDay).getUTCDay();
     const start = shift(first, -((parse(first).getUTCDay() - offset + 7) % 7));
-    const list = events(cal), off = cal.hasAttribute('data-tmb-off');
-    set(cal, 'data-tmb-cal', month);
+    const list = events(cal), off = cal.hasAttribute('data-bpu-off');
+    set(cal, 'data-bpu-cal', month);
     buttons.forEach((button, i) => {
       const day = shift(start, i), notes = list.filter(event => event.date === day);
-      set(button, 'data-tmb-day', day);
-      set(button, 'data-tmb-out', day.slice(0, 7) !== month ? '' : null);
+      set(button, 'data-bpu-day', day);
+      set(button, 'data-bpu-out', day.slice(0, 7) !== month ? '' : null);
       set(button, 'aria-disabled', off || blocked(cal, day) ? 'true' : null);
       set(button, 'aria-label', [long.format(parse(day)), ...notes.map(event => event.label)].join(', '));
       write(button.firstElementChild, String(parse(day).getUTCDate()));
@@ -191,23 +191,23 @@
         const dot = document.createElement('i'); dot.dataset.tone = event.tone ?? 'accent'; return dot;
       }));
     });
-    const [from, to] = values(cal), inside = buttons.filter(button => !button.hasAttribute('data-tmb-out'));
-    const wanted = [focus, from, to, today()].map(day => inside.find(button => button.dataset.tmbDay === day)).find(Boolean)
+    const [from, to] = values(cal), inside = buttons.filter(button => !button.hasAttribute('data-bpu-out'));
+    const wanted = [focus, from, to, today()].map(day => inside.find(button => button.dataset.bpuDay === day)).find(Boolean)
       ?? inside.find(button => !button.hasAttribute('aria-disabled')) ?? inside[0];
     buttons.forEach(button => set(button, 'tabindex', button === wanted ? 0 : -1));
-    write(cal.querySelector('[data-tmb-title]'), title.format(parse(first)));
+    write(cal.querySelector('[data-bpu-title]'), title.format(parse(first)));
     set(cal.querySelector('table'), 'aria-label', title.format(parse(first)));
-    all(cal, '[data-tmb-jump]').forEach(select => {
-      const part = select.dataset.tmbJump === 'year' ? month.slice(0, 4) : String(Number(month.slice(5)));
+    all(cal, '[data-bpu-jump]').forEach(select => {
+      const part = select.dataset.bpuJump === 'year' ? month.slice(0, 4) : String(Number(month.slice(5)));
       if (![...select.options].some(option => option.value === part)) {
         const option = new Option(part, part);
         select.add(option, [...select.options].find(other => Number(other.value) > Number(part)) ?? null);
       }
       select.value = part;
     });
-    const {tmbMin: min, tmbMax: max} = cal.dataset;
-    all(cal, '[data-tmb-step]').forEach(button => {
-      const bound = button.dataset.tmbStep < 0 ? min && min >= first : max && max < months(first, 1);
+    const {bpuMin: min, bpuMax: max} = cal.dataset;
+    all(cal, '[data-bpu-step]').forEach(button => {
+      const bound = button.dataset.bpuStep < 0 ? min && min >= first : max && max < months(first, 1);
       set(button, 'aria-disabled', off || bound ? 'true' : null);
     });
     paintDays(cal);
@@ -215,7 +215,7 @@
   }
 
   function agenda(cal) {
-    const el = cal.querySelector('[data-tmb-agenda]');
+    const el = cal.querySelector('[data-bpu-agenda]');
     if (!el) return;
     const [from, to] = values(cal), list = events(cal).filter(event => from && event.date >= from && event.date <= (to || from));
     if (!list.length) {
@@ -234,7 +234,7 @@
   }
 
   function validity(host) {
-    const cal = host.querySelector('[data-tmb-cal]'), [start, end] = inputs(cal);
+    const cal = host.querySelector('[data-bpu-cal]'), [start, end] = inputs(cal);
     if (start.type !== 'date') return;
     [start, end].forEach(input => {
       if (!input) return;
@@ -247,10 +247,10 @@
   function assign(cal, from, to = '') {
     const list = inputs(cal), next = [from, to];
     const changed = list.filter((input, i) => input && input.value !== next[i] && ((input.value = next[i]), true));
-    validity(cal.closest('[data-tmb-dates]'));
+    validity(cal.closest('[data-bpu-dates]'));
     changed.forEach(input => ['input', 'change'].forEach(name => input.dispatchEvent(new Event(name, {bubbles: true}))));
     agenda(cal);
-    announce(cal.closest('[data-tmb-dates]'), {value: from || null, end: to || null});
+    announce(cal.closest('[data-bpu-dates]'), {value: from || null, end: to || null});
   }
 
   function choose(cal, day) {
@@ -258,7 +258,7 @@
     if (isRange(cal) && from && !to) assign(cal, day < from ? day : from, day < from ? from : day);
     else assign(cal, day);
     fill(cal, day, day);
-    if (!isRange(cal) || values(cal)[1]) cal.closest('[data-tmb-pop]')?.hidePopover();
+    if (!isRange(cal) || values(cal)[1]) cal.closest('[data-bpu-pop]')?.hidePopover();
   }
 
   /* ---------- popovers ---------- */
@@ -266,28 +266,28 @@
   function place(pop) {
     const button = opener(pop);
     if (!button) return;
-    const at = (button.closest('.tmb-input') ?? button).getBoundingClientRect(), {offsetWidth: width, offsetHeight: height} = pop;
-    const end = (pop.dataset.tmbPop === 'end') !== (getComputedStyle(pop).direction === 'rtl');
+    const at = (button.closest('.bpu-input') ?? button).getBoundingClientRect(), {offsetWidth: width, offsetHeight: height} = pop;
+    const end = (pop.dataset.bpuPop === 'end') !== (getComputedStyle(pop).direction === 'rtl');
     const below = at.bottom + 6, above = at.top - height - 6, room = innerHeight - height - 8;
     pop.style.margin = '0';
     pop.style.inset = 'auto';
     pop.style.left = `${Math.max(8, Math.min(end ? at.right - width : at.left, document.documentElement.clientWidth - width - 8))}px`;
     pop.style.top = `${below <= room ? below : above >= 8 ? above : Math.max(8, room)}px`;
   }
-  const placeOpen = () => all(document, '[data-tmb-pop]:popover-open').forEach(place);
+  const placeOpen = () => all(document, '[data-bpu-pop]:popover-open').forEach(place);
   document.addEventListener('beforetoggle', event => {
-    if (event.target.matches?.('[data-tmb-pop]') && event.newState === 'open') event.target.style.opacity = '0';
+    if (event.target.matches?.('[data-bpu-pop]') && event.newState === 'open') event.target.style.opacity = '0';
   }, true);
   document.addEventListener('toggle', event => {
     const pop = event.target;
-    if (!pop.matches?.('[data-tmb-pop]') || event.newState !== 'open') return;
+    if (!pop.matches?.('[data-bpu-pop]') || event.newState !== 'open') return;
     place(pop);
     pop.style.opacity = '';
-    const cal = pop.querySelector('[data-tmb-cal]');
+    const cal = pop.querySelector('[data-bpu-cal]');
     if (cal) {
       const [from] = values(cal), day = parse(from) ? from : null;
-      fill(cal, clamp(cal, day ?? `${cal.dataset.tmbCal}-01`), day);
-      if (!day) cal.querySelector('[data-tmb-day][tabindex="0"]')?.focus();
+      fill(cal, clamp(cal, day ?? `${cal.dataset.bpuCal}-01`), day);
+      if (!day) cal.querySelector('[data-bpu-day][tabindex="0"]')?.focus();
     } else pop.querySelector('input:not(:disabled)')?.focus();
   }, true);
   addEventListener('scroll', placeOpen, {capture: true, passive: true});
@@ -296,84 +296,84 @@
   /* ---------- delegated events ---------- */
   // Use click so a finger scrolling across the plot never selects a point.
   function focusPoint(point) {
-    const active = point.parentElement.querySelector('[data-tmb-point][tabindex="0"]');
+    const active = point.parentElement.querySelector('[data-bpu-point][tabindex="0"]');
     if (active && active !== point) active.tabIndex = -1;
     point.tabIndex = 0;
-    point.removeAttribute('data-tmb-quiet');
+    point.removeAttribute('data-bpu-quiet');
     point.focus();
   }
   function dismissPoint(point) {
-    point.removeAttribute('data-tmb-inspect');
-    point.setAttribute('data-tmb-quiet', '');
+    point.removeAttribute('data-bpu-inspect');
+    point.setAttribute('data-bpu-quiet', '');
   }
   document.addEventListener('pointerdown', event => {
     const point = document.activeElement;
-    if (point?.matches('.tmb [data-tmb-inspect]') && !point.contains(event.target)) dismissPoint(point);
+    if (point?.matches('.bpu [data-bpu-inspect]') && !point.contains(event.target)) dismissPoint(point);
   });
   document.addEventListener('click', event => {
-    const hit = selector => event.target.closest?.(`.tmb ${selector}`);
-    const point = hit('[data-tmb-point]');
+    const hit = selector => event.target.closest?.(`.bpu ${selector}`);
+    const point = hit('[data-bpu-point]');
     if (point && (event.pointerType === 'touch' || event.pointerType === 'pen' || matchMedia('(hover:none)').matches)) {
-      if (point.hasAttribute('data-tmb-inspect')) return dismissPoint(point);
+      if (point.hasAttribute('data-bpu-inspect')) return dismissPoint(point);
       focusPoint(point);
-      point.setAttribute('data-tmb-inspect', '');
+      point.setAttribute('data-bpu-inspect', '');
       return;
     }
-    const root = hit('[data-tmb-data]');
+    const root = hit('[data-bpu-data]');
     if (root) {
-      const sort = hit('[data-tmb-sort]'), step = hit('[data-tmb-page]');
+      const sort = hit('[data-bpu-sort]'), step = hit('[data-bpu-page]');
       if (sort) {
         const head = sort.closest('th'), was = head.getAttribute('aria-sort');
         all(root, 'thead [aria-sort]').forEach(th => th.removeAttribute('aria-sort'));
         if (was !== 'descending') head.setAttribute('aria-sort', was ? 'descending' : 'ascending');
         return tableChanged(root, 1);
       }
-      if (step) return tableChanged(root, Number(root.dataset.tmbData) + Number(step.dataset.tmbPage));
-      if (hit('[data-tmb-reset]')) {
-        all(root, '[data-tmb-search], [data-tmb-filter]').forEach(el => { el.value = ''; });
+      if (step) return tableChanged(root, Number(root.dataset.bpuData) + Number(step.dataset.bpuPage));
+      if (hit('[data-bpu-reset]')) {
+        all(root, '[data-bpu-search], [data-bpu-filter]').forEach(el => { el.value = ''; });
         return tableChanged(root, 1);
       }
     }
-    const cal = hit('[data-tmb-cal]');
-    if (!cal || cal.hasAttribute('data-tmb-off')) return;
+    const cal = hit('[data-bpu-cal]');
+    if (!cal || cal.hasAttribute('data-bpu-off')) return;
     const button = event.target.closest('button');
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
-    if (button.dataset.tmbDay) choose(cal, button.dataset.tmbDay);
-    else if (button.dataset.tmbStep) fill(cal, months(`${cal.dataset.tmbCal}-01`, Number(button.dataset.tmbStep)));
-    else if (button.hasAttribute('data-tmb-clear-date')) { assign(cal, ''); fill(cal, `${cal.dataset.tmbCal}-01`); }
-    else if (button.dataset.tmbPreset) {
-      const {tmbPreset: from, tmbPresetEnd: to} = button.dataset;
+    if (button.dataset.bpuDay) choose(cal, button.dataset.bpuDay);
+    else if (button.dataset.bpuStep) fill(cal, months(`${cal.dataset.bpuCal}-01`, Number(button.dataset.bpuStep)));
+    else if (button.hasAttribute('data-bpu-clear-date')) { assign(cal, ''); fill(cal, `${cal.dataset.bpuCal}-01`); }
+    else if (button.dataset.bpuPreset) {
+      const {bpuPreset: from, bpuPresetEnd: to} = button.dataset;
       assign(cal, from, to);
       fill(cal, from);
-      cal.closest('[data-tmb-pop]')?.hidePopover();
+      cal.closest('[data-bpu-pop]')?.hidePopover();
     }
   });
 
   document.addEventListener('input', event => {
-    const root = event.target.closest?.('.tmb [data-tmb-data]');
-    if (root && event.target.matches('[data-tmb-search]')) tableChanged(root, 1);
+    const root = event.target.closest?.('.bpu [data-bpu-data]');
+    if (root && event.target.matches('[data-bpu-search]')) tableChanged(root, 1);
   });
 
   document.addEventListener('change', event => {
-    const el = event.target, root = el.closest?.('.tmb [data-tmb-data]');
+    const el = event.target, root = el.closest?.('.bpu [data-bpu-data]');
     if (root) {
-      if (el.matches('[data-tmb-filter], [data-tmb-size]')) return tableChanged(root, 1);
-      if (el.matches('[data-tmb-column], [data-tmb-pick]')) return tableChanged(root);
-      if (el.matches('[data-tmb-all]')) {
-        all(root, '[data-tmb-rows] > tr:not([hidden]) [data-tmb-pick]').forEach(box => { box.checked = el.checked; });
+      if (el.matches('[data-bpu-filter], [data-bpu-size]')) return tableChanged(root, 1);
+      if (el.matches('[data-bpu-column], [data-bpu-pick]')) return tableChanged(root);
+      if (el.matches('[data-bpu-all]')) {
+        all(root, '[data-bpu-rows] > tr:not([hidden]) [data-bpu-pick]').forEach(box => { box.checked = el.checked; });
         return tableChanged(root);
       }
     }
-    const cal = el.closest?.('.tmb [data-tmb-cal]');
-    if (cal && el.matches('[data-tmb-jump]')) {
-      const part = name => cal.querySelector(`[data-tmb-jump=${name}]`).value;
+    const cal = el.closest?.('.bpu [data-bpu-cal]');
+    if (cal && el.matches('[data-bpu-jump]')) {
+      const part = name => cal.querySelector(`[data-bpu-jump=${name}]`).value;
       return fill(cal, clamp(cal, `${part('year').padStart(4, '0')}-${part('month').padStart(2, '0')}-01`));
     }
     // Typed dates; events dispatched by assign() are not trusted and end here.
-    const host = event.isTrusted && el.matches?.('.tmb input[type=date][data-tmb-date]') && el.closest('[data-tmb-dates]');
+    const host = event.isTrusted && el.matches?.('.bpu input[type=date][data-bpu-date]') && el.closest('[data-bpu-dates]');
     if (host) {
       validity(host);
-      const own = host.querySelector('[data-tmb-cal]'), [from, to] = values(own);
+      const own = host.querySelector('[data-bpu-cal]'), [from, to] = values(own);
       if (parse(el.value)) fill(own, el.value);
       announce(host, {value: from || null, end: to || null});
     }
@@ -381,25 +381,25 @@
 
   document.addEventListener('keydown', event => {
     const el = event.target;
-    if (!el.closest?.('.tmb')) return;
-    if (event.key === 'Enter' && el.matches('[data-tmb-search]')) return event.preventDefault();
-    if (el.matches('.tmb-picker [data-tmb-date]') && event.altKey && event.key === 'ArrowDown') {
+    if (!el.closest?.('.bpu')) return;
+    if (event.key === 'Enter' && el.matches('[data-bpu-search]')) return event.preventDefault();
+    if (el.matches('.bpu-picker [data-bpu-date]') && event.altKey && event.key === 'ArrowDown') {
       event.preventDefault();
-      return el.closest('.tmb-picker').querySelector('[data-tmb-pop]').showPopover();
+      return el.closest('.bpu-picker').querySelector('[data-bpu-pop]').showPopover();
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const back = getComputedStyle(el).direction === 'rtl' ? 1 : -1;
-    if (el.matches('[data-tmb-point]')) {
+    if (el.matches('[data-bpu-point]')) {
       if (event.key === 'Escape') return dismissPoint(el);
-      const points = all(el.parentElement, '[data-tmb-point]'), i = points.indexOf(el);
+      const points = all(el.parentElement, '[data-bpu-point]'), i = points.indexOf(el);
       const to = {ArrowLeft: i + back, ArrowRight: i - back, Home: 0, End: points.length - 1}[event.key];
       if (to === undefined) return;
       event.preventDefault();
       const next = points[Math.max(0, Math.min(points.length - 1, to))];
       return focusPoint(next);
     }
-    if (!el.matches('[data-tmb-day]')) return;
-    const cal = el.closest('[data-tmb-cal]'), day = el.dataset.tmbDay;
+    if (!el.matches('[data-bpu-day]')) return;
+    const cal = el.closest('[data-bpu-cal]'), day = el.dataset.bpuDay;
     const column = [...el.closest('tr').children].indexOf(el.parentElement);
     const move = {
       ArrowLeft: () => shift(day, back), ArrowRight: () => shift(day, -back), ArrowUp: () => shift(day, -7), ArrowDown: () => shift(day, 7),
@@ -414,31 +414,31 @@
   });
 
   document.addEventListener('pointerover', event => {
-    const day = event.target.closest?.('.tmb [data-tmb-range] [data-tmb-day]');
-    if (day && !day.hasAttribute('aria-disabled')) paintDays(day.closest('[data-tmb-cal]'), day.dataset.tmbDay);
-    const cal = !day && event.target.closest?.('.tmb [data-tmb-cal][data-tmb-range]');
+    const day = event.target.closest?.('.bpu [data-bpu-range] [data-bpu-day]');
+    if (day && !day.hasAttribute('aria-disabled')) paintDays(day.closest('[data-bpu-cal]'), day.dataset.bpuDay);
+    const cal = !day && event.target.closest?.('.bpu [data-bpu-cal][data-bpu-range]');
     if (cal) paintDays(cal);
   });
   function clearPoint(point) {
-    point.removeAttribute('data-tmb-quiet');
-    point.removeAttribute('data-tmb-inspect');
+    point.removeAttribute('data-bpu-quiet');
+    point.removeAttribute('data-bpu-inspect');
   }
-  document.addEventListener('focusout', event => event.target.matches?.('[data-tmb-point]') && clearPoint(event.target));
+  document.addEventListener('focusout', event => event.target.matches?.('[data-bpu-point]') && clearPoint(event.target));
 
   document.addEventListener('reset', event => setTimeout(() => {
-    all(event.target, 'input[type=hidden][data-tmb-initial]').forEach(input => { input.value = input.dataset.tmbInitial; });
+    all(event.target, 'input[type=hidden][data-bpu-initial]').forEach(input => { input.value = input.dataset.bpuInitial; });
     enhance(event.target, true);
   }));
 
   /* ---------- lifecycle ---------- */
   function enhance(root, reset) {
     const own = selector => [...(root.matches?.(selector) ? [root] : []), ...all(root, selector)];
-    own('.tmb [data-tmb-data]').forEach(refreshTable);
-    own('.tmb [data-tmb-cal]').forEach(cal => {
-      const [from] = values(cal), focused = cal.contains(document.activeElement) && document.activeElement.dataset.tmbDay;
-      if (!cal.closest('[data-tmb-dates]')) return;
-      fill(cal, reset && parse(from) ? from : `${cal.dataset.tmbCal}-01`, focused || undefined);
-      validity(cal.closest('[data-tmb-dates]'));
+    own('.bpu [data-bpu-data]').forEach(refreshTable);
+    own('.bpu [data-bpu-cal]').forEach(cal => {
+      const [from] = values(cal), focused = cal.contains(document.activeElement) && document.activeElement.dataset.bpuDay;
+      if (!cal.closest('[data-bpu-dates]')) return;
+      fill(cal, reset && parse(from) ? from : `${cal.dataset.bpuCal}-01`, focused || undefined);
+      validity(cal.closest('[data-bpu-dates]'));
       if (reset) agenda(cal);
     });
   }
@@ -447,7 +447,7 @@
     new MutationObserver(records => {
       const tables = new Set();
       for (const {target, addedNodes, removedNodes} of records) {
-        if (target.matches?.('[data-tmb-rows]') && target.isConnected) tables.add(target.closest('[data-tmb-data]'));
+        if (target.matches?.('[data-bpu-rows]') && target.isConnected) tables.add(target.closest('[data-bpu-data]'));
         else if (addedNodes.length || removedNodes.length) addedNodes.forEach(node => node.nodeType === 1 && node.isConnected && enhance(node));
       }
       tables.forEach(refreshTable);
@@ -456,7 +456,7 @@
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
   ['turbo:morph', 'turbo:frame-render'].forEach(name => document.addEventListener(name, () => enhance(document)));
   document.addEventListener('turbo:before-cache', () => {
-    all(document, '[data-tmb-pop]:popover-open').forEach(pop => pop.hidePopover());
-    all(document, '[data-tmb-point]:is([data-tmb-inspect],[data-tmb-quiet])').forEach(clearPoint);
+    all(document, '[data-bpu-pop]:popover-open').forEach(pop => pop.hidePopover());
+    all(document, '[data-bpu-point]:is([data-bpu-inspect],[data-bpu-quiet])').forEach(clearPoint);
   });
 })();

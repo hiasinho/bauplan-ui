@@ -1,9 +1,9 @@
 {
   "property": "derived_ids",
-  "invariant": "an authored id equal to an id Timbre derives elsewhere still renders unique ids",
+  "invariant": "an authored id equal to an id BauplanUI derives elsewhere still renders unique ids",
   "message": "rendered ids repeat: n-list",
   "portable": true,
-  "timbre": "1.2.0",
+  "bauplan_ui": "1.2.0",
   "seed": 1,
   "cases": 300,
   "blob": "AXic3c+hEQAACAJArG5icAv3n0nuOIPFASTwgUSAcWOVwMJEHhu+Mv8aqesCYQ==",

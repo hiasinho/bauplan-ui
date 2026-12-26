@@ -5,40 +5,40 @@ const { execFileSync } = require('node:child_process');
 const root = require('node:path').resolve(__dirname, '../..');
 
 const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   catalog = JSON.parse(File.read("catalog/overlays.json"))
-  catalog.each { |name, entry| puts Timbre.render(entry.fetch("example"), scope: name) }
-  puts Timbre.render(ui: :drawer, trigger: {ui: :button, label: "Settings"}, title: "Options", scope: "nested",
+  catalog.each { |name, entry| puts BauplanUI.render(entry.fetch("example"), scope: name) }
+  puts BauplanUI.render(ui: :drawer, trigger: {ui: :button, label: "Settings"}, title: "Options", scope: "nested",
     id: "nested", children: [catalog.fetch("popover").fetch("example")])
-  puts Timbre.render(ui: :popover, trigger: {ui: :button, label: "Mix"}, scope: "outer",
+  puts BauplanUI.render(ui: :popover, trigger: {ui: :button, label: "Mix"}, scope: "outer",
     id: "outer", children: [catalog.fetch("drawer").fetch("example")])
-  puts Timbre.render(ui: :popover, trigger: {ui: :button, label: "Schedule"}, scope: "dates",
+  puts BauplanUI.render(ui: :popover, trigger: {ui: :button, label: "Schedule"}, scope: "dates",
     id: "dates", children: [{ui: :date_picker, label: "Session date", value:"2027-01-01"}])
-  puts Timbre.render(ui: :toast, title: "Welcome", id: "flash", duration: 0, scope: "flash")
+  puts BauplanUI.render(ui: :toast, title: "Welcome", id: "flash", duration: 0, scope: "flash")
 `], { cwd: root, encoding: 'utf8' });
 
 // Server-opened modals: each fixture is what a controller would render.
 const served = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   require "json"
-  require_relative "lib/timbre_ui"
+  require_relative "lib/bauplan_ui"
   form = [{ui: :input, id: "track_title", label: "Title", name: "track[title]", value: "", error: "can't be blank"}]
   foot = [{ui: :button, label: "Cancel", close: true}, {ui: :button, label: "Save track", type: "submit", variant: "primary"}]
   long = "Rename the alternate take of the extended midnight session recording"
   edit = {title: "Edit track", description: "Fix the highlighted field.", children: form, footer: foot}
   opener = {ui: :button, label: "Edit track"}
-  page = Timbre.render({ui: :button, label: "Refresh", id: "refresh"}, scope: "page")
+  page = BauplanUI.render({ui: :button, label: "Refresh", id: "refresh"}, scope: "page")
   puts JSON.generate(
-    sheet: page + Timbre.render(edit.merge(ui: :sheet, open: true), scope: "sheet"),
-    dialog: page + Timbre.render(edit.merge(ui: :dialog, open: true, title: long), scope: "dialog"),
-    drawer: page + Timbre.render(edit.merge(ui: :drawer, open: true, trigger: opener), scope: "drawer"),
-    closed: page + Timbre.render(edit.merge(ui: :drawer, trigger: opener), scope: "drawer") +
-      Timbre.render(edit.merge(ui: :dialog, trigger: opener), scope: "dialog"),
-    idle: page + Timbre.render(edit.merge(ui: :sheet, open: false), scope: "sheet"),
-    hidden: page + Timbre.render({ui: :sheet, trigger: {ui: :button, label: "Outer"}, title: "Outer",
+    sheet: page + BauplanUI.render(edit.merge(ui: :sheet, open: true), scope: "sheet"),
+    dialog: page + BauplanUI.render(edit.merge(ui: :dialog, open: true, title: long), scope: "dialog"),
+    drawer: page + BauplanUI.render(edit.merge(ui: :drawer, open: true, trigger: opener), scope: "drawer"),
+    closed: page + BauplanUI.render(edit.merge(ui: :drawer, trigger: opener), scope: "drawer") +
+      BauplanUI.render(edit.merge(ui: :dialog, trigger: opener), scope: "dialog"),
+    idle: page + BauplanUI.render(edit.merge(ui: :sheet, open: false), scope: "sheet"),
+    hidden: page + BauplanUI.render({ui: :sheet, trigger: {ui: :button, label: "Outer"}, title: "Outer",
       children: [edit.merge(ui: :dialog, open: true)]}, scope: "hidden"),
-    autofocus: page + Timbre.render(edit.merge(ui: :drawer, open: true, trigger: opener,
+    autofocus: page + BauplanUI.render(edit.merge(ui: :drawer, open: true, trigger: opener,
       children: [{ui: :input, id: "track_title", label: "Title", name: "track[title]", autofocus: true}]), scope: "drawer"),
-    **[true, false].to_h { |open| [open ? :floats : :floats_closed, page + Timbre.render({ui: :sheet, open: open, title: "Edit track",
+    **[true, false].to_h { |open| [open ? :floats : :floats_closed, page + BauplanUI.render({ui: :sheet, open: open, title: "Edit track",
       children: [{ui: :popover, id: "advanced", trigger: {ui: :button, label: "Advanced"}, children: [{ui: :switch, label: "Loop"}]},
                  {ui: :date_picker, label: "Session date", value: "2027-01-01"}]}, scope: "floats")] })
 `], { cwd: root, encoding: 'utf8' }));
@@ -51,9 +51,9 @@ async function serverOpened(browser, engine) {
     if (viewport) await page.setViewportSize(viewport);
     page.on('pageerror', err => errors.push(name + ': ' + err.message));
     page.setDefaultTimeout(3000);
-    await page.setContent(`<!doctype html><html lang="en"><title>Tracks</title><style>.tmb { background:var(--canvas) }</style>
-      <body><main class="tmb tmb-stack" id="app">${served[name]}</main></body></html>`);
-    for (const file of ['timbre.css', 'patterns.css', 'modules/data.css', 'modules/forms.css', 'modules/overlays.css']) {
+    await page.setContent(`<!doctype html><html lang="en"><title>Tracks</title><style>.bpu { background:var(--canvas) }</style>
+      <body><main class="bpu bpu-stack" id="app">${served[name]}</main></body></html>`);
+    for (const file of ['bauplan-ui.css', 'patterns.css', 'modules/data.css', 'modules/forms.css', 'modules/overlays.css']) {
       await page.addStyleTag({path: root + '/assets/' + file});
     }
     // The script can arrive after the browser has honoured autofocus in the bare dialog.
@@ -63,19 +63,19 @@ async function serverOpened(browser, engine) {
       await page.addScriptTag({path: root + '/assets/modules/data.js'});
     }
     // Twice: connecting again must not reopen, close or double-bind anything.
-    for (const file of ['timbre.js', 'modules/overlays.js', 'timbre.js', 'modules/overlays.js']) {
+    for (const file of ['bauplan-ui.js', 'modules/overlays.js', 'bauplan-ui.js', 'modules/overlays.js']) {
       await page.addScriptTag({path: root + '/assets/' + file});
     }
     await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
     return page;
   };
-  const piece = name => served[name].slice(served[name].indexOf('<div class="tmb-'));
+  const piece = name => served[name].slice(served[name].indexOf('<div class="bpu-'));
   const state = page => page.evaluate(() => {
     const box = document.querySelector('#app dialog[open]');
     const active = document.activeElement;
     return {open: !!box, modal: !!box?.matches(':modal'), inside: !!box?.contains(active),
       focus: active === document.body ? 'body' : active.textContent.trim() || active.id,
-      expanded: document.querySelector('[data-tmb-opener]')?.getAttribute('aria-expanded') ?? null};
+      expanded: document.querySelector('[data-bpu-opener]')?.getAttribute('aria-expanded') ?? null};
   });
   // close and toggle are queued events and placement follows a frame, so wait for the state to settle.
   const settled = async (read, expected, label) => {
@@ -120,7 +120,7 @@ async function serverOpened(browser, engine) {
     const page = await load('dialog', {width: 320, height: 568});
     for (const theme of ['light', 'dark']) {
       await page.evaluate(value => { document.querySelector('#app').dataset.theme = value; }, theme);
-      const [title, close, box] = await Promise.all(['dialog h2', 'dialog .tmb-panel-head [data-tmb-close]', 'dialog']
+      const [title, close, box] = await Promise.all(['dialog h2', 'dialog .bpu-panel-head [data-bpu-close]', 'dialog']
         .map(selector => page.locator(selector).boundingBox()));
       assert(close.y < title.y + title.height && close.x >= title.x + title.width, 'close beside title');
       assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= 320 && box.y + box.height <= 568, 'inside viewport');
@@ -132,14 +132,14 @@ async function serverOpened(browser, engine) {
   // 422 redisplay: the body is replaced while the user's drawer was open. The new trigger takes the focus back.
   {
     const page = await load('closed');
-    await page.click('[data-tmb-overlay=drawer] > [data-tmb-opener]');
+    await page.click('[data-bpu-overlay=drawer] > [data-bpu-opener]');
     await page.fill('#track_title', 'Tide');
     await page.evaluate(() => { window.closes = 0; document.addEventListener('close', () => window.closes++, true); });
     await render(page, 'drawer');
     await settled(() => state(page), {open: true, modal: true, inside: true, focus: 'Close', expanded: 'true'});
     assert.equal(await page.evaluate(() => document.querySelectorAll(':modal').length), 1);
-    await page.click('dialog[open] footer [data-tmb-close]');
-    await page.waitForFunction(() => document.activeElement.matches('[data-tmb-opener]'));
+    await page.click('dialog[open] footer [data-bpu-close]');
+    await page.waitForFunction(() => document.activeElement.matches('[data-bpu-opener]'));
     await settled(() => state(page), {open: false, modal: false, inside: false, focus: 'Edit track', expanded: 'false'});
     assert.equal(await page.evaluate(() => window.closes), 1);
     await reachable(page);
@@ -180,7 +180,7 @@ async function serverOpened(browser, engine) {
     await frame(piece('sheet'));
     await page.evaluate(() => {
       document.querySelector('#frame dialog').close();
-      document.querySelector('[data-tmb-opener]').focus();
+      document.querySelector('[data-bpu-opener]').focus();
     });
     await frame('');
     await focusIs(page, 'Edit track');
@@ -192,7 +192,7 @@ async function serverOpened(browser, engine) {
     const page = await load('autofocus');
     await settled(() => state(page), {open: true, modal: true, inside: true, focus: 'track_title', expanded: 'true'});
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => document.activeElement.matches('[data-tmb-opener]'));
+    await page.waitForFunction(() => document.activeElement.matches('[data-bpu-opener]'));
     await reachable(page);
     await page.close();
   }
@@ -224,9 +224,9 @@ async function serverOpened(browser, engine) {
       const box = document.querySelector(':popover-open');
       return {modal: document.querySelectorAll(':modal').length, open: document.querySelectorAll(':popover-open').length,
         placed: !!box?.style.left && box.getBoundingClientRect().top > 0,
-        expanded: document.querySelector('#advanced > [data-tmb-opener]').getAttribute('aria-expanded')};
+        expanded: document.querySelector('#advanced > [data-bpu-opener]').getAttribute('aria-expanded')};
     });
-    await page.click(float === 'popover' ? '#advanced > [data-tmb-opener]' : '.tmb-picker-open');
+    await page.click(float === 'popover' ? '#advanced > [data-bpu-opener]' : '.bpu-picker-open');
     await page.waitForSelector(':popover-open');
     const before = {modal: 1, open: 1, placed: true, expanded: String(float === 'popover')};
     await settled(floats, before, float);
@@ -247,8 +247,8 @@ async function serverOpened(browser, engine) {
   // Morph: the server's attribute is the state. Adding it opens a modal, omitting it closes one for real.
   for (const name of ['drawer', 'dialog']) {
     const page = await load('closed');
-    const box = name === 'drawer' ? '.tmb-drawer' : '.tmb-dialog > dialog';
-    const opener = name === 'drawer' ? '[data-tmb-overlay=drawer] > [data-tmb-opener]' : '.tmb-dialog > button';
+    const box = name === 'drawer' ? '.bpu-drawer' : '.bpu-dialog > dialog';
+    const opener = name === 'drawer' ? '[data-bpu-overlay=drawer] > [data-bpu-opener]' : '.bpu-dialog > button';
     const modal = () => page.evaluate(selector => document.querySelector(selector).matches(':modal'), box);
     await page.focus(opener);
     await page.evaluate(selector => document.querySelector(selector).setAttribute('open', ''), box);
@@ -292,7 +292,7 @@ async function serverOpened(browser, engine) {
     const nested = await load('hidden');
     assert.equal(await nested.evaluate(() => document.querySelectorAll(':modal').length), 0);
     await reachable(nested);
-    await nested.click('[data-tmb-opener]');
+    await nested.click('[data-bpu-opener]');
     await nested.waitForFunction(() => document.querySelectorAll(':modal').length === 2);
     await nested.close();
   }
@@ -300,9 +300,9 @@ async function serverOpened(browser, engine) {
   // Touch: the drawer follows the finger, settles after a short pull and leaves on a flick.
   {
     const page = await load('drawer', {width: 390, height: 700});
-    const handle = await page.locator('.tmb-drawer-handle').boundingBox();
+    const handle = await page.locator('.bpu-drawer-handle').boundingBox();
     const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
-    const offset = () => page.evaluate(() => document.querySelector('.tmb-drawer').getBoundingClientRect().top);
+    const offset = () => page.evaluate(() => document.querySelector('.bpu-drawer').getBoundingClientRect().top);
     const rest = await offset();
     await page.mouse.move(x, y);
     await page.mouse.down();
@@ -316,7 +316,7 @@ async function serverOpened(browser, engine) {
     await page.mouse.down();
     await page.mouse.move(x, y + 30);
     await page.mouse.up();
-    await page.waitForFunction(() => !document.querySelector('.tmb-drawer').open);
+    await page.waitForFunction(() => !document.querySelector('.bpu-drawer').open);
     await page.close();
   }
   assert.deepEqual(errors, []);
@@ -331,12 +331,12 @@ async function serverOpened(browser, engine) {
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
     page.setDefaultTimeout(3000);
-    await page.setContent(`<!doctype html><html lang="en"><title>Studio</title><style>.tmb { background:var(--canvas) }</style>
-      <body><main class="tmb tmb-stack" id="preview">${markup}</main></body></html>`);
-    for (const file of ['timbre.css', 'patterns.css', 'modules/data.css', 'modules/overlays.css']) {
+    await page.setContent(`<!doctype html><html lang="en"><title>Studio</title><style>.bpu { background:var(--canvas) }</style>
+      <body><main class="bpu bpu-stack" id="preview">${markup}</main></body></html>`);
+    for (const file of ['bauplan-ui.css', 'patterns.css', 'modules/data.css', 'modules/overlays.css']) {
       await page.addStyleTag({path: root + '/assets/' + file});
     }
-    for (const file of ['timbre.js', 'modules/data.js', 'modules/overlays.js', 'modules/overlays.js']) {
+    for (const file of ['bauplan-ui.js', 'modules/data.js', 'modules/overlays.js', 'modules/overlays.js']) {
       await page.addScriptTag({path: root + '/assets/' + file});
     }
     await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
@@ -346,70 +346,70 @@ async function serverOpened(browser, engine) {
       }})).violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]));
       assert.deepEqual(result, []);
     };
-    const open = name => page.locator(`[data-tmb-overlay="${name}"] > [data-tmb-opener]`).first();
+    const open = name => page.locator(`[data-bpu-overlay="${name}"] > [data-bpu-opener]`).first();
     const press = key => page.keyboard.press(key);
     const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
     const escape = async () => {
       await press('Escape');
-      await page.waitForFunction(() => !document.querySelector('.tmb-modal[open],.tmb-float:popover-open'));
+      await page.waitForFunction(() => !document.querySelector('.bpu-modal[open],.bpu-float:popover-open'));
     };
     const visible = locator => locator.isVisible();
-    assert(await visible(page.locator('#flash .tmb-toast')));
-    await page.click('#flash [data-tmb-overlay-dismiss]');
+    assert(await visible(page.locator('#flash .bpu-toast')));
+    await page.click('#flash [data-bpu-overlay-dismiss]');
     await page.evaluate(() => {
       const cached = document.querySelector('#flash');
       cached.replaceWith(cached.cloneNode(true));
     });
-    assert(!await page.isVisible('#flash .tmb-toast'));
+    assert(!await page.isVisible('#flash .bpu-toast'));
     await scan();
-    await page.click('#dates > [data-tmb-opener]');
-    await page.click('#dates .tmb-picker-open');
-    await page.waitForSelector('#dates .tmb-pop:popover-open');
+    await page.click('#dates > [data-bpu-opener]');
+    await page.click('#dates .bpu-picker-open');
+    await page.waitForSelector('#dates .bpu-pop:popover-open');
     await press('Escape');
-    await page.waitForSelector('#dates .tmb-pop:popover-open', {state:'hidden'});
-    assert(await page.isVisible('#dates .tmb-float'));
+    await page.waitForSelector('#dates .bpu-pop:popover-open', {state:'hidden'});
+    assert(await page.isVisible('#dates .bpu-float'));
     await escape();
     await open('alert_dialog').click();
     assert.equal(await focused(), 'Cancel');
     await page.mouse.click(5, 5);
     assert(await page.isVisible('[role=alertdialog]'));
-    await page.evaluate(() => document.addEventListener('timbre:confirm', e => e.preventDefault(), {once:true}));
-    await page.click('[data-tmb-confirm]');
+    await page.evaluate(() => document.addEventListener('bauplan-ui:confirm', e => e.preventDefault(), {once:true}));
+    await page.click('[data-bpu-confirm]');
     assert(await page.isVisible('[role=alertdialog]'));
     await scan();
-    await page.click('[data-tmb-confirm]');
-    assert.equal(await focused(), 'Remove take');
+    await page.click('[data-bpu-confirm]');
+    assert.equal(await focused(), 'Remove option');
 
     await open('sheet').click();
-    await page.click('.tmb-sheet [data-tmb-close]');
-    assert.equal(await focused(), 'Session credits');
+    await page.click('.bpu-sheet [data-bpu-close]');
+    assert.equal(await focused(), 'Project team');
     await open('drawer').click();
     await scan();
-    const handle = await page.locator('.tmb-drawer[open] .tmb-drawer-handle').boundingBox();
+    const handle = await page.locator('.bpu-drawer[open] .bpu-drawer-handle').boundingBox();
     await page.mouse.move(handle.x + handle.width / 2, handle.y + 10);
     await page.mouse.down();
     await page.mouse.move(handle.x + handle.width / 2, handle.y + 90);
     await page.mouse.up();
-    assert(!await page.isVisible('.tmb-drawer[open]'));
-    await page.click('#nested > [data-tmb-opener]');
-    await page.click('#nested .tmb-overlay > [data-tmb-opener]');
+    assert(!await page.isVisible('.bpu-drawer[open]'));
+    await page.click('#nested > [data-bpu-opener]');
+    await page.click('#nested .bpu-overlay > [data-bpu-opener]');
     await press('Escape');
-    assert(await page.isVisible('#nested .tmb-drawer'));
-    assert.equal(await focused(), 'Channel view');
+    assert(await page.isVisible('#nested .bpu-drawer'));
+    assert.equal(await focused(), 'Layer view');
     await escape();
-    await page.click('#outer > [data-tmb-opener]');
-    await page.click('#outer .tmb-overlay > [data-tmb-opener]');
+    await page.click('#outer > [data-bpu-opener]');
+    await page.click('#outer .bpu-overlay > [data-bpu-opener]');
     await press('Escape');
-    assert(await page.isVisible('#outer .tmb-popover'));
-    assert.equal(await focused(), 'Playback options');
+    assert(await page.isVisible('#outer .bpu-popover'));
+    assert.equal(await focused(), 'Print options');
     await escape();
 
     await open('popover').click();
     await press('Tab');
-    assert(await page.locator('.tmb-popover :focus').first().isChecked());
+    assert(await page.locator('.bpu-popover :focus').first().isChecked());
     await escape();
     await open('hover_card').hover();
-    await page.waitForSelector('[data-tmb-overlay=hover_card] :popover-open');
+    await page.waitForSelector('[data-bpu-overlay=hover_card] :popover-open');
     await escape();
     await open('hover_card').focus();
     await press('Enter');
@@ -424,14 +424,14 @@ async function serverOpened(browser, engine) {
     await press('ArrowUp');
     assert.equal(await focused(), 'Archive');
     await press('Enter');
-    assert(await page.isVisible('.tmb-menu:popover-open'));
-    await press('c');
-    assert.equal(await focused(), 'Credits');
+    assert(await page.isVisible('.bpu-menu:popover-open'));
+    await press('t');
+    assert.equal(await focused(), 'Team');
     await scan();
     await press('Home');
     assert.equal(await focused(), 'Overview');
     await press('Tab');
-    assert.equal(await focused(), 'Room tone.wav');
+    assert.equal(await focused(), 'Site plan.pdf');
     await press('Shift+F10');
     assert.equal(await focused(), 'File details');
     await escape();
@@ -441,9 +441,9 @@ async function serverOpened(browser, engine) {
 
     await open('menubar').focus();
     await press('ArrowRight');
-    assert.equal(await focused(), 'Tracks');
+    assert.equal(await focused(), 'Drawings');
     await press('ArrowDown');
-    assert.equal(await focused(), 'Stems');
+    assert.equal(await focused(), 'Plans');
     await press('ArrowRight');
     assert.equal(await focused(), 'Shortcuts');
     await scan();
@@ -451,45 +451,45 @@ async function serverOpened(browser, engine) {
     assert.equal(await focused(), 'Help');
 
     await open('command').click();
-    const input = page.locator('.tmb-command-input');
+    const input = page.locator('.bpu-command-input');
     await input.fill('not found');
-    assert(await page.isVisible('.tmb-command-empty'));
+    assert(await page.isVisible('.bpu-command-empty'));
     assert.equal(await input.getAttribute('aria-activedescendant'), null);
-    await input.fill('track');
+    await input.fill('project');
     await press('ArrowDown');
-    assert.equal(await page.textContent('[aria-selected=true] .tmb-item-label'), 'Ocean Floor');
+    assert.equal(await page.textContent('[aria-selected=true] .bpu-item-label'), 'Garden court');
     await scan();
-    await page.evaluate(() => document.addEventListener('timbre:select', e => {
+    await page.evaluate(() => document.addEventListener('bauplan-ui:select', e => {
       window.selection = e.detail.value;
       e.preventDefault();
     }, {once:true}));
     await press('Enter');
-    assert.equal(await page.evaluate(() => window.selection), 'Ocean Floor');
+    assert.equal(await page.evaluate(() => window.selection), 'Garden court');
     assert(await input.isVisible());
     await press('Enter');
     assert(!await input.isVisible());
 
     await open('toast').click();
     assert.equal(await focused(), 'Preview notification');
-    assert.match(await page.locator('.tmb-toast-live').first().textContent(), /Mixdown ready/);
-    await page.click('.tmb-toast:popover-open [data-tmb-overlay-dismiss]');
+    assert.match(await page.locator('.bpu-toast-live').first().textContent(), /Drawing set ready/);
+    await page.click('.bpu-toast:popover-open [data-bpu-overlay-dismiss]');
     await page.evaluate(() => {
-      const toast = document.querySelector('.tmb-toast');
-      toast.dataset.tmbDuration = '150';
+      const toast = document.querySelector('.bpu-toast');
+      toast.dataset.bpuDuration = '150';
     });
     await open('toast').click();
     await press('Tab');
     await page.waitForTimeout(210);
-    assert(await page.isVisible('.tmb-toast:popover-open'));
+    assert(await page.isVisible('.bpu-toast:popover-open'));
     await press('Shift+Tab');
-    await page.waitForSelector('.tmb-toast:popover-open', {state:'hidden'});
-    await page.evaluate(() => document.querySelector('.tmb').dataset.theme = 'dark');
+    await page.waitForSelector('.bpu-toast:popover-open', {state:'hidden'});
+    await page.evaluate(() => document.querySelector('.bpu').dataset.theme = 'dark');
     await page.setViewportSize({width:320, height:520});
     await scan();
     for (const name of ['sheet','drawer','command','alert_dialog','dropdown_menu','popover']) {
       await open(name).click();
       assert(await page.evaluate(() => {
-        const {left,top,right,bottom} = document.querySelector('.tmb-modal[open],.tmb-float:popover-open').getBoundingClientRect();
+        const {left,top,right,bottom} = document.querySelector('.bpu-modal[open],.bpu-float:popover-open').getBoundingClientRect();
         return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
       }), name);
       await escape();
@@ -497,12 +497,12 @@ async function serverOpened(browser, engine) {
     await open('popover').click();
     await page.evaluate(() => {
       document.dispatchEvent(new Event('turbo:before-cache'));
-      const el = document.querySelector('[data-tmb-overlay=popover]');
+      const el = document.querySelector('[data-bpu-overlay=popover]');
       el.replaceWith(el.cloneNode(true));
     });
     assert.equal(await open('popover').getAttribute('aria-expanded'), 'false');
     await open('popover').click();
-    assert(await page.isVisible('.tmb-popover:popover-open'));
+    assert(await page.isVisible('.bpu-popover:popover-open'));
     await escape();
     assert.deepEqual(errors, []);
     console.log('PASS overlays: keyboard, pointer, events, axe, narrow screens and Turbo');

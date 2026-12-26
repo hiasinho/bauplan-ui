@@ -1,4 +1,4 @@
-// Properties every Timbre page must keep, whatever the visitor does.
+// Properties every BauplanUI page must keep, whatever the visitor does.
 import { always } from "@antithesishq/bombadil";
 import { extract } from "@antithesishq/bombadil/browser";
 export {

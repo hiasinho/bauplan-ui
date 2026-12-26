@@ -1,5 +1,5 @@
 <%= turbo_frame_tag "sheet", refresh: "morph" do %>
-  <%= timbre_form({
+  <%= bauplan_ui_form({
     ui: :sheet, open: true, title: "Edit objective", description: "Saved for everyone who follows this objective.",
     children: [
       { ui: :error_summary, focus: true },

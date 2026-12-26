@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 require 'minitest/autorun'
 require 'open3'
-require_relative '../lib/timbre_ui'
+require_relative '../lib/bauplan_ui'
 
 class SemanticsTest < Minitest::Test
   def cli(*args, input: '')
-    out, err, status = Open3.capture3(RbConfig.ruby, 'bin/timbre', *args, stdin_data: input)
+    out, err, status = Open3.capture3(RbConfig.ruby, 'bin/bauplan-ui', *args, stdin_data: input)
     assert_empty err
     [status.exitstatus, JSON.parse(out)]
   end
@@ -16,14 +16,14 @@ class SemanticsTest < Minitest::Test
       {ui: :input, label: 'Artist', id: 'release'},
       {ui: :error_summary, title: 'Errors', errors: [{field: 'absent', message: 'Missing'}]}
     ]}
-    duplicate, link = Timbre.lint(tree)
+    duplicate, link = BauplanUI.lint(tree)
     assert_equal ['duplicate_id', 'error', '$.children[1].id', '$.children[0].id', 'release'],
       duplicate.values_at(:code, :severity, :path, :related_path, :id)
     assert_equal ['missing_reference', 'warning', '$.children[2].errors[0].field', 'absent'],
       link.values_at(:code, :severity, :path, :id)
-    assert_equal 'error', Timbre.lint(tree, document: true).last[:severity]
+    assert_equal 'error', BauplanUI.lint(tree, document: true).last[:severity]
     tree[:children][1][:id] = 'absent'
-    assert_empty Timbre.lint(tree, document: true)
+    assert_empty BauplanUI.lint(tree, document: true)
   end
 
   def test_label_must_target_a_control_and_aria_idrefs_are_checked_individually
@@ -32,19 +32,19 @@ class SemanticsTest < Minitest::Test
       {ui: :label, text: 'Name', for: 'note'},
       {ui: :input, label: 'Name', aria: {labelledby: 'note absent'}}
     ]}
-    problems = Timbre.lint(tree, document: true)
+    problems = BauplanUI.lint(tree, document: true)
     assert_equal [['invalid_target', '$.children[1].for'], ['missing_reference', '$.children[2].aria.labelledby']],
       problems.map { |issue| issue.values_at(:code, :path) }
   end
 
   def test_catalog_has_only_three_known_external_targets
     refs = []
-    Timbre.catalog.each do |name, entry|
+    BauplanUI.catalog.each do |name, entry|
       {'main' => entry['example'], **entry.fetch('variants', {})}.each do |variant, node|
-        Timbre.lint(node).each { |issue| refs << [name, variant, *issue.values_at(:code, :severity, :id)] }
+        BauplanUI.lint(node).each { |issue| refs << [name, variant, *issue.values_at(:code, :severity, :id)] }
       end
     end
-    expected = %w[release_title release_genre_ids release_cover].map do |id|
+    expected = %w[project_title project_discipline_ids project_cover].map do |id|
       ['error_summary', 'main', 'missing_reference', 'warning', id]
     end
     assert_equal expected, refs
@@ -52,27 +52,27 @@ class SemanticsTest < Minitest::Test
 
   def test_html_parser_repair_cannot_hide_invalid_nested_controls
     name = 'nested_controls_sample'
-    Timbre.register(name, kind: :content) do |_|
+    BauplanUI.register(name, kind: :content) do |_|
       button { button { plain 'Nested button' } }
       a(href: '/') { a(href: '/next') { plain 'Nested link' } }
     end
-    assert_equal %w[nested_control nested_control], Timbre.lint({ui: name}).map { |i| i[:code] }
+    assert_equal %w[nested_control nested_control], BauplanUI.lint({ui: name}).map { |i| i[:code] }
   ensure
-    Timbre.registry.delete(name)
-    Timbre::View.remove_method(:"draw_#{name}")
+    BauplanUI.registry.delete(name)
+    BauplanUI::View.remove_method(:"draw_#{name}")
   end
 
   def test_distinct_question_groups_must_not_share_a_submission_key
     question = {id: 'target', prompt: 'Where?', options: {'a' => 'Here'}}
     tree = {ui: 'stack', children: [{ui: 'questionnaire', title: 'Brief', questions: [question, question]}]}
-    assert_equal '$.children[0].questions[1].id', Timbre.diagnose(tree).first[:path]
+    assert_equal '$.children[0].questions[1].id', BauplanUI.diagnose(tree).first[:path]
   end
 
   def test_bad_arguments_are_reported_without_backtraces
     assert_equal 'invalid_input', cli('lint', '.').last.dig('issues', 0, 'code')
     assert_equal 'invalid_json', cli('check', '--all', input: "\xff".b).last.dig('issues', 0, 'code')
     assert_equal 'missing_file', cli('-r', 'absent.rb', 'lint').last.dig('issues', 0, 'code')
-    _, err, status = Open3.capture3(RbConfig.ruby, 'bin/timbre', 'check', 'examples/settings.json', 'ignored.json')
+    _, err, status = Open3.capture3(RbConfig.ruby, 'bin/bauplan-ui', 'check', 'examples/settings.json', 'ignored.json')
     assert_equal 1, status.exitstatus
     assert_equal false, JSON.parse(err)['valid']
   end
@@ -88,6 +88,6 @@ class SemanticsTest < Minitest::Test
     assert_equal 0, cli('lint', input: fragment).first
     assert_equal 1, cli('lint', '--document', input: fragment).first
     assert_equal [0, {'valid' => true, 'issues' => []}], cli('check', '--all', input: fragment)
-    assert_equal Timbre.schema('input'), cli('schema', 'input').last
+    assert_equal BauplanUI.schema('input'), cli('schema', 'input').last
   end
 end

@@ -3,7 +3,7 @@
   "invariant": "a text value survives rendering and HTML parsing unchanged",
   "message": "textarea holds \"\", authored \"\\n\"",
   "portable": true,
-  "timbre": "1.2.0",
+  "bauplan_ui": "1.2.0",
   "seed": 1,
   "cases": 300,
   "blob": "AAMAAAAACgEAAAABAAoBAAAAAgEA",

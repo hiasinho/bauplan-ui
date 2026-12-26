@@ -6,30 +6,30 @@ const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
-const build = path.resolve(root, process.env.TIMBRE_BUILD || 'build/site');
+const build = path.resolve(root, process.env.BAUPLAN_UI_BUILD || 'build/site');
 const shots = process.env.SHOTS === '1' ? 'build/14-actions/shots' : process.env.SHOTS;
 const html = execFileSync('bundle', ['exec', 'ruby', '-e', `
-  require_relative 'lib/timbre_ui'
+  require_relative 'lib/bauplan_ui'
   remove = {label:'Delete track', href:'/tracks/42', method:'delete', confirm:'Delete “Golden Hour”?', frame:'result'}
-  puts Timbre.render(ui: :stack, children:[
+  puts BauplanUI.render(ui: :stack, children:[
     {ui: :button, **remove, id:'delete', variant:'danger'},
     {ui: :button, label:'Publish', href:'/publish', method:'post', id:'publish'},
     {ui: :dropdown_menu, trigger:{ui: :button, label:'More'}, items:[remove.merge(label:'Remove from menu', href:'/tracks/7')]}])
   puts '<form id="editor" method="post" action="/tracks/42"><input type="hidden" name="_method" value="patch"><input name="title" value="Dusk">'
-  puts Timbre.render({ui: :button, label:'Save copy', type:'submit', formaction:'/tracks/42/copies', id:'copy', data:{'turbo-confirm'=>'Copy it?', 'turbo-frame'=>'result'}}, scope:'form')
+  puts BauplanUI.render({ui: :button, label:'Save copy', type:'submit', formaction:'/tracks/42/copies', id:'copy', data:{'turbo-confirm'=>'Copy it?', 'turbo-frame'=>'result'}}, scope:'form')
   puts '</form>'
 `], {cwd: root, encoding: 'utf8'});
 const page = (body, title = 'Confirm') => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width">
-  <meta name="csrf-token" content="first"><meta name="csrf-param" content="authenticity_token"></head><body class="tmb" style="padding:24px">${body}</body></html>`;
+  <meta name="csrf-token" content="first"><meta name="csrf-param" content="authenticity_token"></head><body class="bpu" style="padding:24px">${body}</body></html>`;
 
 // What an app would write: one styled dialog, resolved by its return value.
 const dialogHandler = () => {
-  Timbre.config.confirm = message => new Promise(resolve => {
+  BauplanUI.config.confirm = message => new Promise(resolve => {
     const box = document.createElement('dialog');
-    box.className = 'tmb-panel';
+    box.className = 'bpu-panel';
     box.setAttribute('role', 'alertdialog');
     box.setAttribute('aria-labelledby', 'question');
-    box.innerHTML = '<h2 id="question" class="tmb-text" data-role="heading"></h2><form method="dialog" class="tmb-cluster" data-justify="end" data-gap="sm"><button class="tmb-btn" data-variant="outline" data-size="md" value="">Keep it</button><button class="tmb-btn" data-variant="danger" data-size="md" value="yes">Delete</button></form>';
+    box.innerHTML = '<h2 id="question" class="bpu-text" data-role="heading"></h2><form method="dialog" class="bpu-cluster" data-justify="end" data-gap="sm"><button class="bpu-btn" data-variant="outline" data-size="md" value="">Keep it</button><button class="bpu-btn" data-variant="danger" data-size="md" value="yes">Delete</button></form>';
     box.querySelector('h2').textContent = message;
     box.addEventListener('close', () => { box.remove(); resolve(box.returnValue === 'yes'); });
     document.body.append(box);
@@ -39,7 +39,7 @@ const dialogHandler = () => {
 // A handler the test answers itself, in any order.
 const manualHandler = () => {
   window.asked = [];
-  Timbre.config.confirm = (message, form, submitter) => new Promise((yes, no) => asked.push({message, form, submitter, yes, no}));
+  BauplanUI.config.confirm = (message, form, submitter) => new Promise((yes, no) => asked.push({message, form, submitter, yes, no}));
 };
 
 (async () => {
@@ -59,10 +59,10 @@ const manualHandler = () => {
       await (p.reply ? p.reply(route) : route.fulfill({contentType: 'text/html; charset=utf-8', body: `<turbo-frame id="result">${url.pathname}</turbo-frame>`})).catch(() => {});
     });
     await p.goto('https://app.test/');
-    await p.addStyleTag({path: path.join(build, 'timbre.css')});
+    await p.addStyleTag({path: path.join(build, 'bauplan-ui.css')});
     if (turbo) await p.addScriptTag({path: path.join(root, 'node_modules/@hotwired/turbo/dist/turbo.es2017-umd.js')});
     if (before) await p.evaluate(before);
-    await p.addScriptTag({path: path.join(build, 'timbre.js')});
+    await p.addScriptTag({path: path.join(build, 'bauplan-ui.js')});
     return p;
   }
   const settled = p => p.evaluate(() => new Promise(done => setTimeout(done, 60)));
@@ -82,7 +82,7 @@ const manualHandler = () => {
         assert(await p.locator('#delete').isEnabled());
       }
       assert.equal(p.sent.length, 0);
-      assert.equal(await p.locator('form[data-tmb-submission]').count(), 0);
+      assert.equal(await p.locator('form[data-bpu-submission]').count(), 0);
       await p.keyboard.press('Enter');
       await p.getByRole('button', {name: 'Delete', exact: true}).click();
       await landed(p, '/tracks/42');
@@ -105,7 +105,7 @@ const manualHandler = () => {
       // A stream replaces the button and rotates the token. Its twin may not ask again.
       await p.evaluate(() => {
         const old = document.querySelector('#delete'), twin = old.cloneNode(true);
-        old.dataset.tmbUrl = '/tracks/99';
+        old.dataset.bpuUrl = '/tracks/99';
         old.replaceWith(twin);
         twin.click();
         document.querySelector('meta[name=csrf-token]').content = 'second';
@@ -120,7 +120,7 @@ const manualHandler = () => {
     async 'errors, falsy answers and disabled buttons send nothing and allow a retry'() {
       const p = await open();
       for (const handler of [() => { throw new Error('sync'); }, () => Promise.reject(new Error('async')), () => undefined, async () => false]) {
-        await p.evaluate(source => { Timbre.config.confirm = eval(source); }, `(${handler})`);
+        await p.evaluate(source => { BauplanUI.config.confirm = eval(source); }, `(${handler})`);
         await p.locator('#delete').click();
         await settled(p);
         assert(await p.locator('#delete').isEnabled());
@@ -131,7 +131,7 @@ const manualHandler = () => {
       await p.evaluate(() => { document.querySelector('#delete').disabled = true; asked[0].yes(true); });
       await settled(p);
       assert.deepEqual([p.sent.length, p.native], [0, []]);
-      await p.evaluate(() => { document.querySelector('#delete').disabled = false; Timbre.config.confirm = () => true; });
+      await p.evaluate(() => { document.querySelector('#delete').disabled = false; BauplanUI.config.confirm = () => true; });
       await p.locator('#delete').click();
       await landed(p, '/tracks/42');
       assert.equal(p.sent.length, 1);
@@ -152,12 +152,12 @@ const manualHandler = () => {
       await landed(p, '/tracks/42');
       assert.equal(p.sent.length, 1);
     },
-    async 'precedence: Timbre, then Turbo, then native; config may come first'() {
-      const p = await open({before: () => { window.Timbre = {config: {confirm: () => { window.used = 'timbre'; return false; }}}; }});
+    async 'precedence: BauplanUI, then Turbo, then native; config may come first'() {
+      const p = await open({before: () => { window.BauplanUI = {config: {confirm: () => { window.used = 'bauplan_ui'; return false; }}}; }});
       await p.evaluate(() => { Turbo.config.forms.confirm = async (message, form, submitter) => { window.used = ['turbo', message, form.tagName, submitter.id]; return false; }; });
       await p.locator('#delete').click();
-      assert.equal(await p.evaluate(() => used), 'timbre');
-      await p.evaluate(() => { delete Timbre.config.confirm; });
+      assert.equal(await p.evaluate(() => used), 'bauplan_ui');
+      await p.evaluate(() => { delete BauplanUI.config.confirm; });
       await p.locator('#delete').click();
       assert.deepEqual(await p.evaluate(() => used), ['turbo', 'Delete “Golden Hour”?', 'FORM', 'delete']);
       // Turbo asks the same handler for an ordinary submit button with a formaction.
@@ -190,7 +190,7 @@ const manualHandler = () => {
       let release;
       p.hold = new Promise(done => { release = done; });
       p.reply = route => route.fulfill({contentType: 'text/html; charset=utf-8', body: page('<p id="next">Saved</p>')});
-      await p.evaluate(() => { Timbre.config.confirm = async () => true; });
+      await p.evaluate(() => { BauplanUI.config.confirm = async () => true; });
       // Scheduled in the page: evaluate would wait for the navigation held here.
       await p.evaluate(() => { setTimeout(() => document.querySelector('#delete').click(), 1200); document.querySelector('#delete').click(); });
       await new Promise(done => setTimeout(done, 1600));

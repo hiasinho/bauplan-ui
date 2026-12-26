@@ -2,24 +2,24 @@
 
 require "minitest/autorun"
 require "nokogiri"
-require_relative "../../lib/timbre_ui"
+require_relative "../../lib/bauplan_ui"
 
 class FormsTest < Minitest::Test
-  CATALOG = JSON.parse(File.read(File.join(Timbre::ROOT, "catalog/forms.json")))
+  CATALOG = JSON.parse(File.read(File.join(BauplanUI::ROOT, "catalog/forms.json")))
   NODES = %w[input hidden_field textarea label native_select input_group input_otp radio_group slider toggle toggle_group button_group combobox].freeze
   OPTIONS = [{value: "wav", label: "WAV"}, {value: "flac", label: "FLAC"}].freeze
 
-  def fragment(**node) = Nokogiri::HTML5.fragment(Timbre.render(node, scope: "t"))
+  def fragment(**node) = Nokogiri::HTML5.fragment(BauplanUI.render(node, scope: "t"))
 
   def invalid(path, **node)
-    error = assert_raises(Timbre::Invalid) { Timbre.render(node) }
+    error = assert_raises(BauplanUI::Invalid) { BauplanUI.render(node) }
     assert_includes error.message, path
   end
 
   def test_every_node_is_registered_and_documented
     assert_equal NODES.sort, CATALOG.keys.sort
     NODES.each do |name|
-      assert Timbre.registry.key?(name), "#{name} is not registered"
+      assert BauplanUI.registry.key?(name), "#{name} is not registered"
       entry = CATALOG.fetch(name)
       assert_equal name, entry.fetch("example").fetch("ui")
       %w[description notes].each { |key| refute_empty entry.fetch(key).strip }
@@ -30,10 +30,10 @@ class FormsTest < Minitest::Test
   def test_catalog_renders_closed_accessible_markup
     CATALOG.each do |name, entry|
       [entry.fetch("example"), *entry.fetch("variants").values].each do |node|
-        doc = Nokogiri::HTML5.fragment(Timbre.render(JSON.parse(JSON.generate(node)), scope: "demo"))
-        assert doc.at_css("[class^=tmb-]"), "#{name} rendered nothing"
+        doc = Nokogiri::HTML5.fragment(BauplanUI.render(JSON.parse(JSON.generate(node)), scope: "demo"))
+        assert doc.at_css("[class^=bpu-]"), "#{name} rendered nothing"
         assert_empty doc.css("[style]")
-        doc.css("[class]").each { |el| el["class"].split.each { |token| assert_match(/\Atmb-/, token) } }
+        doc.css("[class]").each { |el| el["class"].split.each { |token| assert_match(/\Abpu-/, token) } }
         ids = doc.css("[id]").map { |el| el["id"] }
         assert_equal ids.uniq, ids, "#{name} repeats an id"
         %w[for aria-controls aria-describedby aria-labelledby list].each do |attr|
@@ -52,9 +52,9 @@ class FormsTest < Minitest::Test
   end
 
   def test_untrusted_text_is_escaped
-    html = Timbre.render(ui: :combobox, label: "<b>Who</b>", options: [{value: "a\"b", label: "<img src=x>", hint: "<i>x</i>"}])
+    html = BauplanUI.render(ui: :combobox, label: "<b>Who</b>", options: [{value: "a\"b", label: "<img src=x>", hint: "<i>x</i>"}])
     refute_match(/<b>|<img src=x>|<i>/, html)
-    html = Timbre.render(ui: :textarea, label: "Notes", value: "</textarea><script>1</script>")
+    html = BauplanUI.render(ui: :textarea, label: "Notes", value: "</textarea><script>1</script>")
     refute_includes html, "<script>"
   end
 
@@ -103,10 +103,10 @@ class FormsTest < Minitest::Test
 
     area = fragment(ui: :textarea, label: "Notes", value: "Tape", maxlength: 280, count: true, resize: "auto")
     assert_equal "Tape", area.at_css("textarea[maxlength='280'][data-resize=auto]").text
-    assert_equal "4/280", area.at_css("[data-tmb-count='280']").text
+    assert_equal "4/280", area.at_css("[data-bpu-count='280']").text
 
     label = fragment(ui: :label, text: "Output", for: "out", required: true)
-    assert_equal "out", label.at_css("label.tmb-label")["for"]
+    assert_equal "out", label.at_css("label.bpu-label")["for"]
     assert_equal "span", fragment(ui: :label, text: "Output", id: "cap").at_css("#cap").name
   end
 
@@ -126,14 +126,14 @@ class FormsTest < Minitest::Test
     toggle = fragment(ui: :toggle, label: "Solo", name: "channel[solo]", pressed: true)
     assert_equal %w[hidden checkbox], toggle.css("input[name='channel[solo]']").map { |i| i["type"] }
     assert_equal %w[0 1], toggle.css("input").map { |i| i["value"] }
-    assert toggle.at_css("label.tmb-toggle > input[checked] + .tmb-btn")
+    assert toggle.at_css("label.bpu-toggle > input[checked] + .bpu-btn")
     refute fragment(ui: :toggle, label: "Tag", name: "tags[]").at_css("[type=hidden]")
 
     single = fragment(ui: :toggle_group, label: "View", name: "view", value: "flac", options: OPTIONS)
     assert_equal ["flac"], single.css("fieldset input[type=radio][name=view][checked]").map { |i| i["value"] }
-    refute single.at_css("[data-tmb-roving]")
+    refute single.at_css("[data-bpu-roving]")
     many = fragment(ui: :toggle_group, label: "Stems", name: "stems[]", type: "multiple", values: %w[wav flac], options: OPTIONS)
-    assert_equal 2, many.css("fieldset[data-tmb-roving] input[type=checkbox][name='stems[]'][checked]").length
+    assert_equal 2, many.css("fieldset[data-bpu-roving] input[type=checkbox][name='stems[]'][checked]").length
 
     radios = fragment(ui: :radio_group, label: "Format", name: "format", value: "wav", required: true, error: "Pick one",
                       options: OPTIONS + [{value: "mp3", label: "MP3", hint: "Lossy", disabled: true}])
@@ -143,7 +143,7 @@ class FormsTest < Minitest::Test
     assert radios.at_css("input[value=mp3][disabled]")
 
     group = fragment(ui: :button_group, label: "Transport", children: [{ui: :button, label: "Play"}, {ui: :button, label: "Stop"}])
-    assert_equal 2, group.css("[role=group][aria-label=Transport] > button.tmb-btn").length
+    assert_equal 2, group.css("[role=group][aria-label=Transport] > button.bpu-btn").length
   end
 
   def test_range_code_and_combobox_state
@@ -154,16 +154,16 @@ class FormsTest < Minitest::Test
     assert_equal "0", fragment(ui: :slider, label: "Send").at_css("input")["value"]
 
     otp = fragment(ui: :input_otp, label: "Code", name: "code", length: 6, group: 3, value: "12", autosubmit: true)
-    code = otp.at_css("[data-tmb-otp=submit] input[name=code][autocomplete=one-time-code][inputmode=numeric][maxlength='6']")
+    code = otp.at_css("[data-bpu-otp=submit] input[name=code][autocomplete=one-time-code][inputmode=numeric][maxlength='6']")
     assert_equal "[0-9]{6}", code["pattern"]
-    assert_equal ["1", "2", "", "", "", ""], otp.css(".tmb-otp-slot").map(&:text)
-    assert_equal 1, otp.css(".tmb-otp-sep").length
+    assert_equal ["1", "2", "", "", "", ""], otp.css(".bpu-otp-slot").map(&:text)
+    assert_equal 1, otp.css(".bpu-otp-sep").length
 
     combo = fragment(ui: :combobox, label: "Engineer", name: "engineer", value: "leo", options: [
       {value: "maya", label: "Maya Okafor", group: "Studio"}, {value: "leo", label: "Leo Brandt", group: "Studio"},
       {value: "june", label: "June Park", disabled: true}
     ])
-    assert_equal "leo", combo.at_css("input[type=hidden][name=engineer][data-tmb-default=leo]")["value"]
+    assert_equal "leo", combo.at_css("input[type=hidden][name=engineer][data-bpu-default=leo]")["value"]
     text = combo.at_css("input[role=combobox][aria-expanded=false][aria-autocomplete=list]")
     assert_equal "Leo Brandt", text["value"]
     assert_nil text["name"]
@@ -171,6 +171,6 @@ class FormsTest < Minitest::Test
     assert_equal ["false", "true", "false"], list.css("[role=option]").map { |o| o["aria-selected"] }
     assert_equal "Studio", combo.at_css("##{list.at_css('[role=group]')['aria-labelledby']}").text
     assert list.at_css("[role=option][data-value=june][aria-disabled=true]")
-    assert combo.at_css(".tmb-combobox-empty[hidden]")
+    assert combo.at_css(".bpu-combobox-empty[hidden]")
   end
 end
