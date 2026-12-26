@@ -29,8 +29,8 @@ puts BauplanUI.render(page)
 `;
 
 (async()=>{
-  const body=execFileSync('ruby',['-e',fixture],{cwd:root,encoding:'utf8'});
-  const css=execFileSync('ruby',['-r','./lib/bauplan_ui','-e','print BauplanUI.asset("css")'],{cwd:root,encoding:'utf8'})+
+  const body=execFileSync('bundle',['exec','ruby','-e',fixture],{cwd:root,encoding:'utf8'});
+  const css=execFileSync('bundle',['exec','ruby','-r','./lib/bauplan_ui','-e','print BauplanUI.asset("css")'],{cwd:root,encoding:'utf8'})+
     fs.readFileSync(path.join(__dirname,'ui.css'),'utf8');
   const html=(theme,dir)=>`<!doctype html><html lang="en" dir="${dir}"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Capacity fixture</title><style>${css}

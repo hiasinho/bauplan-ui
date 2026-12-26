@@ -24,6 +24,12 @@ puts BauplanUI.render(variant("data_table","Row actions").merge("id" => "queue",
 long = {"key" => "reference", "label" => "RecordingReference" * 3, "filter" => true}
 puts BauplanUI.render(ui: :data_table, id: "long", label: "References", presentation: :adaptive,
   columns: [long], rows: [[{value: "Atrium house" * 9}]], column_menu: true)
+puts BauplanUI.render(ui: :table, id: "actions", label: "Dispatch", presentation: :adaptive,
+  headers: [{label: "Project", priority: :primary}, {label: "Contact", priority: :primary},
+            {label: "Dispatched"}, {label: "Next step"}],
+  rows: [[{ui: :text, text: "Building reference " * 8}, {ui: :text, text: "Field engineer " * 8},
+          {ui: :text, text: "12 September 2026"},
+          {ui: :button, label: "Review BRG-2026", size: :sm, href: "#review"}]])
 puts BauplanUI.render(example("chart").merge("id" => "plays"))
 puts BauplanUI.render(ui: :chart, id: "dense", label: "International exports", type: :line,
   labels: %w[September October November December January February March April May June July August],
@@ -44,6 +50,16 @@ puts '</main></body></html>'`);
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     const rowLayout = () => mixes.locator('tbody tr').first().evaluate(row => getComputedStyle(row).display);
     const selected = () => page.locator('form').evaluate(f => new FormData(f).getAll('reviews[]'));
+    const checkButton = async () => {
+      const button = page.getByRole('link', {name: 'Review BRG-2026'});
+      assert(await button.evaluate(el => {
+        const label = document.createRange();
+        label.selectNodeContents(el);
+        const box = el.getBoundingClientRect(), text = label.getBoundingClientRect();
+        return text.left >= box.left && text.right <= box.right && box.right <= innerWidth;
+      }), 'a table action must contain its label');
+    };
+    await checkButton();
     assert(await fits(), 'standalone blank cells must scroll inside the table');
     assert(await page.locator('#wide .bpu-scroll').evaluate(el => el.scrollWidth > el.clientWidth));
     assert.equal(await mixes.locator('tbody tr:visible').count(), 3, 'all records before enhancement');
@@ -98,8 +114,13 @@ puts '</main></body></html>'`);
     assert.deepEqual(await page.evaluate(() => clicked), ['Open Glass pavilion', 'Play Glass pavilion']);
     const action = mixes.getByRole('link', {name:'Open Glass pavilion'});
     await action.focus();
+    await page.setViewportSize({width: 664, height: 800});
+    assert(await page.locator('#actions table').evaluate(el => el.scrollWidth <= el.parentElement.clientWidth + 1),
+      'two wrapping columns leave the action visible just above the row layout threshold');
+    await checkButton();
     await page.setViewportSize({width: 960, height: 800});
     assert.equal(await rowLayout(), 'table-row');
+    await checkButton();
     await mixes.evaluate(el => { el.style.width = '310px'; });
     assert.equal(await rowLayout(), 'grid', 'a narrow panel on a wide screen uses adaptive rows');
     assert(await action.evaluate(el => document.activeElement === el));

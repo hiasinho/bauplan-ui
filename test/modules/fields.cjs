@@ -101,6 +101,9 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
 
     // Accessibility and layout at rest
     assert.equal(await page.locator('[data-bpu-multi-select]:not([data-bpu-ready]),[data-bpu-upload]:not([data-bpu-ready])').count(), 0);
+    assert(await page.locator('#problems a').evaluateAll(links =>
+      links.length > 1 && links.every(link => link.getBoundingClientRect().height >= 24)),
+      'successive error links are independent pointer targets');
     await axe('at rest');
     for (const width of [320, 375, 768, 1250]) {
       await page.setViewportSize({ width, height: 900 });

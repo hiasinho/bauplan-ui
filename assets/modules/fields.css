@@ -21,7 +21,7 @@
   .bpu-error-summary p { margin:0; font-size:13px; line-height:1.48; color:var(--muted); overflow-wrap:anywhere }
   .bpu-error-summary ul { display:grid; gap:3px; margin:2px 0 0; padding:0; padding-inline-start:1.2em; font-size:13px; line-height:1.48; overflow-wrap:anywhere }
   .bpu-error-summary li::marker { color:var(--bad) }
-  .bpu-error-summary a { color:var(--bad); font-weight:540; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2.5px; border-radius:3px }
+  .bpu-error-summary a { display:inline-flex; align-items:center; min-height:24px; max-width:100%; color:var(--bad); font-weight:540; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2.5px; border-radius:3px }
   .bpu-error-summary a:hover { text-decoration-thickness:2px }
   .bpu-error-summary a:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
 
