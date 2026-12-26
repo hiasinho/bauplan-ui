@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const base=path.resolve('build/site');
 const urls=Object.keys(require('../contract.json').components).map(id=>'components/'+id.replaceAll('_','-')+'.html');
-urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
+urls.push('changelog.html','layouts.html','verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
 // Served as written, so agents read the same text on Pages as in the gem.
 const playbook='docs/APPLICATIONS.md',skill='skills/bauplan-ui/SKILL.md';
 const projectDocs=['docs/COMPONENTS.md','stylelint/README.md'];
@@ -16,6 +16,12 @@ for(const file of [playbook,skill,'AGENT.md','README.md','llms.txt',...projectDo
     assert(fs.existsSync(path.resolve(base,path.dirname(file),href.split('#')[0])),file+' links to missing '+href);
   }
 }
+const history=JSON.parse(text('changelog.json'));
+assert.deepEqual(history,require('../site/changelog.json'));
+for(const file of ['docs.html','README.md','llms.txt',skill,playbook])
+  assert.doesNotMatch(text(file),/migrating\.md|upgrade from|rewriting an existing screen/i,file);
+assert.equal(history[0].version,JSON.parse(text('contract.json')).version);
+for(const ext of ['html','json'])assert(text('llms.txt').includes('/changelog.'+ext));
 const prompt=text('install.txt').trimEnd();
 assert(prompt.includes('gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v'+JSON.parse(text('contract.json')).version+'"'));
 for(const step of ['bundle install','bundle exec bauplan-ui install',skill,'BauplanUI::Helper','/bauplan-ui/bauplan-ui.css','/bauplan-ui/bauplan-ui.js','bundle exec bauplan-ui verify','<%= bauplan_ui('])assert(prompt.includes(step),step);
@@ -108,6 +114,47 @@ for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','
     if(failures.length){console.error(JSON.stringify(failures,null,2));throw Error(failures.length+' docs issues')}
     const p=await b.newPage();p.setDefaultTimeout(3000);
     await local(p);
+    await p.goto(origin+'index.html');
+    for(const width of [791,961,1121,1171,1280]){
+      await p.setViewportSize({width,height:800});
+      assert(await p.locator('.top-inner').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'crowded header at '+width);
+    }
+    await p.locator('.release').press('Enter');
+    await p.waitForURL('**/changelog.html');
+    assert.equal(await p.locator('.top nav [aria-current]').textContent(),'Changelog');
+    assert.deepEqual(await p.locator('.revision').evaluateAll(entries=>entries.map(el=>({
+      version:el.id.slice(1),date:el.querySelector('time').dateTime,title:el.querySelector('h2').textContent,
+      changes:Object.fromEntries([...el.querySelectorAll('[data-change]')].map(group=>[
+        group.dataset.change,[...group.querySelectorAll('li')].map(li=>li.textContent)
+      ]))
+    }))),JSON.parse(JSON.stringify(history).replaceAll('`','')));
+    for(const {version} of history){
+      const entry=p.locator(`[id="v${version}"]`);
+      assert.equal(await entry.locator('header a').first().getAttribute('href'),'#v'+version);
+      assert.equal(await entry.locator('header .text-link').getAttribute('href'),'https://github.com/hiasinho/bauplan-ui/releases/tag/v'+version);
+    }
+    const filter=p.getByLabel('Filter by change type');
+    for(const type of ['added','changed','fixed','removed']){
+      await filter.selectOption(type);
+      const n=history.filter(entry=>entry.changes[type]).length;
+      assert(n>0);
+      assert.equal(await p.locator('.revision:visible').count(),n);
+      assert.equal(await p.locator('[data-change]:visible').count(),n);
+      assert.equal(await p.locator(`[data-change="${type}"]:visible`).count(),n);
+    }
+    await p.keyboard.press('Control+k');
+    await p.fill('#finder input','render_phlex');
+    await p.keyboard.press('Enter');
+    await p.waitForURL('**/changelog.html#v2.5.0');
+    assert(!await p.locator('#finder').isVisible());
+    assert.equal(await filter.inputValue(),'all');
+    assert(await p.locator('[id="v2.5.0"]').isVisible());
+    const plain=await b.newPage({javaScriptEnabled:false,viewport:{width:320,height:760}});
+    await local(plain);
+    await plain.goto(origin+'changelog.html#v1.2.1');
+    assert.equal(await plain.locator('.revision:visible').count(),history.length);
+    assert(!await plain.locator('#change-filter').isVisible());
+    await plain.close();
     await p.goto(origin+'themes.html#project');
     const lanes=p.locator('#project .bpu-revisions-lane');
     assert.equal(await lanes.count(),3);
@@ -186,7 +233,7 @@ for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','
     await p.goto(origin+'components/form.html');
     assert(await p.locator('article a[href="../forms.html"]').count());
     assert.match(await p.locator('article').innerText(),/contract form --compact/);
-    for(const [term,file] of [['playbook',playbook],['agent skill',skill]]){
+    for(const [term,file] of [['playbook',playbook],['agent skill',skill],['changelog','changelog.html'],['v2.4.0','changelog.html#v2.4.0']]){
       await p.keyboard.press('Control+k');await p.fill('#finder input',term);
       assert.equal(await p.locator('.results a').first().getAttribute('href'),'../'+file);
       await p.keyboard.press('Escape');

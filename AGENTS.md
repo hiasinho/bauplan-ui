@@ -2,7 +2,7 @@
 
 Read `AGENT.md` for the node protocol. Maintain a single source of truth: implement in the registry and catalog, then run `ruby bin/build && ruby site/build.rb` to regenerate the contract and docs. Never hand-edit generated files.
 
-Use `BauplanUI` in prose and Ruby, `bauplan_ui` for the gem and identifiers, `bauplan-ui` for the CLI, asset files and events, and `bpu` for DOM prefixes. There is no bare `bauplan` command and there are no aliases for 1.x names. Old names belong only in `MIGRATING.md`. Demo content follows the architecture and design workshop in `DESIGN.md`.
+Use `BauplanUI` in prose and Ruby, `bauplan_ui` for the gem and identifiers, `bauplan-ui` for the CLI, asset files and events, and `bpu` for DOM prefixes. There is no bare `bauplan` command. Document the current API for new Rails applications. Record each tagged release in `site/changelog.json`. Demo content follows the architecture and design workshop in `DESIGN.md`.
 
 ## Visual release gate
 

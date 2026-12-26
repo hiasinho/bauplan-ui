@@ -27,7 +27,7 @@ module Site
   CATALOG = BauplanUI.catalog
   DEFINITIONS = BauplanUI.registry.dup
   NAMES = CATEGORIES.values.flatten.select { |id| CATALOG[id] }
-  PAGES = {'Docs'=>'docs.html','Components'=>'components.html','Compositions'=>'compositions.html','Themes'=>'themes.html'}
+  PAGES = {'Docs'=>'docs.html','Components'=>'components.html','Compositions'=>'compositions.html','Themes'=>'themes.html','Changelog'=>'changelog.html'}
   PLAYBOOK = 'docs/APPLICATIONS.md'
   SKILL = 'skills/bauplan-ui/SKILL.md'
   GEM_LINE = %(gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v#{BauplanUI::VERSION}")
@@ -123,7 +123,7 @@ module Site
     <script defer src="#{prefix}bauplan-ui.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
     <body class="bpu" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('bauplan_ui.mode')||'light'}catch{}</script>
     #{header(active)}<main id="content">#{body}</main>
-    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{Brand::LOGO}BauplanUI</a><span>v#{BauplanUI::VERSION}</span><div><a href="#{prefix}docs.html#new-app">New apps</a><a href="#{prefix}layouts.html">Layouts</a><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
+    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{Brand::LOGO}BauplanUI</a><span><a href="#{prefix}changelog.html">Changelog · v#{BauplanUI::VERSION}</a></span><div><a href="#{prefix}docs.html#new-app">New apps</a><a href="#{prefix}layouts.html">Layouts</a><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
     <dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head">#{icon('search')}<input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off">#{btn('Close','x','close','ghost',true)}</div><div class="results"></div></dialog>
     #{unless path=='themes.html' then %(<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2>#{btn('Close','x','close','ghost',true)}</div>#{controls}</dialog>) end}
     <div class="notice" role="status"></div></body></html>
@@ -143,7 +143,7 @@ module Site
       team={ui:'card',title:'Project access',data:{sample:'team'},actions:[{ui:'button',label:'Invite',icon:'plus',size:'sm',data:{site:'invite'}}],children:[
         ['Maya Chen','maya','editor'],['Felix Hart','felix','viewer'],['June Park','june','editor']].map { |name,id,role| {ui:'person',label:name,src:"/people/#{id}.jpg",detail:"#{id}@studio.example",actions:[{ui:'select',label:"Role for #{name}",hidden_label:true,value:role,options:{editor:'Can edit',viewer:'Can view'}}]} }}
       <<~HTML
-      <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v#{BauplanUI::VERSION}"><span></span>BauplanUI v#{BauplanUI::VERSION.split('.').first(2).join('.')} #{icon('arrow-up-right')}</a>
+      <section class="wrap hero"><div class="intro"><a class="release" href="changelog.html"><span></span>BauplanUI v#{BauplanUI::VERSION.split('.').first(2).join('.')} #{icon('arrow-right')}</a>
       <h1>Form follows<br>specification<span>.</span></h1>
       <p>A Rails UI library for coding agents. Combine #{NAMES.size} components in Ruby or JSON. BauplanUI checks each property and renders the HTML.</p>
       <div class="cta">#{anchor('Get started','docs.html')}<template id="install-action">#{render(ui:'button',label:'Copy install prompt',icon:'copy',size:'lg',variant:'outline',data:{site:'install',prompt:INSTALL_PROMPT})}</template></div></div>
@@ -288,9 +288,10 @@ module Site
       FileUtils.cp(file,"#{OUT}/#{file}")
     end
     write('install.txt',INSTALL_PROMPT+"\n")
-    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Project components](#{URL}/docs/COMPONENTS.md): composition, Stylelint and preview checks.\n- [CSS tokens](#{URL}/tokens.json): public properties for project CSS.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
+    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Changelog](#{URL}/changelog.html) and [release data](#{URL}/changelog.json): additions, changes, fixes and removals by version.\n- [Project components](#{URL}/docs/COMPONENTS.md): composition, Stylelint and preview checks.\n- [CSS tokens](#{URL}/tokens.json): public properties for project CSS.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
     write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{start}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
     search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL,'RuboCop'=>'verify.html#rubocop','Component tokens'=>'themes.html#tokens','Stylelint and project previews'=>'themes.html#project','Inline text'=>'docs.html#inline','Custom openers'=>'docs.html#openers','Phlex components'=>'docs.html#phlex','Turbo drafts and Action Cable'=>'forms.html#drafts','Translations'=>'docs.html#translations').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search.concat(release_search)
     write('search.js',"window.BauplanUIIndex=#{search.to_json};")
     home
     directory
@@ -299,6 +300,7 @@ module Site
       component(id)
     end
     guides
+    changelog
     action_guide
     form_guide
     verify_guide
@@ -308,6 +310,7 @@ module Site
   end
 end
 require_relative 'guides'
+require_relative 'changelog'
 require_relative 'layouts'
 require_relative 'verify'
 require_relative 'interaction'

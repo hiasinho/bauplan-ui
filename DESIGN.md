@@ -6,8 +6,6 @@
 
 The approved mark, Module, builds a B from three blocks: a red tower, a blue stairwell and black steel windows, on drafting paper. Components stay domain-neutral, and media nodes such as the player and queue remain because applications use them.
 
-Version 2.0.0 renames every public and internal identifier in one break, without aliases. See [MIGRATING.md](MIGRATING.md). The records below describe earlier releases using the current name.
-
 ## What the v1 council kept and rejected
 
 BauplanUI is an independently implemented Rails library. The design review used the [shadcn component index](https://ui.shadcn.com/docs/components) as a checklist of 66 jobs, not as source code. [The frozen list](test/reference.json) makes coverage testable even if upstream changes. Matching names do not imply identical APIs, styling, variants or behavior.
@@ -52,7 +50,7 @@ A fresh seed or a Bombadil trace is a lead. Keep exploration advisory, local to 
 
 ## v1.4: adaptive application layouts
 
-The council challenged a Rails migration spike rather than counting Tailwind classes as requirements. A class translation rate cannot establish task parity. We rejected viewport maps on every node, an unrestricted styling escape hatch, and building a bespoke component for every domain object. We also rejected the assumption that a contract-valid layout that does not overflow is usable.
+We rejected viewport maps on every node, an unrestricted styling escape hatch, and building a bespoke component for every domain object. We also rejected the assumption that a contract-valid layout that does not overflow is usable.
 
 The decisive case was a sidebar, a three-card grid and a five-column data table. At 721px outer width the embedded shell gave the grid 675px. At 722px its 244px rail took that down to 432px. Every node was valid; the third card dropped and the table suddenly required panning. A narrow panel on a wide desktop had the same problem. Navigation now reserves room for the declared kind of main content. It does not measure arbitrary child trees or guarantee that any data set fits.
 
@@ -60,7 +58,7 @@ The author declares what deserves space; the library handles local thresholds. A
 
 Server-open overlays and Rails record scopes address lifecycle rather than styling. Record identity alone does not distinguish simultaneous instances, so a frame prefix is explicit. Registered Ruby leaves can use the current view without adding request objects to portable JSON. Keep this boundary trusted.
 
-Compare real agent outcomes on multiple applications, including follow-up edits. The paired benchmark under test/benchmark separates technical checks, human completion and cost. It supplies no claimed migration percentage.
+Compare real agent outcomes on multiple applications, including follow-up edits. The paired benchmark under test/benchmark separates technical checks, human completion and cost.
 
 ## Boundaries
 

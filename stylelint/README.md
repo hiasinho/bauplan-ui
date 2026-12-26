@@ -12,7 +12,7 @@ archive=$(npm pack "$(bundle show bauplan_ui)/stylelint" --silent --pack-destina
 npm install -D stylelint@17.16.0 "./vendor/javascript/$archive"
 ```
 
-Keep the tarball, package manifest and lockfile together in version control. Repack after upgrading the gem. No Node process or Stylelint dependency is needed to serve the application.
+Keep the tarball, package manifest and lockfile together in version control. No Node process or Stylelint dependency is needed to serve the application.
 
 Merge this into `stylelint.config.mjs`, limiting the rule to the directory that holds your custom components:
 

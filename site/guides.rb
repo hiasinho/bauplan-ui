@@ -18,12 +18,11 @@ module Site
       <h2 id="install-prompt">Install with a coding agent</h2>
       <p>Paste this prompt into your agent with the Rails project open. <a href="install.txt">Plain text</a> · <a href="#install">Manual install</a></p>
       #{code(INSTALL_PROMPT,'Install prompt')}
-      <p>Upgrading from 1.x? Follow the <a href="#{REPO}/blob/main/MIGRATING.md">2.0 migration guide</a> before replacing your gem and assets.</p>
       <h2 id="new-app">Start a new application</h2><p>Write down the job, permissions, states and small-screen criteria before you choose components. The <a href="#{PLAYBOOK}">application playbook</a> works through an example from the first note to the handoff. The <a href="#{SKILL}">BauplanUI skill</a> gives your agent the same method.</p>
       <h2 id="install">1. Install in Rails</h2><p>Add this release to your Gemfile. BauplanUI uses Phlex to render components in your ERB views.</p>
       #{code(GEM_LINE,'Gemfile')}
       #{code("bundle install\nbundle exec bauplan-ui install",'Terminal')}
-      <p>The installer copies the stylesheet and script into <code>public/bauplan-ui</code>. Run it again after each upgrade. Load both files in your application layout and include the helper in <code>ApplicationHelper</code>.</p>
+      <p>The installer copies the stylesheet and script into <code>public/bauplan-ui</code>. Load both files in your application layout and include the helper in <code>ApplicationHelper</code>.</p>
       #{code(%(<link rel="stylesheet" href="/bauplan-ui/bauplan-ui.css">\n<script defer src="/bauplan-ui/bauplan-ui.js"></script>),'Layout head')}
       #{code("module ApplicationHelper\n  include BauplanUI::Helper\nend",'app/helpers/application_helper.rb')}
       <h2 id="render">2. Render a component</h2><p>Wrap the components in an element with <code>class="bpu"</code> to apply the theme. Phlex escapes text and attribute values.</p>
