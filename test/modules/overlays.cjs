@@ -1,5 +1,6 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
+const { isDeepStrictEqual } = require('node:util');
 const { execFileSync } = require('node:child_process');
 const root = require('node:path').resolve(__dirname, '../..');
 
@@ -15,6 +16,313 @@ const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
     id: "dates", children: [{ui: :date_picker, label: "Session date", value:"2027-01-01"}])
   puts Timbre.render(ui: :toast, title: "Welcome", id: "flash", duration: 0, scope: "flash")
 `], { cwd: root, encoding: 'utf8' });
+
+// Server-opened modals: each fixture is what a controller would render.
+const served = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
+  require "json"
+  require_relative "lib/timbre_ui"
+  form = [{ui: :input, id: "track_title", label: "Title", name: "track[title]", value: "", error: "can't be blank"}]
+  foot = [{ui: :button, label: "Cancel", close: true}, {ui: :button, label: "Save track", type: "submit", variant: "primary"}]
+  long = "Rename the alternate take of the extended midnight session recording"
+  edit = {title: "Edit track", description: "Fix the highlighted field.", children: form, footer: foot}
+  opener = {ui: :button, label: "Edit track"}
+  page = Timbre.render({ui: :button, label: "Refresh", id: "refresh"}, scope: "page")
+  puts JSON.generate(
+    sheet: page + Timbre.render(edit.merge(ui: :sheet, open: true), scope: "sheet"),
+    dialog: page + Timbre.render(edit.merge(ui: :dialog, open: true, title: long), scope: "dialog"),
+    drawer: page + Timbre.render(edit.merge(ui: :drawer, open: true, trigger: opener), scope: "drawer"),
+    closed: page + Timbre.render(edit.merge(ui: :drawer, trigger: opener), scope: "drawer") +
+      Timbre.render(edit.merge(ui: :dialog, trigger: opener), scope: "dialog"),
+    idle: page + Timbre.render(edit.merge(ui: :sheet, open: false), scope: "sheet"),
+    hidden: page + Timbre.render({ui: :sheet, trigger: {ui: :button, label: "Outer"}, title: "Outer",
+      children: [edit.merge(ui: :dialog, open: true)]}, scope: "hidden"),
+    autofocus: page + Timbre.render(edit.merge(ui: :drawer, open: true, trigger: opener,
+      children: [{ui: :input, id: "track_title", label: "Title", name: "track[title]", autofocus: true}]), scope: "drawer"),
+    **[true, false].to_h { |open| [open ? :floats : :floats_closed, page + Timbre.render({ui: :sheet, open: open, title: "Edit track",
+      children: [{ui: :popover, id: "advanced", trigger: {ui: :button, label: "Advanced"}, children: [{ui: :switch, label: "Loop"}]},
+                 {ui: :date_picker, label: "Session date", value: "2027-01-01"}]}, scope: "floats")] })
+`], { cwd: root, encoding: 'utf8' }));
+
+async function serverOpened(browser, engine) {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: {width: 900, height: 700} });
+  const errors = [];
+  const load = async (name, viewport) => {
+    const page = await context.newPage();
+    if (viewport) await page.setViewportSize(viewport);
+    page.on('pageerror', err => errors.push(name + ': ' + err.message));
+    page.setDefaultTimeout(3000);
+    await page.setContent(`<!doctype html><html lang="en"><title>Tracks</title><style>.tmb { background:var(--canvas) }</style>
+      <body><main class="tmb tmb-stack" id="app">${served[name]}</main></body></html>`);
+    for (const file of ['timbre.css', 'patterns.css', 'modules/data.css', 'modules/forms.css', 'modules/overlays.css']) {
+      await page.addStyleTag({path: root + '/assets/' + file});
+    }
+    // The script can arrive after the browser has honoured autofocus in the bare dialog.
+    if (name === 'autofocus') await page.waitForFunction(() => document.activeElement.id === 'track_title');
+    if (name.startsWith('floats')) {
+      await page.addScriptTag({path: require.resolve('@hotwired/turbo/dist/turbo.es2017-umd.js')});
+      await page.addScriptTag({path: root + '/assets/modules/data.js'});
+    }
+    // Twice: connecting again must not reopen, close or double-bind anything.
+    for (const file of ['timbre.js', 'modules/overlays.js', 'timbre.js', 'modules/overlays.js']) {
+      await page.addScriptTag({path: root + '/assets/' + file});
+    }
+    await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
+    return page;
+  };
+  const piece = name => served[name].slice(served[name].indexOf('<div class="tmb-'));
+  const state = page => page.evaluate(() => {
+    const box = document.querySelector('#app dialog[open]');
+    const active = document.activeElement;
+    return {open: !!box, modal: !!box?.matches(':modal'), inside: !!box?.contains(active),
+      focus: active === document.body ? 'body' : active.textContent.trim() || active.id,
+      expanded: document.querySelector('[data-tmb-opener]')?.getAttribute('aria-expanded') ?? null};
+  });
+  // close and toggle are queued events and placement follows a frame, so wait for the state to settle.
+  const settled = async (read, expected, label) => {
+    let actual;
+    for (let i = 0; i < 60; i++) {
+      actual = await read();
+      if (isDeepStrictEqual(actual, expected)) return;
+      await new Promise(done => setTimeout(done, 50));
+    }
+    assert.deepEqual(actual, expected, label);
+  };
+  const focusIs = (page, expected, label) => settled(async () => (await state(page)).focus, expected, label);
+  const scan = async page => assert.deepEqual(await page.evaluate(async () => (await axe.run(document, {runOnly: {
+    type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+  }})).violations.map(v => [v.id, v.nodes.map(n => n.target)])), []);
+  // An inert page swallows the click, so this proves the modal really let go.
+  const reachable = async page => {
+    await page.click('#refresh');
+    await focusIs(page, 'Refresh');
+  };
+  const render = (page, name) => page.evaluate(html => { document.querySelector('#app').innerHTML = html; }, served[name]);
+
+  // First render. No trigger, a real modal, a name from the visible heading, nothing laid out for the wrapper.
+  for (const name of ['sheet', 'dialog', 'drawer']) {
+    const page = await load(name);
+    await settled(() => state(page), {open: true, modal: true, inside: true, focus: 'Close',
+      expanded: name === 'drawer' ? 'true' : null}, name);
+    assert.equal(await page.getByRole('dialog', {name: /track|take/}).count(), 1, name);
+    await scan(page);
+    if (name !== 'drawer') {
+      assert.equal(await page.evaluate(() => document.querySelector('#app > :last-child').getClientRects().length), 0, name);
+    }
+    await page.keyboard.press('Escape');
+    await settled(() => state(page), {open: false, modal: false, inside: false,
+      focus: name === 'drawer' ? 'Edit track' : 'body', expanded: name === 'drawer' ? 'false' : null}, name);
+    await reachable(page);
+    await page.close();
+  }
+
+  // A long title keeps the close button on its row at a narrow width, in both schemes.
+  {
+    const page = await load('dialog', {width: 320, height: 568});
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(value => { document.querySelector('#app').dataset.theme = value; }, theme);
+      const [title, close, box] = await Promise.all(['dialog h2', 'dialog .tmb-panel-head [data-tmb-close]', 'dialog']
+        .map(selector => page.locator(selector).boundingBox()));
+      assert(close.y < title.y + title.height && close.x >= title.x + title.width, 'close beside title');
+      assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= 320 && box.y + box.height <= 568, 'inside viewport');
+      await scan(page);
+    }
+    await page.close();
+  }
+
+  // 422 redisplay: the body is replaced while the user's drawer was open. The new trigger takes the focus back.
+  {
+    const page = await load('closed');
+    await page.click('[data-tmb-overlay=drawer] > [data-tmb-opener]');
+    await page.fill('#track_title', 'Tide');
+    await page.evaluate(() => { window.closes = 0; document.addEventListener('close', () => window.closes++, true); });
+    await render(page, 'drawer');
+    await settled(() => state(page), {open: true, modal: true, inside: true, focus: 'Close', expanded: 'true'});
+    assert.equal(await page.evaluate(() => document.querySelectorAll(':modal').length), 1);
+    await page.click('dialog[open] footer [data-tmb-close]');
+    await page.waitForFunction(() => document.activeElement.matches('[data-tmb-opener]'));
+    await settled(() => state(page), {open: false, modal: false, inside: false, focus: 'Edit track', expanded: 'false'});
+    assert.equal(await page.evaluate(() => window.closes), 1);
+    await reachable(page);
+
+    await page.close();
+  }
+
+  // Frame: the sheet arrives because of a control outside it. A rejected save replaces the sheet,
+  // a saved one removes it, and either way focus goes back to that control.
+  {
+    const page = await load('closed');
+    const frame = html => page.evaluate(html => {
+      const slot = document.querySelector('#frame') || document.querySelector('#app').appendChild(document.createElement('section'));
+      slot.id = 'frame';
+      slot.innerHTML = html;
+    }, html);
+    await page.focus('#refresh');
+    await frame(piece('sheet'));
+    assert.equal((await state(page)).modal, true);
+    await page.keyboard.press('Escape');
+    await focusIs(page, 'Refresh', 'first render');
+    await frame('');
+    await page.focus('#refresh');
+    await frame(piece('sheet'));
+    await page.fill('#frame #track_title', 'Tide');
+    await frame(piece('sheet'));
+    await settled(() => state(page), {open: true, modal: true, inside: true, focus: 'Close', expanded: 'false'});
+    await frame(piece('sheet'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement.id === 'refresh');
+    await frame('');
+    await page.focus('#refresh');
+    await frame(piece('sheet'));
+    await frame(piece('sheet'));
+    await frame('');
+    await settled(() => state(page), {open: false, modal: false, inside: false, focus: 'Refresh', expanded: 'false'});
+    // Focus the user has moved elsewhere is left alone.
+    await frame(piece('sheet'));
+    await page.evaluate(() => {
+      document.querySelector('#frame dialog').close();
+      document.querySelector('[data-tmb-opener]').focus();
+    });
+    await frame('');
+    await focusIs(page, 'Edit track');
+    await page.close();
+  }
+
+  // A late script finds focus already inside the bare dialog. Escape still returns it to the trigger.
+  {
+    const page = await load('autofocus');
+    await settled(() => state(page), {open: true, modal: true, inside: true, focus: 'track_title', expanded: 'true'});
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement.matches('[data-tmb-opener]'));
+    await reachable(page);
+    await page.close();
+  }
+
+  // Rendered open inside something closed, it becomes a modal when that is revealed.
+  for (const wrap of ['details', 'hidden']) {
+    const page = await load('idle');
+    await page.evaluate(([wrap, html]) => {
+      document.querySelector('#app').insertAdjacentHTML('beforeend', wrap === 'details'
+        ? `<details id="more"><summary>More</summary>${html}</details>`
+        : `<button id="show" type="button" onclick="this.nextElementSibling.hidden = false">Show</button><section hidden>${html}</section>`);
+    }, [wrap, piece('dialog')]);
+    assert.equal(await page.evaluate(() => document.querySelectorAll(':modal').length), 0, wrap);
+    await reachable(page);
+    await page.click(wrap === 'details' ? '#more > summary' : '#show');
+    await page.waitForSelector('#app dialog:modal');
+    assert.equal((await state(page)).inside, true, wrap);
+    await page.keyboard.press('Escape');
+    await focusIs(page, wrap === 'details' ? 'More' : 'Show', wrap);
+    await page.close();
+  }
+
+  // A Turbo morph of the same markup keeps an open float placed and announced. Closing the sheet closes what it holds.
+  for (const float of ['popover', 'calendar']) {
+    const page = await load('floats');
+    const morph = name => page.evaluate(html => Turbo.renderStreamMessage(
+      `<turbo-stream action="update" method="morph" target="app"><template>${html}</template></turbo-stream>`), served[name]);
+    const floats = () => page.evaluate(() => {
+      const box = document.querySelector(':popover-open');
+      return {modal: document.querySelectorAll(':modal').length, open: document.querySelectorAll(':popover-open').length,
+        placed: !!box?.style.left && box.getBoundingClientRect().top > 0,
+        expanded: document.querySelector('#advanced > [data-tmb-opener]').getAttribute('aria-expanded')};
+    });
+    await page.click(float === 'popover' ? '#advanced > [data-tmb-opener]' : '.tmb-picker-open');
+    await page.waitForSelector(':popover-open');
+    const before = {modal: 1, open: 1, placed: true, expanded: String(float === 'popover')};
+    await settled(floats, before, float);
+    const place = () => page.evaluate(() => JSON.stringify(document.querySelector(':popover-open').getBoundingClientRect()));
+    const at = await place();
+    await morph('floats');
+    await page.waitForTimeout(100);
+    await settled(floats, before, float + ' after an identical morph');
+    assert.equal(await place(), at, float);
+    await morph('floats_closed');
+    await page.waitForFunction(() => !document.querySelector(':modal'));
+    await page.waitForFunction(() => !document.querySelector(':popover-open'));
+    assert.equal((await floats()).expanded, 'false', float);
+    await reachable(page);
+    await page.close();
+  }
+
+  // Morph: the server's attribute is the state. Adding it opens a modal, omitting it closes one for real.
+  for (const name of ['drawer', 'dialog']) {
+    const page = await load('closed');
+    const box = name === 'drawer' ? '.tmb-drawer' : '.tmb-dialog > dialog';
+    const opener = name === 'drawer' ? '[data-tmb-overlay=drawer] > [data-tmb-opener]' : '.tmb-dialog > button';
+    const modal = () => page.evaluate(selector => document.querySelector(selector).matches(':modal'), box);
+    await page.focus(opener);
+    await page.evaluate(selector => document.querySelector(selector).setAttribute('open', ''), box);
+    assert.equal(await modal(), true, name + ' morphed open');
+    const prevented = await page.evaluate(selector => !document.querySelector(selector).dispatchEvent(
+      new CustomEvent('turbo:before-morph-attribute', {bubbles: true, cancelable: true,
+        detail: {attributeName: 'open', mutationType: 'remove'}})), box);
+    assert.equal(prevented, true, name + ' Turbo morph');
+    assert.equal(await modal(), false, name);
+    assert.equal(await page.evaluate(selector => document.activeElement === document.querySelector(selector), opener), true, name);
+    // A morph that is not Turbo's only removes the attribute.
+    await page.click(opener);
+    assert.equal(await modal(), true, name + ' reopened');
+    await page.evaluate(selector => document.querySelector(selector).removeAttribute('open'), box);
+    assert.equal(await modal(), false, name + ' attribute removed');
+    assert.equal(await page.evaluate(selector => document.activeElement === document.querySelector(selector), opener), true, name);
+    if (name === 'drawer') assert.equal((await state(page)).expanded, 'false');
+    await reachable(page);
+    await page.close();
+  }
+
+  // Cache: a snapshot must not carry the open state, and restoring it must not reopen.
+  for (const name of ['sheet', 'dialog']) {
+    const page = await load(name);
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('turbo:before-cache'));
+      const app = document.querySelector('#app');
+      app.replaceWith(app.cloneNode(true));
+    });
+    await settled(() => state(page), {open: false, modal: false, inside: false, focus: 'body', expanded: null}, name);
+    await reachable(page);
+    await page.close();
+  }
+
+  // Rendered closed and without a trigger, it waits for the server. Inside a closed panel it stays out of the top layer.
+  {
+    const page = await load('idle');
+    assert.equal((await state(page)).open, false);
+    await reachable(page);
+    await page.close();
+    const nested = await load('hidden');
+    assert.equal(await nested.evaluate(() => document.querySelectorAll(':modal').length), 0);
+    await reachable(nested);
+    await nested.click('[data-tmb-opener]');
+    await nested.waitForFunction(() => document.querySelectorAll(':modal').length === 2);
+    await nested.close();
+  }
+
+  // Touch: the drawer follows the finger, settles after a short pull and leaves on a flick.
+  {
+    const page = await load('drawer', {width: 390, height: 700});
+    const handle = await page.locator('.tmb-drawer-handle').boundingBox();
+    const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
+    const offset = () => page.evaluate(() => document.querySelector('.tmb-drawer').getBoundingClientRect().top);
+    const rest = await offset();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 40, {steps: 4});
+    assert.equal(Math.round(await offset() - rest), 40);
+    await page.waitForTimeout(250);
+    await page.mouse.up();
+    assert.equal(await offset(), rest);
+    assert.equal((await state(page)).modal, true);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 30);
+    await page.mouse.up();
+    await page.waitForFunction(() => !document.querySelector('.tmb-drawer').open);
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log(`PASS overlays: server-opened dialog, drawer and sheet (${engine})`);
+}
 
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome'});
@@ -198,5 +506,6 @@ const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
     await escape();
     assert.deepEqual(errors, []);
     console.log('PASS overlays: keyboard, pointer, events, axe, narrow screens and Turbo');
+    await serverOpened(browser, 'chromium');
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });

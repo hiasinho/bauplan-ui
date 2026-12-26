@@ -5,7 +5,7 @@ require "json"
 require_relative "../../lib/timbre_ui"
 
 class NavigationModuleTest < Minitest::Test
-  NAMES = %w[accordion collapsible breadcrumb navigation_menu pagination sidebar tabs carousel resizable scroll_area direction aspect_ratio].freeze
+  NODES = %w[accordion collapsible breadcrumb navigation_menu pagination sidebar bottom_navigation tabs carousel resizable scroll_area direction aspect_ratio].freeze
   CATALOG = JSON.parse(File.read(File.join(Timbre::ROOT, "catalog/navigation.json"))).freeze
   TEXT = {ui: :text, text: "Take 14"}.freeze
 
@@ -13,10 +13,11 @@ class NavigationModuleTest < Minitest::Test
   def invalid(pattern, **node) = assert_match(pattern, assert_raises(Timbre::Invalid) { Timbre.render(node) }.message)
 
   def test_catalog_is_complete_and_renders_closed_markup
-    assert_equal NAMES.sort, CATALOG.keys.sort
-    CATALOG.each do |name, entry|
+    assert_equal NODES.sort, CATALOG.keys.sort
+    NODES.each do |name|
+      entry = CATALOG.fetch(name)
       assert_equal name, entry.dig("example", "ui")
-      assert_equal %w[description example notes variants], entry.keys
+      assert_equal %w[description example notes variants], entry.keys - %w[adaptive]
       [entry["example"], *entry["variants"].values].each_with_index do |node, i|
         fragment = Nokogiri::HTML5.fragment(Timbre.render(node, scope: "#{name}-#{i}"))
         assert_empty fragment.css("[style]"), name
@@ -26,6 +27,14 @@ class NavigationModuleTest < Minitest::Test
         %w[aria-controls aria-labelledby popovertarget].each do |ref|
           fragment.css("[#{ref}]").each { |el| assert_includes ids, el[ref], "#{name} #{ref}" }
         end
+      end
+    end
+  end
+
+  def test_every_example_and_variant_passes_semantic_lint
+    NODES.each do |name|
+      CATALOG.fetch(name).then { |entry| [entry["example"], *entry["variants"].values] }.each do |node|
+        assert_empty Timbre.lint(node, document: true), name
       end
     end
   end
@@ -157,6 +166,54 @@ class NavigationModuleTest < Minitest::Test
     rail = doc(**node, collapsed: true)
     assert_equal "false", rail.at_css("[data-tmb-toggle=rail]")["aria-expanded"]
     assert_equal "Library", rail.at_css("summary")["title"]
+  end
+
+  def test_sidebar_content_and_primary_links
+    link = ->(label, **own) { {label: label, icon: "folder", href: "/#{label.downcase}", **own} }
+    side = ->(links, **own) { {ui: :sidebar, label: "Studio", brand: {title: "North"}, groups: [{links: links}], children: [TEXT], **own} }
+    plain = doc(**side.([link.("Home")]))
+    assert_equal "wide", plain.at_css(".tmb-sidebar")["data-tmb-content"]
+    assert_empty plain.css(".tmb-bottomnav")
+    assert_equal "compact", doc(**side.([link.("Home")], content: :compact)).at_css(".tmb-sidebar")["data-tmb-content"]
+    both = [link.("Home", primary: true, current: true), link.("Files"), {label: "New", icon: "plus", href: "/takes", method: "post", badge: "2", primary: true}]
+    html = doc(**side.(both))
+    bar = html.at_css(".tmb-sidebar-main > nav.tmb-bottomnav")
+    assert_equal ["Home", "New2"], bar.css("li").map(&:text)
+    assert_equal "Studio shortcuts", bar["aria-label"]
+    assert_equal "page", bar.at_css("a")["aria-current"]
+    assert_equal "post", bar.at_css("button")["data-tmb-method"]
+    assert_empty html.css("main .tmb-bottomnav")
+    assert_equal 3, html.css(".tmb-sidebar-panel li").size, "primary links stay in the drawer"
+    invalid(/2 to 5 destinations, got 1/, **side.([link.("Home", primary: true)]))
+    invalid(/links\[0\]\.primary.*requires icon/, **side.([link.("Home", primary: true).except(:icon), link.("Files", primary: true)]))
+    invalid(/links\[0\]\.primary.*not links/, **side.([{label: "More", icon: "folder", primary: true, links: [link.("Home").except(:icon)]}, link.("Files", primary: true)]))
+  end
+
+  def test_bottom_navigation
+    item = ->(label, **own) { {label: label, icon: "folder", href: "/#{label.downcase}", **own} }
+    bar = ->(items, **own) { {ui: :bottom_navigation, label: "Main", items: items, **own} }
+    html = doc(**bar.([item.("Home", current: true), {label: "Search", icon: "search", action: "search#open", badge: "9"}, item.("Later", disabled: true)]))
+    nav = html.at_css("nav")
+    assert_equal ["Main", "page"], [nav["aria-label"], nav["data-tmb-mode"]]
+    assert_equal %w[a button button], html.css(".tmb-bottomnav-link").map(&:name)
+    assert_equal ["Home"], html.css("[aria-current=page]").map(&:text)
+    assert_equal ["click->search#open", "Search9"], html.at_css("button").then { |el| [el["data-action"], el.text] }
+    assert html.css("button").last["disabled"]
+    invalid(/2 to 5 destinations, got 1/, **bar.([item.("Home")]))
+    invalid(/2 to 5 destinations, got 6/, **bar.([item.("Home")] * 6))
+    invalid(/only one destination/, **bar.([item.("Home", current: true), item.("Files", current: true)]))
+    invalid(/items\[1\].*href or action/, **bar.([item.("Home"), {label: "Files", icon: "folder"}]))
+    invalid(/icon.*required|expected/, **bar.([item.("Home"), {label: "Files", href: "/files"}]))
+  end
+
+  def test_navigation_menu_is_complete_without_script
+    html = doc(ui: :navigation_menu, label: "Main", items: [{label: "Home", href: "/"}, {label: "More", links: [{label: "Files", href: "/files", current: true}]}])
+    toggle, list = html.at_css(".tmb-navmenu-toggle"), html.at_css(".tmb-navmenu-list")
+    assert_nil toggle["popovertarget"], "a list that is not a popover cannot be targeted"
+    assert_nil list["popover"]
+    assert_equal list["id"], toggle["aria-controls"]
+    assert_equal "MainMore", toggle.text, "the button names the current section"
+    assert_equal 1, html.css("[popovertarget]").size
   end
 
   def test_tabs_selection

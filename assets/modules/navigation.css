@@ -9,8 +9,8 @@
   .tmb-nav-link[aria-current=page] .tmb-icon { color:var(--accent) }
   .tmb-nav-label { min-width:0; overflow-wrap:anywhere }
   .tmb-nav-badge { margin-inline-start:auto; padding:1px 7px; border-radius:99px; background:color-mix(in srgb,var(--ink) 8%,transparent); color:var(--ink); font-size:11.5px; font-weight:560; font-variant-numeric:tabular-nums }
-  .tmb-flyout { position:fixed; inset:auto; margin:0; padding:6px; max-width:calc(100vw - 16px); max-height:min(70vh,520px); overflow:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); color:var(--ink); box-shadow:var(--floating) }
-  .tmb-flyout:popover-open { animation:tmb-flyout-in .16s cubic-bezier(.2,.8,.3,1) }
+  .tmb-flyout,.tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list { position:fixed; inset:auto; margin:0; padding:6px; max-width:calc(100vw - 16px); max-height:min(70vh,520px); overflow:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); color:var(--ink); box-shadow:var(--floating) }
+  [data-tmb-flyout]:popover-open { animation:tmb-flyout-in .16s cubic-bezier(.2,.8,.3,1) }
   @keyframes tmb-flyout-in { from { opacity:0; transform:translateY(-5px) } }
   .tmb :is(.tmb-crumbs,.tmb-pages,.tmb-carousel,.tmb-sidebar):dir(rtl) .tmb-icon:where([class]) { --flip:-1 }
   .tmb :is(.tmb-crumbs li > .tmb-icon,.tmb-page > .tmb-icon,.tmb-carousel-step > .tmb-icon,.tmb-sidebar-toggle > .tmb-icon,.tmb-sidebar summary > .tmb-icon:last-child) { transform:scaleX(var(--flip,1)) rotate(var(--turn,0deg)) }
@@ -59,8 +59,15 @@
   .tmb :is(.tmb-nav-link,.tmb-crumb,.tmb-navmenu-top,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand):disabled { background:none; color:var(--faint); box-shadow:none; opacity:.72 }
   .tmb-crumb-menu { min-width:170px; border-radius:calc(var(--corner)*1.3) }
 
-  /* Navigation menu */
-  .tmb-navmenu { min-width:0 }
+  /* Navigation menu: one row while it fits. JavaScript marks it compact when the
+     row would wrap in a narrow space; the same list then opens from one button. */
+  .tmb-navmenu { min-width:0; max-width:100% }
+  .tmb-navmenu-toggle { display:none; align-items:center; gap:9px; max-width:100%; min-height:var(--control); padding:5px 12px; border:1px solid var(--edge); border-radius:var(--corner); background:var(--paper); box-shadow:var(--lift); font-size:13.5px; font-weight:560; letter-spacing:-.018em; line-height:1.3; text-align:start; --icon:17px }
+  .tmb-navmenu-toggle > :is(span,small) { min-width:0; overflow-wrap:anywhere }
+  .tmb-navmenu-toggle > small { font-size:12.5px; font-weight:450; color:var(--muted) }
+  .tmb-navmenu-toggle > .tmb-icon:last-child { --icon:14px; color:var(--muted); transition:transform .18s }
+  .tmb-navmenu-toggle:is(:hover,:has(+ :popover-open)) { background:var(--hover) }
+  .tmb-navmenu-toggle:has(+ :popover-open) > .tmb-icon:last-child { transform:rotate(180deg) }
   .tmb-navmenu ul { list-style:none; margin:0; padding:0 }
   .tmb-navmenu-list { display:flex; flex-wrap:wrap; align-items:center; gap:2px }
   .tmb-navmenu-top { display:flex; align-items:center; gap:7px; min-height:var(--control); padding:5px 12px; border:0; border-radius:var(--corner); background:none; font-size:13.5px; font-weight:550; letter-spacing:-.018em; line-height:1.3; white-space:nowrap; --icon:16px; transition:background .14s }
@@ -83,6 +90,19 @@
   .tmb-navmenu-feature { display:flex; flex-direction:column; border-radius:var(--corner); background:var(--subtle); overflow:clip }
   .tmb-navmenu-feature img { display:block; width:100%; min-height:110px; flex:1; object-fit:cover }
   .tmb-navmenu-feature > span { padding:10px 12px 12px }
+  .tmb-navmenu[data-tmb-state=measure] > .tmb-navmenu-list { position:fixed; visibility:hidden; display:flex; flex-wrap:nowrap; width:max-content }
+  .tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-toggle { display:flex }
+  .tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list { width:min(380px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overscroll-behavior:contain }
+  .tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list:not(:popover-open) { display:none }
+  .tmb-navmenu[data-tmb-state=compact] > .tmb-navmenu-list:popover-open { display:grid; grid-template-columns:minmax(0,1fr); gap:2px }
+  .tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-top { width:100%; white-space:normal; text-align:start; overflow-wrap:anywhere }
+  .tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-top[aria-expanded] > .tmb-icon:last-child { margin-inline-start:auto }
+  .tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-top[aria-expanded=true] > .tmb-icon:last-child { transform:rotate(180deg) }
+  .tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-panel { position:static; width:auto; max-width:none; max-height:none; padding:0 0 6px; padding-inline-start:10px; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible }
+  .tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-panel[hidden] { display:none }
+  .tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-feature { flex-direction:row; align-items:center; margin:2px 0 4px }
+  .tmb-navmenu[data-tmb-state=compact] .tmb-navmenu-feature img { flex:none; width:84px; min-height:0; aspect-ratio:4/3 }
+  .tmb-navmenu[data-tmb-state=compact] :focus-visible { outline-offset:-2px }
   @media (max-width:560px) {
     .tmb-navmenu-panel[data-tmb-feature]:popover-open { grid-template-columns:minmax(0,1fr) }
     .tmb-navmenu-feature img { aspect-ratio:2.4; min-height:0 }
@@ -110,12 +130,38 @@
   @container tmb-pages (min-width:720px) { .tmb-pages[data-tmb-room=md] .tmb-pages-list { display:flex } .tmb-pages[data-tmb-room=md] .tmb-pages-compact { display:none } }
   @container tmb-pages (min-width:920px) { .tmb-pages[data-tmb-room=lg] .tmb-pages-list { display:flex } .tmb-pages[data-tmb-room=lg] .tmb-pages-compact { display:none } }
 
-  /* Sidebar: inline column when its container is wide, popover drawer when narrow */
+  /* Bottom navigation: 64px plus the device's safe area. The page bar is fixed and its
+     landmark keeps the same height in the flow, so it never covers the end of the page. */
+  .tmb-bottomnav { --bar:64px; --safe:env(safe-area-inset-bottom,0px); width:100%; min-width:0; flex:none }
+  .tmb-bottomnav > ul { display:flex; justify-content:center; list-style:none; margin:0; height:calc(var(--bar) + var(--safe)); padding:0 max(4px,env(safe-area-inset-right,0px)) var(--safe) max(4px,env(safe-area-inset-left,0px)); background:var(--paper); border-top:1px solid var(--line) }
+  .tmb-bottomnav[data-tmb-mode=page] { height:calc(var(--bar) + var(--safe)) }
+  .tmb-bottomnav[data-tmb-mode=page] > ul { position:fixed; inset:auto 0 0; z-index:1 }
+  .tmb-bottomnav[data-tmb-mode=embedded] { --safe:0px }
+  :root:has(.tmb-bottomnav[data-tmb-mode=page]) { scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px)) }
+  .tmb-bottomnav li { flex:1 1 0; min-width:0; max-width:132px; display:flex }
+  .tmb-bottomnav-link { position:relative; flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 2px; border:0; border-radius:var(--corner); background:none; color:var(--muted); text-decoration:none; --icon:20px; transition:color .14s; -webkit-tap-highlight-color:transparent }
+  .tmb-bottomnav-link > .tmb-icon { box-sizing:content-box; padding:3px 14px; border-radius:99px; transition:background .14s }
+  .tmb-bottomnav-label { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; max-width:100%; padding-inline:2px; text-align:center; font-size:11px; font-weight:560; line-height:1.2; letter-spacing:-.01em; overflow-wrap:anywhere }
+  .tmb .tmb-bottomnav-link { color:var(--muted); text-decoration:none }
+  .tmb .tmb-bottomnav-link:is(:not(:disabled):hover,[aria-current=page]) { color:var(--ink) }
+  .tmb-bottomnav-link:not(:disabled):hover > .tmb-icon { background:var(--hover) }
+  .tmb-bottomnav-link[aria-current=page] > .tmb-icon { background:color-mix(in srgb,var(--accent) 12%,var(--paper)); color:var(--accent) }
+  .tmb-bottomnav-link[aria-current=page] > .tmb-bottomnav-label { font-weight:650 }
+  .tmb .tmb-bottomnav-link:focus-visible { outline-offset:-3px }
+  .tmb .tmb-bottomnav-link:disabled { color:var(--faint); opacity:.72 }
+  /* The spacer puts the badge beside the icon and gives way when a longer badge needs room. */
+  .tmb-bottomnav-badge { position:absolute; inset:4px 1px auto; display:flex; pointer-events:none }
+  .tmb-bottomnav-badge::before { content:''; flex:0 1 calc(50% + 5px) }
+  .tmb-bottomnav-badge > .tmb-nav-badge { flex:none; max-width:100%; margin:0; padding:0 5px; font-size:10.5px; line-height:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--solid); color:var(--on-solid) }
+
+  /* Sidebar: an inline column only while the main area keeps a usable width, otherwise a
+     popover drawer. wide content keeps 748px beside the 244px column, enough for three cards or a page aside
+     at every density; compact keeps 476px. */
   .tmb-sidebar { container:tmb-sidebar / inline-size; position:relative; width:100%; min-width:0; background:var(--canvas) }
   .tmb-sidebar[data-tmb-mode=embedded] { border:1px solid var(--line); border-radius:var(--radius); overflow:clip }
   .tmb-sidebar-frame { display:flex; min-height:460px }
   .tmb-sidebar[data-tmb-mode=page] > .tmb-sidebar-frame { min-height:100vh; min-height:100dvh }
-  .tmb-sidebar-panel { position:fixed; inset:0 auto 0 0; inset-inline:0 auto; margin:0; width:min(300px,86vw); height:100vh; height:100dvh; max-height:none; padding:12px; flex-direction:column; gap:14px; overflow:hidden; border:0; border-inline-end:1px solid var(--line); background:var(--canvas); color:var(--ink); box-shadow:var(--floating) }
+  .tmb-sidebar-panel { position:fixed; inset:0 auto 0 0; inset-inline:0 auto; margin:0; width:min(300px,86vw); height:100vh; height:100dvh; max-height:none; padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px)); flex-direction:column; gap:14px; overflow:hidden; border:0; border-inline-end:1px solid var(--line); background:var(--canvas); color:var(--ink); box-shadow:var(--floating) }
   .tmb-sidebar-panel:popover-open { display:flex; animation:tmb-drawer-in .2s cubic-bezier(.2,.8,.3,1) }
   .tmb-sidebar-panel::backdrop { background:rgb(8 9 10 / .32); backdrop-filter:blur(3px) }
   @keyframes tmb-drawer-in { from { opacity:.4; translate:-24px 0 } }
@@ -147,21 +193,39 @@
   .tmb-sidebar-content:focus { outline:0 }
   .tmb-sidebar-skip { position:absolute; inset-block-start:8px; inset-inline-start:8px; z-index:2; padding:8px 14px; border-radius:var(--corner); background:var(--solid); color:var(--on-solid); font-size:13px; font-weight:560; text-decoration:none }
   .tmb-sidebar-skip:not(:focus) { width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%) }
+  .tmb-sidebar-main > .tmb-bottomnav[data-tmb-mode=page] { position:sticky; bottom:0; z-index:1 }
+  .tmb-sidebar-main > .tmb-bottomnav[data-tmb-mode=page] > ul { position:static }
   @container tmb-sidebar (min-width:720px) {
-    .tmb-sidebar-panel { display:flex; flex:none; position:static; inset:auto; width:244px; height:auto; box-shadow:none; animation:none }
-    .tmb-sidebar[data-tmb-mode=page] .tmb-sidebar-panel { position:sticky; inset:0 auto auto; height:100vh; height:100dvh }
-    .tmb-sidebar-toggle[data-tmb-toggle=drawer] { display:none }
-    .tmb-sidebar-toggle[data-tmb-toggle=rail] { display:grid }
-    .tmb-sidebar[data-tmb-collapsed=true] .tmb-sidebar-panel { width:calc(var(--control) + 26px); padding-inline:10px }
-    .tmb-sidebar[data-tmb-collapsed=true] :is(.tmb-sidebar-panel .tmb-nav-label,.tmb-sidebar-panel .tmb-nav-badge,.tmb-sidebar-heading) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-    .tmb-sidebar[data-tmb-collapsed=true] :is(.tmb-sidebar-panel summary > .tmb-icon:last-child:not(:first-child),.tmb-sidebar-panel details > ul,.tmb-sidebar-foot) { display:none }
-    .tmb-sidebar[data-tmb-collapsed=true] :is(.tmb-nav-link,.tmb-sidebar-brand) { justify-content:center; padding-inline:0 }
-    .tmb-sidebar[data-tmb-collapsed=true] .tmb-sidebar-panel li { position:relative }
+    .tmb-sidebar[data-tmb-content=compact] > .tmb-sidebar-frame > .tmb-sidebar-panel { display:flex; flex:none; position:static; inset:auto; width:244px; height:auto; padding:12px; box-shadow:none; animation:none }
+    .tmb-sidebar[data-tmb-content=compact][data-tmb-mode=page] > .tmb-sidebar-frame > .tmb-sidebar-panel { position:sticky; inset:0 auto auto; height:100vh; height:100dvh }
+    .tmb-sidebar[data-tmb-content=compact] > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-sidebar-bar > [data-tmb-toggle=drawer],.tmb-sidebar[data-tmb-content=compact] > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-bottomnav { display:none }
+    .tmb-sidebar[data-tmb-content=compact] > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-sidebar-bar > [data-tmb-toggle=rail] { display:grid }
+    .tmb-sidebar[data-tmb-content=compact][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel { width:calc(var(--control) + 26px); padding-inline:10px }
+    .tmb-sidebar[data-tmb-content=compact][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel :is(.tmb-nav-label,.tmb-nav-badge,.tmb-sidebar-heading) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    .tmb-sidebar[data-tmb-content=compact][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel :is(summary > .tmb-icon:last-child:not(:first-child),details > ul,.tmb-sidebar-foot) { display:none }
+    .tmb-sidebar[data-tmb-content=compact][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel :is(.tmb-nav-link,.tmb-sidebar-brand) { justify-content:center; padding-inline:0 }
+    .tmb-sidebar[data-tmb-content=compact][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel li { position:relative }
+  }
+  @container tmb-sidebar (min-width:992px) {
+    .tmb-sidebar[data-tmb-content=wide] > .tmb-sidebar-frame > .tmb-sidebar-panel { display:flex; flex:none; position:static; inset:auto; width:244px; height:auto; padding:12px; box-shadow:none; animation:none }
+    .tmb-sidebar[data-tmb-content=wide][data-tmb-mode=page] > .tmb-sidebar-frame > .tmb-sidebar-panel { position:sticky; inset:0 auto auto; height:100vh; height:100dvh }
+    .tmb-sidebar[data-tmb-content=wide] > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-sidebar-bar > [data-tmb-toggle=drawer],.tmb-sidebar[data-tmb-content=wide] > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-bottomnav { display:none }
+    .tmb-sidebar[data-tmb-content=wide] > .tmb-sidebar-frame > .tmb-sidebar-main > .tmb-sidebar-bar > [data-tmb-toggle=rail] { display:grid }
+    .tmb-sidebar[data-tmb-content=wide][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel { width:calc(var(--control) + 26px); padding-inline:10px }
+    .tmb-sidebar[data-tmb-content=wide][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel :is(.tmb-nav-label,.tmb-nav-badge,.tmb-sidebar-heading) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    .tmb-sidebar[data-tmb-content=wide][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel :is(summary > .tmb-icon:last-child:not(:first-child),details > ul,.tmb-sidebar-foot) { display:none }
+    .tmb-sidebar[data-tmb-content=wide][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel :is(.tmb-nav-link,.tmb-sidebar-brand) { justify-content:center; padding-inline:0 }
+    .tmb-sidebar[data-tmb-content=wide][data-tmb-collapsed=true] > .tmb-sidebar-frame > .tmb-sidebar-panel li { position:relative }
   }
 
   /* Tabs */
   .tmb-tabs { width:100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:calc(var(--unit)*4) }
-  .tmb-tabs-list { display:flex; gap:2px; min-width:0; overflow-x:auto; scrollbar-width:none }
+  .tmb-tabs-list { display:flex; gap:2px; min-width:0; overflow-x:auto; scrollbar-width:none; --cue:32px }
+  /* JavaScript names the edges that hide tabs. A fade shows them, and a mouse gets a scrollbar. */
+  .tmb-tabs-list[data-tmb-more=left] { mask-image:linear-gradient(90deg,transparent,#000 var(--cue)) }
+  .tmb-tabs-list[data-tmb-more=right] { mask-image:linear-gradient(270deg,transparent,#000 var(--cue)) }
+  .tmb-tabs-list[data-tmb-more=both] { mask-image:linear-gradient(90deg,transparent,#000 var(--cue),#000 calc(100% - var(--cue)),transparent) }
+  @media (hover:hover) and (pointer:fine) { .tmb-tabs-list[data-tmb-more] { scrollbar-width:thin; scrollbar-color:var(--edge) transparent } }
   .tmb-tab { position:relative; flex:none; display:flex; align-items:center; gap:7px; min-height:var(--control); padding:5px 12px; border:0; border-radius:var(--corner); background:none; color:var(--muted); font-size:13.5px; font-weight:550; letter-spacing:-.018em; white-space:nowrap; --icon:16px; transition:color .14s,background .14s }
   .tmb-tab:not(:disabled):hover,.tmb-tab[aria-selected=true] { color:var(--ink) }
   .tmb-tab:focus-visible { outline-offset:-2px }
@@ -173,13 +237,20 @@
   .tmb-tabs[data-tmb-variant=pill] > .tmb-tabs-list > [aria-selected=true] { background:var(--paper); box-shadow:0 0 0 1px var(--line),var(--lift) }
   .tmb-tabs-panel { min-width:0; display:grid; gap:calc(var(--unit)*3); border-radius:calc(var(--corner)*.6) }
   .tmb-tabs-panel[hidden] { display:none }
-  .tmb-tabs[data-tmb-orientation=vertical] { grid-template-columns:minmax(120px,max-content) minmax(0,1fr); gap:calc(var(--unit)*6); align-items:start }
-  .tmb-tabs[data-tmb-orientation=vertical] > .tmb-tabs-list { flex-direction:column }
-  .tmb-tabs[data-tmb-orientation=vertical] > .tmb-tabs-panel { grid-column:2; grid-row:1 }
-  .tmb-tabs[data-tmb-orientation=vertical][data-tmb-variant=line] > .tmb-tabs-list { box-shadow:none; border-inline-end:1px solid var(--line); padding-inline-end:8px }
-  .tmb-tabs[data-tmb-orientation=vertical][data-tmb-variant=line] > .tmb-tabs-list > [aria-selected=true] { background:var(--subtle) }
-  .tmb-tabs[data-tmb-orientation=vertical][data-tmb-variant=line] > .tmb-tabs-list > [aria-selected=true]::after { inset:9px 0 9px auto; inset-inline:0 auto; width:2px; height:auto }
-  @media (scripting:none) { .tmb-tabs-panel[hidden] { display:grid } }
+  /* Vertical tabs need 480px for two columns; below that they are a horizontal row. */
+  .tmb-tabs[data-tmb-orientation=vertical] { container:tmb-tabs / inline-size; contain-intrinsic-inline-size:320px; grid-template-columns:minmax(120px,max-content) minmax(0,1fr); gap:calc(var(--unit)*4) calc(var(--unit)*6); align-items:start }
+  .tmb-tabs[data-tmb-orientation=vertical] > :is(.tmb-tabs-list,.tmb-tabs-panel) { grid-column:1/-1 }
+  @container tmb-tabs (min-width:480px) {
+    .tmb-tabs[data-tmb-orientation=vertical] > .tmb-tabs-list { grid-column:1; flex-direction:column }
+    .tmb-tabs[data-tmb-orientation=vertical] > .tmb-tabs-panel { grid-column:2; grid-row:1 }
+    .tmb-tabs[data-tmb-orientation=vertical][data-tmb-variant=line] > .tmb-tabs-list { box-shadow:none; border-inline-end:1px solid var(--line); padding-inline-end:8px }
+    .tmb-tabs[data-tmb-orientation=vertical][data-tmb-variant=line] > .tmb-tabs-list > [aria-selected=true] { background:var(--subtle) }
+    .tmb-tabs[data-tmb-orientation=vertical][data-tmb-variant=line] > .tmb-tabs-list > [aria-selected=true]::after { inset:9px 0 9px auto; inset-inline:0 auto; width:2px; height:auto }
+  }
+  @media (scripting:none) {
+    .tmb-tabs-panel[hidden] { display:grid }
+    .tmb-tabs[data-tmb-orientation=vertical] > .tmb-tabs-panel { grid-column:1/-1; grid-row:auto }
+  }
 
   /* Carousel: native scroll snapping, enhanced with buttons and a count */
   .tmb-carousel { container:tmb-carousel / inline-size; width:100%; min-width:0 }
@@ -259,9 +330,14 @@
   .tmb-panel > .tmb-ratio > .tmb-ratio-box { border-radius:0 }
   .tmb-panel > .tmb-ratio > figcaption { padding-inline:var(--pad) }
 
+  @media (pointer:coarse) {
+    .tmb :is(.tmb-tab,.tmb-nav-link,.tmb-navmenu-top,.tmb-navmenu-toggle) { min-height:44px }
+    .tmb-sidebar-toggle { width:44px; height:44px }
+  }
+
   @media (forced-colors:active) {
-    .tmb-tab[aria-selected=true],.tmb-page[aria-current=page],.tmb-nav-link[aria-current=page] { outline:2px solid Highlight; outline-offset:-2px }
-    .tmb :is(.tmb-nav-link,.tmb-crumb,.tmb-page,.tmb-navmenu-top,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand):is(:disabled,[aria-disabled]) { color:GrayText; opacity:1 }
+    .tmb-bottomnav-link[aria-current=page],.tmb-tab[aria-selected=true],.tmb-page[aria-current=page],.tmb-nav-link[aria-current=page] { outline:2px solid Highlight; outline-offset:-2px }
+    .tmb :is(.tmb-nav-link,.tmb-crumb,.tmb-page,.tmb-navmenu-top,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand,.tmb-bottomnav-link):is(:disabled,[aria-disabled]) { color:GrayText; opacity:1 }
     .tmb-resizable-handle { background:CanvasText }
   }
 }

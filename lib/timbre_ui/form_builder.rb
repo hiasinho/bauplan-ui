@@ -4,8 +4,8 @@ require 'action_view/helpers'
 
 module Timbre
   class FormBuilder < ActionView::Helpers::FormBuilder
-    # Keep Rails' positional APIs, including the text_area and check_box aliases.
-    (FORM_CONTROLS - %w[textarea checkbox select]).each do |control|
+    # Keep Rails' hidden_field (including nested ID tracking) and positional APIs.
+    (FORM_CONTROLS - %w[textarea checkbox select hidden_field]).each do |control|
       define_method(control) do |attribute, **props|
         timbre_field(control, attribute, props)
       end
@@ -40,8 +40,8 @@ module Timbre
     end
 
     # Render a whole subtree in this builder's scope without opening another form.
-    def timbre(node = nil, **props)
-      FormContext.new(self).render(node || props)
+    def timbre(node = nil, scope: nil, **props)
+      FormContext.new(self).render(node || props, scope: scope, rails_view: @template)
     end
 
     private
@@ -53,7 +53,10 @@ module Timbre
     def native_options?(control, props)
       # Rails accepts arbitrary HTML attributes; only opt back into that escape
       # hatch for conventional Rails options, not misspelled Timbre props.
-      (props.keys & %i[class style autofocus formnovalidate tabindex]).any? ||
+      (props.keys & %i[class style formnovalidate tabindex]).any? ||
+        # Before 1.4 autofocus dispatched to the native Rails helper. Only
+        # opt into a wrapped textarea when a Timbre field option is explicit.
+        (props.key?(:autofocus) && (control != :textarea || (props.keys & %i[label hint error]).empty?)) ||
         (control == :textarea && props.key?(:cols))
     end
   end

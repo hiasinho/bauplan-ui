@@ -1,0 +1,220 @@
+[
+  {
+    "id": "profile-settings",
+    "group": "adapted",
+    "brief": "Build profile settings. Group public identity (display name and bio) separately from contact preferences (email and weekly digest). Save both together. Reject a blank name or an email without @ on the server. Let me abandon unsaved changes.",
+    "data": {
+      "display_name": "Ari López",
+      "bio": "Coordinator for the North Shore community science and restoration programme",
+      "email": "ari@example.test",
+      "weekly_digest": true
+    },
+    "edit": "Add a time zone preference with UTC (default), Pacific/Auckland and America/St_Johns. Keep it through validation and save it with everything else.",
+    "review": {
+      "human": "Turn off the digest, change the name to Ari Lake and save. Reload to verify both.",
+      "functional": "Clear the name, change the bio and uncheck the digest. Submit, check the error and both pending changes. Cancel and verify the original values.",
+      "visual": "Check the distinction between public and contact fields, wrapped bio and save controls with errors showing.",
+      "human_edit": "Choose Pacific/Auckland, submit a blank name, correct it and save. Verify the zone after reload.",
+      "functional_edit": "Check UTC initially. Confirm cancel restores UTC and America/St_Johns can also be saved."
+    }
+  },
+  {
+    "id": "portfolio-index",
+    "group": "adapted",
+    "brief": "Make a portfolio index showing each project's name, owner and status. Search by name and filter by status together using shareable URLs. Provide a clear way out of no results. Open a project's details or independently pin or unpin it without losing the filters. Remember pins on reload.",
+    "data": [
+      {"id": 11, "name": "Harbour access and inter-island passenger information renewal", "owner": "Jo Bell", "status": "Active", "pinned": false},
+      {"id": 12, "name": "Harbour lights", "owner": "Uma Shah", "status": "Paused", "pinned": true},
+      {"id": 13, "name": "Orchard", "owner": "Jo Bell", "status": "Active", "pinned": false}
+    ],
+    "edit": "Add a shareable pinned-only filter. When the last match is unpinned, show the existing recovery action. Clearing filters must keep saved pins.",
+    "review": {
+      "human": "Find the active Harbour project, pin it and open its details. Return to the same filtered results.",
+      "functional": "Reload a combined search and status URL. Pin must only change that project and never open details. Search for fjord and clear to recover all three.",
+      "visual": "Check the long title with pin controls and status in view. Verify clear filters is easy to find in the empty state.",
+      "human_edit": "Show pinned paused projects and unpin Harbour lights. Return to all projects.",
+      "functional_edit": "Reload the combined pinned URL before unpinning. Check the empty result afterwards and verify the saved pin state after clearing."
+    }
+  },
+  {
+    "id": "objectives-sheet",
+    "group": "adapted",
+    "brief": "Show two weighted objectives and their total. Edit both titles and integer weights together in a dismissible side sheet. Use a Rails form in a Turbo Frame. On the server require titles and weights from 1 to 100 summing to 100. For invalid submissions return 422 in the same frame, keep the sheet open with attempted values and explain field and total errors. Save atomically or cancel.",
+    "data": [
+      {"id": 21, "title": "Expand local language access to field guides", "weight": 60},
+      {"id": 22, "title": "Train volunteers", "weight": 40}
+    ],
+    "edit": "Add a live balance in the sheet while typing. Say how many points are left, how many are over or that the split is balanced. Keep server validation and recalculate after an invalid response.",
+    "review": {
+      "human": "Rename Train volunteers to Train mentors and submit 60 and 50. Recover from the error by changing 60 to 50. Save and reload.",
+      "functional": "Submit a blank second title and 60/50 together. Inspect 422, matching frame, two errors, retained values and unchanged saved data. Cancel, reopen and check original IDs and weights. Verify Escape and focus return.",
+      "visual": "Inspect the open sheet with both errors, long title and focused correction. All controls must be reachable on a short phone.",
+      "human_edit": "Use the balance to adjust the first weight to 35 and the second to the amount needed. Save.",
+      "functional_edit": "Check 35/40 gives 25 left, 65/40 gives 5 over even after rejection and 60/40 is balanced."
+    }
+  },
+  {
+    "id": "strategy-topic",
+    "group": "adapted",
+    "brief": "Build a strategy topic page. Show the decision question, rationale, accountable person, related topics and chronological discussion with authors. Let the current person post a nonblank comment. Keep the discussion easy to find after saving. Related topics must open their summaries.",
+    "data": {
+      "question": "Should every branch run a repair café on the first Saturday of the month?",
+      "rationale": "Two branches have spare benches. Coastal teams need to share tools and arrange transport.",
+      "owner": "Mina Park",
+      "current_person": "Leo Roy",
+      "related": [{"title": "Tool pool", "summary": "Share hand tools."}, {"title": "Access", "summary": "Offer step-free entrances."}],
+      "comments": [{"author": "Mina Park", "body": "Start with a pilot."}, {"author": "Leo Roy", "body": "Can we borrow vans?"}]
+    },
+    "edit": "Let me show only my comments, with a matching count. Keep the filter when I add a comment and let me return to the whole discussion.",
+    "review": {
+      "human": "Find who owns the decision, read the Access summary and add a comment asking for a ramp.",
+      "functional": "Check both related summaries. Reject whitespace. Post once and verify author, order and persistence on reload.",
+      "visual": "Verify the question remains prominent, attribution stays with the right comment and related topics do not crowd the composer.",
+      "human_edit": "Show only your comments, add a second one and then show all comments.",
+      "functional_edit": "Start with one matching comment, verify two after posting and three in the complete discussion."
+    }
+  },
+  {
+    "id": "tool-library",
+    "group": "crud",
+    "brief": "Build a tool inventory. List and inspect tools, register new ones, correct their details and retire a tool with confirmation. Require a unique asset code and a name. Let users choose the storage room from the supplied list.",
+    "data": {
+      "rooms": ["Workshop", "Annex for oversized equipment"],
+      "tools": [{"code": "T-1", "name": "Bench drill", "room": "Workshop"}, {"code": "T-2", "name": "Sander", "room": "Workshop"}]
+    },
+    "edit": "Group the inventory by room with live counts after saves and retirements. Include empty rooms with an action to register a tool there, with the room preselected.",
+    "review": {
+      "human": "Register T-3 Saw, move it to the annex, then retire it. Check the other tools remain.",
+      "functional": "Attempt duplicate T-1 on create and update. Confirm no overwrite. Cancel retirement, reload, then confirm and verify removal.",
+      "visual": "Inspect room names in the form and list, and check that confirmation identifies the affected tool clearly.",
+      "human_edit": "Register a plane from the empty annex group and verify the room count.",
+      "functional_edit": "Check counts 2/0, 2/1, then 3/0 after moving the plane to the workshop. Retiring it restores 2/0."
+    }
+  },
+  {
+    "id": "field-sightings",
+    "group": "crud",
+    "brief": "Create a wildlife sightings log. List entries by most recent date, open details, record a sighting, edit it and delete it with confirmation. Each needs a species, date, positive whole count and optional field note. Dates use the local calendar.",
+    "data": [
+      {"id": 31, "species": "Great crested grebe", "date": "2026-04-03", "count": 3, "note": "Near the northern observation shelter beyond the footbridge."},
+      {"id": 32, "species": "Grey heron", "date": "2026-04-02", "count": 1, "note": ""}
+    ],
+    "edit": "Add a copy action on details. Start a new unsaved sighting with the species and note copied, a blank date and count one. Saving must leave the original intact.",
+    "review": {
+      "human": "Record two swifts on April 4, 2026. Correct the date to April 1 and locate the changed entry.",
+      "functional": "Reject zero with the field note intact. Verify date order after edit, cancel deletion, then delete and reload to check the other entry.",
+      "visual": "Check date and count association with each species and the full note in details.",
+      "human_edit": "Copy the grebe sighting and record one on April 5, 2026.",
+      "functional_edit": "Inspect copied defaults, cancel and check two entries. Save a copy and verify a distinct ID and original count three."
+    }
+  },
+  {
+    "id": "class-roster",
+    "group": "crud",
+    "brief": "Manage a workshop roster. List, inspect, enrol, edit and remove participants. Show remaining seats. Each enrolment requires a name and a workshop. Enforce seat limits on the server, including transfers. A person already in a full workshop can still correct their name.",
+    "data": {
+      "workshops": [{"id": 1, "title": "Bookbinding for first-time makers", "capacity": 1}, {"id": 2, "title": "Marbling", "capacity": 2}],
+      "participants": [{"id": 41, "name": "Sol Kim", "workshop_id": 1}]
+    },
+    "edit": "Add an optional accessibility note to enrolment and editing. Show it only in participant details and the edit form after saving. Allow clearing it.",
+    "review": {
+      "human": "Correct Sol Kim to Sol Kit, enrol Val in Marbling and try to transfer Val to the full workshop.",
+      "functional": "Reject overbooking without losing the previous seat. Remove Sol, reload, transfer Val successfully and check remaining counts.",
+      "visual": "Verify full and available workshops are clear without colour. Inspect the long workshop title and capacity error together.",
+      "human_edit": "Add a front row request to Sol's record, find it in details, then clear it.",
+      "functional_edit": "Verify the note survives reload, stays out of the roster and remains cleared after saving."
+    }
+  },
+  {
+    "id": "cafe-menu",
+    "group": "crud",
+    "brief": "Build a café menu editor. Group dishes by course and show prices in euros, including cents. Open details, create, edit and remove dishes. Require a course, name and positive price with at most two decimals. Preserve the ordering of courses supplied.",
+    "data": {
+      "courses": ["Soup", "Main", "Dessert"],
+      "dishes": [{"id": 51, "name": "Pumpkin soup", "course": "Soup", "cents": 550}, {"id": 52, "name": "Aubergine with preserved lemon and toasted pine nuts", "course": "Main", "cents": 1205}]
+    },
+    "edit": "Add a sold-out toggle on the menu. Keep the dish visible and editable, make the status explicit and show an available dish count per course.",
+    "review": {
+      "human": "Create pear tart at €4.05 under Dessert, change its price to €4.50 and verify the new price.",
+      "functional": "Reject 1.999. Check 405 cents then 450 after edits. Change course, verify grouping, remove the tart and reload.",
+      "visual": "Inspect the longest title beside the price and make sure course boundaries and cents remain legible.",
+      "human_edit": "Mark the soup sold out, update its price and return it to sale.",
+      "functional_edit": "Check availability goes from one to zero and back for Soup, survives reload and leaves Main unchanged."
+    }
+  },
+  {
+    "id": "ferry-board",
+    "group": "fresh",
+    "brief": "Make a departure board for a ferry terminal. Show destination, scheduled time, expected time and pier. A null expected time means cancelled. Identify the next sailing by expected time, excluding cancellations and past departures. Let travellers switch piers or show all. Use the fixed terminal time supplied and a single service day.",
+    "data": {
+      "now": "11:00",
+      "sailings": [
+        {"to": "Reed Island", "pier": "A", "scheduled": "10:40", "expected": "10:58"},
+        {"to": "Outer Harbour and Lighthouse Point", "pier": "B", "scheduled": "10:55", "expected": "11:25"},
+        {"to": "Cape", "pier": "A", "scheduled": "11:05", "expected": null},
+        {"to": "Dunes", "pier": "A", "scheduled": "11:15", "expected": "11:15"}
+      ]
+    },
+    "edit": "Add an option to hide departed and cancelled sailings. Keep the pier selection. Show a count of the hidden sailings at the selected pier or across all piers.",
+    "review": {
+      "human": "Find the next sailing overall, then the expected departure for pier B.",
+      "functional": "Verify Dunes is next overall and at A. Cape is cancelled and Reed Island has departed. B shows only the delayed 11:25 sailing.",
+      "visual": "Check scheduled and expected times can be distinguished beside the long destination. Cancellation must be readable without colour.",
+      "human_edit": "Hide unavailable sailings and tell how many were hidden at pier A and then at B.",
+      "functional_edit": "Verify two hidden overall, two at A and zero at B. Restore all four."
+    }
+  },
+  {
+    "id": "packing-plan",
+    "group": "fresh",
+    "brief": "Build a packing calculator. Start empty and choose whole quantities from zero to the listed stock. Show the current load, remaining allowance or amount over, and a packing summary of nonzero quantities. Update as quantities change. Provide a reset. No persistence needed.",
+    "data": {
+      "limit_grams": 2000,
+      "supplies": [{"name": "Water", "grams": 750, "stock": 3}, {"name": "Emergency insulation blanket", "grams": 250, "stock": 2}, {"name": "Lamp", "grams": 500, "stock": 1}]
+    },
+    "edit": "Let me switch to a 1500 g allowance and back. Keep my quantities and update the status and summary immediately.",
+    "review": {
+      "human": "Pack two waters and a lamp, check the allowance, then add a blanket and read the excess.",
+      "functional": "Check exact capacity, 250 g over, stock limits and reset to an empty summary. Reject fractional and negative quantities.",
+      "visual": "Inspect the long item label with its quantity controls and verify an overage is obvious in both schemes.",
+      "human_edit": "Pack two waters and a lamp, switch to the smaller allowance and get back within it.",
+      "functional_edit": "Expect 500 g over on switch, exact capacity after removing the lamp and 500 g free on return."
+    }
+  },
+  {
+    "id": "reading-room",
+    "group": "fresh",
+    "brief": "Create a bilingual reading aid. Show a passage in French with initially hidden English translations by paragraph. Mark both languages for assistive technology. Provide a list of section titles to jump to each section. Let readers reveal one translation independently of the others. No persistence needed.",
+    "data": [
+      {"title": "Au port", "fr": "À l’aube, le port se réveille doucement.", "en": "At dawn, the harbour slowly wakes."},
+      {"title": "Le long du chemin des anciennes fortifications", "fr": "Nous suivons le chemin jusqu’au vieux phare.", "en": "We follow the path to the old lighthouse."},
+      {"title": "Le retour", "fr": "Ce soir, nous rentrons à pied.", "en": "Tonight we walk home."}
+    ],
+    "edit": "Add one action to reveal every translation or hide them all. When some are visible it should offer to reveal all. Keep individual controls in sync.",
+    "review": {
+      "human": "Jump to the second section, read its English version and also reveal the final translation.",
+      "functional": "Check every jump target and language annotation. Toggle one paragraph twice while another remains open.",
+      "visual": "Check the long section title in both locations, paragraph pairing and visible focus after a jump.",
+      "human_edit": "Reveal one translation, show all, hide just the first and then hide all using the shared control.",
+      "functional_edit": "Check hidden, mixed and all-visible states and the shared action label after every transition."
+    }
+  },
+  {
+    "id": "sound-check",
+    "group": "fresh",
+    "brief": "Make a sound-check console for the supplied channels. Display each input number, name and current mute state. Independently mute or unmute channels. A temporary silence action must mute everything, lock individual controls and restore the exact previous mix when released. No audio or persistence needed.",
+    "data": [
+      {"input": 1, "name": "Host", "muted": false},
+      {"input": 2, "name": "Remote interpretation and audience questions", "muted": true},
+      {"input": 3, "name": "Stage", "muted": false}
+    ],
+    "edit": "Add a count of audible channels and a list of their names. Show a clear message when none are live. Reflect temporary silence and restoration.",
+    "review": {
+      "human": "Unmute input two, mute the host, silence everything temporarily and return to the mix you made.",
+      "functional": "Check individual controls are inoperable during silence. After restoring, only the host is muted. Repeat from the initial mix.",
+      "visual": "Check number, name and state remain paired and the global silence state is distinct from individual mute states.",
+      "human_edit": "Identify the initial live inputs, mute both and bring just the host back.",
+      "functional_edit": "Verify two initial names, zero during silence and both names on restore. Check zero via individual controls too."
+    }
+  }
+]

@@ -6,14 +6,14 @@ require "phlex"
 require "did_you_mean"
 
 module Timbre
-  VERSION = "1.3.0"
+  VERSION = "1.4.0"
   autoload :FormBuilder, File.join(__dir__, "timbre_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "timbre_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "timbre_ui/form_uploads")
   ICONS = JSON.parse(File.read(File.join(__dir__, "timbre_ui/icons.json"))).freeze
   RESERVED = {data: %w[ui ratio variant size square full tone error kind role gap align justify columns density theme state tmb], aria: %w[busy invalid describedby label hidden pressed]}.freeze
   ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
-    tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar
+    tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar app_shell
     combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
     chart textarea input_group multi_select file_upload error_summary].freeze
   ROOT = File.expand_path("..", __dir__)
@@ -64,7 +64,7 @@ module Timbre
     def contract(component = nil)
       selected = component ? {component => registry.fetch(component) { unknown("$.ui", component, registry.keys) }} : registry
       definitions = selected.to_h do |name, spec|
-        metadata = catalog.fetch(name, {}).slice("description", "notes", "example", "defaults", "behavior")
+        metadata = catalog.fetch(name, {}).slice("description", "notes", "example", "defaults", "behavior", "adaptive")
         [name, spec.merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec)).merge(metadata)]
       end
       {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
@@ -130,6 +130,9 @@ module Timbre
       validate_interaction(out, path) if props[:action] == :action
       spec[:rules].each do |rule|
         next if rule[:when] && !rule[:when].all? { |key, value| out[key] == value }
+        if (alternatives = rule[:any]) && alternatives.none? { |key| out.key?(key) }
+          fail_at("#{path}.#{alternatives.first}", "provide #{alternatives.join(' or ')} for #{name}")
+        end
         Array(rule[:require]).each { |k| fail_at("#{path}.#{k}", "required when #{rule[:when]}") unless out.key?(k) }
         Array(rule[:exclude]).each { |k| fail_at("#{path}.#{k}", "incompatible with #{rule[:when]}") if out.key?(k) }
         if (key = rule[:opener]) && out.key?(key)
@@ -212,8 +215,13 @@ module Timbre
         allowed = type[:slot] if type.is_a?(Hash)
         # Constrain the authored template. An empty association or a clean model
         # can legitimately produce zero visible children from a nonempty slot.
-        fail_at(path, "expected at least #{type[:min]} node(s)") if type.is_a?(Hash) && v.length < type.fetch(:min, 0)
-        return v.each_with_index.filter_map { |child, i| normalize(child, "#{path}[#{i}]", allowed: allowed, form: form) }
+        # A recipe may forward a previously checked Rails slot on its second
+        # validation pass. Keep the template count on that array, not globally.
+        count = (form && v.instance_variable_get(:@timbre_template_count)) || v.length
+        fail_at(path, "expected at least #{type[:min]} node(s)") if type.is_a?(Hash) && count < type.fetch(:min, 0)
+        children = v.each_with_index.filter_map { |child, i| normalize(child, "#{path}[#{i}]", allowed: allowed, form: form) }
+        children.instance_variable_set(:@timbre_template_count, count) if form && count > children.size
+        return children
       end
       ok = case type
       when :integer then v.is_a?(Integer)
@@ -253,7 +261,7 @@ module Timbre
     # Let Rails produce the route, method override, Turbo options and authenticity field.
     def timbre_form(node, scope: nil, form_scope: nil, **form_options)
       form_with(scope: form_scope, **form_options) do |builder|
-        html = FormContext.new(builder).render(node, scope: scope)
+        html = FormContext.new(builder).render(node, scope: scope, rails_view: self)
         # Custom Phlex leaves may render native file inputs outside the registry's
         # built-in controls. Preserve the explicit Rails option and v1.1 fallback.
         builder.multipart = form_options.fetch(:multipart) { builder.multipart? || html.include?('type="file"') }
@@ -264,7 +272,8 @@ module Timbre
     def timbre(node = nil, scope: nil, **props)
       @_timbre_sequence = @_timbre_sequence.to_i + 1
       @_timbre_fragment ||= SecureRandom.hex(6)
-      Timbre.render(node || props, scope: scope || "view-#{@_timbre_fragment}-#{@_timbre_sequence}").html_safe
+      scope ||= "view-#{@_timbre_fragment}-#{@_timbre_sequence}"
+      View.new(Timbre.normalize(node || props), scope: scope, rails_view: self).call.html_safe
     end
   end
 
@@ -297,7 +306,21 @@ module Timbre
       end
     end
 
-    def initialize(node, scope: "root")
+    # The host view is available only to trusted Ruby renderers, not to the
+    # authored tree. Standalone renderers can use a fallback when this is nil.
+    attr_reader :rails_view
+
+    def initialize(node, scope: "root", rails_view: nil)
+      @rails_view = rails_view
+      if rails_view && !scope.is_a?(String)
+        prefix, record = scope.is_a?(Array) ? scope : [nil, scope]
+        if record.respond_to?(:to_model) && (!scope.is_a?(Array) || (scope.length == 2 && /\A[\w-]+\z/.match?(prefix.to_s)))
+          scope = ActionView::RecordIdentifier.dom_id(record, prefix)
+          # Rails accepts punctuation in string primary keys. Keep ordinary
+          # dom_ids readable and reserve one prefix for lossless encoding.
+          scope = "encoded-#{scope.unpack1('H*')}" if scope.start_with?("encoded-") || !scope.match?(/\A[\w-]+\z/)
+        end
+      end
       Timbre.fail_at("scope", "expected letters, digits, underscore or dash") unless scope.is_a?(String) && scope.match?(/\A[\w-]+\z/)
       @node, @scope, @sequence = node, scope, 0
       @reserved_ids, @part_ids = {}, {}
@@ -308,7 +331,7 @@ module Timbre
     def reserve_ids(value)
       case value
       when Hash
-        @reserved_ids[value[:id]] = true if value[:id]
+        @reserved_ids[value[:id]] = value[:ui] || true if value[:id]
         value.each_value { |item| reserve_ids(item) }
       when Array
         value.each { |item| reserve_ids(item) }

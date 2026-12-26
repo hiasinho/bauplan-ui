@@ -38,9 +38,13 @@
   .tmb-stack { flex-direction:column }
   .tmb-cluster { align-items:center; flex-wrap:wrap }
   .tmb-split { align-items:center; justify-content:space-between; flex-wrap:wrap }
-  .tmb-grid { display:grid; --cols:2; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(210px, (100% - (var(--cols) - 1) * var(--gap)) / var(--cols))),1fr)) }
+  .tmb-grid { display:grid; --cols:2; --cell:210px; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--cell), (100% - (var(--cols) - 1) * var(--gap)) / var(--cols))),1fr)) }
   .tmb-grid[data-columns='3'] { --cols:3 }
   .tmb-grid[data-columns='4'] { --cols:4 }
+  .tmb-grid[data-columns='5'] { --cols:5 }
+  .tmb-grid[data-columns='6'] { --cols:6 }
+  .tmb-grid[data-tmb-min-cell=compact] { --cell:140px }
+  .tmb-grid[data-tmb-min-cell=wide] { --cell:300px }
   .tmb :where(.tmb-stack,.tmb-cluster,.tmb-split,.tmb-grid) > * { min-width:0 }
   .tmb [data-gap=none] { --gap:0px } .tmb [data-gap=xs] { --gap:var(--unit) } .tmb [data-gap=sm] { --gap:calc(var(--unit)*2) }
   .tmb [data-gap=lg] { --gap:calc(var(--unit)*4) } .tmb [data-gap=xl] { --gap:calc(var(--unit)*6) }

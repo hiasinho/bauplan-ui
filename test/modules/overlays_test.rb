@@ -64,6 +64,40 @@ class OverlaysTest < Minitest::Test
     assert_empty flash.css("[data-tmb-opener]")
   end
 
+  def test_server_opened_modals_need_no_trigger
+    body = [{ui: :text, text: "Preview"}]
+    %i[dialog drawer sheet].each do |kind|
+      doc = Nokogiri::HTML5.fragment(Timbre.render(ui: kind, open: true, title: "Edit track",
+        description: "Fix the highlighted fields.", children: body))
+      panel = doc.at_css("dialog[open]")
+      assert panel, kind
+      assert_empty doc.css("[data-tmb-opener],[command=show-modal]")
+      assert_nil panel["aria-label"]
+      assert_equal "Edit track", doc.at_css("##{panel["aria-labelledby"]}").text
+      assert_equal "Fix the highlighted fields.", doc.at_css("##{panel["aria-describedby"]}").text
+      assert_equal panel["id"], doc.at_css("button[command=close]")["commandfor"]
+
+      closed = Nokogiri::HTML5.fragment(Timbre.render(ui: kind, open: false, title: "Edit track", children: body))
+      assert closed.at_css("dialog:not([open]):not([aria-describedby])")
+
+      both = Nokogiri::HTML5.fragment(Timbre.render(ui: kind, open: true, title: "Edit track",
+        trigger: {ui: :button, label: "Edit"}, children: body))
+      assert both.at_css("dialog[open]")
+      assert_equal both.at_css("dialog")["id"], both.at_css("button[command=show-modal]")["commandfor"]
+      assert_equal "true", both.at_css("[data-tmb-opener]")["aria-expanded"] unless kind == :dialog
+
+      error = assert_raises(Timbre::Invalid) { Timbre.render(ui: kind, title: "Edit track", children: body) }
+      assert_equal "$.trigger", error.path
+      assert_raises(Timbre::Invalid) { Timbre.render(ui: kind, open: "true", title: "Edit track", children: body) }
+      assert_raises(Timbre::Invalid) do
+        Timbre.render(ui: kind, open: true, title: "Edit track", trigger: {ui: :button, label: "Save", type: "submit"}, children: body)
+      end
+    end
+    assert_raises(Timbre::Invalid) do
+      Timbre.render(ui: :alert_dialog, open: true, title: "Remove?", description: "Gone.", confirm: "Remove")
+    end
+  end
+
   def test_safe_labels_and_unavailable_links
     unsafe = "<a>test</a>"
     doc = Nokogiri::HTML5.fragment(Timbre.render(ui: :context_menu, trigger: {ui: :button, label: unsafe},

@@ -121,6 +121,7 @@ const script = process.env.BUNDLE
 
     // Chart readout
     const plot = demo('chart:example').locator('[data-tmb-point]');
+    assert(await demo('chart:example').locator('summary').evaluate(el => el.offsetHeight >= 24));
     await plot.first().focus(); await page.keyboard.press('End');
     assert(await plot.last().evaluate(e => e === document.activeElement)); assert(await plot.last().locator('.tmb-viz-tip').isVisible());
     await page.keyboard.press('Escape'); assert(!await plot.last().locator('.tmb-viz-tip').isVisible());

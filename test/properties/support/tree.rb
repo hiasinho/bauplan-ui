@@ -96,11 +96,16 @@ module TimbreProperties
 
     # Does an error path name a place in this tree? The last step may be the missing key itself.
     def resolves?(tree, path)
-      steps = path.to_s.scan(/\.([^.\[\]>]+)|\[(\d+)\]/)
-      return false unless path.to_s.start_with?("$") && !path.include?(">")
+      steps = path.to_s.scan(/\.([^.\[\]>]+)|\[(\d+)\]|>(\w+)/)
+      return false unless path.to_s.start_with?("$")
       here = tree
-      steps.each_with_index do |(name, index), i|
-        if name
+      steps.each_with_index do |(name, index, recipe), i|
+        if recipe
+          # Renderer diagnostics name the expanded tree. Check the named
+          # recipe at this exact location before following its output.
+          return false unless here.is_a?(Hash) && here["ui"] == recipe && Timbre.recipes.key?(recipe)
+          here = copy(Timbre.normalize(here))
+        elsif name
           return i == steps.length - 1 unless here.is_a?(Hash) && here.key?(name)
           here = here[name]
         else
@@ -316,8 +321,10 @@ module TimbreProperties
 
     # Author ids are unique, yet close to the ids Timbre derives (title and title-hint).
     def uid
-      id = @draw.pick(%w[n title owner]) + @draw.pick(["", "-hint", "-error", "-help", "-label", "-input", "-1"])
-      id = "#{id}-#{@serial += 1}" if @ids[id]
+      base = @draw.pick(%w[n title owner]) + @draw.pick(["", "-hint", "-error", "-help", "-label", "-input", "-1"])
+      # n-1 can be a direct draw before two draws of n; skip occupied suffixes.
+      id = base
+      id = "#{base}-#{@serial += 1}" while @ids[id]
       @ids[id] = true
       id
     end
@@ -345,7 +352,11 @@ module TimbreProperties
       required = site.spec[:required].keys.map(&:to_s) & target.keys
       moves = %i[unknown_prop bad_ui]
       moves << :drop_required unless required.empty?
-      moves << :wrong_kind if site.allowed && site.container
+      # A page's main slot accepts every built-in kind.
+      if site.allowed && site.container
+        outsiders = Schema::REGISTRY.reject { |_, spec| site.allowed.include?(spec[:kind]) }.keys.sort
+        moves << :wrong_kind unless outsiders.empty?
+      end
       case draw.pick(moves)
       when :unknown_prop
         target["zz_bogus"] = true
@@ -359,7 +370,6 @@ module TimbreProperties
         target.delete(key)
         ["#{target["ui"]} without required #{key}", "#{site.path}.#{key}"]
       else
-        outsiders = Schema::REGISTRY.reject { |_, spec| site.allowed.include?(spec[:kind]) }.keys.sort
         name = draw.pick(outsiders)
         site.container[site.key] = Schema.copy(Timbre.catalog.fetch(name).fetch("example"))
         ["#{name} where only #{site.allowed.join("/")} fits", site.path]

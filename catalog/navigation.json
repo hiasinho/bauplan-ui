@@ -362,7 +362,7 @@
         }
       ]
     },
-    "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href.",
+    "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href. When the row no longer fits a narrow space, one button named by label shows the current item and opens the same list; sections expand in place, the current one first. Escape and outside press close it. In that form Up, Down, Home and End move through the visible items. Without JavaScript the row wraps.",
     "variants": {
       "Links only": {
         "ui": "navigation_menu",
@@ -430,6 +430,11 @@
           }
         ]
       }
+    },
+    "adaptive": {
+      "basis": "container",
+      "narrow": "one menu button once the row no longer fits and has under 720px",
+      "wide": "row with popover panels"
     }
   },
   "pagination": {
@@ -642,7 +647,7 @@
         }
       ]
     },
-    "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
+    "notes": "Responds to its container, not the window, and protects the main area first. content says what the main area holds. wide, the default, suits grids, tables and dashboards: the column appears only from 992 px, so main keeps at least 748 px beside it. compact suits forms, lists and reading: the column appears from 720 px and main keeps at least 476 px. Below that the same element is a popover drawer with Escape and outside-press dismissal, and main uses the full width. The column can collapse to an icon rail. Mark 2 to 5 top-level links primary to repeat them in a bottom bar while the drawer is in use; each needs an icon and a destination. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
     "variants": {
       "Collapsed rail": {
         "ui": "sidebar",
@@ -741,7 +746,8 @@
             "detail": "Maya Chen · Single",
             "meta": "3:15"
           }
-        ]
+        ],
+        "content": "compact"
       },
       "Actions and states": {
         "ui": "sidebar",
@@ -804,8 +810,175 @@
             "text": "Choose a track to open its takes.",
             "role": "muted"
           }
+        ],
+        "content": "compact"
+      },
+      "Phone bottom bar": {
+        "ui": "sidebar",
+        "mode": "embedded",
+        "label": "Studio navigation",
+        "brand": {
+          "title": "North Room",
+          "detail": "Recording studio",
+          "icon": "audio-lines",
+          "href": "#preview"
+        },
+        "groups": [
+          {
+            "label": "Studio",
+            "links": [
+              {
+                "label": "Overview",
+                "href": "#preview",
+                "icon": "layout-grid",
+                "primary": true
+              },
+              {
+                "label": "Sessions",
+                "href": "#preview",
+                "icon": "audio-lines",
+                "badge": "4",
+                "current": true,
+                "primary": true
+              },
+              {
+                "label": "Library",
+                "href": "#preview",
+                "icon": "library",
+                "primary": true
+              },
+              {
+                "label": "Files",
+                "href": "#preview",
+                "icon": "folder"
+              }
+            ]
+          },
+          {
+            "label": "Release",
+            "links": [
+              {
+                "label": "Calendar",
+                "href": "#preview",
+                "icon": "calendar-days",
+                "primary": true
+              },
+              {
+                "label": "Audience",
+                "href": "#preview",
+                "icon": "chart-spline"
+              }
+            ]
+          }
+        ],
+        "header": [
+          {
+            "ui": "text",
+            "text": "Sessions",
+            "role": "heading"
+          }
+        ],
+        "children": [
+          {
+            "ui": "media_row",
+            "src": "/art/sunset.webp",
+            "label": "Golden Hour",
+            "detail": "Room A · Maya Chen",
+            "meta": "3:42"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/ocean.webp",
+            "label": "Blue Meridian",
+            "detail": "Room B · Leo Martins",
+            "meta": "4:08"
+          }
         ]
       }
+    },
+    "adaptive": {
+      "basis": "container",
+      "narrow": "navigation drawer, plus a bottom bar of primary links",
+      "wide": {
+        "wide": "inline column at 992px",
+        "compact": "inline column at 720px"
+      }
+    }
+  },
+  "bottom_navigation": {
+    "description": "Use for the 2 to 5 main destinations of a phone app that has no sidebar.",
+    "example": {
+      "ui": "bottom_navigation",
+      "mode": "embedded",
+      "label": "Studio",
+      "items": [
+        {
+          "label": "Home",
+          "icon": "layout-grid",
+          "href": "#preview"
+        },
+        {
+          "label": "Sessions",
+          "icon": "audio-lines",
+          "href": "#preview",
+          "badge": "4",
+          "current": true
+        },
+        {
+          "label": "Library",
+          "icon": "library",
+          "href": "#preview"
+        },
+        {
+          "label": "Profile",
+          "icon": "users",
+          "href": "#preview"
+        }
+      ]
+    },
+    "notes": "A labelled nav landmark of ordinary links, so Tab, Enter and link menus work natively and no JavaScript is needed for navigation. page mode, the default, fixes the bar to the bottom of the screen above the device's safe area and reserves the same height in the page; make it the last child of the page and use one per page. Set viewport-fit=cover in the viewport tag if the app draws under the home indicator. embedded stays in the flow for previews and panels. The bar is always visible. If the app also has a sidebar, do not add this node: mark sidebar links primary, and the bar appears only while the sidebar is a drawer. Each item needs an icon and takes the shared interaction fields. Mark one item current. Keep labels to one word where you can; two lines fit. Use tabs for views of one record.",
+    "variants": {
+      "Actions and states": {
+        "ui": "bottom_navigation",
+        "mode": "embedded",
+        "label": "Recorder",
+        "items": [
+          {
+            "label": "Takes",
+            "icon": "list-music",
+            "href": "#preview",
+            "current": true
+          },
+          {
+            "label": "Search",
+            "icon": "search",
+            "action": "search#open"
+          },
+          {
+            "label": "New take",
+            "icon": "plus",
+            "href": "/takes",
+            "method": "post"
+          },
+          {
+            "label": "Stem archive",
+            "icon": "folder",
+            "badge": "Soon",
+            "disabled": true
+          },
+          {
+            "label": "Alerts",
+            "icon": "bell",
+            "href": "#preview",
+            "badge": "99+"
+          }
+        ]
+      }
+    },
+    "adaptive": {
+      "basis": "viewport",
+      "narrow": "equal columns",
+      "wide": "centered, 132px per item"
     }
   },
   "tabs": {
@@ -903,7 +1076,7 @@
         }
       ]
     },
-    "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
+    "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. When tabs do not fit, the row scrolls, fades at each edge that hides tabs and keeps the selected tab in view. Vertical tabs become this row, with Left and Right keys, when their container is under 480 px. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
     "variants": {
       "Pill": {
         "ui": "tabs",
@@ -994,7 +1167,96 @@
             ]
           }
         ]
+      },
+      "Scrolling row": {
+        "ui": "tabs",
+        "label": "Release",
+        "value": "artwork",
+        "items": [
+          {
+            "value": "overview",
+            "label": "Overview",
+            "icon": "layout-grid",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Golden Hour is due on 14 March."
+              }
+            ]
+          },
+          {
+            "value": "tracks",
+            "label": "Track list",
+            "icon": "list-music",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Nine tracks, 34 minutes."
+              }
+            ]
+          },
+          {
+            "value": "artwork",
+            "label": "Artwork",
+            "icon": "image",
+            "children": [
+              {
+                "ui": "text",
+                "text": "The cover is approved. The back sleeve needs credits."
+              }
+            ]
+          },
+          {
+            "value": "credits",
+            "label": "Credits",
+            "icon": "users",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Eight people are credited."
+              }
+            ]
+          },
+          {
+            "value": "stores",
+            "label": "Stores and regions",
+            "icon": "globe",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Delivering to 40 stores."
+              }
+            ]
+          },
+          {
+            "value": "royalties",
+            "label": "Royalties",
+            "icon": "wallet",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Splits are signed by everyone."
+              }
+            ]
+          },
+          {
+            "value": "schedule",
+            "label": "Schedule",
+            "icon": "calendar-days",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Pre-save opens on 21 February."
+              }
+            ]
+          }
+        ]
       }
+    },
+    "adaptive": {
+      "basis": "container",
+      "narrow": "scrolling row with edge cues",
+      "wide": "vertical orientation uses two columns at 480px"
     }
   },
   "carousel": {

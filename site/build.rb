@@ -16,9 +16,10 @@ module Site
   GITHUB = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>'
   CATEGORIES = {
     'Foundations'=>%w[button link button_group badge avatar text typography kbd label separator toggle toggle_group direction],
-    'Forms'=>%w[field fieldset error_summary file_upload multi_select input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
+    'Forms'=>%w[field hidden_field fieldset error_summary file_upload multi_select input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
+    'Application layouts'=>%w[app_shell page page_header columns master_detail settings_layout filter_bar action_bar],
     'Layout'=>%w[card grid stack split cluster aspect_ratio resizable scroll_area accordion collapsible tabs carousel],
-    'Navigation'=>%w[breadcrumb navigation_menu pagination sidebar toolbar menubar command],
+    'Navigation'=>%w[breadcrumb navigation_menu pagination sidebar bottom_navigation toolbar menubar command],
     'Overlays'=>%w[dialog alert_dialog drawer sheet dropdown_menu context_menu popover hover_card tooltip],
     'Feedback'=>%w[alert toast empty progress spinner skeleton],
     'Data & media'=>%w[table data_table description_list timeline index settings chart metric item person artwork media_row attachment code_block marker bubble message message_scroller trace]
@@ -98,7 +99,7 @@ module Site
     <script defer src="#{prefix}timbre.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
     <body class="tmb" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('timbre.mode')||'light'}catch{}</script>
     #{header(active)}<main id="content">#{body}</main>
-    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{LOGO}Timbre</a><span>v#{Timbre::VERSION}</span><div><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
+    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{LOGO}Timbre</a><span>v#{Timbre::VERSION}</span><div><a href="#{prefix}layouts.html">Layouts</a><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
     <dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head">#{icon('search')}<input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off">#{btn('Close','x','close','ghost',true)}</div><div class="results"></div></dialog>
     #{unless path=='themes.html' then %(<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2>#{btn('Close','x','close','ghost',true)}</div>#{controls}</dialog>) end}
     <div class="notice" role="status"></div></body></html>
@@ -147,12 +148,12 @@ module Site
   def sample(node,id,compact:false)
     ruby=ruby_literal(node)
     json=JSON.pretty_generate(node)
-    wide=%w[description_list timeline pagination grid sidebar data_table index settings table navigation_menu resizable toolbar menubar message_scroller].include?(id)
+    wide=%w[app_shell page page_header columns master_detail settings_layout filter_bar action_bar bottom_navigation description_list timeline pagination grid sidebar data_table index settings table navigation_menu resizable toolbar menubar message_scroller].include?(id)
     wide ||= node['ui'] == 'grid'
     slim=%w[button link badge avatar kbd switch checkbox dialog command drawer sheet toggle toggle_group tabs alert_dialog toast dropdown_menu context_menu tooltip popover hover_card spinner label text].include?(id)
     <<~HTML
     <div class="sample#{' compact' if compact}" data-id="#{id}">
-      <div class="preview #{wide ? 'wide' : slim ? 'slim' : ''}"><div class="mount">#{render(node)}</div>#{pager_states(node) if id=='pagination'}</div>
+      <div class="preview #{wide ? 'wide' : slim ? 'slim' : ''}"><div class="mount">#{render(node)}#{'<p class="tmb-text" data-role="muted">Hidden field · inspect the submitted name and value below.</p>' if node['ui']=='hidden_field'}</div>#{pager_states(node) if id=='pagination'}</div>
       <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div>#{btn('Copy','copy','copy','ghost')}</div><pre tabindex="0"><code>#{h "<%= timbre(#{ruby}) %>"}</code></pre><pre tabindex="0" hidden><code>#{h json}</code></pre></div>
     </div>
     HTML
@@ -208,6 +209,9 @@ module Site
       <p class="lead">#{h meta['description']}</p><div id="preview">#{sample(meta.fetch('example'),id)}</div>
       <h2>Usage</h2><p>#{h meta['notes']}</p>
       <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if Timbre::FORM_CONTROLS.include?(id) || %w[error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
+      #{if meta['adaptive']
+        %(<p class="assist"><a href="../layouts.html">Adaptive layouts</a> · This component responds to its available space.</p>)
+      end}
       #{unless bindings.empty?
         rows=bindings.map { |path,keys| %(<tr><td><code>#{h path.sub('$',id)}</code></td><td>#{h keys.join(', ')}</td></tr>) }.join
         %(<h3>Where to bind actions</h3><div class="props"><table><thead><tr><th>Target</th><th>Properties</th></tr></thead><tbody>#{rows}</tbody></table></div>)
@@ -243,7 +247,7 @@ module Site
     write('contract.json',JSON.pretty_generate(Timbre.contract))
     write('schema.json', JSON.pretty_generate(Timbre.schema))
     write('llms.txt',"# Timbre UI v#{Timbre::VERSION}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','Timbre Verify'=>'verify.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','Timbre Verify'=>'verify.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     write('search.js',"window.TimbreIndex=#{search.to_json};")
     home
     directory
@@ -255,11 +259,13 @@ module Site
     action_guide
     form_guide
     verify_guide
+    layout_guide
     icons_guide
     puts "Generated #{NAMES.size} component pages in #{OUT}."
   end
 end
 require_relative 'guides'
+require_relative 'layouts'
 require_relative 'verify'
 require_relative 'interaction'
 require_relative 'forms'

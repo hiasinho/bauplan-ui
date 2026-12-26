@@ -13,7 +13,7 @@ const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/actions
 const js = ['assets/timbre.js', 'assets/modules/actions.js', 'assets/modules/navigation.js'].map(read).join('\n;');
 const page = names => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Navigation</title><meta name="viewport" content="width=device-width"><style>${css} body{margin:0;background:var(--canvas)} main{padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:36px;max-width:1040px;margin:auto}</style>
 <body class="tmb" data-theme="light"><main>${names.map(n => rendered[n].map((h, i) => `<div data-demo="${n}-${i}">${h}</div>`).join('')).join('')}</main></body></html>`;
-const SHOTS = process.env.SHOTS, SHARDS = 3;
+const SHOTS = process.env.SHOTS === '1' ? 'build/14-navigation/shots' : process.env.SHOTS, SHARDS = 4;
 
 // Each session owns a context, so independent sessions can run side by side.
 async function session(browser, {shard, theme}) {
@@ -30,7 +30,7 @@ async function session(browser, {shard, theme}) {
   const p = await context.newPage();
   p.setDefaultTimeout(4000);
   p.on('pageerror', e => errors.push(e.message));
-  const fresh = async () => { await p.goto('http://timbre.test/'); await p.addScriptTag({content: js}); await p.addScriptTag({content: js}); await frame(); };
+  const fresh = async () => { await p.setViewportSize({width: 1100, height: 900}); await p.goto('http://timbre.test/'); await p.addScriptTag({content: js}); await p.addScriptTag({content: js}); await frame(); };
   const frame = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const demo = (name, i = 0) => p.locator(`[data-demo="${name}-${i}"]`);
   const press = async (...keys) => { for (const k of keys) await p.keyboard.press(k); await frame(); };
@@ -66,6 +66,83 @@ async function session(browser, {shard, theme}) {
       assert(await panels.nth(0).isVisible()); assert.match(await focused(), /^Session 12/);
       await tops.nth(1).click(); assert(!await panels.nth(0).isVisible()); assert(await panels.nth(1).isVisible()); await frame();
       await p.mouse.click(5, 5); await frame(); assert.equal(await p.locator(':popover-open').count(), 0);
+    },
+    async navigation_menu_compact() {
+      const host = demo('navigation_menu'), nav = host.locator('.tmb-navmenu'), toggle = host.locator('.tmb-navmenu-toggle'), list = host.locator('.tmb-navmenu-list');
+      const tops = host.locator('.tmb-navmenu-top'), panels = host.locator('.tmb-navmenu-panel');
+      const markup = () => nav.evaluate(e => [e, ...e.querySelectorAll('*')].map(x => [x.localName, ...[...x.attributes].map(a => `${a.name}=${a.value}`).sort()].join(' ')).join('\n'));
+      const original = await markup();
+      assert(!/ style=/.test(original), 'measuring leaves no inline style'); assert(!await toggle.isVisible());
+      await tops.nth(1).focus();
+      await p.setViewportSize({width: 375, height: 800}); await frame(); await frame();
+      assert(await toggle.isVisible()); assert(!await list.isVisible());
+      assert.equal(await toggle.evaluate(e => e === document.activeElement), true, 'focus moves to the button');
+      assert.match(await toggle.innerText(), /Main navigation\s+Pricing/);
+      await press('Enter'); assert(await list.isVisible()); assert.equal(await p.locator('[data-demo="navigation_menu-0"] .tmb-navmenu-panel:visible').count(), 0);
+      await press('Tab'); assert.equal(await focused(), 'Create');
+      await press('Enter'); assert.equal(await tops.nth(0).getAttribute('aria-expanded'), 'true'); assert(await panels.nth(0).isVisible());
+      await press('ArrowDown'); assert.match(await focused(), /^Session 12/);
+      await press('End'); assert.equal(await focused(), 'Journal'); await press('ArrowDown'); assert.equal(await focused(), 'Create');
+      await tops.nth(1).click(); assert(!await panels.nth(0).isVisible()); assert(await panels.nth(1).isVisible());
+      // Wherever the button is, the open list stays on screen and beside it.
+      for (const y of [0, 380, 740]) {
+        await press('Escape'); await toggle.evaluate((e, y) => { document.querySelector('main').style.padding = '1000px 20px'; scrollBy(0, e.getBoundingClientRect().top - y); }, y);
+        await toggle.click(); await frame(); await frame();
+        const [a, b] = [await toggle.boundingBox(), await list.boundingBox()];
+        assert(b.x >= 0 && b.x + b.width <= 375 && b.y >= 0 && b.y + b.height <= 800, `on screen at ${y}`);
+        assert(b.y >= a.y + a.height || b.y + b.height <= a.y, `the list covers its button at ${y}`);
+      }
+      await press('Escape'); assert(!await list.isVisible()); assert.equal(await toggle.evaluate(e => e === document.activeElement), true);
+      await toggle.click(); await host.getByRole('link', {name: 'Journal'}).click(); assert(!await list.isVisible(), 'links close the menu');
+      // Rotation while open restores the wide form exactly, with focus on a visible item.
+      await toggle.click(); await tops.nth(1).focus();
+      await p.setViewportSize({width: 1100, height: 900}); await frame(); await frame();
+      assert.equal(await p.locator(':popover-open').count(), 0); assert.equal(await focused(), 'Release');
+      assert.equal(await markup(), original, 'no compact state is left behind');
+      // Turbo caches server markup and a morph keeps the compact form.
+      await p.setViewportSize({width: 375, height: 800}); await frame(); await frame();
+      const kept = await tops.nth(0).evaluate(e => !e.dispatchEvent(new CustomEvent('turbo:before-morph-attribute', {bubbles: true, cancelable: true, detail: {attributeName: 'popovertarget'}})));
+      assert(kept);
+      await p.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache')));
+      await frame(); await frame();
+      assert.equal(await markup(), original, 'queued resizes must not rehydrate a pending cache snapshot');
+      await p.evaluate(() => document.dispatchEvent(new Event('turbo:morph'))); assert(await toggle.isVisible());
+      // A flex row shares its space: compact beside a wide sibling, a row again without it.
+      await p.setViewportSize({width: 1100, height: 900}); await frame(); await frame();
+      await nav.evaluate(e => { const row = document.createElement('div'); row.className = 'tmb-split'; row.style.cssText = 'flex-wrap:nowrap;width:420px'; row.innerHTML = '<div style="flex:none;width:200px">Brand</div>'; e.replaceWith(row); row.append(e); });
+      await frame(); await frame(); assert(await toggle.isVisible());
+      await nav.evaluate(e => { e.parentElement.style.width = '800px'; }); await frame(); await frame(); assert(!await toggle.isVisible());
+    },
+    async bottom_navigation() {
+      const link = demo('bottom_navigation').getByRole('link', {name: /Sessions/}), acting = demo('bottom_navigation', 1);
+      assert.equal(await link.getAttribute('aria-current'), 'page');
+      await demo('bottom_navigation').getByRole('link').first().focus(); await press('Tab'); assert.match(await focused(), /^Sessions/);
+      await p.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('[data-action="click->search#open"]')) window.searched = true; }));
+      await acting.getByRole('button', {name: 'Search'}).focus(); await press('Space'); assert(await p.evaluate(() => window.searched));
+      assert(await acting.getByRole('button', {name: /Stem archive/}).isDisabled());
+      for (const width of [320, 375, 1100]) {
+        await p.setViewportSize({width, height: 800}); await frame();
+        const faults = await p.evaluate(() => [...document.querySelectorAll('.tmb-bottomnav-link')].filter(e => e.offsetWidth).flatMap(e => {
+          const box = e.getBoundingClientRect(), badge = e.querySelector('.tmb-nav-badge'), out = [];
+          if (box.width < 44 || box.height < 44) out.push(`target ${box.width}x${box.height}`);
+          if (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight) out.push(`${e.innerText} overflows`);
+          if (badge && badge.scrollWidth > badge.clientWidth) out.push(`${e.innerText} clips its badge`);
+          return out;
+        }));
+        assert.deepEqual(faults, [], `at ${width}`);
+      }
+      // page mode sits at the bottom of a short or long page and covers nothing.
+      await p.setViewportSize({width: 375, height: 800});
+      for (const tall of [100, 3000]) {
+        const at = await p.evaluate(tall => {
+          const bar = document.querySelector('[data-demo="bottom_navigation-0"] .tmb-bottomnav'); bar.dataset.tmbMode = 'page';
+          document.querySelector('main').innerHTML = `<div style="height:${tall}px"></div><button id="last">Last</button>`; document.querySelector('main').append(bar);
+          scrollTo(0, 1e6); document.querySelector('#last').focus();
+          const list = bar.querySelector('ul').getBoundingClientRect(); return {gap: innerHeight - list.bottom, covered: document.querySelector('#last').getBoundingClientRect().bottom > list.top};
+        }, tall);
+        assert.deepEqual(at, {gap: 0, covered: false});
+        await fresh();
+      }
     },
     async pagination() {
       const nav = demo('pagination');
@@ -134,6 +211,70 @@ async function session(browser, {shard, theme}) {
       await press('Escape'); assert(!await panel.isVisible());
       await drawer.click(); await p.setViewportSize({width: 1100, height: 900});
       await until(() => !document.querySelector(':popover-open')); assert(await panel.isVisible());
+    },
+    async sidebar_room() {
+      // The column appears only when main keeps its promised width, and never costs a card column.
+      const measure = (content, width) => p.evaluate(async ([content, width]) => {
+        const host = document.querySelector('[data-demo="sidebar-0"]'), root = host.querySelector('.tmb-sidebar');
+        const area = root.querySelector('.tmb-sidebar-content');
+        if (!area.querySelector('[data-columns="3"]')) area.innerHTML = '<div class="tmb-grid" data-columns="3"><div>1</div><div>2</div><div>3</div></div>';
+        document.querySelector('main').style.maxWidth = 'none'; host.style.width = `${width}px`; root.dataset.tmbContent = content;
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return {inline: getComputedStyle(root.querySelector('.tmb-sidebar-panel')).display !== 'none', main: root.querySelector('.tmb-sidebar-main').offsetWidth, cards: getComputedStyle(area.firstChild).gridTemplateColumns.split(' ').length};
+      }, [content, width]);
+      await p.setViewportSize({width: 1400, height: 900});
+      for (const density of ['compact', 'default', 'comfortable']) {
+        await p.evaluate(d => document.body.dataset.density = d, density);
+        for (const width of [721, 722, 800, 993, 994, 1100]) assert.deepEqual(await measure('wide', width).then(({inline, cards}) => ({inline, cards})), {inline: width >= 994, cards: 3}, `${density} ${width}`);
+      }
+      assert((await measure('wide', 994)).main >= 748);
+      assert.equal((await measure('compact', 721)).inline, false);
+      assert.deepEqual(await measure('compact', 722).then(({inline, main}) => ({inline, main})), {inline: true, main: 476});
+      // Crossing the threshold never strands keyboard focus on a hidden control.
+      const root = demo('sidebar').locator('.tmb-sidebar'), drawer = root.locator('[data-tmb-toggle=drawer]'), rail = root.locator('[data-tmb-toggle=rail]');
+      const has = l => l.evaluate(e => e === document.activeElement);
+      await measure('wide', 1100); await rail.focus(); await measure('wide', 800); assert(await has(drawer));
+      await measure('wide', 1100); assert(await has(rail));
+      await root.getByRole('link', {name: 'Overview'}).focus(); await measure('wide', 800); assert(await has(drawer));
+      await press('Enter'); await root.getByRole('link', {name: 'Overview'}).focus(); await measure('wide', 1100);
+      assert.equal(await p.locator(':popover-open').count(), 0); assert(await has(root.getByRole('link', {name: 'Overview'})), 'focus stays in the inline column');
+    },
+    async sidebar_primary() {
+      const root = demo('sidebar', 3).locator('.tmb-sidebar'), bar = root.locator('.tmb-bottomnav');
+      assert(!await bar.isVisible(), 'the column replaces the bar');
+      await p.setViewportSize({width: 375, height: 800}); await frame();
+      assert.deepEqual(await bar.getByRole('link').allInnerTexts().then(x => x.map(t => t.split('\n')[0])), ['Overview', 'Sessions', 'Library', 'Calendar']);
+      // As a page, the bar stays on screen and focused content scrolls clear of it.
+      await root.evaluate(e => { e.dataset.tmbMode = 'page'; e.querySelector('.tmb-bottomnav').dataset.tmbMode = 'page'; const c = e.querySelector('.tmb-sidebar-content');
+        c.innerHTML = Array.from({length: 40}, (_, i) => `<button class="probe">Row ${i}</button>`).join(''); document.body.replaceChildren(e); scrollTo(0, 0); });
+      await frame();
+      const faults = await p.evaluate(() => [...document.querySelectorAll('.probe')].filter(e => { e.focus(); return e.getBoundingClientRect().bottom > document.querySelector('.tmb-bottomnav').getBoundingClientRect().top; }).length);
+      assert.equal(faults, 0); assert.equal(await p.evaluate(() => Math.round(document.querySelector('.tmb-bottomnav').getBoundingClientRect().bottom)), 800);
+    },
+    async tabs_scroll() {
+      const host = demo('tabs', 3), list = host.getByRole('tablist'), tabs = host.getByRole('tab');
+      const more = () => list.getAttribute('data-tmb-more');
+      assert.equal(await more(), null);
+      await p.setViewportSize({width: 375, height: 800}); await frame(); await frame();
+      assert.equal(await more(), 'both', 'the initial tab is in view, between two cues');
+      const seen = i => tabs.nth(i).evaluate(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; });
+      assert(await seen(2));
+      await tabs.nth(2).focus(); await press('Home'); await frame(); assert.equal(await more(), 'right'); assert(await seen(0));
+      await press('End'); await frame(); assert.equal(await more(), 'left'); assert(await seen(6));
+      await host.evaluate(e => e.dir = 'rtl'); await list.evaluate(e => e.scrollLeft = 0); await frame(); await frame(); assert.equal(await more(), 'left');
+      await press('End'); await list.evaluate(e => e.scrollLeft = -1e4); await frame(); await frame(); assert.equal(await more(), 'right');
+      await p.setViewportSize({width: 1100, height: 900}); await frame(); await frame(); assert.equal(await more(), null);
+    },
+    async tabs_vertical() {
+      const host = demo('tabs', 2), list = host.getByRole('tablist'), tabs = host.getByRole('tab'), panel = host.getByRole('tabpanel');
+      assert.equal(await list.getAttribute('aria-orientation'), 'vertical');
+      await p.setViewportSize({width: 375, height: 800}); await frame(); await frame();
+      assert.equal(await list.getAttribute('aria-orientation'), null);
+      const [a, b, c] = [await list.boundingBox(), await panel.boundingBox(), await host.boundingBox()];
+      assert(b.y >= a.y + a.height && Math.abs(b.width - c.width) < 1, 'the panel uses the full width');
+      await tabs.nth(0).focus(); await press('ArrowRight'); assert.equal(await focused(), 'Team'); await press('ArrowDown'); assert.equal(await focused(), 'Team');
+      await p.setViewportSize({width: 1100, height: 900}); await frame(); await frame();
+      assert.equal(await list.getAttribute('aria-orientation'), 'vertical'); await press('ArrowDown'); assert.equal(await focused(), 'Alerts');
     },
     async tabs() {
       const tabs = demo('tabs').getByRole('tab'), panel = () => demo('tabs').getByRole('tabpanel').innerText();
@@ -213,12 +354,15 @@ async function session(browser, {shard, theme}) {
           if (SHOTS) await p.screenshot({path: `${SHOTS}/${theme}-${width}.png`, fullPage: true});
         }
       }
-      await demo('navigation_menu').locator('button').first().click(); await frame(); await audit(`${theme} flyout`);
+      await demo('navigation_menu').locator('.tmb-navmenu-top').first().click(); await frame(); await audit(`${theme} flyout`);
       if (SHOTS) { await demo('navigation_menu').scrollIntoViewIfNeeded(); await frame(); await p.screenshot({path: `${SHOTS}/${theme}-menu.png`}); }
       await p.keyboard.press('Escape');
       await p.setViewportSize({width: 375, height: 800}); await frame();
       await demo('sidebar').locator('[data-tmb-toggle=drawer]').click(); await frame(); await audit(`${theme} drawer`);
       if (SHOTS) await p.screenshot({path: `${SHOTS}/${theme}-drawer.png`});
+      await p.keyboard.press('Escape');
+      await demo('navigation_menu').locator('.tmb-navmenu-toggle').click(); await demo('navigation_menu').locator('.tmb-navmenu-top').first().click(); await frame(); await audit(`${theme} compact menu`);
+      if (SHOTS) await p.screenshot({path: `${SHOTS}/${theme}-compact-menu.png`});
       await p.keyboard.press('Escape');
     }
   }

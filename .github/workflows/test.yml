@@ -51,11 +51,12 @@ jobs:
       - run: npm test
         env:
           VISUAL: '1'
+          SHOTS: '1'
       - run: ruby test/visual_report.rb
       # Render both revisions on this runner, with the same fonts and browser.
       - uses: actions/checkout@v4
         with:
-          ref: 445444eba053880624c1bb647610a7c14366f140 # reviewed 1.2.1
+          ref: 3eee0d59c65c78dcd15b231a62b90d0a98dfa4a6 # reviewed 1.3.0
           path: build/baseline
           persist-credentials: false
       - name: Compare with the approved release
@@ -75,6 +76,13 @@ jobs:
           name: verification-evidence
           path: |
             build/visual-diff
+            build/adaptive
+            build/workspace
+            build/14-rails
+            build/14-actions/shots
+            build/14-navigation/shots
+            build/14-touch/gate
+            build/touch
             build/properties
             build/differential
             build/model
@@ -101,11 +109,17 @@ jobs:
       - run: npx playwright-core install --with-deps chromium firefox webkit
       - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
       - run: npm run engines
+      - run: npm run adaptive
+        env:
+          ENGINES: chromium,firefox,webkit
+          SHOTS: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-matrix
-          path: build/engines
+          path: |
+            build/engines
+            build/adaptive
           retention-days: 7
   exploration:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

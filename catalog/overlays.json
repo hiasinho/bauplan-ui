@@ -25,7 +25,7 @@
     }
   },
   "drawer": {
-    "defaults": {},
+    "defaults": {"open": false},
     "description": "Bring a short task up from the bottom edge while keeping the session in view.",
     "example": {
       "ui": "drawer",
@@ -38,7 +38,7 @@
       ],
       "footer": [{"ui": "button", "label": "Done", "variant": "solid", "close": true}]
     },
-    "notes": "Drag the handle down, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it.",
+    "notes": "Drag the handle down or flick it, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it. The panel keeps clear of the home indicator. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
     "variants": {
       "Listening notes": {
         "ui": "drawer", "trigger": {"ui": "button", "label": "Read notes", "icon": "file-text"},
@@ -50,7 +50,7 @@
     }
   },
   "sheet": {
-    "defaults": {"side": "end"},
+    "defaults": {"side": "end", "open": false},
     "description": "Open a side panel for related details or controls without navigating away.",
     "example": {
       "ui": "sheet",
@@ -63,7 +63,7 @@
       ],
       "footer": [{"ui": "button", "label": "Close credits", "close": true}]
     },
-    "notes": "The native modal opens at the logical end by default and fills a narrow viewport. Escape, a backdrop click or a close button returns focus to the trigger.",
+    "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Escape, a backdrop click or a close button returns focus to the trigger. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
     "variants": {
       "Start edge": {
         "ui": "sheet", "side": "start", "trigger": {"ui": "button", "label": "Track filters", "icon": "list-filter"},

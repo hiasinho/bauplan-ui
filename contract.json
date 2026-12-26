@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "form_binding": {
     "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
     "controls": [
@@ -16,7 +16,8 @@
       "checkbox",
       "switch",
       "date_picker",
-      "file_upload"
+      "file_upload",
+      "hidden_field"
     ],
     "property": "attribute",
     "inferred": [
@@ -46,6 +47,7 @@
     "date_picker": {
       "attribute_end": "second attribute for range mode"
     },
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.",
     "uploads": {
       "direct_upload": "bool; use on bound file_upload or input with type file"
     },
@@ -92,6 +94,8 @@
     "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
     "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
     "mutation": "post/put/patch/delete require a root-relative href and timbre.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use timbre_form for no-JS.",
+    "confirmation": "window.Timbre.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to timbre_form.",
     "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
@@ -163,7 +167,7 @@
     }
   },
   "theme": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -504,6 +508,7 @@
         ],
         "value": "string",
         "form": "id",
+        "formaction": "href",
         "full": "bool",
         "close": "bool",
         "pressed": "bool"
@@ -546,7 +551,7 @@
         ]
       },
       "description": "Trigger an action, submit a form, or dismiss a dialog.",
-      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js.",
+      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js. On a submit button, formaction sends the surrounding form to another local path. Set window.Timbre.config.confirm to replace the browser's confirmation dialog.",
       "example": {
         "ui": "button",
         "label": "Publish track",
@@ -910,13 +915,37 @@
           "center",
           "end",
           "between"
-        ]
+        ],
+        "width": [
+          "prose",
+          "form",
+          "wide",
+          "full"
+        ],
+        "padding": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "indent": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "label": "text",
+        "dividers": "bool"
       },
       "rules": [],
       "enhanced": false,
       "interactions": {},
       "description": "Arrange children vertically with a tokenized gap.",
-      "notes": "Use stacks for one-dimensional flow. Compose with cluster for rows of controls.",
+      "notes": "Use stacks for one-dimensional flow. Set width to prose, form, wide or full for a centered measure. Padding, logical indent and gap use the same spacing tokens. Add dividers between items and a label for a named group.",
       "example": {
         "ui": "stack",
         "gap": "sm",
@@ -940,6 +969,16 @@
       },
       "defaults": {
         "gap": "md"
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": "source",
+        "width": {
+          "prose": "68ch",
+          "form": "40rem",
+          "wide": "76rem",
+          "full": "100%"
+        }
       }
     },
     "cluster": {
@@ -970,7 +1009,30 @@
           "center",
           "end",
           "between"
-        ]
+        ],
+        "width": [
+          "prose",
+          "form",
+          "wide",
+          "full"
+        ],
+        "padding": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "indent": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "label": "text"
       },
       "rules": [],
       "enhanced": false,
@@ -1002,6 +1064,10 @@
       },
       "defaults": {
         "gap": "md"
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "wrap in source order"
       }
     },
     "split": {
@@ -1032,7 +1098,30 @@
           "center",
           "end",
           "between"
-        ]
+        ],
+        "width": [
+          "prose",
+          "form",
+          "wide",
+          "full"
+        ],
+        "padding": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "indent": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "label": "text"
       },
       "rules": [],
       "enhanced": false,
@@ -1058,6 +1147,10 @@
       },
       "defaults": {
         "gap": "md"
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "wrap in source order"
       }
     },
     "grid": {
@@ -1089,17 +1182,47 @@
           "end",
           "between"
         ],
+        "width": [
+          "prose",
+          "form",
+          "wide",
+          "full"
+        ],
+        "padding": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "indent": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "label": "text",
         "columns": [
           "2",
           "3",
-          "4"
+          "4",
+          "5",
+          "6"
+        ],
+        "min_cell": [
+          "compact",
+          "card",
+          "wide"
         ]
       },
       "rules": [],
       "enhanced": false,
       "interactions": {},
       "description": "Arrange equal-width panels and collapse columns when space runs out.",
-      "notes": "The intrinsic grid reduces the number of columns to keep cells usable. Choose two to four columns.",
+      "notes": "Columns is a maximum, from two to six. Set min_cell to compact for small statistics, card for ordinary content, wide for larger forms. Cells always fit the parent, including narrow panels.",
       "example": {
         "ui": "grid",
         "columns": "2",
@@ -1133,6 +1256,17 @@
       "defaults": {
         "columns": "2",
         "gap": "md"
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": "source",
+        "min_cell": {
+          "compact": 140,
+          "card": 210,
+          "wide": 300
+        },
+        "unit": "px",
+        "narrow": "reduce columns to one if needed"
       }
     },
     "card": {
@@ -1513,11 +1647,6 @@
       "kind": "action",
       "required": {
         "title": "text",
-        "trigger": {
-          "node": [
-            "action"
-          ]
-        },
         "children": {
           "slot": [
             "layout",
@@ -1532,6 +1661,12 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "open": "bool",
         "description": "text",
         "footer": {
           "slot": [
@@ -1543,12 +1678,18 @@
       "rules": [
         {
           "opener": "trigger"
+        },
+        {
+          "any": [
+            "trigger",
+            "open"
+          ]
         }
       ],
       "enhanced": true,
       "interactions": {},
       "description": "Open a focused task in a native modal dialog.",
-      "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal.",
+      "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the dialog, omit it to close. Open dialogs close before Turbo caches a page.",
       "example": {
         "ui": "dialog",
         "title": "Invite a collaborator",
@@ -1583,7 +1724,9 @@
           }
         ]
       },
-      "defaults": {}
+      "defaults": {
+        "open": false
+      }
     },
     "segments": {
       "kind": "control",
@@ -1839,7 +1982,12 @@
                 "center",
                 "end"
               ],
-              "hidden_label": "bool"
+              "hidden_label": "bool",
+              "priority": [
+                "primary",
+                "secondary",
+                "detail"
+              ]
             }
           }
         }
@@ -1882,7 +2030,11 @@
           "md",
           "lg"
         ],
-        "row_headers": "bool"
+        "row_headers": "bool",
+        "presentation": [
+          "scroll",
+          "adaptive"
+        ]
       },
       "rules": [
         {
@@ -1907,7 +2059,7 @@
         ]
       },
       "description": "Use table for a short set of records with formatted cells and optional row actions.",
-      "notes": "Each row is an array of cells. To make the row interactive, use an object with cells, a descriptive label and either href or action. Controls inside cells work independently. Summary rows always use arrays. Every row must match the headers. The first column is a row header unless row_headers is false. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view. Omit rows for the empty state. For sorting and filtering use data_table.",
+      "notes": "Use the default scroll presentation to compare columns. Set presentation to adaptive for labeled rows in narrow spaces. Only adaptive headers accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column starts as primary unless overridden. Priorities preserve reading order and never hide values. Each row is an array of cells. To make the row interactive, use an object with cells, a descriptive label and either href or action. Controls inside cells work independently. Summary rows always use arrays. Every row must match the headers. The first column is a row header unless row_headers is false. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view in the column layout. Omit rows for the empty state. For sorting and filtering use data_table.",
       "example": {
         "ui": "table",
         "label": "Studio sessions",
@@ -2010,6 +2162,16 @@
             }
           ]
         ]
+      },
+      "defaults": {
+        "presentation": "scroll"
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": "source",
+        "wide": "table",
+        "narrow": "scroll by default, labeled rows with adaptive",
+        "priority": "emphasis only, all visible values retained"
       }
     },
     "data_table": {
@@ -2036,7 +2198,12 @@
               "sortable": "bool",
               "filter": "bool",
               "hidden": "bool",
-              "hidden_label": "bool"
+              "hidden_label": "bool",
+              "priority": [
+                "primary",
+                "secondary",
+                "detail"
+              ]
             }
           }
         },
@@ -2101,7 +2268,11 @@
             "control"
           ]
         },
-        "message": "text"
+        "message": "text",
+        "presentation": [
+          "scroll",
+          "adaptive"
+        ]
       },
       "rules": [],
       "enhanced": true,
@@ -2119,7 +2290,7 @@
         ]
       },
       "description": "Use data_table to search, filter, sort, select and open records in the browser.",
-      "notes": "Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
+      "notes": "Use the default scroll presentation to compare columns. Set presentation to adaptive for labeled rows in narrow spaces. Only adaptive columns accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column starts as primary unless overridden. Priorities preserve reading order and never hide values. Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
       "example": {
         "ui": "data_table",
         "label": "Tracks",
@@ -2442,6 +2613,16 @@
             "icon": "folder-plus"
           }
         ]
+      },
+      "defaults": {
+        "presentation": "scroll"
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": "source",
+        "wide": "table",
+        "narrow": "scroll by default, labeled rows with adaptive",
+        "priority": "emphasis only, all visible values retained"
       }
     },
     "chart": {
@@ -2489,7 +2670,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Use chart to compare values, show change over time or break a total into parts.",
-      "notes": "Types: bar, stacked, line, area, horizontal and donut. Server-rendered SVG that needs no charting library. Hover a category, or focus the plot and use Left, Right, Home and End, to read values; Escape hides the readout. View data gives the same numbers as a table. Every series needs one value per label, with five series at most. Horizontal and donut take one series; stacked, horizontal and donut reject negatives. Lines start at zero unless zero:false. Themes may set --chart-1 to --chart-5. Use metric for one headline number with a trend.",
+      "notes": "Bar, stacked, line and area charts let you hover or tap a category to inspect values. Tap again or outside to dismiss. With the keyboard, focus the plot and use Left, Right, Home and End. Escape hides the readout. View data gives the same numbers as a table without JavaScript. Supply one value per label for each of up to five series. Horizontal and donut charts take one series and show values directly. Stacked, horizontal and donut charts reject negatives. Lines start at zero by default. Set zero to false to fit the line to the data. Themes may set --chart-1 to --chart-5. Use metric for a single headline number with a trend.",
       "example": {
         "ui": "chart",
         "label": "Plays this week",
@@ -2531,6 +2712,11 @@
             ]
           }
         ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "center the readout over the plot",
+        "touch": "tap a category, tap again or outside to dismiss"
       }
     },
     "calendar": {
@@ -4194,6 +4380,28 @@
         "id": "master-output-caption"
       }
     },
+    "hidden_field": {
+      "kind": "control",
+      "required": {
+        "name": "text",
+        "value": "string"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "disabled": "bool"
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Submit a value with a form without displaying a control or taking up layout space.",
+      "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In timbre_form use attribute instead of name to infer the Rails name, ID and value. For example, f.timbre(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
+      "example": {
+        "ui": "hidden_field",
+        "name": "release[lock_version]",
+        "value": "7"
+      }
+    },
     "input": {
       "kind": "control",
       "required": {
@@ -4228,6 +4436,7 @@
         "value": "string",
         "placeholder": "string",
         "autocomplete": "text",
+        "autofocus": "bool",
         "inputmode": [
           "text",
           "decimal",
@@ -4299,7 +4508,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
-      "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list.",
+      "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list. Use autofocus: true on one control when immediate typing is the main task. Avoid competing with a focused error summary.",
       "example": {
         "ui": "input",
         "label": "Track title",
@@ -4359,7 +4568,8 @@
           "vertical",
           "auto"
         ],
-        "autocomplete": "text"
+        "autocomplete": "text",
+        "autofocus": "bool"
       },
       "rules": [
         {
@@ -4372,7 +4582,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Collect several lines of text such as liner notes, feedback or a release description.",
-      "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid.",
+      "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid. Use autofocus: true for native initial focus, including with f.textarea. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "textarea",
         "label": "Liner notes",
@@ -4424,13 +4634,14 @@
           "md",
           "lg"
         ],
-        "autocomplete": "text"
+        "autocomplete": "text",
+        "autofocus": "bool"
       },
       "rules": [],
       "enhanced": false,
       "interactions": {},
       "description": "Choose one value from a short or grouped list with the platform's own picker.",
-      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices.",
+      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "native_select",
         "label": "Sample rate",
@@ -5749,7 +5960,7 @@
         ]
       },
       "description": "Use for a product or site header whose top-level areas need described destinations.",
-      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href.",
+      "notes": "A disclosure navigation, not an ARIA menubar: links stay links in the Tab order. Each item takes exactly one of href, action or links; features and nested links follow the same rule. Panels are native popovers, so Escape, outside press and one-at-a-time behavior come from the browser. Left and Right move across the top level and Down opens a panel. Panels open on press rather than hover. JavaScript places panels beside their trigger and keeps them in the viewport. Interaction fields such as frame, method and disabled apply to items, links and features. Mark an unreleased destination with disabled and no href. When the row no longer fits a narrow space, one button named by label shows the current item and opens the same list; sections expand in place, the current one first. Escape and outside press close it. In that form Up, Down, Home and End move through the visible items. Without JavaScript the row wraps.",
       "example": {
         "ui": "navigation_menu",
         "label": "Main navigation",
@@ -5811,6 +6022,11 @@
             "href": "#preview"
           }
         ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "one menu button once the row no longer fits and has under 720px",
+        "wide": "row with popover panels"
       }
     },
     "pagination": {
@@ -5907,6 +6123,104 @@
         "summary": "Tracks 126–150 of 594"
       }
     },
+    "bottom_navigation": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "items": {
+          "list": {
+            "record": {
+              "label": "text",
+              "icon": "icon"
+            },
+            "optional": {
+              "href": "href",
+              "action": "action",
+              "params": "attrs",
+              "method": [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ],
+              "confirm": "text",
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
+              "disabled": "bool",
+              "badge": "text",
+              "current": "bool"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "mode": [
+          "page",
+          "embedded"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {
+        "$.items[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
+      "description": "Use for the 2 to 5 main destinations of a phone app that has no sidebar.",
+      "notes": "A labelled nav landmark of ordinary links, so Tab, Enter and link menus work natively and no JavaScript is needed for navigation. page mode, the default, fixes the bar to the bottom of the screen above the device's safe area and reserves the same height in the page; make it the last child of the page and use one per page. Set viewport-fit=cover in the viewport tag if the app draws under the home indicator. embedded stays in the flow for previews and panels. The bar is always visible. If the app also has a sidebar, do not add this node: mark sidebar links primary, and the bar appears only while the sidebar is a drawer. Each item needs an icon and takes the shared interaction fields. Mark one item current. Keep labels to one word where you can; two lines fit. Use tabs for views of one record.",
+      "example": {
+        "ui": "bottom_navigation",
+        "mode": "embedded",
+        "label": "Studio",
+        "items": [
+          {
+            "label": "Home",
+            "icon": "layout-grid",
+            "href": "#preview"
+          },
+          {
+            "label": "Sessions",
+            "icon": "audio-lines",
+            "href": "#preview",
+            "badge": "4",
+            "current": true
+          },
+          {
+            "label": "Library",
+            "icon": "library",
+            "href": "#preview"
+          },
+          {
+            "label": "Profile",
+            "icon": "users",
+            "href": "#preview"
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "viewport",
+        "narrow": "equal columns",
+        "wide": "centered, 132px per item"
+      }
+    },
     "sidebar": {
       "kind": "screen",
       "required": {
@@ -5974,6 +6288,7 @@
                     "badge": "text",
                     "current": "bool",
                     "open": "bool",
+                    "primary": "bool",
                     "links": {
                       "list": {
                         "record": {
@@ -6035,6 +6350,10 @@
           "page",
           "embedded"
         ],
+        "content": [
+          "wide",
+          "compact"
+        ],
         "collapsed": "bool",
         "header": {
           "slot": [
@@ -6093,7 +6412,7 @@
         ]
       },
       "description": "Use as the application shell when a product has more destinations than a header can hold.",
-      "notes": "Responds to its container, not the window. From 720 px it is a column that can collapse to an icon rail; below that the same element becomes a popover drawer with Escape and outside-press dismissal. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
+      "notes": "Responds to its container, not the window, and protects the main area first. content says what the main area holds. wide, the default, suits grids, tables and dashboards: the column appears only from 992 px, so main keeps at least 748 px beside it. compact suits forms, lists and reading: the column appears from 720 px and main keeps at least 476 px. Below that the same element is a popover drawer with Escape and outside-press dismissal, and main uses the full width. The column can collapse to an icon rail. Mark 2 to 5 top-level links primary to repeat them in a bottom bar while the drawer is in use; each needs an icon and a destination. page mode renders the main landmark, a skip link and a full-height shell; use embedded inside another page. Render collapsed from a cookie or user setting, and save changes by listening for timbre:change, whose detail holds component and collapsed. Give every link an icon if the rail is used. Each link takes exactly one of href, action or links; the brand and nested links accept the same interaction fields, including frame, method, confirm and disabled.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
@@ -6243,6 +6562,14 @@
             ]
           }
         ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "navigation drawer, plus a bottom bar of primary links",
+        "wide": {
+          "wide": "inline column at 992px",
+          "compact": "inline column at 720px"
+        }
       }
     },
     "tabs": {
@@ -6302,7 +6629,7 @@
         ]
       },
       "description": "Use to switch between peer views of the same record without leaving the page.",
-      "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
+      "notes": "Arrow keys, Home and End move between tabs and skip disabled ones. automatic activation selects on focus; use manual when a panel is expensive to show. value names the initial tab and must be enabled. The browser owns selection afterwards, emits timbre:change with component and value, and keeps it across Turbo morphs. Use navigation_menu when each view has its own URL. When tabs do not fit, the row scrolls, fades at each edge that hides tabs and keeps the selected tab in view. Vertical tabs become this row, with Left and Right keys, when their container is under 480 px. If scripting is off, all panels are shown. Give an item action to run a Stimulus method whenever the tab is chosen, for example to load its panel; event.params.value holds the tab value. Use navigation_menu or sidebar when each view has its own URL.",
       "example": {
         "ui": "tabs",
         "label": "Golden Hour",
@@ -6395,6 +6722,11 @@
             ]
           }
         ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "scrolling row with edge cues",
+        "wide": "vertical orientation uses two columns at 480px"
       }
     },
     "carousel": {
@@ -7053,11 +7385,6 @@
     "drawer": {
       "kind": "action",
       "required": {
-        "trigger": {
-          "node": [
-            "action"
-          ]
-        },
         "title": "text",
         "children": {
           "slot": [
@@ -7075,6 +7402,12 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "open": "bool",
         "description": "text",
         "footer": {
           "slot": [
@@ -7086,12 +7419,18 @@
       "rules": [
         {
           "opener": "trigger"
+        },
+        {
+          "any": [
+            "trigger",
+            "open"
+          ]
         }
       ],
       "enhanced": true,
       "interactions": {},
       "description": "Bring a short task up from the bottom edge while keeping the session in view.",
-      "notes": "Drag the handle down, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it.",
+      "notes": "Drag the handle down or flick it, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it. The panel keeps clear of the home indicator. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
       "example": {
         "ui": "drawer",
         "trigger": {
@@ -7133,16 +7472,13 @@
           }
         ]
       },
-      "defaults": {}
+      "defaults": {
+        "open": false
+      }
     },
     "sheet": {
       "kind": "action",
       "required": {
-        "trigger": {
-          "node": [
-            "action"
-          ]
-        },
         "title": "text",
         "children": {
           "slot": [
@@ -7160,6 +7496,12 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
+        "trigger": {
+          "node": [
+            "action"
+          ]
+        },
+        "open": "bool",
         "description": "text",
         "footer": {
           "slot": [
@@ -7175,12 +7517,18 @@
       "rules": [
         {
           "opener": "trigger"
+        },
+        {
+          "any": [
+            "trigger",
+            "open"
+          ]
         }
       ],
       "enhanced": true,
       "interactions": {},
       "description": "Open a side panel for related details or controls without navigating away.",
-      "notes": "The native modal opens at the logical end by default and fills a narrow viewport. Escape, a backdrop click or a close button returns focus to the trigger.",
+      "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Escape, a backdrop click or a close button returns focus to the trigger. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
       "example": {
         "ui": "sheet",
         "trigger": {
@@ -7220,7 +7568,8 @@
         ]
       },
       "defaults": {
-        "side": "end"
+        "side": "end",
+        "open": false
       }
     },
     "popover": {
@@ -7944,6 +8293,913 @@
       "defaults": {
         "tone": "neutral",
         "duration": 6000
+      }
+    },
+    "columns": {
+      "kind": "group",
+      "required": {
+        "first": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        },
+        "second": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "ratio": [
+          "1:1",
+          "2:1",
+          "1:2"
+        ],
+        "gap": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Place two regions side by side when both have room.",
+      "notes": "Use first and second in reading order. Both slots accept multiple nodes. For a repeating collection use grid; for a user-adjustable divider use resizable.",
+      "example": {
+        "ui": "columns",
+        "ratio": "2:1",
+        "first": [
+          {
+            "ui": "card",
+            "title": "Recent masters",
+            "children": [
+              {
+                "ui": "media_row",
+                "label": "Golden Hour",
+                "detail": "Maya Chen · 3:44",
+                "src": "/art/sunset.webp"
+              },
+              {
+                "ui": "media_row",
+                "label": "Blue Meridian",
+                "detail": "Leo Kim · 4:18",
+                "src": "/art/ocean.webp"
+              }
+            ]
+          }
+        ],
+        "second": [
+          {
+            "ui": "card",
+            "title": "Delivery",
+            "children": [
+              {
+                "ui": "badge",
+                "label": "On schedule",
+                "tone": "positive",
+                "dot": true
+              },
+              {
+                "ui": "text",
+                "text": "Friday, 16:00",
+                "role": "muted"
+              }
+            ]
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": [
+          "first",
+          "second"
+        ],
+        "narrow": "stack",
+        "wide": {
+          "1:1": "34rem",
+          "1:2": "43rem",
+          "2:1": "43rem"
+        }
+      }
+    },
+    "page": {
+      "kind": "screen",
+      "required": {
+        "main": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media",
+            "screen"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "width": [
+          "prose",
+          "form",
+          "wide",
+          "full"
+        ],
+        "padding": [
+          "none",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "header": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        },
+        "aside": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        },
+        "footer": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Frame a whole screen around its primary task.",
+      "notes": "Place page in your existing main landmark, or use app_shell to supply one. Header, main, optional aside and footer stay in reading order. Width caps the whole page; padding defaults to none.",
+      "example": {
+        "ui": "page",
+        "header": [
+          {
+            "ui": "page_header",
+            "title": "Studio overview",
+            "description": "Releases and upcoming delivery dates.",
+            "actions": [
+              {
+                "ui": "button",
+                "label": "New session",
+                "icon": "plus",
+                "variant": "primary"
+              }
+            ]
+          }
+        ],
+        "main": [
+          {
+            "ui": "card",
+            "title": "Recent masters",
+            "children": [
+              {
+                "ui": "media_row",
+                "label": "Golden Hour",
+                "detail": "Maya Chen · 3:44",
+                "src": "/art/sunset.webp"
+              },
+              {
+                "ui": "media_row",
+                "label": "Blue Meridian",
+                "detail": "Leo Kim · 4:18",
+                "src": "/art/ocean.webp"
+              }
+            ]
+          }
+        ],
+        "aside": [
+          {
+            "ui": "card",
+            "title": "Delivery",
+            "children": [
+              {
+                "ui": "badge",
+                "label": "On schedule",
+                "tone": "positive",
+                "dot": true
+              },
+              {
+                "ui": "text",
+                "text": "Friday, 16:00",
+                "role": "muted"
+              }
+            ]
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": [
+          "header",
+          "main",
+          "aside",
+          "footer"
+        ],
+        "narrow": "stack",
+        "wide": "main:aside 2:1 at 43rem"
+      }
+    },
+    "page_header": {
+      "kind": "group",
+      "required": {
+        "title": "text"
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "description": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Introduce the screen with a title and its primary actions.",
+      "notes": "Use one page header per screen. It renders an h1. Actions wrap below the title when space runs out.",
+      "example": {
+        "ui": "page_header",
+        "title": "Studio overview",
+        "description": "Releases and upcoming delivery dates.",
+        "actions": [
+          {
+            "ui": "button",
+            "label": "New session",
+            "icon": "plus",
+            "variant": "primary"
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "wrap actions after title"
+      }
+    },
+    "settings_layout": {
+      "kind": "group",
+      "required": {
+        "rows": {
+          "list": {
+            "record": {
+              "title": "text",
+              "children": {
+                "slot": [
+                  "layout",
+                  "action",
+                  "control",
+                  "content",
+                  "group"
+                ],
+                "min": 1
+              }
+            },
+            "optional": {
+              "description": "text"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "footer": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Pair settings descriptions with labeled controls.",
+      "notes": "Keep a label on each field even when using hidden_label. Place inside a form to submit. Use a group for each distinct preference, not custom alignment CSS.",
+      "example": {
+        "ui": "settings_layout",
+        "rows": [
+          {
+            "title": "Public profile",
+            "description": "This is how collaborators see you.",
+            "children": [
+              {
+                "ui": "input",
+                "label": "Display name",
+                "hidden_label": true,
+                "name": "artist[name]",
+                "value": "Maya Chen"
+              }
+            ]
+          },
+          {
+            "title": "Notifications",
+            "description": "Choose when to get updates.",
+            "children": [
+              {
+                "ui": "switch",
+                "label": "New comments",
+                "checked": true,
+                "name": "artist[comments]"
+              },
+              {
+                "ui": "checkbox",
+                "label": "Weekly summary",
+                "name": "artist[weekly]"
+              }
+            ]
+          }
+        ],
+        "footer": [
+          {
+            "ui": "button",
+            "label": "Save changes",
+            "icon": "check",
+            "variant": "primary",
+            "type": "submit"
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "title then controls per row",
+        "wide": "2:3 at 34rem"
+      }
+    },
+    "master_detail": {
+      "kind": "group",
+      "required": {
+        "master": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        },
+        "detail": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs"
+      },
+      "rules": [],
+      "recipe": true,
+      "enhanced": false,
+      "interactions": {},
+      "description": "Keep a collection and the current selection together.",
+      "notes": "A columns recipe, not a router. Bind links to Rails routes or Turbo Frames. The master list precedes the details on a phone.",
+      "example": {
+        "ui": "master_detail",
+        "master": [
+          {
+            "ui": "card",
+            "title": "Playlists",
+            "children": [
+              {
+                "ui": "link",
+                "label": "Morning",
+                "current": true,
+                "href": "#preview"
+              },
+              {
+                "ui": "link",
+                "label": "Late night",
+                "href": "#preview"
+              }
+            ]
+          }
+        ],
+        "detail": [
+          {
+            "ui": "card",
+            "title": "Recent masters",
+            "children": [
+              {
+                "ui": "media_row",
+                "label": "Golden Hour",
+                "detail": "Maya Chen · 3:44",
+                "src": "/art/sunset.webp"
+              },
+              {
+                "ui": "media_row",
+                "label": "Blue Meridian",
+                "detail": "Leo Kim · 4:18",
+                "src": "/art/ocean.webp"
+              }
+            ]
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "order": [
+          "master",
+          "detail"
+        ],
+        "narrow": "stack",
+        "wide": "1:2 at 43rem"
+      }
+    },
+    "filter_bar": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "filters": {
+          "slot": [
+            "action",
+            "control"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "secondary": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Group search and filter controls with an optional action.",
+      "notes": "Use a GET form for server filtering. Give the group and each field a label. Controls fill available space before wrapping.",
+      "example": {
+        "ui": "filter_bar",
+        "label": "Search releases",
+        "filters": [
+          {
+            "ui": "field",
+            "label": "Track or artist",
+            "hidden_label": true,
+            "name": "query",
+            "placeholder": "Search releases…",
+            "icon": "search",
+            "type": "search"
+          },
+          {
+            "ui": "select",
+            "label": "Status",
+            "hidden_label": true,
+            "name": "status",
+            "options": {
+              "all": "All statuses",
+              "review": "In review",
+              "live": "Published"
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "ui": "button",
+            "label": "Apply",
+            "icon": "list-filter",
+            "variant": "solid",
+            "type": "submit"
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "wrap controls before actions"
+      }
+    },
+    "action_bar": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "actions": {
+          "slot": [
+            "action",
+            "control"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "secondary": {
+          "slot": [
+            "action",
+            "control"
+          ]
+        }
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Separate a primary action group from secondary actions.",
+      "notes": "Actions appear first in document and tab order. Secondary actions move below them if there is not enough room. Use explicit submit and reset types inside forms.",
+      "example": {
+        "ui": "action_bar",
+        "label": "Session actions",
+        "actions": [
+          {
+            "ui": "button",
+            "label": "Save changes",
+            "icon": "check",
+            "variant": "primary",
+            "type": "submit"
+          },
+          {
+            "ui": "button",
+            "label": "Cancel",
+            "type": "reset"
+          }
+        ],
+        "secondary": [
+          {
+            "ui": "button",
+            "label": "Archive",
+            "icon": "folder",
+            "variant": "ghost"
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "wrap secondary group"
+      }
+    },
+    "app_shell": {
+      "kind": "screen",
+      "required": {
+        "label": "text",
+        "brand": {
+          "record": {
+            "title": "text"
+          },
+          "optional": {
+            "href": "href",
+            "action": "action",
+            "params": "attrs",
+            "method": [
+              "get",
+              "post",
+              "put",
+              "patch",
+              "delete"
+            ],
+            "confirm": "text",
+            "frame": "id",
+            "target": [
+              "_self",
+              "_blank",
+              "_parent",
+              "_top"
+            ],
+            "rel": "text",
+            "disabled": "bool",
+            "detail": "text",
+            "icon": "icon",
+            "src": "src"
+          }
+        },
+        "groups": {
+          "list": {
+            "record": {
+              "links": {
+                "list": {
+                  "record": {
+                    "label": "text"
+                  },
+                  "optional": {
+                    "href": "href",
+                    "action": "action",
+                    "params": "attrs",
+                    "method": [
+                      "get",
+                      "post",
+                      "put",
+                      "patch",
+                      "delete"
+                    ],
+                    "confirm": "text",
+                    "frame": "id",
+                    "target": [
+                      "_self",
+                      "_blank",
+                      "_parent",
+                      "_top"
+                    ],
+                    "rel": "text",
+                    "disabled": "bool",
+                    "icon": "icon",
+                    "badge": "text",
+                    "current": "bool",
+                    "open": "bool",
+                    "primary": "bool",
+                    "links": {
+                      "list": {
+                        "record": {
+                          "label": "text"
+                        },
+                        "optional": {
+                          "href": "href",
+                          "action": "action",
+                          "params": "attrs",
+                          "method": [
+                            "get",
+                            "post",
+                            "put",
+                            "patch",
+                            "delete"
+                          ],
+                          "confirm": "text",
+                          "frame": "id",
+                          "target": [
+                            "_self",
+                            "_blank",
+                            "_parent",
+                            "_top"
+                          ],
+                          "rel": "text",
+                          "disabled": "bool",
+                          "badge": "text",
+                          "current": "bool"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "optional": {
+              "label": "text"
+            }
+          }
+        },
+        "main": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media",
+            "screen"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "mode": [
+          "page",
+          "embedded"
+        ],
+        "content": [
+          "wide",
+          "compact"
+        ],
+        "collapsed": "bool",
+        "header": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        },
+        "footer": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ]
+        },
+        "width": [
+          "prose",
+          "form",
+          "wide",
+          "full"
+        ],
+        "aside": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        }
+      },
+      "rules": [],
+      "recipe": true,
+      "enhanced": true,
+      "interactions": {
+        "$.brand": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.groups[].links[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ],
+        "$.groups[].links[].links[]": [
+          "href",
+          "action",
+          "params",
+          "method",
+          "confirm",
+          "frame",
+          "target",
+          "rel",
+          "disabled"
+        ]
+      },
+      "description": "Combine application navigation with a measured page.",
+      "notes": "This recipe nests page in sidebar. Use mode page for an application with a main landmark, embedded for a preview or an existing main. Header and footer belong to the navigation shell. Use page_header inside main for a screen title.",
+      "example": {
+        "ui": "app_shell",
+        "mode": "embedded",
+        "label": "Studio navigation",
+        "brand": {
+          "title": "North Room",
+          "icon": "audio-lines",
+          "detail": "Recording studio"
+        },
+        "groups": [
+          {
+            "label": "Studio",
+            "links": [
+              {
+                "label": "Overview",
+                "href": "#preview",
+                "icon": "layout-grid",
+                "current": true
+              },
+              {
+                "label": "Sessions",
+                "href": "#preview",
+                "icon": "audio-lines",
+                "badge": "4"
+              },
+              {
+                "label": "Library",
+                "href": "#preview",
+                "icon": "library"
+              }
+            ]
+          }
+        ],
+        "header": [
+          {
+            "ui": "text",
+            "text": "North Room",
+            "role": "heading"
+          },
+          {
+            "ui": "button",
+            "label": "Edit session",
+            "icon": "pencil",
+            "variant": "outline",
+            "size": "sm"
+          }
+        ],
+        "main": [
+          {
+            "ui": "grid",
+            "columns": 3,
+            "children": [
+              {
+                "ui": "card",
+                "title": "Active projects",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "32",
+                    "role": "number"
+                  }
+                ]
+              },
+              {
+                "ui": "card",
+                "title": "Awaiting review",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "18",
+                    "role": "number"
+                  }
+                ]
+              },
+              {
+                "ui": "card",
+                "title": "Completed",
+                "children": [
+                  {
+                    "ui": "text",
+                    "text": "105",
+                    "role": "number"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ui": "card",
+            "title": "Recent masters",
+            "children": [
+              {
+                "ui": "media_row",
+                "label": "Golden Hour",
+                "detail": "Maya Chen · 3:44",
+                "src": "/art/sunset.webp"
+              },
+              {
+                "ui": "media_row",
+                "label": "Blue Meridian",
+                "detail": "Leo Kim · 4:18",
+                "src": "/art/ocean.webp"
+              }
+            ]
+          }
+        ]
+      },
+      "adaptive": {
+        "basis": "container",
+        "narrow": "navigation drawer, aside after main",
+        "wide": "inline navigation when space permits"
       }
     }
   },

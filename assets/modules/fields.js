@@ -303,6 +303,9 @@
   on('focusout', event => {
     const root = up(event.target, MULTI);
     if (!root || !event.relatedTarget || root.contains(event.relatedTarget)) return;
+    // A native dialog temporarily takes focus between a tap on the label
+    // and its forwarded checkbox click. Outside taps still light-dismiss.
+    if (event.relatedTarget === root.closest('dialog')) return;
     const { panel } = multi(root);
     if (isOpen(panel)) panel.hidePopover();
   });

@@ -139,6 +139,9 @@ module Timbre
 
     def condition(rule)
       check = {}
+      if rule[:any]
+        check["anyOf"] = rule[:any].map { |key| {"properties" => {key.to_s => true}, "required" => [key.to_s]} }
+      end
       check["required"] = Array(rule[:require]).map(&:to_s) if rule[:require]
       props = Array(check["required"]).to_h { |key| [key, true] }
       Array(rule[:exclude]).each { |key| props[key.to_s] = false }
@@ -156,7 +159,7 @@ module Timbre
         button = {"properties" => {"ui" => {"const" => "button"}, "type" => {"const" => "button"},
           "close" => {"const" => false}, "href" => false, "action" => false}}
         options = [button]
-        recipes = Timbre.recipes.keys
+        recipes = Timbre.recipes.keys.select { |name| Timbre.registry.fetch(name)[:kind] == :action }
         options << {"properties" => {"ui" => {"enum" => recipes}}} unless recipes.empty?
         {"type" => "object", "anyOf" => options}
       end
@@ -178,6 +181,10 @@ module Timbre
           "then" => {"properties" => {"href" => {"type" => "string", "pattern" => "^/"}, "target" => false, "rel" => false}},
           "else" => {"properties" => {"confirm" => false}}
         }
+        if name == "button"
+          schema["dependentSchemas"]["formaction"] = {"required" => ["type"], "properties" => {
+            "type" => {"const" => "submit"}, "formaction" => {"type" => "string", "pattern" => "^/"}}}
+        end
         if name == "pagination"
           schema["allOf"] = [{"if" => {"properties" => {"mode" => {"const" => "pages"}}}, "then" => {"dependentRequired" => navigation}}]
         end

@@ -7,6 +7,8 @@ module Timbre
   # reads its state back from this markup, so Turbo may replace or cache any part.
   DATA_CELL = {node: %i[content action control layout]}.freeze
   DATA_ALIGN = %w[start center end].freeze
+  TABLE_PRESENTATION = %w[scroll adaptive].freeze
+  TABLE_PRIORITY = %w[primary secondary detail].freeze
   DATE_WEEKDAY = {integer: [0, 6]}.freeze
   DATE_RULES = {min: :date, max: :date, month: :date, mode: %w[single range],
     week_start: %w[sunday monday], disabled_dates: {list: :date}, disabled_weekdays: {list: DATE_WEEKDAY},
@@ -20,6 +22,23 @@ module Timbre
     def table_row(row, **options)
       action = row if row.is_a?(Hash) && Timbre.bound?(row)
       tr(data_tmb_surface: !!action, **options) { yield row_cells(row), action }
+    end
+
+    # One DOM in both layouts. Keep explicit table roles when CSS changes display,
+    # and keep repeated visual labels out of both accessible names and text search.
+    def table_priorities(n, key)
+      columns = n[key]
+      unless n[:presentation] == "adaptive"
+        i = columns.index { |c| c[:priority] }
+        Timbre.fail_at("#{n[:ui]}.#{key}[#{i}].priority", "requires presentation adaptive") if i
+        return
+      end
+      first = columns.index { |c| !c[:hidden] } unless columns.any? { |c| c[:priority] == "primary" }
+      columns.map.with_index { |c, i| c.fetch(:priority, i == first ? "primary" : "secondary") }
+    end
+
+    def table_label(column)
+      span(aria_hidden: "true", data_tmb_cell_label: column[:label]) unless column[:hidden_label]
     end
 
     # -- dates ---------------------------------------------------------------
@@ -97,7 +116,7 @@ module Timbre
               draw_button(label: preset[:label], size: "sm", variant: "outline", disabled: n[:disabled],
                 data: {"tmb-preset" => preset[:value], "tmb-preset-end" => preset[:end]}.compact)
             end
-            draw_button(label: "Clear", size: "sm", variant: "ghost", disabled: n[:disabled], data: {"tmb-clear" => ""}) if n[:clearable]
+            draw_button(label: "Clear", size: "sm", variant: "ghost", disabled: n[:disabled], data: {"tmb-clear-date" => ""}) if n[:clearable]
           end
         end
         calendar_agenda(n, from, to) if n[:events]
@@ -264,7 +283,9 @@ module Timbre
         end
         step = (count / 12.0).ceil
         div(class: "tmb-viz-labels", aria_hidden: "true", data_tmb_dense: count > 7) do
-          n[:labels].each_with_index { |label, i| span { plain label if (i % step).zero? } }
+          n[:labels].each_with_index do |label, i|
+            span { bdi { plain label } if (i % step).zero? }
+          end
         end
       end
     end
@@ -318,37 +339,40 @@ module Timbre
 
   # Composed cells, native semantics. For sorting and filtering use data_table.
   register :table, kind: :group,
-    required: {label: :text, headers: {list: {record: {label: :text}, optional: {align: DATA_ALIGN, hidden_label: :bool}}}},
+    required: {label: :text, headers: {list: {record: {label: :text}, optional: {align: DATA_ALIGN, hidden_label: :bool, priority: TABLE_PRIORITY}}}},
     optional: BASE.merge(rows: {min: 0, list: {row: DATA_CELL}}, summary: {list: {list: DATA_CELL}}, hidden_label: :bool, note: :text,
-      message: :text, striped: :bool, height: %w[sm md lg], row_headers: :bool),
+      message: :text, striped: :bool, height: %w[sm md lg], row_headers: :bool, presentation: TABLE_PRESENTATION),
     rules: [{columns: :rows}, {columns: :summary}] do |n|
+    priorities = table_priorities(n, :headers)
     render_row = lambda do |row|
-      table_row(row) do |cells, action|
+      table_row(row, role: priorities && "row") do |cells, action|
         cells.each_with_index do |cell, i|
           heading = i.zero? && n[:row_headers] != false
-          tag(heading ? :th : :td, scope: heading ? "row" : nil, data_align: n[:headers][i][:align]) do
+          tag(heading ? :th : :td, scope: heading ? "row" : nil, data_align: n[:headers][i][:align],
+            role: priorities && (heading ? "rowheader" : "cell"), data_tmb_priority: priorities&.[](i)) do
             surface_action(action, action[:label]) if action && i.zero?
+            table_label(n[:headers][i]) if priorities
             draw(cell)
           end
         end
       end
     end
-    div(**attrs(n), class: "tmb-table", data_tmb_striped: n[:striped]) do
+    div(**attrs(n), class: "tmb-table", data_tmb_striped: n[:striped], data_tmb_presentation: n[:presentation]) do
       div(class: "tmb-scroll", role: "region", tabindex: 0, aria_label: n[:label], data_tmb_size: n[:height]) do
-        table do
+        table(role: priorities && "table") do
           caption(class: n[:hidden_label] ? "tmb-sr" : nil) { plain n[:label] }
-          thead do
-            tr do
-              n[:headers].each { |h| th(scope: "col", data_align: h[:align]) { span(class: h[:hidden_label] ? "tmb-sr" : nil) { plain h[:label] } } }
+          thead(role: priorities && "rowgroup") do
+            tr(role: priorities && "row") do
+              n[:headers].each { |h| th(scope: "col", role: priorities && "columnheader", data_align: h[:align]) { span(class: h[:hidden_label] ? "tmb-sr" : nil) { plain h[:label] } } }
             end
           end
-          tbody do
+          tbody(role: priorities && "rowgroup") do
             n.fetch(:rows, []).each(&render_row)
             if n[:rows].to_a.empty?
-              tr { td(colspan: n[:headers].size) { div(class: "tmb-state") { glyph("folder"); plain n.fetch(:message, "Nothing here yet") } } }
+              tr(role: priorities && "row") { td(role: priorities && "cell", colspan: n[:headers].size) { div(class: "tmb-state") { glyph("folder"); plain n.fetch(:message, "Nothing here yet") } } }
             end
           end
-          tfoot { n[:summary].each(&render_row) } if n[:summary]
+          tfoot(role: priorities && "rowgroup") { n[:summary].each(&render_row) } if n[:summary]
         end
       end
       p(class: "tmb-table-note") { plain n[:note] } if n[:note]
@@ -358,13 +382,14 @@ module Timbre
   register :data_table, kind: :group,
     required: {label: :text,
       columns: {list: {record: {key: :text, label: :text}, optional: {type: %w[text number date], align: DATA_ALIGN,
-        sortable: :bool, filter: :bool, hidden: :bool, hidden_label: :bool}}},
+        sortable: :bool, filter: :bool, hidden: :bool, hidden_label: :bool, priority: TABLE_PRIORITY}}},
       rows: {min: 0, list: {row: {record: {value: :string}, optional: {content: DATA_CELL}}}}},
     optional: BASE.merge(page_size: {integer: [1, 200]}, page_sizes: {list: {integer: [1, 200]}}, search: :bool, placeholder: :text,
       sort: :text, direction: %w[asc desc], column_menu: :bool, select_name: :text, row_key: :text,
-      actions: ACTIONS, bulk_actions: ACTIONS, message: :text),
+      actions: ACTIONS, bulk_actions: ACTIONS, message: :text, presentation: TABLE_PRESENTATION),
     rules: [] do |n|
     columns = n[:columns]
+    priorities = table_priorities(n, :columns)
     keys = columns.map { |c| c[:key] }
     Timbre.fail_at("data_table.columns", "keys must be unique") unless keys.uniq == keys
     Timbre.fail_at("data_table.columns", "at least one column must be visible") if columns.all? { |c| c[:hidden] }
@@ -398,7 +423,7 @@ module Timbre
         span(class: "tmb-sr") { plain label }
       end
     end
-    div(**attrs(n), id: base, class: "tmb-table tmb-data", data_tmb_data: 1) do
+    div(**attrs(n), id: base, class: "tmb-table tmb-data", data_tmb_data: 1, data_tmb_presentation: n[:presentation]) do
       div(class: "tmb-data-bar", data_tmb_live: true, hidden: true) do
         if n[:search] != false
           draw_field(label: "Search #{n[:label]}", hidden_label: true, type: "search", icon: "search", autocomplete: "off",
@@ -436,14 +461,14 @@ module Timbre
         end
       end
       div(class: "tmb-scroll", role: "region", tabindex: 0, aria_label: n[:label]) do
-        table do
+        table(role: priorities && "table") do
           caption(class: "tmb-sr") { plain n[:label] }
-          thead do
-            tr do
-              th(scope: "col", class: "tmb-data-pick") { pick.call("Select all rows on this page", data_tmb_all: true) } if n[:select_name]
+          thead(role: priorities && "rowgroup") do
+            tr(role: priorities && "row") do
+              th(scope: "col", role: priorities && "columnheader", class: "tmb-data-pick") { pick.call("Select all rows on this page", data_tmb_all: true) } if n[:select_name]
               columns.each_with_index do |c, i|
                 sorted = c[:key] == n[:sort] ? (n[:direction] == "desc" ? "descending" : "ascending") : nil
-                th(scope: "col", data_align: align[c], data_tmb_col: i, data_tmb_type: c.fetch(:type, "text"), aria_sort: sorted, hidden: c[:hidden]) do
+                th(scope: "col", role: priorities && "columnheader", data_align: align[c], data_tmb_col: i, data_tmb_type: c.fetch(:type, "text"), aria_sort: sorted, hidden: c[:hidden]) do
                   if c[:sortable] == false || c[:hidden_label]
                     span(class: c[:hidden_label] ? "tmb-sr" : nil) { plain c[:label] }
                   else
@@ -456,21 +481,23 @@ module Timbre
               end
             end
           end
-          tbody(data_tmb_rows: true) do
+          tbody(data_tmb_rows: true, role: priorities && "rowgroup") do
             first_column = columns.index { |c| !c[:hidden] } unless n[:select_name]
             n[:rows].each_with_index do |row, index|
-              table_row(row, data_tmb_index: index) do |cells, action|
+              table_row(row, data_tmb_index: index, role: priorities && "row") do |cells, action|
                 if n[:select_name]
                   value = cells[keys.index(n[:row_key])][:value]
-                  td(class: "tmb-data-pick") do
+                  td(class: "tmb-data-pick", role: priorities && "cell") do
                     surface_action(action, action[:label]) if action
                     pick.call("Select #{value}", name: n[:select_name], value: value, data_tmb_pick: true)
                   end
                 end
                 cells.each_with_index do |cell, i|
                   c = columns[i]
-                  td(data_align: align[c], data_tmb_col: i, data_tmb_value: cell[:value], hidden: c[:hidden]) do
+                  td(data_align: align[c], data_tmb_col: i, data_tmb_value: cell[:value], hidden: c[:hidden],
+                    role: priorities && "cell", data_tmb_priority: priorities&.[](i)) do
                     surface_action(action, action[:label]) if action && i == first_column
+                    table_label(c) if priorities
                     if cell[:content]
                       draw(cell[:content])
                     elsif cell[:value].empty?

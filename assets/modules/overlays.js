@@ -16,6 +16,40 @@
     const button = trigger(root);
     if (button?.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', String(value));
   };
+  // The server may render a modal with a bare open attribute, which a browser
+  // shows without a backdrop or focus trap. Promote it once; :modal marks it done.
+  const opened = '.tmb .tmb-modal[open], .tmb .tmb-dialog > dialog[open]';
+  // The control that asked for a server-opened modal, and the one a removed modal leaves behind.
+  const returns = new WeakMap();
+  let orphan;
+  const lost = () => !document.activeElement || document.activeElement === document.body;
+  const reveal = new ResizeObserver(entries => entries.forEach(entry => promote(entry.target)));
+  function promote(box) {
+    if (!box.isConnected || !box.hasAttribute('open') || box.matches(':modal')) return reveal.unobserve(box);
+    // Inside a closed tab, accordion or panel it would block the page unseen. Wait until it shows.
+    if (!box.getClientRects().length || box.checkVisibility?.() === false) return reveal.observe(box);
+    reveal.unobserve(box);
+    // Autofocus may already be inside, and a redisplay drops focus with the old modal.
+    const from = lost() || box.contains(document.activeElement) ? orphan : document.activeElement;
+    if (from) returns.set(box, from);
+    box.removeAttribute('open');
+    box.showModal();
+    if (box.matches('.tmb-modal')) expanded(owner(box), true);
+  }
+  // The browser returns focus only to an element it saw before the modal opened
+  // and that still exists. Otherwise use the remembered opener, then the trigger.
+  function refocus(box) {
+    const from = returns.get(box);
+    returns.delete(box);
+    if (!box.isConnected || document.querySelector(':modal')) return;
+    // With nothing to return to, some engines leave focus on a control inside the closed panel.
+    if (box.contains(document.activeElement)) document.activeElement.blur();
+    else if (!lost()) return;
+    for (const target of [from, box.parentElement.querySelector(':scope > button:not(:disabled)')]) {
+      target?.focus({ preventScroll: true });
+      if (!lost()) return;
+    }
+  }
   const emit = (root, name, detail = {}) => root.dispatchEvent(new CustomEvent('timbre:' + name,
     { bubbles: true, cancelable: true, detail }));
 
@@ -221,8 +255,25 @@
       if (e.target.matches('.tmb-modal')) expanded(owner(e.target), false);
       floats.forEach((_, child) => { if (e.target.contains(child)) hide(child); });
       notices.forEach((_, box) => { if (e.target.contains(box)) dismiss(box); });
+      // A calendar or column menu opened by the browser would stay open, unseen.
+      e.target.querySelectorAll('[popover]:popover-open').forEach(el => el.hidePopover());
+      refocus(e.target);
     }
   }, true);
+  on('turbo:before-morph-attribute', e => {
+    const {attributeName: name, mutationType} = e.detail, el = e.target;
+    if (!el.matches?.('.tmb *')) return;
+    // A refresh that no longer renders the modal open has to close it, not strip
+    // the attribute: that would skip the close event and the focus return.
+    if (name === 'open' && mutationType === 'remove' && el.matches(opened) && el.matches(':modal')) {
+      e.preventDefault();
+      return el.close();
+    }
+    // The server never renders a float open, so its place and its trigger's state are ours to keep.
+    const float = name === 'style' ? el : name === 'aria-expanded' && document.getElementById(el.getAttribute('aria-controls'));
+    if (float && float.matches('[popover]:popover-open')) e.preventDefault();
+  });
+  for (const name of ['turbo:morph', 'turbo:morph-element']) on(name, () => { reposition(); stackNotices(); });
   on('contextmenu', e => {
     const button = e.target.closest(opener);
     if (!button || kind(owner(button)) !== 'context_menu' || button.disabled) return;
@@ -231,20 +282,32 @@
     show(owner(button), { point: {left, top, right: left, bottom: top, width: 0} });
   });
 
+  // The drawer follows the finger. A long pull or a short flick dismisses it,
+  // anything else settles back.
   let drag;
+  function release(e) {
+    const {box, start, time} = drag;
+    drag = null;
+    box.removeAttribute('data-tmb-dragging');
+    box.style.translate = '';
+    if (!e) return;
+    const pull = e.clientY - start;
+    if (pull > 60 || (pull > 24 && pull / (e.timeStamp - time) > .5)) box.close();
+  }
   on('pointerdown', e => {
     outside(e.target);
     if (e.target.matches('.tmb .tmb-drawer-handle')) {
       e.target.setPointerCapture(e.pointerId);
-      drag = {target: e.target, start: e.clientY, id: e.pointerId};
+      drag = {box: e.target.closest('.tmb-drawer'), start: e.clientY, id: e.pointerId, time: e.timeStamp};
     }
   }, true);
-  on('pointerup', e => {
+  on('pointermove', e => {
     if (drag?.id !== e.pointerId) return;
-    if (e.clientY - drag.start > 60) drag.target.closest('.tmb-drawer')?.close();
-    drag = null;
+    drag.box.setAttribute('data-tmb-dragging', '');
+    drag.box.style.translate = '0 ' + Math.max(0, e.clientY - drag.start) + 'px';
   });
-  on('pointercancel', () => { drag = null; });
+  on('pointerup', e => { if (drag?.id === e.pointerId) release(e); });
+  on('pointercancel', e => { if (drag?.id === e.pointerId) release(); });
   for (const name of ['pointerover', 'pointerout']) {
     on(name, e => {
       if (e.pointerType === 'touch') return;
@@ -355,21 +418,46 @@
     if (!el.isConnected || el.nodeType !== 1) return;
     if (el.matches(autoToast)) flash(el);
     el.querySelectorAll(autoToast).forEach(flash);
+    if (el.matches(opened)) promote(el);
+    el.querySelectorAll(opened).forEach(promote);
+  }
+  // A morph changes the attribute on a live element instead of inserting one.
+  function settle(box) {
+    if (!box.matches('.tmb .tmb-modal, .tmb .tmb-dialog > dialog')) return;
+    if (box.hasAttribute('open')) return promote(box);
+    if (box.matches('.tmb-modal')) expanded(owner(box), false);
+    if (!box.matches(':modal')) return;
+    // Removing the attribute leaves the modal in the top layer and the page inert.
+    box.setAttribute('open', '');
+    box.close();
   }
   const observer = new MutationObserver(changes => {
     floats.forEach(({box}, root) => { if (!box.isConnected || box !== panel(root) || !trigger(root)) hide(root); });
     notices.forEach((_, box) => { if (!box.isConnected) dismiss(box); });
     previews.forEach((_, root) => { if (!root.isConnected) cancelPreview(root); });
-    changes.forEach(change => change.addedNodes.forEach(mount));
+    // A removed modal hands its opener to the one that replaces it, or focus goes back there.
+    changes.forEach(change => change.removedNodes.forEach(node => {
+      if (node.nodeType !== 1 || node.isConnected) return;
+      for (const box of [node, ...node.querySelectorAll('dialog[open]')]) {
+        if (box.hasAttribute('open')) orphan = returns.get(box) || orphan;
+      }
+    }));
+    changes.forEach(change => {
+      if (change.type === 'attributes') settle(change.target);
+      else change.addedNodes.forEach(mount);
+    });
+    if (orphan && lost() && !document.querySelector(':modal')) orphan.focus({ preventScroll: true });
+    orphan = null;
   });
   function start() {
-    observer.observe(document.documentElement, {subtree: true, childList: true});
+    observer.observe(document.documentElement, {subtree: true, childList: true, attributeFilter: ['open']});
     document.querySelectorAll(autoToast).forEach(flash);
+    document.querySelectorAll(opened).forEach(promote);
   }
   if (document.readyState === 'loading') on('DOMContentLoaded', start, {once:true});
   else start();
   on('turbo:before-cache', () => {
-    drag = null;
+    if (drag) release();
     previews.forEach((_, root) => cancelPreview(root));
     floats.forEach((_, root) => hide(root));
     notices.forEach((_, box) => dismiss(box));

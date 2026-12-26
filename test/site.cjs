@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const base=path.resolve('build/site');
 const urls=Object.keys(require('../contract.json').components).map(id=>'components/'+id.replaceAll('_','-')+'.html');
-urls.push('verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
+urls.push('layouts.html','verify.html','forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const origin='https://timbre.test/';
@@ -53,6 +53,28 @@ urls.push('verify.html','forms.html','icons.html','actions.html','docs.html','th
               path:path.join('build','visual',theme,path.basename(name,'.html')+'.png'),animations:'disabled'
             });
           }
+        }
+      }
+      await p.close();
+    }));
+    // A small viewport does not match (pointer:coarse) on a desktop browser.
+    // Keep a separate set of phone captures so desktop-pointer comparisons
+    // against older releases remain meaningful.
+    await Promise.all(Array.from({length:3},async(_,i)=>{
+      const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+      await local(p);
+      p.on('pageerror',err=>failures.push([p.url(),err.message]));
+      for(let j=i;j<urls.length;j+=3){
+        const name=urls[j];
+        await p.goto(origin+name);
+        await p.evaluate(()=>{document.body.dataset.theme='dark';return document.fonts.ready});
+        for(const width of [320,390]){
+          await p.setViewportSize({width,height:844});
+          const metrics=await p.evaluate(()=>[matchMedia('(pointer:coarse)').matches,document.documentElement.scrollWidth]);
+          if(!metrics[0]||metrics[1]>width+1)failures.push([name,'touch at '+width,metrics]);
+        }
+        if(process.env.VISUAL && name.startsWith('components/')){
+          await p.locator('#preview .preview').screenshot({path:path.join('build','touch',path.basename(name,'.html')+'.png'),animations:'disabled'});
         }
       }
       await p.close();
@@ -127,6 +149,6 @@ urls.push('verify.html','forms.html','icons.html','actions.html','docs.html','th
     await p.keyboard.press('Control+k');await p.fill('#finder input','combobox');await p.keyboard.press('Enter');await p.waitForURL('**/combobox.html');
     await p.click('article [data-site=tune]');await p.fill('#corners','0');await p.keyboard.press('Escape');
     await p.click('[data-site=mode]');assert.equal(await p.locator('body').getAttribute('data-theme'),'dark');
-    console.log(`PASS: ${urls.length} static pages, JSON examples, links, unique IDs, 5 viewport sizes, home interactions and search${process.env.FAST?'':', axe WCAG A/AA'}`);
+    console.log(`PASS: ${urls.length} static pages, JSON examples, links, unique IDs, 5 viewport sizes, two touch widths, home interactions and search${process.env.FAST?'':', axe WCAG A/AA'}`);
   }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

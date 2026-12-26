@@ -6,7 +6,7 @@ require_relative "../../lib/timbre_ui"
 
 class FormsTest < Minitest::Test
   CATALOG = JSON.parse(File.read(File.join(Timbre::ROOT, "catalog/forms.json")))
-  NODES = %w[input textarea label native_select input_group input_otp radio_group slider toggle toggle_group button_group combobox].freeze
+  NODES = %w[input hidden_field textarea label native_select input_group input_otp radio_group slider toggle toggle_group button_group combobox].freeze
   OPTIONS = [{value: "wav", label: "WAV"}, {value: "flac", label: "FLAC"}].freeze
 
   def fragment(**node) = Nokogiri::HTML5.fragment(Timbre.render(node, scope: "t"))

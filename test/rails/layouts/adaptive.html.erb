@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Objectives</title>
+  <%= csrf_meta_tags %>
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/timbre.css">
+  <script type="module" src="/turbo.min.js"></script>
+  <script defer src="/timbre.js"></script>
+  <style>
+    body { background:var(--paper); margin:0; padding:16px }
+    main { max-width:44rem; margin:auto; display:grid; gap:16px }
+    ul { list-style:none; margin:0; padding:0; display:grid; gap:8px }
+  </style>
+</head>
+<body class="tmb" data-theme="<%= params[:theme] %>">
+  <main>
+    <%= yield %>
+  </main>
+</body>
+</html>

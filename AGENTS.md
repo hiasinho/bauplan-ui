@@ -6,6 +6,8 @@ Read `AGENT.md` for the node protocol. Maintain a single source of truth: implem
 
 Always validate UI changes visually in a browser. Inspect screenshots, not just DOM bounds or a passing test result. Check desktop and narrow screens, both color schemes, keyboard focus, nested controls, long labels and open interactive states. Compare the changed previews before and after the fix. For a release, review the whole catalog, including new components. Run `npm run visual` after building to capture desktop/light and mobile/dark previews under `build/visual/`. Look at the images and reproduce suspect states on their individual pages. Add a regression assertion for each reproducible defect.
 
+Run `SHOTS=1 npm run adaptive` to check the rail transition, embedded panels, no-JS table and touch interactions. Inspect `build/touch/` alongside the ordinary phone previews: a narrow desktop viewport alone does not activate coarse-pointer styles. Do not assume a page without horizontal overflow has a usable main region.
+
 Run the full Ruby and browser suites described in `README.md`. Before publishing use `ruby bin/release` as the last build so the offline studio contains the source ZIP. Keep generated site files on `gh-pages`, not `main`.
 
 ## Timbre Verify

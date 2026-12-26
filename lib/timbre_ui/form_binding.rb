@@ -37,8 +37,9 @@ module Timbre
       attr = identifier(props[:attribute], "#{path}.attribute")
       Timbre.fail_at("#{path}.name", "comes from attribute #{attr}; remove name") if props.key?(:name)
       out = {ui: ui}.merge(props.except(:ui, *OWN))
-      out[:label] = label_for(attr) unless out.key?(:label)
       out[:id] = id_for(attr) unless out.key?(:id)
+      return hidden(out, attr, path) if ui == "hidden_field"
+      out[:label] = label_for(attr) unless out.key?(:label)
       {hint: hint_for(attr), error: error_for(attr), required: required?(attr) || nil}.each do |key, value|
         out[key] = value if value && !out.key?(key) && accepts?(ui, key)
       end
@@ -195,6 +196,16 @@ module Timbre
       when Numeric then value.class.name == "BigDecimal" ? value.to_s("F") : value.to_s
       else value.to_s if value.respond_to?(:strftime)
       end
+    end
+
+    def hidden(out, attr, path)
+      value = out.fetch(:value) { read(attr, path, raw: true) }
+      out[:value] = value.nil? ? "" : string(value)
+      Timbre.fail_at("#{path}.value", "expected a scalar hidden field value") unless out[:value]
+      # Rails records an explicit nested ID through this helper. Discard its
+      # markup so fields_for and Timbre submit just one copy of the ID.
+      builder.hidden_field(:id, value: out[:value]) if attr == "id" && builder.options[:parent_builder]
+      out.merge(name: name_for(attr))
     end
 
     def text(out, attr, path)

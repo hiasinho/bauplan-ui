@@ -13,7 +13,7 @@ module Timbre
     CODES = %w[unknown_component unknown_property missing_property invalid_value invalid_kind model_binding
                reserved_attribute interaction_conflict rule_violation component_rule recipe_error exception too_deep].freeze
     BROKEN = Object.new.freeze
-    INTERACTION_FIELDS = (INTERACTION.keys + %i[type close pressed form value name data mode]).freeze
+    INTERACTION_FIELDS = (INTERACTION.keys + %i[type close pressed form formaction value name data mode]).freeze
 
     def self.call(node)
       stage = Timbre.clone
@@ -204,7 +204,7 @@ module Timbre
       def check_rule(rule, out, stage, path)
         parts = %i[require exclude].flat_map { |verb| Array(rule[verb]).map { |k| [rule.slice(:when).merge(verb => k), [k]] } }
         rest = rule.except(:require, :exclude)
-        parts << [rest, [*rest.values_at(:opener, :columns, :choice), (:headers if rest[:columns]), (:options if rest[:choice])]] unless (rest.keys - [:when]).empty?
+        parts << [rest, [*rest[:any], *rest.values_at(:opener, :columns, :choice), (:headers if rest[:columns]), (:options if rest[:choice])]] unless (rest.keys - [:when]).empty?
         # Attribute maps have their own stage; here they would only mask the rule.
         usable = out.except(*RESERVED.keys).reject { |_, v| v.equal?(BROKEN) }
         parts.each do |part, reads|

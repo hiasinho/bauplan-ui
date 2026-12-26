@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 module Timbre
   FORM_CONTROLS = %w[input field textarea input_group input_otp select native_select combobox radio_group
-                     multi_select checkbox switch date_picker file_upload].freeze
+                     multi_select checkbox switch date_picker file_upload hidden_field].freeze
   FORM_CONTRACT = {
     context: 'Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder',
     controls: FORM_CONTROLS, property: 'attribute',
@@ -9,6 +9,7 @@ module Timbre
     options: {choices: ['values', '[label, value] pairs', 'value => label', 'option records', 'model collection'],
               records: {value_method: 'id', label_method: 'to_label, name or title'}},
     date_picker: {attribute_end: 'second attribute for range mode'},
+    hidden_field: 'Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.timbre(ui: :hidden_field, attribute: :track_id); f.hidden_field remains native Rails.',
     uploads: {direct_upload: 'bool; use on bound file_upload or input with type file'},
     rules: ['Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.',
             'A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.',
@@ -26,10 +27,10 @@ module Timbre
       @builder, @hidden_ids = builder, hidden_ids
     end
 
-    def render(node, scope: nil)
+    def render(node, scope: nil, rails_view: nil)
       scope ||= "form-#{SecureRandom.hex(6)}"
       root = Timbre.normalize(node, form: self)
-      html = root ? View.new(root, scope: scope).call : ''
+      html = root ? View.new(root, scope: scope, rails_view: rails_view).call : ''
       [html, *@hidden_ids].join.html_safe
     end
 

@@ -137,6 +137,17 @@ module Site
           render :edit, formats: [:html], status: 422
         end
       RUBY
+      <h2>Open an editor from the server</h2>
+      <p>Return a sheet, dialog or drawer with <code>open: true</code> instead of a local trigger. Render the same frame with the invalid object and open state on 422. Without JavaScript, the dialog remains visible but non-modal. Provide a normal navigation link back.</p>
+      #{code(<<~ERB, 'Inside a Turbo Frame')}
+        <%= timbre_form({
+          ui: :sheet, open: true, title: "Edit project",
+          children: [{ui: :error_summary},
+                     {ui: :input, attribute: :name, autofocus: true}],
+          footer: [{ui: :button, label: "Save", type: :submit}]
+        }, model: @project, scope: [:editor, @project]) %>
+      ERB
+      <p>A record scope uses Rails dom_id. Prefix it per frame, especially when rendering the same record twice. For fields use Rails namespace to distinguish duplicate forms. Give controls that move between renders explicit IDs. A <a href="components/hidden-field.html">hidden field</a> can bind a scalar attribute. Set <code>formaction</code> on a submit button for a different local destination using the same HTTP method. For native submits, Rails per-form tokens only cover the original action. Use separate forms or pass <code>authenticity_token: form_authenticity_token</code> to the form helper.</p>
       <p>To submit into a different frame, pass <code>data: { turbo_frame: "editor" }</code> to form_with or timbre_form. For a runnable SQLite, Active Storage and Turbo example, see the <a href="#{REPO}/tree/main/test/rails">Rails integration fixture</a>.</p>
       </article>
       HTML

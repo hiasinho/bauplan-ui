@@ -93,13 +93,23 @@ module Timbre
     end
   end
 
-  register :dialog, kind: :action, required: {title: :text, trigger: {node: [:action]}, children: BODY},
-    optional: BASE.merge(description: :text, footer: ACTIONS), rules: [{opener: :trigger}] do |n|
+  register :dialog, kind: :action, required: {title: :text, children: BODY},
+    optional: BASE.merge(trigger: {node: [:action]}, open: :bool, description: :text, footer: ACTIONS),
+    rules: [{opener: :trigger}, {any: %i[trigger open]}] do |n|
     key = next_id
+    close = {ui: "button", icon: "x", label: "Close", variant: "ghost", icon_only: true, close: true, commandfor: key, command: "close"}
     div(**attrs(n), class: "tmb-dialog") do
-      draw(n[:trigger].merge(commandfor: key, command: "show-modal"))
-      dialog(id: key, class: "tmb-panel", aria_label: n[:title]) do
-        panel_head(n.merge(actions: [{ui: "button", icon: "x", label: "Close", variant: "ghost", icon_only: true, close: true, commandfor: key, command: "close"}]))
+      draw(n[:trigger].merge(commandfor: key, command: "show-modal")) if n[:trigger]
+      # A bare open attribute is the no-script fallback. The overlays script promotes it to a modal.
+      dialog(id: key, class: "tmb-panel", open: n[:open], aria_labelledby: part_id(key, "title"),
+             aria_describedby: n[:description] && part_id(key, "description")) do
+        div(class: "tmb-panel-head") do
+          div do
+            h2(id: part_id(key, "title")) { plain n[:title] }
+            p(id: part_id(key, "description")) { plain n[:description] } if n[:description]
+          end
+          div(class: "tmb-cluster", data_gap: "sm") { draw(close) }
+        end
         nodes(n[:children])
         panel_footer(n.merge(footer: n[:footer]&.map { |item| item[:close] ? item.merge(commandfor: key, command: "close") : item }))
       end

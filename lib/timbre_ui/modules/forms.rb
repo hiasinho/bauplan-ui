@@ -40,7 +40,7 @@ module Timbre
     end
 
     def forms_control(n, key)
-      attrs(n).merge(id: key, required: n[:required], aria_invalid: n[:error] ? "true" : nil,
+      attrs(n).merge(id: key, required: n[:required], autofocus: n[:autofocus], aria_invalid: n[:error] ? "true" : nil,
                      aria_describedby: forms_described(n, key))
     end
 
@@ -95,10 +95,15 @@ module Timbre
     end
   end
 
+  register :hidden_field, kind: :control, required: {name: :text, value: :string},
+    optional: CONTROL.except(:name, :aria) do |n|
+    input(**attrs(n), class: "tmb-hidden-field", type: "hidden", value: n[:value], autocomplete: "off")
+  end
+
   register :input, kind: :control, required: {label: :text},
     optional: FORM_FIELD.merge(
       type: %w[text search email password number url tel date time datetime-local month week color file],
-      value: :string, placeholder: :string, autocomplete: :text, inputmode: FORM_INPUT_MODES, icon: :icon,
+      value: :string, placeholder: :string, autocomplete: :text, autofocus: :bool, inputmode: FORM_INPUT_MODES, icon: :icon,
       size: FORM_SIZES, readonly: :bool, min: :text, max: :text, step: :text, minlength: {integer: [0, 10_000]},
       maxlength: {integer: [1, 10_000]}, pattern: :text, suggestions: :labels, count: :bool, accept: :text, multiple: :bool),
     rules: [{when: {count: true}, require: :maxlength},
@@ -126,7 +131,7 @@ module Timbre
   register :textarea, kind: :control, required: {label: :text},
     optional: FORM_FIELD.merge(value: :string, placeholder: :string, rows: {integer: [2, 24]}, readonly: :bool,
       minlength: {integer: [0, 100_000]}, maxlength: {integer: [1, 100_000]}, count: :bool,
-      resize: %w[none vertical auto], autocomplete: :text),
+      resize: %w[none vertical auto], autocomplete: :text, autofocus: :bool),
     rules: [{when: {count: true}, require: :maxlength}] do |n|
     forms_fail(n, :value, "longer than maxlength") if n[:maxlength] && !n[:error] && n[:value].to_s.length > n[:maxlength]
     key = n.fetch(:id) { next_id }
@@ -143,7 +148,7 @@ module Timbre
   end
 
   register :native_select, kind: :control, required: {label: :text, options: {list: FORM_SELECT_OPTION, min: 0}},
-    optional: FORM_FIELD.merge(value: :text, placeholder: :text, empty: :text, size: FORM_SIZES, autocomplete: :text) do |n|
+    optional: FORM_FIELD.merge(value: :text, placeholder: :text, empty: :text, size: FORM_SIZES, autocomplete: :text, autofocus: :bool) do |n|
     forms_unique(n, n[:options])
     forms_member(n, n[:options], n[:value])
     key = n.fetch(:id) { next_id }

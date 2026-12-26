@@ -1,0 +1,7 @@
+<%= timbre(ui: :text, text: "Objectives", role: :title) %>
+<p id="result" role="status"></p>
+<ul>
+  <% @objectives.each do |objective| %>
+    <%= render "objective", objective: objective %>
+  <% end %>
+</ul>

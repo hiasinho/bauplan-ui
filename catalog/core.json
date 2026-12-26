@@ -16,11 +16,12 @@
       "variant": "primary",
       "icon": "upload"
     },
-    "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js.",
+    "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js. On a submit button, formaction sends the surrounding form to another local path. Set window.Timbre.config.confirm to replace the browser's confirmation dialog.",
     "variants": {
       "Navigate": {"ui":"button","label":"Open project","href":"#preview","trailing":"arrow-right"},
       "Stimulus": {"ui":"button","label":"Play","icon":"play","action":"player#play","params":{"track-id":"42"}},
       "Confirm a Rails request": {"ui":"button","label":"Delete track","variant":"danger","icon":"trash","href":"/tracks/42","method":"delete","confirm":"Delete this track?"},
+      "Submit elsewhere": {"ui":"button","label":"Save as copy","icon":"copy","type":"submit","formaction":"/tracks/42/copies"},
       "Hierarchy": {
         "ui": "cluster",
         "children": [
@@ -392,7 +393,8 @@
         }
       ]
     },
-    "notes": "Use stacks for one-dimensional flow. Compose with cluster for rows of controls.",
+    "notes": "Use stacks for one-dimensional flow. Set width to prose, form, wide or full for a centered measure. Padding, logical indent and gap use the same spacing tokens. Add dividers between items and a label for a named group.",
+    "adaptive": {"basis":"container","order":"source","width":{"prose":"68ch","form":"40rem","wide":"76rem","full":"100%"}},
     "variants": {},
     "defaults": {
       "gap": "md"
@@ -423,6 +425,7 @@
         }
       ]
     },
+    "adaptive": {"basis":"container","narrow":"wrap in source order"},
     "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
     "variants": {
       "Centered": {
@@ -486,7 +489,8 @@
         }
       ]
     },
-    "notes": "The intrinsic grid reduces the number of columns to keep cells usable. Choose two to four columns.",
+    "notes": "Columns is a maximum, from two to six. Set min_cell to compact for small statistics, card for ordinary content, wide for larger forms. Cells always fit the parent, including narrow panels.",
+    "adaptive": {"basis":"container","order":"source","min_cell":{"compact":140,"card":210,"wide":300},"unit":"px","narrow":"reduce columns to one if needed"},
     "variants": {},
     "defaults": {
       "columns": "2",
@@ -512,6 +516,7 @@
         }
       ]
     },
+    "adaptive": {"basis":"container","narrow":"wrap in source order"},
     "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing.",
     "variants": {},
     "defaults": {
@@ -698,9 +703,9 @@
         }
       ]
     },
-    "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal.",
+    "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the dialog, omit it to close. Open dialogs close before Turbo caches a page.",
     "variants": {},
-    "defaults": {}
+    "defaults": {"open": false}
   },
   "segments": {
     "description": "Choose a value from a short row of mutually exclusive options.",

@@ -1,0 +1,545 @@
+{
+  "page": {
+    "description": "Frame a whole screen around its primary task.",
+    "example": {
+      "ui": "page",
+      "header": [
+        {
+          "ui": "page_header",
+          "title": "Studio overview",
+          "description": "Releases and upcoming delivery dates.",
+          "actions": [
+            {
+              "ui": "button",
+              "label": "New session",
+              "icon": "plus",
+              "variant": "primary"
+            }
+          ]
+        }
+      ],
+      "main": [
+        {
+          "ui": "card",
+          "title": "Recent masters",
+          "children": [
+            {
+              "ui": "media_row",
+              "label": "Golden Hour",
+              "detail": "Maya Chen · 3:44",
+              "src": "/art/sunset.webp"
+            },
+            {
+              "ui": "media_row",
+              "label": "Blue Meridian",
+              "detail": "Leo Kim · 4:18",
+              "src": "/art/ocean.webp"
+            }
+          ]
+        }
+      ],
+      "aside": [
+        {
+          "ui": "card",
+          "title": "Delivery",
+          "children": [
+            {
+              "ui": "badge",
+              "label": "On schedule",
+              "tone": "positive",
+              "dot": true
+            },
+            {
+              "ui": "text",
+              "text": "Friday, 16:00",
+              "role": "muted"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "Place page in your existing main landmark, or use app_shell to supply one. Header, main, optional aside and footer stay in reading order. Width caps the whole page; padding defaults to none.",
+    "adaptive": {
+      "basis": "container",
+      "order": [
+        "header",
+        "main",
+        "aside",
+        "footer"
+      ],
+      "narrow": "stack",
+      "wide": "main:aside 2:1 at 43rem"
+    },
+    "variants": {
+      "Focused form": {
+        "ui": "page",
+        "width": "form",
+        "header": [
+          {
+            "ui": "page_header",
+            "title": "Preferences"
+          }
+        ],
+        "main": [
+          {
+            "ui": "settings_layout",
+            "rows": [
+              {
+                "title": "Public profile",
+                "description": "This is how collaborators see you.",
+                "children": [
+                  {
+                    "ui": "input",
+                    "label": "Display name",
+                    "hidden_label": true,
+                    "name": "artist[name]",
+                    "value": "Maya Chen"
+                  }
+                ]
+              },
+              {
+                "title": "Notifications",
+                "description": "Choose when to get updates.",
+                "children": [
+                  {
+                    "ui": "switch",
+                    "label": "New comments",
+                    "checked": true,
+                    "name": "artist[comments]"
+                  },
+                  {
+                    "ui": "checkbox",
+                    "label": "Weekly summary",
+                    "name": "artist[weekly]"
+                  }
+                ]
+              }
+            ],
+            "footer": [
+              {
+                "ui": "button",
+                "label": "Save changes",
+                "icon": "check",
+                "variant": "primary",
+                "type": "submit"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "page_header": {
+    "description": "Introduce the screen with a title and its primary actions.",
+    "example": {
+      "ui": "page_header",
+      "title": "Studio overview",
+      "description": "Releases and upcoming delivery dates.",
+      "actions": [
+        {
+          "ui": "button",
+          "label": "New session",
+          "icon": "plus",
+          "variant": "primary"
+        }
+      ]
+    },
+    "notes": "Use one page header per screen. It renders an h1. Actions wrap below the title when space runs out.",
+    "adaptive": {
+      "basis": "container",
+      "narrow": "wrap actions after title"
+    }
+  },
+  "columns": {
+    "description": "Place two regions side by side when both have room.",
+    "example": {
+      "ui": "columns",
+      "ratio": "2:1",
+      "first": [
+        {
+          "ui": "card",
+          "title": "Recent masters",
+          "children": [
+            {
+              "ui": "media_row",
+              "label": "Golden Hour",
+              "detail": "Maya Chen · 3:44",
+              "src": "/art/sunset.webp"
+            },
+            {
+              "ui": "media_row",
+              "label": "Blue Meridian",
+              "detail": "Leo Kim · 4:18",
+              "src": "/art/ocean.webp"
+            }
+          ]
+        }
+      ],
+      "second": [
+        {
+          "ui": "card",
+          "title": "Delivery",
+          "children": [
+            {
+              "ui": "badge",
+              "label": "On schedule",
+              "tone": "positive",
+              "dot": true
+            },
+            {
+              "ui": "text",
+              "text": "Friday, 16:00",
+              "role": "muted"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "Use first and second in reading order. Both slots accept multiple nodes. For a repeating collection use grid; for a user-adjustable divider use resizable.",
+    "adaptive": {
+      "basis": "container",
+      "order": [
+        "first",
+        "second"
+      ],
+      "narrow": "stack",
+      "wide": {
+        "1:1": "34rem",
+        "1:2": "43rem",
+        "2:1": "43rem"
+      }
+    },
+    "variants": {
+      "Equal weight": {
+        "ui": "columns",
+        "first": [
+          {
+            "ui": "card",
+            "title": "Today",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Mix review · 11:00",
+                "role": "body"
+              }
+            ]
+          }
+        ],
+        "second": [
+          {
+            "ui": "card",
+            "title": "Tomorrow",
+            "children": [
+              {
+                "ui": "text",
+                "text": "Master delivery · 16:00",
+                "role": "body"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "settings_layout": {
+    "description": "Pair settings descriptions with labeled controls.",
+    "example": {
+      "ui": "settings_layout",
+      "rows": [
+        {
+          "title": "Public profile",
+          "description": "This is how collaborators see you.",
+          "children": [
+            {
+              "ui": "input",
+              "label": "Display name",
+              "hidden_label": true,
+              "name": "artist[name]",
+              "value": "Maya Chen"
+            }
+          ]
+        },
+        {
+          "title": "Notifications",
+          "description": "Choose when to get updates.",
+          "children": [
+            {
+              "ui": "switch",
+              "label": "New comments",
+              "checked": true,
+              "name": "artist[comments]"
+            },
+            {
+              "ui": "checkbox",
+              "label": "Weekly summary",
+              "name": "artist[weekly]"
+            }
+          ]
+        }
+      ],
+      "footer": [
+        {
+          "ui": "button",
+          "label": "Save changes",
+          "icon": "check",
+          "variant": "primary",
+          "type": "submit"
+        }
+      ]
+    },
+    "notes": "Keep a label on each field even when using hidden_label. Place inside a form to submit. Use a group for each distinct preference, not custom alignment CSS.",
+    "adaptive": {
+      "basis": "container",
+      "narrow": "title then controls per row",
+      "wide": "2:3 at 34rem"
+    }
+  },
+  "master_detail": {
+    "description": "Keep a collection and the current selection together.",
+    "example": {
+      "ui": "master_detail",
+      "master": [
+        {
+          "ui": "card",
+          "title": "Playlists",
+          "children": [
+            {
+              "ui": "link",
+              "label": "Morning",
+              "current": true,
+              "href": "#preview"
+            },
+            {
+              "ui": "link",
+              "label": "Late night",
+              "href": "#preview"
+            }
+          ]
+        }
+      ],
+      "detail": [
+        {
+          "ui": "card",
+          "title": "Recent masters",
+          "children": [
+            {
+              "ui": "media_row",
+              "label": "Golden Hour",
+              "detail": "Maya Chen · 3:44",
+              "src": "/art/sunset.webp"
+            },
+            {
+              "ui": "media_row",
+              "label": "Blue Meridian",
+              "detail": "Leo Kim · 4:18",
+              "src": "/art/ocean.webp"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "A columns recipe, not a router. Bind links to Rails routes or Turbo Frames. The master list precedes the details on a phone.",
+    "adaptive": {
+      "basis": "container",
+      "order": [
+        "master",
+        "detail"
+      ],
+      "narrow": "stack",
+      "wide": "1:2 at 43rem"
+    }
+  },
+  "filter_bar": {
+    "description": "Group search and filter controls with an optional action.",
+    "example": {
+      "ui": "filter_bar",
+      "label": "Search releases",
+      "filters": [
+        {
+          "ui": "field",
+          "label": "Track or artist",
+          "hidden_label": true,
+          "name": "query",
+          "placeholder": "Search releases…",
+          "icon": "search",
+          "type": "search"
+        },
+        {
+          "ui": "select",
+          "label": "Status",
+          "hidden_label": true,
+          "name": "status",
+          "options": {
+            "all": "All statuses",
+            "review": "In review",
+            "live": "Published"
+          }
+        }
+      ],
+      "secondary": [
+        {
+          "ui": "button",
+          "label": "Apply",
+          "icon": "list-filter",
+          "variant": "solid",
+          "type": "submit"
+        }
+      ]
+    },
+    "notes": "Use a GET form for server filtering. Give the group and each field a label. Controls fill available space before wrapping.",
+    "adaptive": {
+      "basis": "container",
+      "narrow": "wrap controls before actions"
+    }
+  },
+  "action_bar": {
+    "description": "Separate a primary action group from secondary actions.",
+    "example": {
+      "ui": "action_bar",
+      "label": "Session actions",
+      "actions": [
+        {
+          "ui": "button",
+          "label": "Save changes",
+          "icon": "check",
+          "variant": "primary",
+          "type": "submit"
+        },
+        {
+          "ui": "button",
+          "label": "Cancel",
+          "type": "reset"
+        }
+      ],
+      "secondary": [
+        {
+          "ui": "button",
+          "label": "Archive",
+          "icon": "folder",
+          "variant": "ghost"
+        }
+      ]
+    },
+    "notes": "Actions appear first in document and tab order. Secondary actions move below them if there is not enough room. Use explicit submit and reset types inside forms.",
+    "adaptive": {
+      "basis": "container",
+      "narrow": "wrap secondary group"
+    }
+  },
+  "app_shell": {
+    "description": "Combine application navigation with a measured page.",
+    "example": {
+      "ui": "app_shell",
+      "mode": "embedded",
+      "label": "Studio navigation",
+      "brand": {
+        "title": "North Room",
+        "icon": "audio-lines",
+        "detail": "Recording studio"
+      },
+      "groups": [
+        {
+          "label": "Studio",
+          "links": [
+            {
+              "label": "Overview",
+              "href": "#preview",
+              "icon": "layout-grid",
+              "current": true
+            },
+            {
+              "label": "Sessions",
+              "href": "#preview",
+              "icon": "audio-lines",
+              "badge": "4"
+            },
+            {
+              "label": "Library",
+              "href": "#preview",
+              "icon": "library"
+            }
+          ]
+        }
+      ],
+      "header": [
+        {
+          "ui": "text",
+          "text": "North Room",
+          "role": "heading"
+        },
+        {
+          "ui": "button",
+          "label": "Edit session",
+          "icon": "pencil",
+          "variant": "outline",
+          "size": "sm"
+        }
+      ],
+      "main": [
+        {
+          "ui": "grid",
+          "columns": 3,
+          "children": [
+            {
+              "ui": "card",
+              "title": "Active projects",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "32",
+                  "role": "number"
+                }
+              ]
+            },
+            {
+              "ui": "card",
+              "title": "Awaiting review",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "18",
+                  "role": "number"
+                }
+              ]
+            },
+            {
+              "ui": "card",
+              "title": "Completed",
+              "children": [
+                {
+                  "ui": "text",
+                  "text": "105",
+                  "role": "number"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ui": "card",
+          "title": "Recent masters",
+          "children": [
+            {
+              "ui": "media_row",
+              "label": "Golden Hour",
+              "detail": "Maya Chen · 3:44",
+              "src": "/art/sunset.webp"
+            },
+            {
+              "ui": "media_row",
+              "label": "Blue Meridian",
+              "detail": "Leo Kim · 4:18",
+              "src": "/art/ocean.webp"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": "This recipe nests page in sidebar. Use mode page for an application with a main landmark, embedded for a preview or an existing main. Header and footer belong to the navigation shell. Use page_header inside main for a screen title.",
+    "adaptive": {
+      "basis": "container",
+      "narrow": "navigation drawer, aside after main",
+      "wide": "inline navigation when space permits"
+    }
+  }
+}

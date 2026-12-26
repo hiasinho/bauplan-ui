@@ -78,7 +78,7 @@ module Timbre
         ul do
           n[:errors].each do |error|
             li do
-              if error[:field]
+              if error[:field] && @reserved_ids[error[:field]] != 'hidden_field'
                 a(href: "##{error[:field]}") { plain error[:message] }
               else
                 plain error[:message]

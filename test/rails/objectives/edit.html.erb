@@ -1,0 +1,3 @@
+<%# Opened by the route: a direct visit renders the index behind the sheet, a frame request only the sheet. %>
+<%= render "list" unless turbo_frame_request? %>
+<%= render "sheet" %>

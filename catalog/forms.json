@@ -17,7 +17,7 @@
       "maxlength": 60,
       "count": true
     },
-    "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list.",
+    "notes": "The browser owns the value: it submits under name and announces edits with bubbling input and change events. required, min, max, step, minlength, maxlength and pattern use native constraint validation; error is a server-rendered message linked through aria-describedby and aria-invalid. suggestions renders a native datalist. count needs maxlength and shows a live character count once timbre.js runs. The label is always in the accessibility tree; hidden_label only hides it visually. Use input_group for addons and combobox to pick a value from a fixed list. Use autofocus: true on one control when immediate typing is the main task. Avoid competing with a focused error summary.",
     "variants": {
       "Server error": {
         "ui": "input",
@@ -78,6 +78,33 @@
       }
     }
   },
+  "hidden_field": {
+    "description": "Submit a value with a form without displaying a control or taking up layout space.",
+    "example": {
+      "ui": "hidden_field",
+      "name": "release[lock_version]",
+      "value": "7"
+    },
+    "notes": "Supply name and a string value. An empty string submits a blank value. A disabled field is omitted from submission. In timbre_form use attribute instead of name to infer the Rails name, ID and value. For example, f.timbre(ui: :hidden_field, attribute: :lock_version) uses the model value unless you override it. Bound numbers and booleans become strings and nil becomes an empty string. f.hidden_field remains the native Rails helper. Hidden values can be edited in the browser. Validate and authorize them on the server.",
+    "variants": {
+      "Alongside a visible field": {
+        "ui": "stack",
+        "children": [
+          {
+            "ui": "hidden_field",
+            "name": "release[edition]",
+            "value": "live"
+          },
+          {
+            "ui": "input",
+            "label": "Release title",
+            "name": "release[title]",
+            "value": "Blue Hour"
+          }
+        ]
+      }
+    }
+  },
   "textarea": {
     "description": "Collect several lines of text such as liner notes, feedback or a release description.",
     "defaults": {
@@ -94,7 +121,7 @@
       "count": true,
       "hint": "Appears under the track list."
     },
-    "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid.",
+    "notes": "A native textarea: the value submits under name and edits fire input and change. resize auto grows with its content through CSS field-sizing and falls back to a fixed height where the browser lacks it; vertical keeps the drag handle; none locks the height. count needs maxlength and updates live once timbre.js runs. error is server-rendered and linked with aria-describedby and aria-invalid. Use autofocus: true for native initial focus, including with f.textarea. Keep one autofocus target per page or dialog.",
     "variants": {
       "Grows with content": {
         "ui": "textarea",
@@ -207,7 +234,7 @@
         }
       ]
     },
-    "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices.",
+    "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
     "variants": {
       "Required with prompt": {
         "ui": "native_select",

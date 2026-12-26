@@ -73,4 +73,29 @@ class ActionsTest < Minitest::Test
     assert_raises(Timbre::Invalid) { Timbre.validate(ui: :card,children:[],href:'/x') }
     assert_raises(Timbre::Invalid) { Timbre.validate(ui: :link,label:'Open') }
   end
+
+  def test_formaction_submits_the_surrounding_form_elsewhere
+    btn = {ui: :button, label: 'Save copy', type: :submit}
+    html = fragment(btn.merge(formaction: '/tracks/42/copies?draft=1', name: 'commit', value: 'copy', form: 'editor',
+      data: {'turbo-confirm'=>'Copy it?'}))
+    assert html.at_css('button[type=submit][formaction="/tracks/42/copies?draft=1"][form=editor][name=commit]')
+    assert_empty html.css('a,[data-tmb-method],[data-action]')
+    assert_nil fragment(btn).at_css('button')['formaction']
+    ['https://example.org/x', '//example.org', '/\\example.org', '?copy=1', '#copy', 'mailto:a@b.c', 'javascript:x', ''].each do |url|
+      error = assert_raises(Timbre::Invalid, url) { Timbre.validate(btn.merge(formaction: url)) }
+      assert_equal '$.formaction', error.path
+    end
+    [{type: :button}, {type: :reset}, {type: nil}, {href: '/x'}, {action: 'a#b'}, {type: :button, href: '/x'},
+     {type: :button, action: 'a#b'}, {href: '/x', method: :post}, {method: :post}, {confirm: 'Sure?'}, {close: true}].each do |bad|
+      node = btn.merge(formaction: '/copies').merge(bad).compact
+      assert_raises(Timbre::Invalid, bad.inspect) { Timbre.validate(node) }
+    end
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :link, label: 'Copy', href: '/x', formaction: '/copies') }
+  end
+
+  def test_contract_documents_confirmation_and_formaction
+    contract = Timbre.contract[:interaction]
+    assert_match(/Timbre\.config\.confirm/, contract[:confirmation])
+    assert_match(/type submit/, contract[:formaction])
+  end
 end

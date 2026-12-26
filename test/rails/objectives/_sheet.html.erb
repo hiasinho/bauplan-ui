@@ -1,0 +1,17 @@
+<%= turbo_frame_tag "sheet", refresh: "morph" do %>
+  <%= timbre_form({
+    ui: :sheet, open: true, title: "Edit objective", description: "Saved for everyone who follows this objective.",
+    children: [
+      { ui: :error_summary, focus: true },
+      { ui: :input, attribute: :title, autofocus: true },
+      { ui: :textarea, attribute: :description, rows: 4 },
+      { ui: :native_select, attribute: :status, options: Objective.statuses.keys.map { |key| [key.humanize, key] } },
+      { ui: :switch, attribute: :shared }
+    ],
+    footer: [
+      { ui: :button, label: "Cancel", close: true },
+      { ui: :button, label: "Save objective", type: :submit, variant: :primary },
+      ({ ui: :button, label: "Preview", type: :submit, formaction: preview_objective_path(@objective) } if params[:preview])
+    ].compact
+  }, model: @objective, scope: sheet_scope, authenticity_token: (form_authenticity_token if params[:preview]), url: objective_path(@objective, options)) %>
+<% end %>

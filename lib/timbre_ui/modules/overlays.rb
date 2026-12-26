@@ -5,6 +5,9 @@ module Timbre
   # relationships and expanded state, including when nested in a Rails form.
   OVERLAY_TRIGGER = {node: [:action]}.freeze
   OVERLAY_RULES = [{opener: :trigger}].freeze
+  # A modal the server renders open needs no trigger. Naming either one says how it is reached.
+  OVERLAY_OPEN = {trigger: OVERLAY_TRIGGER, open: :bool}.freeze
+  OVERLAY_OPEN_RULES = [*OVERLAY_RULES, {any: %i[trigger open]}].freeze
   OVERLAY_BODY = {slot: %i[layout action control content group media], min: 1}.freeze
   OVERLAY_ITEMS = {
     list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, value: :text, detail: :text)}
@@ -18,7 +21,7 @@ module Timbre
           aria = case n[:ui]
           when "tooltip" then {describedby: key}
           when "toast" then {controls: key}
-          else {controls: key, haspopup: popup, expanded: "false"}
+          else {controls: key, haspopup: popup, expanded: n[:open] ? "true" : "false"}
           end
           trigger = n[:trigger]
           if %w[sheet drawer alert_dialog command].include?(n[:ui])
@@ -86,18 +89,21 @@ module Timbre
 
   %i[drawer sheet].each do |kind|
     register kind, kind: :action,
-      required: {trigger: OVERLAY_TRIGGER, title: :text, children: OVERLAY_BODY},
-      optional: BASE.merge(description: :text, footer: ACTIONS,
-                           **(kind == :sheet ? {side: %w[start end]} : {})), rules: OVERLAY_RULES do |n|
+      required: {title: :text, children: OVERLAY_BODY},
+      optional: BASE.merge(OVERLAY_OPEN).merge(description: :text, footer: ACTIONS,
+                           **(kind == :sheet ? {side: %w[start end]} : {})), rules: OVERLAY_OPEN_RULES do |n|
       overlay(n) do |key|
-        dialog(id: key, class: "tmb-panel tmb-modal tmb-#{kind}", aria_label: n[:title],
+        # A bare open attribute is the no-script fallback. The script promotes it to a modal.
+        dialog(id: key, class: "tmb-panel tmb-modal tmb-#{kind}", open: n[:open],
+               aria_labelledby: part_id(key, "title"),
+               aria_describedby: n[:description] && part_id(key, "description"),
                data_tmb_side: kind == :sheet ? n.fetch(:side, "end") : nil) do
           div(class: "tmb-drawer-handle", aria_hidden: "true") if kind == :drawer
           div(class: "tmb-split", data_gap: "sm") do
-            draw_text(text: n[:title], role: "heading")
+            draw_text(text: n[:title], role: "heading", id: part_id(key, "title"))
             overlay_close(key)
           end
-          draw_text(text: n[:description], role: "muted") if n[:description]
+          draw_text(text: n[:description], role: "muted", id: part_id(key, "description")) if n[:description]
           nodes(n[:children])
           panel_footer(n.merge(footer: n[:footer]&.map do |item|
             item[:close] ? item.merge(commandfor: key, command: "close") : item

@@ -41,6 +41,23 @@
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(items.length+i+(e.key==='ArrowDown'?1:-1))%items.length].focus()}
     if(i===0&&e.key==='Enter'){e.preventDefault();items[1]?.click()}
   });
+  const space=$('#available'), stage=$('.layout-stage');
+  if(space && stage){
+    const mount=stage.querySelector('.mount');
+    let preferred=Number(space.max);
+    function size(){
+      const limit=Math.floor(stage.getBoundingClientRect().width);
+      space.min=Math.min(280,limit);
+      space.max=limit;
+      space.value=Math.min(preferred,limit);
+      mount.style.width=space.value+'px';
+      $('#measured').textContent=space.value+'px';
+      space.setAttribute('aria-valuetext',space.value+' pixels');
+    }
+    space.addEventListener('input',()=>{preferred=Number(space.value);size()});
+    new ResizeObserver(size).observe(stage);
+    size();
+  }
   $('#filter')?.addEventListener('input',e=>{
     const term=e.target.value.toLowerCase().trim().replace(/[_-]/g,' ');
     all('.directory-group').forEach(section=>{

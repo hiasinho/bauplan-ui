@@ -1,6 +1,15 @@
 @layer timbre.patterns {
   /* Tables */
   .tmb-table { min-width:0; border:1px solid var(--line); border-radius:var(--corner); background:var(--paper); color:var(--ink); overflow:clip }
+  /* Contain absolutely positioned captions, row actions and blank-value text.
+     The local backgrounds cover the fixed edge cues at each scroll limit. */
+  .tmb-table > .tmb-scroll {
+    position:relative; --shade:color-mix(in srgb,var(--ink) 16%,transparent);
+    background:linear-gradient(90deg,var(--paper) 35%,transparent) left/36px 100% no-repeat local,
+      linear-gradient(90deg,transparent,var(--paper) 65%) right/36px 100% no-repeat local,
+      linear-gradient(90deg,var(--shade),transparent) left/12px 100% no-repeat scroll,
+      linear-gradient(90deg,transparent,var(--shade)) right/12px 100% no-repeat scroll,var(--paper)
+  }
   .tmb-table [hidden] { display:none!important }
   .tmb-table table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; line-height:1.45; font-variant-numeric:tabular-nums; letter-spacing:-.01em }
   .tmb-table caption:not(.tmb-sr) { text-align:start; font-size:14px; font-weight:600; letter-spacing:-.02em; padding:calc(var(--unit)*3) calc(var(--unit)*4) }
@@ -22,15 +31,56 @@
   .tmb-table .tmb-scroll[data-tmb-size=lg] { max-height:520px }
   .tmb-table-note { margin:0; border-top:1px solid var(--line); color:var(--muted); font-size:12px; padding:calc(var(--unit)*2.5) calc(var(--unit)*4) }
 
-  .tmb-data { container-type:inline-size }
+  .tmb-data,.tmb-table[data-tmb-presentation=adaptive] { container-type:inline-size }
+  .tmb-table [data-tmb-cell-label] { display:none }
+  /* Reflow the existing rows in a narrow pane. Keep the header controls, the
+     original reading order and every authored value, including summaries. */
+  @container (max-width:640px) {
+    .tmb-table[data-tmb-presentation=adaptive] > .tmb-scroll > table {
+      display:block; white-space:normal; overflow-wrap:anywhere;
+      & > :is(caption,thead,tbody,tfoot) { display:block }
+      & > thead > tr { display:flex; flex-wrap:wrap; align-items:center; gap:0 calc(var(--unit)*3); background:var(--canvas) }
+      & > thead > tr:has(th:not([hidden]) :is(button,input)) { padding:var(--unit) calc(var(--unit)*3); border-bottom:1px solid var(--line) }
+      & > thead > tr > th { display:block; position:static; padding:0; border:none; width:auto; max-width:100%; height:auto; white-space:normal }
+      & > thead > tr > th:focus-within { z-index:2 }
+      & > thead > tr > th:not(:has(button,input)) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      & .tmb-data-sort { margin:0; padding-inline:2px; min-width:var(--tmb-tap,0px); min-height:var(--sort-height,32px); text-align:start; overflow-wrap:anywhere; max-width:100% }
+      & > :is(tbody,tfoot) > tr { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:calc(var(--unit)*1.5) calc(var(--unit)*2); padding:calc(var(--unit)*3) }
+      & > tbody > tr:has(> .tmb-data-pick) { grid-template-columns:auto minmax(0,1fr) }
+      & > tbody > tr + tr, & > tfoot > tr, & > caption:not(.tmb-sr) ~ tbody > tr:first-child { border-top:1px solid var(--line) }
+      & > tfoot { background:var(--canvas) }
+      & > :is(tbody,tfoot) > tr > :is(th,td) {
+        display:block; position:static; min-width:0; padding:0; border:none; white-space:normal;
+        &:not(.tmb-data-pick) { grid-column:-2 }
+        &.tmb-data-pick { width:auto }
+        &:has(> [data-tmb-cell-label]) {
+          display:grid; grid-template-columns:max(64px,32%) minmax(0,1fr); gap:calc(var(--unit)*2); align-items:center; justify-items:start;
+          @container (max-width:276px) { grid-template-columns:minmax(0,1fr); gap:0 }
+        }
+        &[data-align=end] { justify-items:end }
+        &[data-align=center] { justify-items:center }
+        @container (max-width:276px) { &[data-align] { justify-items:start; text-align:start } }
+        &[data-tmb-priority=detail] { color:var(--muted); font-size:12px }
+        /* When the Columns menu hides the title, emphasize the first visible
+           value without overwriting authored priorities or moving any cells. */
+        &[data-tmb-priority=primary],
+        tr:has(> [hidden][data-tmb-priority=primary]):not(:has(> [data-tmb-priority=primary]:not([hidden]))) > &:nth-child(1 of [data-tmb-col]:not([hidden])) {
+          color:var(--ink); font-size:15px; font-weight:620; letter-spacing:-.02em
+        }
+        & > [data-tmb-cell-label] { display:block; justify-self:start; text-align:start; color:var(--muted); font-size:12px; font-weight:500; letter-spacing:normal }
+        & > [data-tmb-cell-label]::before { content:attr(data-tmb-cell-label) }
+      }
+    }
+  }
   .tmb-data-bar,.tmb-data-foot,.tmb-data-end,.tmb-data-bulk { display:flex; align-items:center; flex-wrap:wrap; gap:calc(var(--unit)*2) }
   .tmb-data-bar,.tmb-data-foot,.tmb-data-bulk { padding:calc(var(--unit)*2.5) calc(var(--unit)*3) }
   .tmb-data-bar,.tmb-data-bulk { border-bottom:1px solid var(--line) }
+  .tmb-data-bar:not(:has(> .tmb-field,> .tmb-data-end > *)),.tmb-data-end:empty { display:none }
   .tmb-data-bar > .tmb-field:first-child { flex:1 1 180px; max-width:300px }
   .tmb-data-bulk { background:color-mix(in srgb,var(--accent) 7%,var(--paper)); font-size:13px; font-weight:560 }
   .tmb-data-bulk > span { margin-inline-end:auto }
   .tmb-data-foot { border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; justify-content:space-between }
-  .tmb-data-end { margin-inline-start:auto }
+  .tmb-data-end { margin-inline-start:auto; min-width:0; max-width:100% }
   .tmb-data-foot .tmb-input select { height:max(28px,calc(var(--control) - 6px)); font-size:12.5px; box-shadow:none }
   .tmb-data-steps { display:inline-flex; gap:calc(var(--unit)*2); flex:none }
   .tmb-data-pages { white-space:nowrap; padding-inline:calc(var(--unit)*1.5) }
@@ -52,11 +102,15 @@
   .tmb-data tbody tr[data-tmb-picked] { background:color-mix(in srgb,var(--accent) 6%,var(--paper)) }
   @container (max-width:480px) {
     .tmb-data-bar > .tmb-field:first-child { flex-basis:100%; max-width:none }
-    .tmb-data-bar > .tmb-field:not(:first-child) { flex:1 1 136px }
+    .tmb-data-bar > .tmb-field:not(:first-child) { flex:1 1 auto; min-width:min(100%,120px); max-width:100% }
     .tmb-data-foot { display:grid; grid-template-columns: minmax(0,1fr) auto; align-items:center }
     .tmb-data-foot > .tmb-data-end { display:contents }
     .tmb-data-steps { justify-self:end }
     .tmb-data-pages { margin-inline-end:auto; padding-inline:0 }
+  }
+  @container (max-width:300px) {
+    .tmb-data-foot > [role=status],.tmb-data-foot .tmb-field { grid-column:1/-1 }
+    .tmb-data-pages { white-space:normal }
   }
 
   /* Popovers owned by this module */
@@ -84,7 +138,7 @@
   .tmb-day { position:relative; display:grid; place-items:center; width:100%; max-width:var(--day); margin-inline:auto; height:var(--day); padding:0; border:0; border-radius:var(--corner); background:transparent; color:inherit; font:480 13px/1 var(--font); font-variant-numeric:tabular-nums; transition:background .12s }
   .tmb-day:hover { background:var(--hover) }
   .tmb-day:focus-visible { outline-offset:1px; z-index:1 }
-  .tmb-day[data-tmb-out] { color:var(--faint) }
+  .tmb-day[data-tmb-out] { color:var(--muted) }
   .tmb-day[aria-current] { font-weight:700; color:var(--accent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent) }
   .tmb-day[aria-disabled] { color:var(--faint); text-decoration:line-through; opacity:.55; cursor:not-allowed; background:transparent }
   .tmb-cal[data-tmb-off] .tmb-day { text-decoration:none }
@@ -129,7 +183,7 @@
     --tmb-c3:var(--chart-3,light-dark(#299e5e,#42a96f)); --tmb-c4:var(--chart-4,light-dark(#0474c5,#308adc)); --tmb-c5:var(--chart-5,light-dark(#c48300,#cd9130)) }
   .tmb-viz [data-tmb-c='1'] { --c:var(--tmb-c1) } .tmb-viz [data-tmb-c='2'] { --c:var(--tmb-c2) } .tmb-viz [data-tmb-c='3'] { --c:var(--tmb-c3) }
   .tmb-viz [data-tmb-c='4'] { --c:var(--tmb-c4) } .tmb-viz [data-tmb-c='5'] { --c:var(--tmb-c5) }
-  .tmb-viz-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:calc(var(--unit)*2) calc(var(--unit)*4); margin-bottom:calc(var(--unit)*4) }
+  .tmb-viz-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:calc(var(--unit)*2) calc(var(--unit)*4); margin-bottom:calc(var(--unit)*4); overflow-wrap:anywhere }
   .tmb-viz-head:has(> .tmb-sr:only-child) { margin:0 }
   .tmb-viz-head :is(strong,small) { display:block }
   .tmb-viz-head strong { font-size:14px; font-weight:600; letter-spacing:-.02em }
@@ -141,7 +195,7 @@
   .tmb-viz-frame[data-tmb-size=sm] { --plot:140px } .tmb-viz-frame[data-tmb-size=lg] { --plot:320px }
   .tmb-viz-ticks { display:flex; flex-direction:column; justify-content:space-between; height:var(--plot); color:var(--muted); font-size:11.5px; font-variant-numeric:tabular-nums; text-align:end }
   .tmb-viz-ticks span { height:0; line-height:0; white-space:nowrap }
-  .tmb-viz-plot { position:relative; display:flex; height:var(--plot) }
+  .tmb-viz-plot { position:relative; display:flex; height:var(--plot); container-type:inline-size }
   .tmb-viz-svg { position:absolute; inset:0; overflow:visible; pointer-events:none }
   .tmb-viz-line,.tmb-viz-base { stroke:var(--line); stroke-width:1; shape-rendering:crispEdges }
   .tmb-viz-base { stroke:var(--edge) }
@@ -154,23 +208,40 @@
   .tmb-viz-area { fill:var(--c); opacity:.13 }
   .tmb-viz-dot { fill:var(--c); stroke:var(--paper); stroke-width:2 }
   .tmb-viz-hit { position:relative; flex:1 1 0; min-width:0; border-radius:calc(var(--corner)*.6) }
-  .tmb-viz-hit::before { content:''; position:absolute; inset:0; border-radius:inherit; background:var(--ink); opacity:0; transition:opacity .12s }
-  .tmb-viz-hit:is(:hover,:focus)::before { opacity:.055 }
+  .tmb-viz-hit::before { content:''; display:block; height:100%; margin-inline:auto; border-radius:inherit; background:var(--ink); opacity:0; transition:opacity .12s }
+  .tmb-viz-hit:is(:focus-visible,[data-tmb-inspect])::before { opacity:var(--highlight,.055) }
   .tmb-viz-hit:focus-visible { outline-offset:0 }
-  .tmb-viz-plot:is([data-tmb-plot=line],[data-tmb-plot=area]) .tmb-viz-hit::before { inset:0 auto 0 50%; width:1px; border-radius:0 }
-  .tmb-viz-plot:is([data-tmb-plot=line],[data-tmb-plot=area]) .tmb-viz-hit:is(:hover,:focus)::before { opacity:.45 }
+  .tmb-viz-plot:is([data-tmb-plot=line],[data-tmb-plot=area]) .tmb-viz-hit::before { width:1px; border-radius:0; --highlight:.45 }
   .tmb-viz-tip { position:absolute; z-index:2; top:6px; inset-inline-start:50%; translate:-50% 0; visibility:hidden; opacity:0; width:max-content; max-width:220px; display:grid; gap:4px; padding:9px 11px; pointer-events:none; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:var(--corner); box-shadow:var(--floating); font-size:12px; line-height:1.35; transition:opacity .12s }
   .tmb-viz-tip:dir(rtl) { translate:50% 0 }
   .tmb-viz-tip[data-tmb-side=start] { inset-inline-start:calc(50% + 10px); translate:none } .tmb-viz-tip[data-tmb-side=end] { inset-inline:auto calc(50% + 10px); translate:none }
-  .tmb-viz-hit:is(:hover,:focus-visible) .tmb-viz-tip { visibility:visible; opacity:1 }
-  .tmb-viz-plot:has(.tmb-viz-hit:focus-visible) .tmb-viz-hit:not(:focus-visible) .tmb-viz-tip,.tmb-viz-hit[data-tmb-quiet] .tmb-viz-tip { visibility:hidden; opacity:0 }
+  @container (max-width:660px) {
+    /* Center readouts on the plot when they cannot fit next to the point. */
+    .tmb-viz-hit { position:static }
+    .tmb-viz-hit .tmb-viz-tip[data-tmb-side] { inset-inline:0; margin-inline:auto; translate:none; max-width:min(100%,220px) }
+  }
+  @media (hover:hover) {
+    .tmb-viz-hit:hover::before { opacity:var(--highlight,.055) }
+    .tmb-viz-hit:hover .tmb-viz-tip { visibility:visible; opacity:1 }
+  }
+  .tmb-viz-hit:is(:focus-visible,[data-tmb-inspect]) .tmb-viz-tip { visibility:visible; opacity:1 }
+  .tmb-viz-plot:has(.tmb-viz-hit:is(:focus-visible,[data-tmb-inspect])) .tmb-viz-hit:not(:focus-visible,[data-tmb-inspect]) .tmb-viz-tip,.tmb-viz-hit[data-tmb-quiet] .tmb-viz-tip { visibility:hidden; opacity:0 }
+  .tmb-viz-tip { overflow-wrap:anywhere }
   .tmb-viz-tip strong { font-weight:600 }
   .tmb-viz-tip div { display:flex; align-items:center; gap:7px; color:var(--muted) }
-  .tmb-viz-tip b { margin-inline-start:auto; padding-inline-start:12px; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums }
+  .tmb-viz-tip b { flex:none; max-width:55%; margin-inline-start:auto; padding-inline-start:12px; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums }
   .tmb-viz-labels { grid-column:2; display:flex; color:var(--muted); font-size:11.5px; line-height:1.3 }
   .tmb-viz-labels span { flex:1 1 0; min-width:0; text-align:center; overflow-wrap:anywhere }
-  .tmb-viz-labels[data-tmb-dense] span { display:flex; justify-content:center; white-space:nowrap; overflow-wrap:normal }
-  @container (max-width:440px) { .tmb-viz-labels[data-tmb-dense] span:nth-child(even) { visibility:hidden } }
+  /* At most twelve sampled labels, six in a narrow plot. Empty slots still
+     position the text directly under its point. The readout has the full label. */
+  .tmb-viz-labels[data-tmb-dense] { container-type:inline-size; overflow:clip }
+  .tmb-viz-labels[data-tmb-dense] span { display:flex; justify-content:center }
+  .tmb-viz-labels[data-tmb-dense] bdi { flex:none; max-width:calc(100cqi / 12 - 4px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  @container (max-width:440px) {
+    .tmb-viz-labels[data-tmb-dense] span:nth-child(even of :not(:empty)) { visibility:hidden }
+    .tmb-viz-labels[data-tmb-dense] bdi { max-width:calc(100cqi / 6 - 4px) }
+  }
+  .tmb-viz-labels[data-tmb-dense] span:is(:first-child,:last-child) bdi { max-width:100% }
   .tmb-viz-rows { display:grid; gap:calc(var(--unit)*2.5) }
   .tmb-viz-rows > div { display:grid; grid-template-columns:minmax(0,min(34%,130px)) minmax(0,1fr) auto; align-items:center; gap:12px; font-size:12.5px }
   .tmb-viz-rows span { overflow-wrap:anywhere; color:var(--muted) }
@@ -190,7 +261,7 @@
   .tmb-viz-donut li > span:nth-of-type(2) { flex:1; min-width:0; overflow-wrap:anywhere }
   .tmb-viz-donut b { font-weight:580 } .tmb-viz-donut li small { font-size:12px; color:var(--muted); min-width:32px; text-align:end }
   .tmb-viz-data { margin-top:calc(var(--unit)*3); color:var(--muted); font-size:12px }
-  .tmb-viz-data summary { width:max-content; cursor:pointer; border-radius:4px; padding:2px 4px; margin-inline-start:-4px }
+  .tmb-viz-data summary { width:max-content; min-height:24px; cursor:pointer; border-radius:4px; padding:2px 4px; margin-inline-start:-4px }
   .tmb-viz-data summary:hover { color:var(--ink) }
   .tmb-viz-data .tmb-scroll { margin-top:8px; border:1px solid var(--line); border-radius:var(--corner); max-height:240px }
   .tmb-viz-data table { width:100%; border-collapse:collapse; color:var(--ink); font-variant-numeric:tabular-nums }

@@ -40,6 +40,18 @@ Keep production dependency-free beyond Phlex. A pinned, test-only Hegel adapter 
 
 A fresh seed or a Bombadil trace is a lead. Keep exploration advisory, local to fake data and disposable services, and promote confirmed findings to fixed tests. Render the approved release and candidate on the same runner, inspect visual diffs and interactive states, and require an explicit review before moving the baseline. Pixel comparison never replaces looking at a screen.
 
+## v1.4: adaptive application layouts
+
+The council challenged a Rails migration spike rather than counting Tailwind classes as requirements. A class translation rate cannot establish task parity. We rejected viewport maps on every node, an unrestricted styling escape hatch, and building a bespoke component for every domain object. We also rejected the assumption that a contract-valid layout that does not overflow is usable.
+
+The decisive case was a sidebar, a three-card grid and a five-column data table. At 721px outer width the embedded shell gave the grid 675px. At 722px its 244px rail took that down to 432px. Every node was valid; the third card dropped and the table suddenly required panning. A narrow panel on a wide desktop had the same problem. Navigation now reserves room for the declared kind of main content. It does not measure arbitrary child trees or guarantee that any data set fits.
+
+The author declares what deserves space; the library handles local thresholds. A few measures, cell sizes and unequal regions serve both pages and panels. Shell and master/detail are recipes. Column priority changes emphasis, not visibility. One DOM preserves keyboard order, form state and selection. Tables remain tables by default; comparison and reading one record at a time are different tasks.
+
+Server-open overlays and Rails record scopes address lifecycle rather than styling. Record identity alone does not distinguish simultaneous instances, so a frame prefix is explicit. Registered Ruby leaves can use the current view without adding request objects to portable JSON. Keep this boundary trusted.
+
+Compare real agent outcomes on multiple applications, including follow-up edits. The paired benchmark under test/benchmark separates technical checks, human completion and cost. It supplies no claimed migration percentage.
+
 ## Boundaries
 
 The host application owns persistence, authorization, error recovery, translation and expensive queries. The kit supplies HTML, interaction behavior and CSS. Examples use sample data. The browser test suite exercises Chrome, simulated Turbo lifecycle events and automated accessibility rules, not every assistive technology or browser. A passing schema cannot decide if a screen solves the right problem.

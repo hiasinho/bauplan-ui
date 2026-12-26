@@ -4,7 +4,7 @@ module Site
     page('docs.html','Getting started','Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v#{Timbre::VERSION}</div><h1>Getting started</h1><p>Timbre turns small Ruby hashes or JSON objects into server-rendered Rails interfaces. There’s no JavaScript build step.</p></div>
-      <nav class="guide-nav"><a href="#install">Install</a><a href="#render">Render</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
+      <nav class="guide-nav"><a href="#install">Install</a><a href="#render">Render</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
       <h2 id="install">1. Install in Rails</h2><p>Pin the tagged source in your Gemfile. Timbre uses Phlex for rendering and integrates with ordinary ERB views.</p>
       #{code(%(gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v#{Timbre::VERSION}"),'Gemfile')}
       #{code("bundle install\nbundle exec timbre install",'Terminal')}

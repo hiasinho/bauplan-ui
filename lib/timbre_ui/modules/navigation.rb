@@ -37,6 +37,28 @@ module Timbre
       end
     end
 
+    # One bar for the standalone node and for a sidebar's primary links.
+    def nav_bar(items, label, mode, **own)
+      nav(**own, class: "tmb-bottomnav", aria_label: label, data_tmb_mode: mode) do
+        ul do
+          items.each do |item|
+            li do
+              action_tag(item, class: "tmb-bottomnav-link", aria_current: item[:current] ? "page" : nil) do
+                glyph(item[:icon])
+                span(class: "tmb-bottomnav-label") { plain item[:label] }
+                span(class: "tmb-bottomnav-badge") { span(class: "tmb-nav-badge") { plain item[:badge] } } if item[:badge]
+              end
+            end
+          end
+        end
+      end
+    end
+
+    def nav_bar_rules(items, path)
+      nav_fail(path, "expected 2 to 5 destinations, got #{items.length}") unless items.length.between?(2, 5)
+      nav_fail(path, "only one destination may be current") if items.count { |item| item[:current] } > 1
+    end
+
     # Actions receive their record as a Stimulus param, for example event.params.page.
     def nav_param(item, name, value)
       item[:action] ? {"data-#{item[:action].split('#').first}-#{name}-param": value} : {}
@@ -179,8 +201,17 @@ module Timbre
       links: {list: {record: NAV_LINK, optional: INTERACTION.merge(detail: :text, icon: :icon, current: :bool)}},
       feature: {record: {title: :text, src: :src}, optional: INTERACTION.merge(detail: :text)})}}},
     optional: BASE do |n|
+    list = next_id
+    here = n[:items].find { |item| item[:current] || item[:links]&.any? { |link| link[:current] } }
     nav(**attrs(n), class: "tmb-navmenu", aria_label: n[:label]) do
-      ul(class: "tmb-navmenu-list") do
+      # Shown only once the items no longer fit. JavaScript then makes the list its popover.
+      button(type: "button", class: "tmb-navmenu-toggle", aria_controls: list) do
+        glyph("menu")
+        span { plain n[:label] }
+        small { plain here[:label] } if here
+        glyph("chevron-down")
+      end
+      ul(id: list, class: "tmb-navmenu-list", data_tmb_flyout: true) do
         n[:items].each_with_index do |item, i|
           path = "navigation_menu.items[#{i}]"
           nav_entry(item, path)
@@ -275,17 +306,35 @@ module Timbre
     end
   end
 
+  register :bottom_navigation, kind: :group,
+    required: {label: :text, items: {list: {record: {label: :text, icon: :icon}, optional: INTERACTION.merge(badge: :text, current: :bool)}}},
+    optional: BASE.merge(mode: %w[page embedded]) do |n|
+    n[:items].each_with_index { |item, i| nav_bound(item, "bottom_navigation.items[#{i}]") }
+    nav_bar_rules(n[:items], "bottom_navigation.items")
+    nav_bar(n[:items], n[:label], n.fetch(:mode, "page"), **attrs(n))
+  end
+
   register :sidebar, kind: :screen,
     required: {label: :text, brand: {record: {title: :text}, optional: INTERACTION.merge(detail: :text, icon: :icon, src: :src)},
-      groups: {list: {record: {links: {list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, badge: :text, current: :bool, open: :bool,
+      groups: {list: {record: {links: {list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, badge: :text, current: :bool, open: :bool, primary: :bool,
         links: {list: {record: NAV_LINK, optional: INTERACTION.merge(badge: :text, current: :bool)}})}}}, optional: {label: :text}}},
       children: {slot: %i[layout action control content group media screen], min: 1}},
-    optional: BASE.merge(mode: %w[page embedded], collapsed: :bool, header: {slot: %i[layout action control content group]},
+    optional: BASE.merge(mode: %w[page embedded], content: %w[wide compact], collapsed: :bool, header: {slot: %i[layout action control content group]},
       footer: {slot: %i[layout action control content group]}) do |n|
     page = n.fetch(:mode, "page") == "page"
     panel, main = next_id, next_id
     collapsed = !!n[:collapsed]
-    div(**attrs(n), class: "tmb-sidebar", data_tmb_mode: n.fetch(:mode, "page"), data_tmb_sidebar: true, data_tmb_collapsed: collapsed.to_s) do
+    primary = n[:groups].each_with_index.flat_map do |group, g|
+      group[:links].each_with_index.filter_map do |item, i|
+        next unless item[:primary]
+        path = "sidebar.groups[#{g}].links[#{i}].primary"
+        nav_fail(path, "requires href or action, not links") if item[:links]
+        nav_fail(path, "requires icon") unless item[:icon]
+        item
+      end
+    end
+    nav_bar_rules(primary, "sidebar.groups") if primary.any?
+    div(**attrs(n), class: "tmb-sidebar", data_tmb_mode: n.fetch(:mode, "page"), data_tmb_content: n.fetch(:content, "wide"), data_tmb_sidebar: true, data_tmb_collapsed: collapsed.to_s) do
       a(href: "##{main}", class: "tmb-sidebar-skip") { plain "Skip to content" } if page
       div(class: "tmb-sidebar-frame") do
         # One element, two presentations: inline when wide, native popover drawer when narrow.
@@ -332,6 +381,7 @@ module Timbre
             div(class: "tmb-sidebar-header") { nodes(n[:header]) } if n[:header]
           end
           tag(page ? :main : :div, id: main, class: "tmb-sidebar-content", tabindex: page ? -1 : nil) { nodes(n[:children]) }
+          nav_bar(primary, "#{n[:label]} shortcuts", n.fetch(:mode, "page")) if primary.any?
         end
       end
     end

@@ -294,8 +294,31 @@
   addEventListener('resize', placeOpen, {passive: true});
 
   /* ---------- delegated events ---------- */
+  // Use click so a finger scrolling across the plot never selects a point.
+  function focusPoint(point) {
+    const active = point.parentElement.querySelector('[data-tmb-point][tabindex="0"]');
+    if (active && active !== point) active.tabIndex = -1;
+    point.tabIndex = 0;
+    point.removeAttribute('data-tmb-quiet');
+    point.focus();
+  }
+  function dismissPoint(point) {
+    point.removeAttribute('data-tmb-inspect');
+    point.setAttribute('data-tmb-quiet', '');
+  }
+  document.addEventListener('pointerdown', event => {
+    const point = document.activeElement;
+    if (point?.matches('.tmb [data-tmb-inspect]') && !point.contains(event.target)) dismissPoint(point);
+  });
   document.addEventListener('click', event => {
     const hit = selector => event.target.closest?.(`.tmb ${selector}`);
+    const point = hit('[data-tmb-point]');
+    if (point && (event.pointerType === 'touch' || event.pointerType === 'pen' || matchMedia('(hover:none)').matches)) {
+      if (point.hasAttribute('data-tmb-inspect')) return dismissPoint(point);
+      focusPoint(point);
+      point.setAttribute('data-tmb-inspect', '');
+      return;
+    }
     const root = hit('[data-tmb-data]');
     if (root) {
       const sort = hit('[data-tmb-sort]'), step = hit('[data-tmb-page]');
@@ -317,7 +340,7 @@
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
     if (button.dataset.tmbDay) choose(cal, button.dataset.tmbDay);
     else if (button.dataset.tmbStep) fill(cal, months(`${cal.dataset.tmbCal}-01`, Number(button.dataset.tmbStep)));
-    else if (button.hasAttribute('data-tmb-clear')) { assign(cal, ''); fill(cal, `${cal.dataset.tmbCal}-01`); }
+    else if (button.hasAttribute('data-tmb-clear-date')) { assign(cal, ''); fill(cal, `${cal.dataset.tmbCal}-01`); }
     else if (button.dataset.tmbPreset) {
       const {tmbPreset: from, tmbPresetEnd: to} = button.dataset;
       assign(cal, from, to);
@@ -367,14 +390,13 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const back = getComputedStyle(el).direction === 'rtl' ? 1 : -1;
     if (el.matches('[data-tmb-point]')) {
-      if (event.key === 'Escape') return el.setAttribute('data-tmb-quiet', '');
+      if (event.key === 'Escape') return dismissPoint(el);
       const points = all(el.parentElement, '[data-tmb-point]'), i = points.indexOf(el);
       const to = {ArrowLeft: i + back, ArrowRight: i - back, Home: 0, End: points.length - 1}[event.key];
       if (to === undefined) return;
       event.preventDefault();
       const next = points[Math.max(0, Math.min(points.length - 1, to))];
-      points.forEach(point => { point.tabIndex = point === next ? 0 : -1; });
-      return next.focus();
+      return focusPoint(next);
     }
     if (!el.matches('[data-tmb-day]')) return;
     const cal = el.closest('[data-tmb-cal]'), day = el.dataset.tmbDay;
@@ -397,7 +419,11 @@
     const cal = !day && event.target.closest?.('.tmb [data-tmb-cal][data-tmb-range]');
     if (cal) paintDays(cal);
   });
-  document.addEventListener('focusout', event => event.target.matches?.('[data-tmb-point]') && event.target.removeAttribute('data-tmb-quiet'));
+  function clearPoint(point) {
+    point.removeAttribute('data-tmb-quiet');
+    point.removeAttribute('data-tmb-inspect');
+  }
+  document.addEventListener('focusout', event => event.target.matches?.('[data-tmb-point]') && clearPoint(event.target));
 
   document.addEventListener('reset', event => setTimeout(() => {
     all(event.target, 'input[type=hidden][data-tmb-initial]').forEach(input => { input.value = input.dataset.tmbInitial; });
@@ -429,5 +455,8 @@
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
   ['turbo:morph', 'turbo:frame-render'].forEach(name => document.addEventListener(name, () => enhance(document)));
-  document.addEventListener('turbo:before-cache', () => all(document, '[data-tmb-pop]:popover-open').forEach(pop => pop.hidePopover()));
+  document.addEventListener('turbo:before-cache', () => {
+    all(document, '[data-tmb-pop]:popover-open').forEach(pop => pop.hidePopover());
+    all(document, '[data-tmb-point]:is([data-tmb-inspect],[data-tmb-quiet])').forEach(clearPoint);
+  });
 })();

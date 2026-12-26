@@ -8,10 +8,10 @@ module Timbre
   register :button, kind: :action, required: {label: :text},
     optional: CONTROL.merge(INTERACTION).merge(variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
       icon: :icon, icon_only: :bool, trailing: :icon, loading: :bool, type: %w[button submit reset],
-      value: :string, form: :id, full: :bool, close: :bool, pressed: :bool),
+      value: :string, form: :id, formaction: :href, full: :bool, close: :bool, pressed: :bool),
     rules: [{when: {icon_only: true}, require: :icon, exclude: :trailing},
             {when: {close: true, type: "submit"}, exclude: :close}, {when: {close: true, type: "reset"}, exclude: :close}] do |n|
-    action_tag(n, **attrs(n), commandfor: n[:commandfor], command: n[:command], value: n[:value], form: n[:form],
+    action_tag(n, **attrs(n), commandfor: n[:commandfor], command: n[:command], value: n[:value], form: n[:form], formaction: n[:formaction],
       class: "tmb-btn", data_variant: n.fetch(:variant, "outline"), data_size: n.fetch(:size, "md"),
       data_square: n[:icon_only], data_full: n[:full],
       data_tmb_close: n[:close], aria_pressed: n[:pressed]&.to_s,
@@ -121,12 +121,30 @@ module Timbre
     tag({"title" => :h2, "heading" => :h3}.fetch(role, :p), **attrs(n), class: "tmb-text", data_role: role) { plain n[:text] }
   end
 
+  MEASURES = %w[prose form wide full].freeze
   %i[stack cluster split grid].each do |kind|
     register kind, kind: :layout, required: {children: :children}, optional: BASE.merge(
       gap: GAP, align: %w[start center end stretch], justify: %w[start center end between],
-      **(kind == :grid ? {columns: %w[2 3 4]} : {})) do |n|
+      width: MEASURES, padding: GAP, indent: GAP, label: :text,
+      **(kind == :grid ? {columns: %w[2 3 4 5 6], min_cell: %w[compact card wide]} : {}),
+      **(kind == :stack ? {dividers: :bool} : {})) do |n|
       div(**attrs(n), class: "tmb-#{kind}", data_gap: n.fetch(:gap, "md"), data_align: n[:align],
-          data_justify: n[:justify], data_columns: n[:columns]) { nodes(n[:children]) }
+          data_justify: n[:justify], data_columns: n[:columns], data_tmb_min_cell: n[:min_cell],
+          data_tmb_width: n[:width], data_tmb_padding: n[:padding], data_tmb_indent: n[:indent],
+          data_tmb_dividers: n[:dividers], role: n[:label] && "group", aria_label: n[:label]) do
+        if n[:dividers]
+          seen = false
+          n[:children].each do |child|
+            unless child[:ui] == 'hidden_field'
+              div(class: 'tmb-divider', aria_hidden: 'true') if seen
+              seen = true
+            end
+            draw(child)
+          end
+        else
+          nodes(n[:children])
+        end
+      end
     end
   end
 end

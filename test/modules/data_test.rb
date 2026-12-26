@@ -29,6 +29,39 @@ class DataModuleTest < Minitest::Test
     refute_node(/expected 2 cells/, ui: "table", label: "A", headers: [{label: "A"}, {label: "B"}], rows: [[{ui: "text", text: "x"}]])
   end
 
+  def test_adaptive_columns_and_label_semantics
+    %w[table data_table].each do |ui|
+      key = ui == "table" ? "headers" : "columns"
+      node = CATALOG[ui]["variants"]["Adaptive rows"]
+      doc = html(node)
+      assert_equal 1, doc.css('table[role=table]').size
+      assert_equal node["rows"].size, doc.css('tbody[role=rowgroup] > tr[role=row]').size
+      assert_equal node[key].size, doc.css("tbody tr:first-child [data-tmb-cell-label][aria-hidden=true]").size
+      assert_equal node[key].map { |c| c["label"] }, doc.css("tbody tr:first-child [data-tmb-cell-label]").map { |el| el["data-tmb-cell-label"] }
+      assert_equal "primary", doc.at_css("tbody [data-tmb-priority]")["data-tmb-priority"]
+      refute_node(/priority.*requires presentation adaptive/, node.merge("presentation" => "scroll"))
+      refute_node(/presentation/, node.merge("presentation" => "phone"))
+      refute_node(/priority/, node.merge(key => node[key].map { |column| column.merge("priority" => 1) }))
+      refute_node(/breakpoint/, node.merge("breakpoint" => 300))
+      assert_empty html(CATALOG[ui]["example"]).css("[data-tmb-cell-label], [data-tmb-priority]")
+    end
+    table = html(CATALOG["table"]["variants"]["Adaptive rows"])
+    assert table.at_css("tfoot th[scope=row][role=rowheader] [data-tmb-cell-label]")
+    assert_equal 3, table.css("tfoot td[role=cell]").size
+    data = html(CATALOG["data_table"]["variants"]["Row actions"].merge("presentation" => "adaptive"))
+    assert_equal "1", data.at_css("tbody [data-tmb-priority=primary]")["data-tmb-col"]
+  end
+
+  def test_adaptive_label_escaping_and_hidden_labels
+    name = '<tag name="Track">'
+    doc = html(ui: "table", presentation: :adaptive, label: "Preview", headers: [{label: name}, {label: "Action", hidden_label: true}],
+      rows: [[{ui: "text", text: "Afterglow"}, {ui: "button", label: "Play"}]], row_headers: false)
+    assert_empty doc.css("tag, tbody th")
+    assert_equal [name], doc.css("tbody [data-tmb-cell-label]").map { |el| el["data-tmb-cell-label"] }
+    assert_equal "Afterglow", doc.at_css("tbody td").text
+    assert_equal "Action", doc.at_css("thead .tmb-sr").text
+  end
+
   def test_data_table_contract
     base = {ui: "data_table", label: "A", columns: [{key: "a", label: "A", type: "number"}], rows: [[{value: "1200.5"}], [{value: ""}]]}
     doc = html(base)
