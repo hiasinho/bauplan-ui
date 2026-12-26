@@ -1,0 +1,46 @@
+<%
+  menu = {
+    ui: :dropdown_menu, align: :end,
+    trigger: {ui: :button, label: "Inspection", icon: "sill-check", trailing: "chevron-down"},
+    items: [
+      {label: "Edit inspection", dialog: "edit-inspection", data: {inspection: @saved.id.to_s}},
+      {label: "Seal checked", checked: false, data: {check: "seal"}},
+      {label: "Drain checked", checked: false, data: {check: "drain"}}
+    ]
+  }
+  card = {
+    ui: :card, title: "North entrance", description: "G–07 · Glazed sill", actions: [menu],
+    children: [
+      {ui: :inspection_stamp, id: "saved-inspection", inspection: @saved},
+      {ui: :text, role: :muted, text: "Use the menu checklist during the walk-through. Only the inspection form is saved."}
+    ]
+  }
+%>
+<main>
+  <%= bauplan_ui ui: :page, width: :form, padding: :lg,
+    header: [{ui: :page_header, title: "Glass pavilion", description: "Site inspections"}],
+    main: [card, (notice && {ui: :alert, tone: :positive, title: notice})].compact %>
+  <noscript>
+    <%= bauplan_ui ui: :stack, width: :form, padding: :lg, children: [
+      {ui: :button, href: root_path(edit: 1), label: "Edit inspection", icon: "sill-check"}
+    ] %>
+  </noscript>
+
+  <%= bauplan_ui_form({
+    ui: :dialog, id: "edit-inspection", title: "Edit inspection", description: "North entrance · G–07",
+    open: params[:edit] == "1" || @inspection.errors.any?,
+    children: [
+      {ui: :error_summary, title: "Inspection not saved", focus: true},
+      {ui: :radio_group, attribute: :result, id: "inspection-result", options: Inspection::RESULTS},
+      {ui: :conditional, source: "inspection-result", equals: "hold", children: [
+        {ui: :native_select, attribute: :trade, hint: "Assign a trade only for repairs.",
+         options: [["Choose a trade", ""], *Inspection::TRADES]}
+      ]},
+      {ui: :textarea, attribute: :note, rows: 3}
+    ],
+    footer: [
+      {ui: :button, label: "Cancel", href: root_path},
+      {ui: :button, label: "Save inspection", type: :submit, variant: :primary, icon: "sill-check"}
+    ]
+  }, model: @inspection, url: inspection_path, scope: @inspection) %>
+</main>

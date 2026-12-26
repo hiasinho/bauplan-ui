@@ -143,6 +143,34 @@ module Differential
     [record, controls, {name: name, tracks: rows.map { |title, notes, marked| {title: title, notes: notes, destroy: marked} }, saved: saved}]
   end
 
+  # A select offering an explicit "" choice, a radio group, and fields that depend on either by equals.
+  def choice_case(tc)
+    attributes = {
+      name: tc.draw(words), stage: tc.draw(choice), status: tc.draw(choice),
+      plays: tc.draw(sampled_from([nil, 0, 1, 7])), public: tc.draw(sampled_from([nil, true, false]))
+    }
+    record = Studio::Project.new(attributes)
+    record.save!(validate: false) if tc.draw(booleans)
+    attr = tc.draw(sampled_from(%i[status plays public]))
+    values = case attr
+             when :status then tc.draw(subset(CHOICES, min_size: 1))
+             when :plays then tc.draw(subset(%w[0 1 2], min_size: 1))
+             else tc.draw(subset(%w[true false], min_size: 1))
+             end
+    options = values.map { |value| [value.upcase, value] }
+    options.insert(tc.draw(integers(min_value: 0, max_value: options.length)), ["Any", ""])
+    select = {kind: :blank_select, attr: attr, ui: tc.draw(sampled_from(%w[select native_select])),
+              options: options, current: record.public_send(attr).to_s}
+    offered = tc.draw(subset(CHOICES, min_size: 1))
+    radio = {kind: :radio, attr: :stage, options: offered.map { |value| [value, value] }, current: attributes[:stage]}
+    source = tc.draw(booleans) ? radio : select
+    conditional = {kind: :conditional, source: source, equals: tc.draw(sampled_from(source[:options].map(&:last))),
+                   child: {kind: :text, attr: :name}}
+    controls = [select, radio]
+    controls.insert(tc.draw(booleans) ? controls.length : 0, conditional)
+    [record, controls, attributes]
+  end
+
   # ---- three renderings of one control list ------------------------------------------------------
 
   # BauplanUI keeps a saved value that is no longer offered selectable. Rails given the same list is the oracle.
@@ -155,6 +183,12 @@ module Differential
   def native(view, f, control)
     attr = control[:attr]
     case control[:kind]
+    # A nil or "" value redisplays as the "" option wherever it sits. Rails needs to be told.
+    when :blank_select then f.select(attr, offered(control), selected: control[:current])
+    when :conditional
+      control[:source_id] = f.field_id(control[:source][:attr])
+      control[:source_name] = f.field_name(control[:source][:attr])
+      view.content_tag(:fieldset, native(view, f, control[:child]))
     when :text then f.text_field(attr)
     when :number then f.number_field(attr)
     when :textarea then f.text_area(attr)
@@ -181,7 +215,9 @@ module Differential
     when :toggle
       custom = control[:on] == "1" ? {} : {value: control[:on], unchecked: control[:off]}
       [{ui: control[:ui], attribute: attr}.merge(custom)]
-    when :select then [{ui: control[:ui], attribute: attr, options: control[:options]}]
+    when :select, :blank_select then [{ui: control[:ui], attribute: attr, options: control[:options]}]
+    when :conditional
+      [{ui: "conditional", source: control[:source_id], equals: control[:equals], children: nodes(control[:child], records: records)}]
     when :radio then [{ui: "radio_group", attribute: attr, options: control[:options].map { |label, value| {label: label, value: value} }}]
     when :collection then [{ui: "multi_select", attribute: attr, options: records ? TAGS : TAGS.map { |tag| [tag.name, tag.id] }}]
     when :members then control[:values].map { |value| {ui: "checkbox", attribute: attr, value: value, label: value} }
@@ -190,6 +226,7 @@ module Differential
   end
 
   def built(view, f, node)
+    return f.bauplan_ui(node) if node[:ui] == "conditional"
     if node[:ui] == "fields_for"
       return f.fields_for(node[:association].to_sym) { |child| view.safe_join(node[:children].map { |n| built(view, child, n) }) }
     end
@@ -199,9 +236,11 @@ module Differential
   def render(record, controls, form)
     view = VIEW.empty.extend(BauplanUI::Helper)
     options = {model: record, url: "/projects", namespace: form[:namespace]}.compact
+    # Rails goes first: it derives the IDs that conditional sources refer to, even ones declared later.
+    rails = view.form_with(**options, scope: form[:scope]) { |f| view.safe_join(controls.map { |c| native(view, f, c) }) }
     tree = {ui: "stack", children: controls.flat_map { |c| nodes(c, records: false) }}
     {
-      rails: view.form_with(**options, scope: form[:scope]) { |f| view.safe_join(controls.map { |c| native(view, f, c) }) },
+      rails: rails,
       builder: view.form_with(**options, scope: form[:scope], builder: BauplanUI::FormBuilder) do |f|
         view.safe_join(controls.flat_map { |c| nodes(c, records: true) }.map { |n| built(view, f, n) })
       end,
@@ -211,7 +250,7 @@ module Differential
 
   # ---- what a browser makes of the markup --------------------------------------------------------
 
-  Snapshot = Struct.new(:values, :ids, :options, :all_ids, :dangling)
+  Snapshot = Struct.new(:values, :ids, :options, :all_ids, :dangling, :conditions)
 
   # The form data set of an untouched form, per the HTML standard, from the parsed document:
   # successful controls in tree order, grouped by name with their order kept.
@@ -243,7 +282,13 @@ module Differential
     end
     all = form.css("[id]").map { |el| el["id"] }
     dangling = form.css("label[for]").map { |label| label["for"] } - all
-    Snapshot.new(values, ids, options, all, dangling)
+    # What each conditional hands to the script: its value and the names of the controls it reads.
+    conditions = form.css("fieldset[data-bpu-source]").map do |section|
+      source = form.css("[id]").find { |el| el["id"] == section["data-bpu-source"] }
+      fields = source && (source.name == "select" ? [source] : source.css("input[type=radio]"))
+      [section["data-bpu-source"], section["data-bpu-equals"], fields.to_a.map { |el| el["name"] }.uniq]
+    end
+    Snapshot.new(values, ids, options, all, dangling, conditions)
   end
 
   def group?(name, controls)
@@ -280,6 +325,10 @@ module Differential
         next if rails.options[name] == shot.options[name]
         found << "#{variant}: options of #{name} are #{shot.options[name].inspect}, Rails has #{rails.options[name].inspect} ([value, label, selected, disabled])"
       end
+      wanted = controls.select { |c| c[:kind] == :conditional }.map do |c|
+        [c[:source_id], c[:equals], [c[:source_name]]]
+      end
+      found << "#{variant}: conditionals are #{shot.conditions.inspect}, expected #{wanted.inspect}" unless shot.conditions == wanted
       controls.each do |c|
         next if c[:group_id].nil? || shot.all_ids.include?(c[:group_id])
         found << "#{variant}: no element has the group ID #{c[:group_id].inspect} that Rails derives for #{c[:attr]}"
@@ -296,7 +345,7 @@ module Differential
     FileUtils.mkdir_p(dir)
     html.each { |variant, source| File.write(File.join(dir, "#{property}-#{variant}.html"), source) }
     report = [*found.map { |line| "  #{line}" }, "record:   #{input.inspect}", "persisted: #{record.persisted?}", "form:     #{form.inspect}",
-              "controls: #{controls.map { |c| c.except(:current, :group_id, :children) }.inspect}",
+              "controls: #{controls.map { |c| c.except(:current, :group_id, :source_id, :source_name, :children) }.inspect}",
               "markup:   #{File.join(dir, "#{property}-{rails,builder,tree}.html")}"].join("\n")
     File.write(File.join(dir, "#{property}.txt"), "#{report}\n")
     raise Mismatch, "#{found.length} difference(s) from Rails\n#{report}"
@@ -312,6 +361,11 @@ module Differential
       form = form_options(tc)
       record, controls, input = nested_case(tc)
       check("nested", record, controls, form, input)
+    end,
+    "blank options and conditional sources submit what Rails submits" => ->(tc) do
+      form = form_options(tc)
+      record, controls, input = choice_case(tc)
+      check("choices", record, controls, form, input)
     end
   }.freeze
 

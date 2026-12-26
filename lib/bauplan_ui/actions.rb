@@ -7,7 +7,7 @@ module BauplanUI
     frame: :id, target: %w[_self _blank _parent _top], rel: :text, disabled: :bool
   }.freeze
   EVENTS = {
-    'bauplan-ui:select' => {sources: %w[dropdown_menu context_menu menubar command], detail: %w[value], cancelable: true},
+    'bauplan-ui:select' => {sources: %w[dropdown_menu context_menu menubar command], detail: %w[value], optional_detail: {checked: 'Proposed boolean for a checkbox menu item'}, cancelable: true},
     'bauplan-ui:confirm' => {sources: %w[alert_dialog], detail: [], cancelable: true},
     'bauplan-ui:change' => {sources: %w[tabs sidebar resizable data_table date_picker calendar], cancelable: false, detail: 'component-specific state'},
     'bauplan-ui:dismiss' => {sources: %w[alert], cancelable: false},
@@ -22,6 +22,7 @@ module BauplanUI
     mutation: 'post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.',
     confirmation: 'window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.',
     formaction: 'Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.',
+    menu: 'Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.',
     conflicts: 'Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.',
     row: 'Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}.'
   }.freeze
@@ -34,7 +35,10 @@ module BauplanUI
   def self.interaction_paths(spec, prefix = '$')
     props = (spec[:record] || spec[:required] || {}).merge(spec.fetch(:optional, {}))
     paths = {}
-    paths[prefix] = props.keys & INTERACTION.keys if props[:action] == :action
+    if props[:action] == :action
+      paths[prefix] = props.keys & INTERACTION.keys
+      paths[prefix] += %i[data checked dialog] if spec[:menu_item]
+    end
     props.each do |name, type|
       next unless type.is_a?(Hash)
       path = "#{prefix}.#{name}"
@@ -49,8 +53,17 @@ module BauplanUI
     paths
   end
 
-  def self.validate_interaction(n, path)
+  def self.validate_interaction(n, path, menu_item: false)
     invalid = ->(key, detail) { fail_at("#{path}.#{key}", detail) }
+    if menu_item
+      n[:data]&.each_key do |key|
+        invalid.call("data.#{key}", 'reserved by BauplanUI') if RESERVED[:data].include?(key) || key.start_with?("bpu-")
+      end
+      if n[:dialog]
+        invalid.call(:dialog, 'cannot combine dialog with href, action, checked or data.action') if bound?(n) || n.key?(:checked) || n.dig(:data, 'action')
+      end
+      invalid.call(:checked, 'cannot combine checked with href') if n[:href] && n.key?(:checked)
+    end
     invalid.call(:action, 'choose href or action') if n[:action] && n[:href]
     invalid.call(:params, 'requires action') if n[:params] && !n[:action]
     n[:params]&.each_key do |k|
@@ -89,7 +102,7 @@ module BauplanUI
     def action_tag(n, **options)
       disabled = n[:disabled] || n[:loading]
       if disabled
-        options[:disabled] = true unless %w[menuitem option].include?(options[:role])
+        options[:disabled] = true unless %w[menuitem menuitemcheckbox option].include?(options[:role])
         options.delete_if { |key, _| %w[data-action data-turbo-method data-turbo-confirm data-turbo-frame].include?(key.to_s) }
       elsif BauplanUI.mutation?(n)
         options.merge!(data_bpu_method: n[:method], data_bpu_url: n[:href], data_bpu_question: n[:confirm], data_bpu_frame: n[:frame])

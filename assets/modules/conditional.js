@@ -9,10 +9,20 @@
   const SECTION = '.bpu-conditional[data-bpu-source]';
   const sourceOf = section => document.getElementById(section.dataset.bpuSource);
 
+  // A radio_group id names its fieldset; the radios inside answer for it.
+  const GROUP = 'fieldset.bpu-radio-group';
+  const radiosIn = group => [...group.querySelectorAll('input[type=radio]')];
+
   // null means the source cannot answer this predicate.
   const matches = (section, source) => {
-    if (!source.matches('input:not([type=file]),select,textarea')) return null;
     const { bpuChecked: checked, bpuEquals: equals } = section.dataset;
+    if (source.matches(GROUP)) {
+      const radios = radiosIn(source);
+      // No selection is an answer (no match). No choices at all is not.
+      if (checked !== undefined || !radios.length) return null;
+      return radios.some(radio => radio.checked && radio.value === equals);
+    }
+    if (!source.matches('input:not([type=file]),select,textarea')) return null;
     const toggle = source.type === 'checkbox' || source.type === 'radio';
     if (checked !== undefined) return toggle ? source.checked === (checked === 'true') : null;
     if (toggle) return null;
@@ -37,13 +47,29 @@
     return reachable && matches(section, source) !== false;
   };
 
+  const focus = source => {
+    // A Turbo refresh can close the section containing the source too.
+    // Follow the dependency outwards even if that section hasn't painted yet.
+    const seen = new Set();
+    while (source && !seen.has(source)) {
+      seen.add(source);
+      let parent = source.parentElement?.closest(SECTION);
+      while (parent && open(parent) !== false) parent = parent.parentElement?.closest(SECTION);
+      if (!parent) break;
+      source = sourceOf(parent);
+    }
+    if (!source?.matches(GROUP)) return source?.focus();
+    const radios = radiosIn(source).filter(radio => !radio.matches(':disabled'));
+    (radios.find(radio => radio.checked) || radios[0])?.focus();
+  };
+
   const apply = (section, show) => {
     if (section.hidden !== show && section.disabled !== show) return;
     if (!show) {
       // Nothing may stay in the top layer, or hold focus, inside a section that is going away.
       section.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
       if ('showPopover' in HTMLElement.prototype) section.querySelectorAll('[popover]:popover-open').forEach(pop => pop.hidePopover());
-      if (section.contains(document.activeElement)) sourceOf(section)?.focus();
+      if (section.contains(document.activeElement)) focus(sourceOf(section));
     }
     section.hidden = section.disabled = !show;
     // Multi-selects derive "required" from :disabled; dropping their ready flag makes them repaint.

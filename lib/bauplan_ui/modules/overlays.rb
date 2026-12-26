@@ -9,8 +9,10 @@ module BauplanUI
   OVERLAY_OPEN = {trigger: OVERLAY_TRIGGER, open: :bool}.freeze
   OVERLAY_OPEN_RULES = [*OVERLAY_RULES, {any: %i[trigger open]}].freeze
   OVERLAY_BODY = {slot: %i[layout action control content group media], min: 1}.freeze
+  OVERLAY_ITEM = INTERACTION.merge(icon: :icon, value: :text, detail: :text).freeze
+  COMMAND_ITEMS = {list: {record: {label: :text}, optional: OVERLAY_ITEM}}.freeze
   OVERLAY_ITEMS = {
-    list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, value: :text, detail: :text)}
+    list: {menu_item: true, record: {label: :text}, optional: OVERLAY_ITEM.merge(data: :attrs, checked: :bool, dialog: :id)}
   }.freeze
 
   # Project-specific visuals inside a single library-owned, non-submitting button.
@@ -60,10 +62,15 @@ module BauplanUI
 
     def overlay_items(items, key, command: false)
       items.each_with_index do |item, index|
-        action_tag(item, class: "bpu-menu-item", id: part_id(key, "item-#{index}"), tabindex: -1,
-            role: command ? "option" : "menuitem", aria_selected: command ? "false" : nil,
-            aria_disabled: item[:disabled] ? "true" : nil,
-            data_bpu_value: item.fetch(:value, item[:label])) do
+        checkbox = item.key?(:checked)
+        role = command ? "option" : "menuitem"
+        role = "menuitemcheckbox" if checkbox
+        dialog_id = item[:dialog] unless item[:disabled]
+        action_tag(item, **attrs(item.slice(:data)), class: "bpu-menu-item", id: part_id(key, "item-#{index}"), tabindex: -1,
+            role: role, aria_selected: command ? "false" : nil, aria_checked: item[:checked]&.to_s,
+            aria_disabled: item[:disabled] ? "true" : nil, aria_haspopup: dialog_id && "dialog",
+            data_bpu_dialog: dialog_id, data_bpu_value: item.fetch(:value, item[:label])) do
+          span(class: "bpu-indicator") { glyph("check") } if checkbox
           glyph(item[:icon]) if item[:icon]
           span(class: "bpu-item-label") { plain item[:label] }
           small(class: "bpu-item-detail") { plain item[:detail] } if item[:detail]
@@ -176,7 +183,7 @@ module BauplanUI
     end
   end
 
-  register :command, kind: :action, required: {trigger: OVERLAY_TRIGGER, label: :text, items: OVERLAY_ITEMS},
+  register :command, kind: :action, required: {trigger: OVERLAY_TRIGGER, label: :text, items: COMMAND_ITEMS},
     optional: BASE.merge(placeholder: :text, empty: :text), rules: OVERLAY_RULES do |n|
     overlay(n) do |key|
       dialog(id: key, class: "bpu-panel bpu-modal bpu-command", aria_label: n[:label]) do

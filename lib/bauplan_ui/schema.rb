@@ -8,6 +8,7 @@ module BauplanUI
     def export(component)
       @defs = {}
       @kinds = BauplanUI.registry.keys.group_by { |name| BauplanUI.registry.fetch(name)[:kind] }
+      BauplanUI.registry.each { |name, spec| @kinds.fetch(spec[:fits]) << name if spec[:fits] }
       root = component ? node(component) : nodes
       {
         "$schema" => "https://json-schema.org/draft/2020-12/schema",
@@ -66,7 +67,7 @@ module BauplanUI
       {"description" => found["description"], "examples" => found["example"] && [found["example"]]}.compact
     end
 
-    def object(required, optional, name = nil, group = nil, rules = [])
+    def object(required, optional, name = nil, group = nil, rules = [], menu_item: false)
       fields = required.merge(optional)
       props = name ? {"ui" => {"const" => name}} : {}
       fields.each do |key, type|
@@ -83,7 +84,23 @@ module BauplanUI
       keys.unshift("ui") if name
       schema = {"type" => "object", "properties" => props, "required" => keys, "additionalProperties" => false}
       checks = rules.filter_map { |rule| condition(rule) }
+      if name == "text"
+        # Empty placeholders are for scripts to populate before showing them.
+        checks << {"anyOf" => [
+          {"properties" => {"text" => value(:text)}},
+          {"required" => ["hidden"], "properties" => {"hidden" => {"const" => true}, "text" => {"const" => ""},
+            "role" => {"enum" => %w[body muted caption number]}}}
+        ]}
+      end
       checks << interaction(name) if fields[:action] == :action
+      if menu_item
+        props["data"] = attributes(:data)
+        checks << {"dependentSchemas" => {
+          "dialog" => {"properties" => {"action" => false, "href" => false, "checked" => false,
+            "data" => {"type" => "object", "properties" => {"action" => false}}}},
+          "checked" => {"properties" => {"href" => false}}
+        }}
+      end
       schema["allOf"] = checks unless checks.empty?
       schema
     end
@@ -100,8 +117,10 @@ module BauplanUI
         if (key = %i[integer number].find { |k| type.key?(k) })
           low, high = type.fetch(key)
           {"type" => key.to_s, "minimum" => low, "maximum" => high}
+        elsif type[:ruby]
+          false # No JSON value can supply a Ruby instance.
         elsif type[:record]
-          object(type[:record], type.fetch(:optional, {}))
+          object(type[:record], type.fetch(:optional, {}), menu_item: type[:menu_item])
         elsif type[:row]
           cells = {list: type[:row]}
           row = object({label: :text, cells: cells}, INTERACTION)
@@ -118,7 +137,7 @@ module BauplanUI
       when :labels then array(value(:text))
       when :choices then {"type" => "object", "minProperties" => 1, "additionalProperties" => value(:text)}
       when :attrs then attributes
-      when :icon then reference("Icon") { {"enum" => ICONS.keys.sort} }
+      when :icon then reference("Icon") { {"enum" => BauplanUI.icons.keys.sort} }
       when :string, :integer, :number then {"type" => type.to_s}
       when :bool then {"type" => "boolean"}
       else

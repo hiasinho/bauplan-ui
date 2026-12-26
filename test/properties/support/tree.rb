@@ -164,7 +164,10 @@ module BauplanUIProperties
     SKIP = %i[attribute].freeze # Model bindings belong to the Rails differential suite.
     LOCAL = ["/tracks", "/tracks/1", "/tracks?page=2", "/search#results"].freeze
     VERBS = %w[get post put patch delete].freeze
-    SOURCES = %w[checkbox switch input select native_select].freeze
+    # Appended, not inserted, so earlier choices keep their index. Older checkouts lack the newer two.
+    SOURCES = %w[checkbox switch input select native_select]
+      .concat(%w[radio_group].select { |ui| defined?(BauplanUI::CONDITIONAL_VALUES) && BauplanUI::CONDITIONAL_VALUES.include?(ui) }).freeze
+    BLANK_OPTIONS = defined?(BauplanUI::FORM_SELECT_OPTION) && BauplanUI::FORM_SELECT_OPTION.dig(:record, :value) == :string
     # Built by hand: their rules (no form in a form, a source that exists) are not in the types.
     COMPOSED = %w[form conditional].freeze
     NESTING = {"form" => 1, "conditional" => 2}.freeze
@@ -260,8 +263,9 @@ module BauplanUIProperties
       node = {"ui" => ui, "label" => text, "id" => uid, "name" => "when-#{@serial += 1}"}
       case ui
       when "select" then node["options"] = {"draft" => text, "final" => text}
-      when "native_select" then node["options"] = [{"value" => "draft", "label" => text}, {"value" => "final", "label" => text}]
+      when "native_select", "radio_group" then node["options"] = [{"value" => "draft", "label" => text}, {"value" => "final", "label" => text}]
       end
+      node["options"].unshift("value" => "", "label" => "Any") if ui == "native_select" && BLANK_OPTIONS && @draw.bool
       node
     end
 
@@ -326,7 +330,11 @@ module BauplanUIProperties
         next if SKIP.include?(key) || (interactive && key != :disabled && BauplanUI::INTERACTION.key?(key))
         out[key.to_s] = value(type, key, allowed, depth) if (key == :id && @force_ids) || @draw.rarely(@force_ids ? 2 : 4)
       end
-      interact(out, required.merge(optional)) if interactive && !out.key?("href") && !out.key?("action")
+      # A menu item that opens a dialog takes no other binding, and a checkbox item never navigates.
+      # Dropping keys costs no draw; conflicting mixtures are the menu_item_bindings property's job.
+      interact(out, required.merge(optional)) if interactive && !out.key?("href") && !out.key?("action") && !out.key?("dialog")
+      out.delete("checked") if interactive && out.key?("href")
+      out.delete("dialog") if out.key?("dialog") && (out.key?("checked") || out.key?("href") || out.key?("action"))
     end
 
     # One coherent binding: navigation, a Stimulus action or a mutation. Never a random mixture.

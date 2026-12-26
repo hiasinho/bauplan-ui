@@ -234,8 +234,12 @@
         }
       ]
     },
-    "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
+    "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
     "variants": {
+      "Optional site lead": {
+        "ui": "native_select", "label": "Site lead", "name": "lead", "value": "",
+        "options": [{"value": "", "label": "Not assigned yet"}, {"value": "maya", "label": "Maya Chen"}]
+      },
       "Required with prompt": {
         "ui": "native_select",
         "label": "Discipline",

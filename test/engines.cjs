@@ -400,6 +400,19 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         });
 
         await snap(page.locator('.form-lab'), engineInfo.name, 'forms-desktop-light.png', entry);
+
+        const copies = page.getByLabel('Number of copies', {exact: true});
+        await copies.waitFor({state: 'hidden'});
+        assert(await copies.isDisabled());
+        await page.getByRole('radio', {name:'Digital set'}).press('ArrowDown');
+        await copies.waitFor();
+        assert(await copies.isEnabled());
+        await page.getByRole('radio', {name:'Printed set'}).press('ArrowUp');
+        await copies.waitFor({state: 'hidden'});
+        const lead = page.getByLabel('Site lead', {exact:true});
+        await lead.selectOption('maya');
+        await lead.selectOption('');
+        assert.equal(await lead.inputValue(), '');
       } finally {
         await context.close();
       }
@@ -497,6 +510,27 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
         await page.keyboard.press('Escape');
         await page.locator('#preview .bpu-menu:popover-open').waitFor({ state: 'hidden' });
         assert(await menuOpener.evaluate(el => el === document.activeElement), 'Escape should restore focus to menu trigger');
+
+        const sheetMenu = page.getByRole('button', {name:'Sheet view'});
+        await sheetMenu.evaluate(el => el.scrollIntoView({block:'center'}));
+        await sheetMenu.press('ArrowDown');
+        const dimensions = page.getByRole('menuitemcheckbox', {name:'Dimensions'});
+        await dimensions.waitFor();
+        assert(await dimensions.isChecked());
+        await page.keyboard.press('Space');
+        assert(!await dimensions.isChecked());
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Space');
+        assert(await page.getByRole('menuitemcheckbox', {name:'Room names'}).isChecked());
+        await snap(page, engineInfo.name, 'checked-menu.png', entry);
+        await page.keyboard.press('End');
+        await page.keyboard.press('Enter');
+        const dialog = page.locator('#sheet-export-dialog dialog[open]');
+        await dialog.waitFor();
+        assert(await dialog.evaluate(el => el.matches(':modal') && el.contains(document.activeElement)));
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+        await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Sheet view');
       } finally {
         await context.close();
       }

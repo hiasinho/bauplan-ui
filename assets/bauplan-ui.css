@@ -48,6 +48,11 @@
   .bpu-grid[data-bpu-min-cell=compact] { --cell:140px }
   .bpu-grid[data-bpu-min-cell=wide] { --cell:300px }
   .bpu :where(.bpu-stack,.bpu-cluster,.bpu-split,.bpu-grid) > * { min-width:0 }
+  /* Layout display values would otherwise override the native hidden attribute. */
+  :is(.bpu-stack,.bpu-cluster,.bpu-split,.bpu-grid,.bpu-text)[hidden] { display:none!important }
+  /* A stack divider needs something visible on both sides, also after a script toggles hidden. */
+  .bpu-stack[data-bpu-dividers] > .bpu-divider:has(+ [hidden]),
+  .bpu-stack[data-bpu-dividers] > .bpu-divider:not(:not(.bpu-divider,[hidden],[type=hidden]) ~ .bpu-divider) { display:none }
   .bpu [data-gap=none] { --gap:0px } .bpu [data-gap=xs] { --gap:var(--unit) } .bpu [data-gap=sm] { --gap:calc(var(--unit)*2) }
   .bpu [data-gap=lg] { --gap:calc(var(--unit)*4) } .bpu [data-gap=xl] { --gap:calc(var(--unit)*6) }
   .bpu [data-align=start] { align-items:flex-start } .bpu [data-align=end] { align-items:flex-end }

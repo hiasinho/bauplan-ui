@@ -119,23 +119,24 @@ module BauplanUI
     end
   end
 
-  register :text, kind: :content, required: {text: :text}, optional: BASE.merge(
-    role: %w[title heading body muted caption number]) do |n|
+  register :text, kind: :content, required: {text: :string}, optional: BASE.merge(
+    role: %w[title heading body muted caption number], hidden: :bool) do |n|
     role = n.fetch(:role, "body")
-    tag({"title" => :h2, "heading" => :h3}.fetch(role, :p), **attrs(n), class: "bpu-text", data_role: role) { plain n[:text] }
+    tag({"title" => :h2, "heading" => :h3}.fetch(role, :p), **attrs(n), class: "bpu-text", data_role: role,
+        hidden: n[:hidden]) { plain n[:text] }
   end
 
   MEASURES = %w[prose form wide full].freeze
   %i[stack cluster split grid].each do |kind|
     register kind, kind: :layout, required: {children: :children}, optional: BASE.merge(
       gap: GAP, align: %w[start center end stretch], justify: %w[start center end between],
-      width: MEASURES, padding: GAP, indent: GAP, label: :text,
+      width: MEASURES, padding: GAP, indent: GAP, label: :text, hidden: :bool,
       **(kind == :grid ? {columns: %w[2 3 4 5 6], min_cell: %w[compact card wide]} : {}),
       **(kind == :stack ? {dividers: :bool} : {})) do |n, &after_children|
       div(**attrs(n), class: "bpu-#{kind}", data_gap: n.fetch(:gap, "md"), data_align: n[:align],
           data_justify: n[:justify], data_columns: n[:columns], data_bpu_min_cell: n[:min_cell],
           data_bpu_width: n[:width], data_bpu_padding: n[:padding], data_bpu_indent: n[:indent],
-          data_bpu_dividers: n[:dividers], role: n[:label] && "group", aria_label: n[:label]) do
+          data_bpu_dividers: n[:dividers], role: n[:label] && "group", aria_label: n[:label], hidden: n[:hidden]) do
         if n[:dividers]
           seen = false
           n[:children].each do |child|

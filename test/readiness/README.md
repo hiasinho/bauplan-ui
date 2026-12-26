@@ -1,14 +1,16 @@
 # Two local Rails workflows
 
-These are development fixtures, not templates for deployment. Each process boots Rails 8.1 and Puma on a random loopback port, creates a temporary SQLite database, seeds invented records and serves local assets. Closing it discards the records. The membership fixture uses a cookie in place of sign-in. Do not expose either server on a network.
+These are development fixtures, not templates for deployment. Each process boots Rails 8.1 and Puma on a random loopback port, creates a temporary SQLite database, seeds invented records and serves local assets. Closing it discards the records. The membership fixture uses a cookie in place of sign-in. Do not expose these servers on a network.
 
 From the repository root, install the development dependencies with `bundle install` and `npm install --ignore-scripts`. Run one command at a time, open the printed URL, then press Enter in the terminal to stop it. Add `?theme=dark` to the root URL for dark mode.
 
 ```sh
 bundle exec ruby test/readiness/server.rb membership
 bundle exec ruby test/readiness/server.rb inventory
+bundle exec ruby test/readiness/server.rb inspections
 ```
 
+- [Glass pavilion](inspections.cjs). Open Inspection, try the temporary checks and edit the inspection. Hold the sill for repair without assigning a trade, recover from the error and save. Release it and check that the server ignores the inactive trade even without JavaScript. The card renders an authorized Ruby object with a project component; the actions use a project icon.
 - [Studio settings](membership/JOBS.md). Change your name and tab out, change time zone, or turn off email. Clear your name to see a failed save, then correct it. Manage a teammate and check the seat count after removal. With scripts disabled, submit preferences explicitly.
 - [Material store](inventory/JOBS.md). Filter by location, check the storage summary, select stock and request a count. Edit AD-0616 and set On hand to 1, below the reserved quantity. Correct the rejection and check the updated row. Without scripts, use the item link and save on the edit page. Bulk selection requires JavaScript.
 
@@ -19,9 +21,9 @@ npm run readiness
 SHOTS=1 node test/modules/adaptive_rails.cjs
 ```
 
-Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`. Inspect the screenshots under `build/readiness/` and `build/14-rails/`. The readiness command also exercises a third, small [form submission fixture](native_actions.cjs). Its deliberately missing and incorrect tokens must yield 422. The adaptive tests exercise the [Turbo draft policy](../../README.md#turbo-drafts). The inventory test uses a second page and sends a Turbo refresh message locally, not through an external broadcast service.
+Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`. Inspect the screenshots under `build/readiness/` and `build/14-rails/`. The readiness command also exercises a small [form submission fixture](native_actions.cjs). Its deliberately missing and incorrect tokens must yield 422. The adaptive tests exercise the [Turbo draft policy](../../README.md#turbo-drafts). The inventory test uses a second page and sends a Turbo refresh message locally, not through an external broadcast service.
 
-Both screens use library layouts and controls. The application owns the save and refresh behavior. Only the [capacity meter](ui.rb) ships [specialized styles](ui.css) for its own markup. Compare its two consumers, [seats](seats.rb) and [space](space.rb). Discover it without opening its implementation:
+The screens use library layouts and controls. The application owns the save and refresh behavior. Only the [capacity meter](ui.rb) ships [specialized styles](ui.css) for its own markup. Compare its two consumers, [seats](seats.rb) and [space](space.rb). Discover it without opening its implementation:
 
 ```sh
 bin/bauplan-ui -r test/readiness/ui.rb list --details

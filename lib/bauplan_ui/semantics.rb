@@ -18,7 +18,7 @@ module BauplanUI
 
   class Semantics
     REFERENCES = %w[for list popovertarget commandfor aria-controls aria-labelledby aria-describedby
-      aria-errormessage aria-activedescendant aria-details aria-owns headers form].freeze
+      aria-errormessage aria-activedescendant aria-details aria-owns headers form data-bpu-dialog].freeze
     LABELABLE = %w[button input meter output progress select textarea].freeze
     attr_reader :issues
 
@@ -69,8 +69,23 @@ module BauplanUI
           if value[:ui] == 'error_summary'
             value[:errors].each_with_index { |e, i| @paths[['field', e[:field]]] << "#{path}.errors[#{i}].field" }
           end
+          index_dialog_items(value, path)
         end
         value.each_value { |item| index_sources(item) }
+      end
+    end
+
+    # Menu items are records without a path of their own. Disabled ones render no reference.
+    def index_dialog_items(node, path)
+      groups = case node[:ui]
+               when 'dropdown_menu', 'context_menu' then [[path, node[:items]]]
+               when 'menubar' then node[:menus].each_with_index.map { |menu, i| ["#{path}.menus[#{i}]", menu[:items]] }
+               else []
+               end
+      groups.each do |prefix, items|
+        items.each_with_index do |item, i|
+          @paths[['data-bpu-dialog', item[:dialog]]] << "#{prefix}.items[#{i}].dialog" if item[:dialog] && !item[:disabled]
+        end
       end
     end
 
@@ -87,11 +102,15 @@ module BauplanUI
               when 'list' then target.name == 'datalist'
               when 'form' then target.name == 'form'
               when 'popovertarget' then target.key?('popover')
+              # The overlays script opens the dialog inside a :dialog wrapper, not any element with the id.
+              when 'data-bpu-dialog'
+                target.classes.include?('bpu-dialog') && target.element_children.any? { |child| child.name == 'dialog' }
               else true
               end
       return if valid
       issue('invalid_target', path, id, "#{el.name}[#{attr}] cannot target this #{target.name}.",
-        'Reference a compatible element.', related_path: @paths[['id', id]].first || '$')
+        attr == 'data-bpu-dialog' ? 'Use the authored id of a :dialog node.' : 'Reference a compatible element.',
+        related_path: @paths[['id', id]].first || '$')
     end
 
     def issue(code, path, id, message, suggestion, severity: 'error', related_path: nil)

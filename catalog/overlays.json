@@ -145,8 +145,21 @@
         {"label": "Archive", "icon": "file-archive", "disabled": true}
       ]
     },
-    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app.",
+    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
     "variants": {
+      "Checkable items and a dialog": {
+        "ui": "cluster", "children": [
+          {"ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Sheet view", "icon": "layers", "trailing": "chevron-down"}, "items": [
+            {"label": "Dimensions", "value": "dimensions", "checked": true, "data": {"layer": "dimensions"}},
+            {"label": "Room names", "value": "room-names", "checked": false, "data": {"layer": "room-names"}},
+            {"label": "Export sheets…", "icon": "file-text", "value": "export", "dialog": "sheet-export-dialog"}
+          ]},
+          {"ui": "dialog", "id": "sheet-export-dialog", "title": "Export sheets", "description": "The set includes the layers you have turned on.",
+            "open": false,
+            "children": [{"ui": "text", "text": "Garden court · Revision C"}],
+            "footer": [{"ui": "button", "label": "Close", "close": true}]}
+        ]
+      },
       "Disabled trigger": {
         "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Export locked", "icon": "lock", "disabled": true},
         "items": [{"label": "Drawing set", "href": "#preview"}]
@@ -164,7 +177,7 @@
         {"label": "Version history", "icon": "clock", "href": "#preview"}
       ]
     },
-    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation.",
+    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation. Items take the same data, checked and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior.",
     "variants": {}
   },
   "menubar": {
@@ -178,7 +191,7 @@
         {"label": "Help", "items": [{"label": "Shortcuts", "icon": "command", "href": "#preview"}, {"label": "Studio guide", "icon": "library", "href": "#preview"}]}
       ]
     },
-    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value.",
+    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value. Items in every menu take the same data, checked and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior.",
     "variants": {}
   },
   "command": {

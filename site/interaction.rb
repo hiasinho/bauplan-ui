@@ -24,7 +24,7 @@ module Site
     page('actions.html','Actions','Docs') do
       <<~HTML
       <article id="preview" class="wrap guide prose"><div class="page-head"><div class="eyebrow">Rails · Hotwire</div><h1>Connect actions</h1><p>Use <code>href</code> to navigate, <code>action</code> to call Stimulus or <code>href</code> with <code>method</code> to send a request. The same properties work on controls and on individual items such as menu entries.</p></div>
-      <nav class="guide-nav"><a href="#navigate">Navigate</a><a href="#run">Stimulus</a><a href="#change">Mutations</a><a href="#rows">Rows</a><a href="#events">Events</a></nav>
+      <nav class="guide-nav"><a href="#navigate">Navigate</a><a href="#run">Stimulus</a><a href="#change">Mutations</a><a href="#rows">Rows</a><a href="#menus">Menus</a><a href="#events">Events</a></nav>
       <h2 id="navigate">Navigate with href</h2><p>With <code>href</code>, both links and buttons render as anchors. Choose a button for emphasis. Breadcrumbs without a destination render as text. Use <code>frame</code> to target a Turbo Frame or <code>target: "_blank"</code> to open a new tab.</p>
       #{code(%(<%= bauplan_ui(ui: :breadcrumb, items: [\n  { label: "Projects", href: projects_path },\n  { label: @project.name, href: project_path(@project) },\n  { label: "Settings" }\n]) %>\n\n<%= bauplan_ui(ui: :button, label: "Edit",\n           href: edit_project_path(@project), frame: "editor") %>),'ERB')}
       <h2 id="run">Run a Stimulus action</h2><p>Attach the controller to the component or one of its ancestors. BauplanUI binds <code>action</code> to a click. Pass strings in <code>params</code>. Stimulus decodes them into <code>event.params</code>. The example simulates the handler in your browser.</p>
@@ -38,6 +38,9 @@ module Site
       <p>For navigation, omit <code>method</code> or set it to <code>get</code>. Never combine <code>href</code> and <code>action</code>. Only ask for confirmation on requests that change data.</p><p>In an <a href="components/alert-dialog.html">alert dialog</a>, <code>confirm</code> sets the button label. Set <code>accept: { href: "/drawings/42", method: :delete }</code> to send the request when the user confirms.</p>
       <h2 id="rows">Keep secondary controls independent</h2><p>Give an interactive card a title or label. For <code>index</code>, <code>table</code> and <code>data_table</code>, replace the row array with a record that includes cells, a label and a destination. Press Tab to focus the row action. Clicking a control inside the row only runs that control.</p>
       #{sample(CATALOG['index']['variants']['Row actions'],'index')}
+      <h2 id="menus">Keep a setting or open a dialog from a menu</h2><p>Items in <code>dropdown_menu</code>, <code>context_menu</code> and <code>menubar</code> accept <code>data</code> for your controller. Set <code>checked</code> to make an item a checkbox. Space toggles it and keeps the menu open; Enter or a click toggles it and closes the menu. To open a dialog, set <code>dialog</code> to the ID of a separate <code>dialog</code> node. Use <code>open: false</code> for a closed dialog without its own trigger.</p>
+      #{sample(CATALOG['dropdown_menu']['variants'].fetch('Checkable items and a dialog'),'dropdown_menu')}
+      <p>Selecting a checkbox item emits <code>bauplan-ui:select</code> with <code>value</code> and the proposed <code>checked</code> state. BauplanUI updates the item unless you cancel the event. It does not save the setting, so persist it in your app and render the stored value. An item with <code>dialog</code> cannot also have <code>checked</code>, <code>href</code>, <code>action</code> or <code>data: { action: … }</code>, and a checkbox item cannot have <code>href</code>.</p>
       <h2>Server pagination</h2><p>For large collections, use <code>table</code> or <code>index</code> with a Rails GET form and <a href="components/pagination.html">pagination</a>. Include the current filters in each page URL. If the browser already has all the records, use <code>data_table</code> to filter and sort them.</p>
       #{code(%(<%= bauplan_ui(ui: :pagination, mode: :pages, page: @page,\n  pages: @total_pages, frame: "results",\n  href: drawings_path(q: params[:q], page: "{page}")) %>),'ERB')}
       <h2 id="events">Listen for changes</h2><p>These events bubble. Read their values in <code>event.detail</code>. For cancelable events, call <code>preventDefault()</code> to stop the target action and keep the panel or page open.</p>
@@ -53,8 +56,12 @@ module Site
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">#{BauplanUI::ICONS.size} icons · SVG</div><h1>Icons</h1><p>Select a <a href="https://lucide.dev/">Lucide</a> icon to copy its name. Set <code>icon</code> or <code>trailing</code> to that name. Give icon-only buttons a label that describes the action.</p></div>
       #{code('{ ui: :button, label: "Add drawing", icon: "plus", variant: :primary }')}
+      <p>Need a mark from your own drawing set? <a href="#custom">Register a project icon</a>.</p>
       <div class="filter">#{render(ui:'field',label:'Filter icons',type:'search',icon:'search',placeholder:'Search by name…',id:'icon-search')}</div>
-      <div class="icon-grid">#{BauplanUI::ICONS.keys.sort.map { |name| %(<button data-glyph="#{name}" title="Copy #{name}" type="button">#{icon(name)}<span>#{name}</span></button>) }.join}</div><p id="no-icons" hidden>No matching icons.</p></article>
+      <div class="icon-grid">#{BauplanUI::ICONS.keys.sort.map { |name| %(<button data-glyph="#{name}" title="Copy #{name}" type="button">#{icon(name)}<span>#{name}</span></button>) }.join}</div><p id="no-icons" hidden>No matching icons.</p>
+      <h2 id="custom">Add your own icons</h2><p>Call <code>BauplanUI.register_icon</code> once at boot with a kebab-case name and the SVG path data of a monochrome 24×24 glyph. Pass path data only, without an <code>&lt;svg&gt;</code> element. Then use the name like any other icon. Project icons do not appear in the list above.</p>
+      #{code(File.read('examples/project_icon.rb'),'Ruby')}
+      #{code('bin/bauplan-ui -r examples/project_icon.rb example section_reference','Terminal · source checkout')}</article>
       HTML
     end
   end

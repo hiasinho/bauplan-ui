@@ -1,10 +1,10 @@
 Gem::Specification.new do |s|
   s.name = "bauplan_ui"
-  s.version = "2.1.0"
+  s.version = "2.2.0"
   s.homepage = "https://github.com/hiasinho/bauplan-ui"
   s.summary = "Contract-driven interface components for Rails"
   s.authors = ["BauplanUI"]
-  s.files = Dir["lib/**/*", "assets/**/*", "catalog/*.json", "licenses/Lucide.txt", "README.md", "DESIGN.md", "MIGRATING.md", "contract.json", "examples/catalog.json", "examples/settings.json", "examples/extension.*", "bin/bauplan-ui", "AGENT.md", "docs/APPLICATIONS.md", "skills/bauplan-ui/SKILL.md"].select { |p| File.file?(p) }
+  s.files = Dir["lib/**/*", "assets/**/*", "catalog/*.json", "licenses/Lucide.txt", "README.md", "DESIGN.md", "MIGRATING.md", "contract.json", "examples/catalog.json", "examples/settings.json", "examples/extension.*", "examples/project_icon.rb", "bin/bauplan-ui", "AGENT.md", "docs/APPLICATIONS.md", "skills/bauplan-ui/SKILL.md"].select { |p| File.file?(p) }
   s.executables = ["bauplan-ui"]
   s.required_ruby_version = ">= 3.2"
   s.add_dependency "phlex", "~> 2.4"

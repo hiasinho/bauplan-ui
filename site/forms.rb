@@ -84,6 +84,21 @@ module Site
       <h2 id="independent">Independent forms and dependent fields</h2>
       #{readme('Independent forms and dependent fields')}
       <p>Try them: <a href="components/form.html">form</a> · <a href="components/conditional.html">conditional</a>.</p>
+      <h3 id="choices">Reveal fields from a choice</h3>
+      <p>Give a <code>radio_group</code> an ID and use it as the <code>source</code>. <code>equals</code> matches the value of the selected radio.</p>
+      #{sample(CATALOG['conditional']['variants'].fetch('Match a radio choice'),'conditional')}
+      <p>To let people clear a selection, include an option with <code>value: ""</code> and a visible label.</p>
+      #{sample(CATALOG['native_select']['variants'].fetch('Optional site lead'),'native_select')}
+      <h3 id="hidden">Hide without disabling</h3>
+      <p><code>stack</code>, <code>split</code>, <code>cluster</code>, <code>grid</code> and <code>text</code> accept <code>hidden: true</code>. It only changes visibility: fields inside a hidden layout still submit. Use <code>conditional</code> when inactive fields should be left out. A message that your controller fills later can start with <code>text: ""</code>.</p>
+      #{code(<<~ERB, 'ERB')}
+        <%= bauplan_ui(ui: :stack, data: {controller: "visit"}, children: [
+          {ui: :stack, hidden: true, data: {"visit-target" => "details"}, children: [
+            {ui: :input, label: "Gate code", name: "visit[gate_code]"}
+          ]},
+          {ui: :text, text: "", hidden: true, data: {"visit-target" => "status"}}
+        ]) %>
+      ERB
       <h2 id="errors">Validation and translations</h2><p>BauplanUI marks fields as required when the model has an unconditional presence validator. Use <code>required: false</code> to remove the browser check. Always validate on the server. If validation fails, render the same object so users can see their entries and errors. BauplanUI leaves password and file inputs blank.</p>
       <p>Errors appear next to controls. The optional summary links to Rails field IDs. When overriding an ID, pass a corresponding mapping such as <code>f.error_summary fields: { name: "custom_name" }</code>. Use a summary inside each nested builder for child errors.</p>
       #{code(<<~YAML, 'config/locales/en.yml')}

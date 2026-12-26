@@ -5,7 +5,12 @@ const Ajv2020 = require('ajv/dist/2020')
 
 // Use the live registry in a separate process, including the shipped recipe.
 const ruby = (source, input) => JSON.parse(execFileSync('bundle', [
-  'exec', 'ruby', '-Ilib', '-rbauplan_ui', '-rbauplan_ui/schema', '-r./examples/extension', '-e', source
+  'exec', 'ruby', '-Ilib', '-rbauplan_ui', '-rbauplan_ui/schema', '-r./examples/extension', '-r./examples/project_icon', '-e', `
+  class ProjectSurvey; end
+  BauplanUI.register(:survey_label, kind: :survey, fits: :content,
+    optional: {survey: {ruby: ProjectSurvey}}) { |n| span { plain "Survey" } }
+  BauplanUI.register(:survey_map, kind: :survey, required: {survey: {ruby: ProjectSurvey}}) { |n| span { plain "Map" } }
+  ${source}`
 ], {cwd: path.resolve(__dirname, '..'), input, encoding: 'utf8'}))
 const {schema, scoped, examples} = ruby(`
   examples = BauplanUI.catalog.values.flat_map { |meta| [meta.fetch("example"), *meta.fetch("variants", {}).values] }
@@ -30,7 +35,13 @@ assert.ok(!recipe(button))
 assert.ok(!recipe({...card, details: [wrap(button)]}))
 assert.ok(!recipe({...card, actions: []}))
 
+const menu = props => ({ui:'dropdown_menu', trigger:button, items:[{label:'Details', ...props}]})
+const survey = {ui:'survey_label'}
 const valid = [
+  {...text, hidden:true, text:''}, {ui:'stack', hidden:true, children:[text]},
+  {...button, icon:'section-mark'}, {ui:'card', children:[wrap(survey)]},
+  menu({checked:false, action:'map#show', data:{'map-id':'A'}}), menu({dialog:'review'}),
+  {ui:'native_select', label:'Floor', options:[{value:'',label:'Any'}], value:''},
   {ui:'dialog',title:'Save',open:true,children:[text]}, {ui:'sheet',title:'Edit',open:false,children:[text]},
   {ui:'form',method:'patch',url:'/review',children:[{...button,type:'submit',formnovalidate:true}]},
   {ui:'conditional',source:'review',checked:false,children:[text]},
@@ -42,6 +53,11 @@ const valid = [
   {...button, action: 'editor#save', params: {'item-id': '7'}}
 ]
 const invalid = [
+  {...text, text:''}, {...text, hidden:true, role:'title', text:''}, {...text, hidden:true, text:' '},
+  {...survey, survey:{}}, {ui:'card', children:[], actions:[survey]}, {ui:'survey_map', survey:'id'},
+  menu({checked:true, href:'/edit'}), menu({checked:false, dialog:'review'}),
+  menu({dialog:'review', data:{action:'map#show'}}), menu({data:{'bpu-dialog':'edit'}}),
+  menu({dialog:'review', href:'/edit'}), menu({dialog:'review', action:'map#show'}),
   {ui:'dialog',title:'Save',children:[text]}, {ui:'drawer',title:'Save',children:[text]},
   {...button,formnovalidate:true}, {...button,type:'reset',formnovalidate:false},
   {ui:'form',method:'patch',url:'https://example.com',children:[text]},

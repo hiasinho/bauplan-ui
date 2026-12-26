@@ -253,8 +253,20 @@
       },
       "value": "high"
     },
-    "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning.",
+    "notes": "Options map submitted values to labels. Use combobox when search is more useful than scanning. An empty string is a valid option value, for a choice such as All or Not listed. A conditional can match it with equals: \"\".",
     "variants": {
+      "With an empty value": {
+        "ui": "select",
+        "label": "Discipline filter",
+        "name": "discipline",
+        "options": {
+          "": "All disciplines",
+          "architecture": "Architecture",
+          "interiors": "Interiors",
+          "landscape": "Landscape"
+        },
+        "value": ""
+      },
       "Disabled": {
         "ui": "select",
         "label": "Drawing quality",
@@ -338,7 +350,7 @@
       "text": "Project details",
       "role": "title"
     },
-    "notes": "Use typography for editorial content. Pass plain strings rather than markup.",
+    "notes": "Use typography for editorial content. Pass plain strings rather than markup. Set hidden: true for display only, for example to reveal a message from your script. Hidden body, muted, caption or number text may use text: \"\" as a placeholder to fill before showing it. Visible text, titles and headings need words.",
     "variants": {
       "Roles": {
         "ui": "stack",
@@ -393,7 +405,7 @@
         }
       ]
     },
-    "notes": "Set width to prose, form, wide or full to center the stack and limit its width. Use the same spacing values for padding, indent and gap. Set dividers to separate items and label to name the group.",
+    "notes": "Set width to prose, form, wide or full to center the stack and limit its width. Use the same spacing values for padding, indent and gap. Set dividers to separate items and label to name the group. Set hidden: true to keep this layout in the page without showing it. This is display only: controls inside still submit and validate, so use conditional to deactivate them.",
     "adaptive": {"basis":"container","order":"source","width":{"prose":"68ch","form":"40rem","wide":"76rem","full":"100%"}},
     "variants": {},
     "defaults": {
@@ -426,7 +438,7 @@
       ]
     },
     "adaptive": {"basis":"container","narrow":"wrap in source order"},
-    "notes": "Children wrap at narrow widths. Use a split for two opposing edges.",
+    "notes": "Children wrap at narrow widths. Use a split for two opposing edges. Set hidden: true to keep this layout in the page without showing it. This is display only: controls inside still submit and validate, so use conditional to deactivate them.",
     "variants": {
       "Centered": {
         "ui": "cluster",
@@ -489,7 +501,7 @@
         }
       ]
     },
-    "notes": "Set columns to the maximum number of columns, from two to six. Choose compact for small numbers, card for panels or wide for forms. The grid uses fewer columns when the container narrows.",
+    "notes": "Set columns to the maximum number of columns, from two to six. Choose compact for small numbers, card for panels or wide for forms. The grid uses fewer columns when the container narrows. Set hidden: true to keep this layout in the page without showing it. This is display only: controls inside still submit and validate, so use conditional to deactivate them.",
     "adaptive": {"basis":"container","order":"source","min_cell":{"compact":140,"card":210,"wide":300},"unit":"px","narrow":"reduce columns to one if needed"},
     "variants": {},
     "defaults": {
@@ -517,7 +529,7 @@
       ]
     },
     "adaptive": {"basis":"container","narrow":"wrap in source order"},
-    "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing.",
+    "notes": "Prefer a cluster for more than two siblings. The layout wraps instead of overflowing. Set hidden: true to keep this layout in the page without showing it. This is display only: controls inside still submit and validate, so use conditional to deactivate them.",
     "variants": {},
     "defaults": {
       "gap": "md"

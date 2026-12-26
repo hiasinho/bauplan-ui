@@ -6,7 +6,7 @@ module BauplanUI
   FORM_SIZES = %w[sm md lg].freeze
   FORM_FIELD = CONTROL.merge(hint: :text, error: :text, required: :bool, hidden_label: :bool).freeze
   FORM_OPTION = {record: {value: :text, label: :text}, optional: {hint: :text, icon: :icon, disabled: :bool}}.freeze
-  FORM_SELECT_OPTION = {record: {value: :text, label: :text}, optional: {group: :text, disabled: :bool}}.freeze
+  FORM_SELECT_OPTION = {record: {value: :string, label: :text}, optional: {group: :text, disabled: :bool}}.freeze
   FORM_COMBO_OPTION = {record: {value: :text, label: :text},
                        optional: {hint: :text, group: :text, icon: :icon, src: :src, disabled: :bool}}.freeze
   FORM_INPUT_MODES = %w[text decimal numeric tel search email url].freeze
@@ -147,10 +147,19 @@ module BauplanUI
     end
   end
 
+  # An option with value "" is a choice like any other, and value: "" selects it. The placeholder is the
+  # prompt and submits "" too, so a node has one or the other. Without value nothing is marked as chosen.
   register :native_select, kind: :control, required: {label: :text, options: {list: FORM_SELECT_OPTION, min: 0}},
-    optional: FORM_FIELD.merge(value: :text, placeholder: :text, empty: :text, size: FORM_SIZES, autocomplete: :text, autofocus: :bool) do |n|
+    optional: FORM_FIELD.merge(value: :string, placeholder: :text, empty: :text, size: FORM_SIZES, autocomplete: :text, autofocus: :bool) do |n|
     forms_unique(n, n[:options])
-    forms_member(n, n[:options], n[:value])
+    blank = n[:options].index { |o| o[:value] == "" }
+    forms_fail(n, :placeholder, 'submits "" like the option with value ""; keep one of them') if blank && n[:placeholder]
+    # Browsers treat "" as missing only on a first, ungrouped option. Anywhere else required would pass it.
+    if n[:required] && blank && (blank.positive? || n[:options][blank][:group])
+      forms_fail(n, :required, 'a "" option satisfies required unless it comes first without a group')
+    end
+    # value: "" without such an option means the prompt, as a params round trip sends it.
+    forms_member(n, n[:options], n[:value]) unless n[:value] == "" && n[:placeholder]
     key = n.fetch(:id) { next_id }
     empty = n[:options].empty?
     control = forms_control(n, key)
@@ -167,7 +176,7 @@ module BauplanUI
             option(value: "", selected: true, disabled: true) { plain n.fetch(:empty) { n[:placeholder] || "No options available" } }
           elsif n[:placeholder]
             # An empty value keeps `required` meaningful: the browser refuses to submit the prompt.
-            option(value: "", selected: !n[:value], disabled: n[:required], hidden: n[:required]) { plain n[:placeholder] }
+            option(value: "", selected: n[:value].to_s.empty?, disabled: n[:required], hidden: n[:required]) { plain n[:placeholder] }
           end
           n[:options].chunk_while { |a, b| a[:group] == b[:group] }.each do |run|
             if run.first[:group]

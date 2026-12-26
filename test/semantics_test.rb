@@ -37,6 +37,70 @@ class SemanticsTest < Minitest::Test
       problems.map { |issue| issue.values_at(:code, :path) }
   end
 
+  def dialog(id, **props) = {ui: :dialog, id: id, title: 'Edit', open: false, children: [{ui: :text, text: 'Body'}], **props}
+  def opener = {ui: :button, label: 'More'}
+
+  def test_menu_items_may_open_a_dialog_anywhere_in_the_tree
+    item = {label: 'Edit', dialog: 'edit_room'}
+    tree = {ui: :stack, children: [
+      {ui: :dropdown_menu, trigger: opener, items: [item]},
+      {ui: :context_menu, trigger: opener, items: [item]},
+      {ui: :menubar, label: 'Rooms', menus: [{label: 'Room', items: [item]}]},
+      dialog('edit_room')
+    ]}
+    assert_empty BauplanUI.lint(tree)
+    assert_empty BauplanUI.lint(tree, document: true)
+  end
+
+  def test_missing_dialog_targets_report_the_item_path
+    tree = {ui: :stack, children: [
+      {ui: :dropdown_menu, trigger: opener, items: [{label: 'Stay'}, {label: 'Edit', dialog: 'absent'}]},
+      {ui: :context_menu, trigger: opener, items: [{label: 'Off', dialog: 'absent', disabled: true},
+                                                  {label: 'Edit', dialog: 'absent'}]},
+      {ui: :menubar, label: 'Rooms', menus: [
+        {label: 'File', items: [{label: 'New'}]},
+        {label: 'Room', items: [{label: 'Open'}, {label: 'Edit', dialog: 'absent'}]}
+      ]}
+    ]}
+    paths = %w[$.children[0].items[1].dialog $.children[1].items[1].dialog $.children[2].menus[1].items[1].dialog]
+    fragment = BauplanUI.lint(tree)
+    assert_equal paths.map { |path| ['missing_reference', 'warning', path, 'absent'] },
+      fragment.map { |i| i.values_at(:code, :severity, :path, :id) }
+    assert_equal %w[error error error], BauplanUI.lint(tree, document: true).map { |i| i[:severity] }
+  end
+
+  def test_only_a_dialog_wrapper_is_a_dialog_target
+    others = [
+      {ui: :text, id: 'text', text: 'Note'},
+      {ui: :drawer, id: 'drawer', title: 'Side', open: false, children: [{ui: :text, text: 'Body'}]},
+      {ui: :alert_dialog, id: 'alert', trigger: opener, title: 'Sure?', description: 'Gone.', confirm: 'Remove'}
+    ]
+    items = others.map { |node| {label: node[:id], dialog: node[:id]} }
+    tree = {ui: :stack, children: [{ui: :menubar, label: 'Rooms', menus: [{label: 'Room', items: items}]}, *others]}
+    problems = BauplanUI.lint(tree)
+    assert_equal others.each_index.map { |i|
+      ['invalid_target', 'error', "$.children[0].menus[0].items[#{i}].dialog", "$.children[#{i + 1}].id"]
+    }, problems.map { |issue| issue.values_at(:code, :severity, :path, :related_path) }
+  end
+
+  def test_recipes_can_own_dialog_items_and_targets
+    BauplanUI.compose('room_menu_sample', kind: :action, required: {target: :id}) do |n|
+      {ui: :dropdown_menu, trigger: {ui: :button, label: 'Room'}, items: [{label: 'Edit', dialog: n[:target]}]}
+    end
+    BauplanUI.compose('room_dialog_sample', kind: :action) do |_|
+      {ui: :dialog, title: 'Edit', open: false, children: [{ui: :text, text: 'Body'}]}
+    end
+    menu = {ui: :room_menu_sample, target: 'edit_room'}
+    assert_empty BauplanUI.lint({ui: :stack, children: [menu, {ui: :room_dialog_sample, id: 'edit_room'}]}, document: true)
+    assert_equal [['missing_reference', '$.children[0]>room_menu_sample.items[0].dialog']],
+      BauplanUI.lint({ui: :stack, children: [menu]}, document: true).map { |i| i.values_at(:code, :path) }
+  ensure
+    %w[room_menu_sample room_dialog_sample].each do |name|
+      BauplanUI.registry.delete(name)
+      BauplanUI.recipes.delete(name)
+    end
+  end
+
   def test_catalog_has_only_three_known_external_targets
     refs = []
     BauplanUI.catalog.each do |name, entry|

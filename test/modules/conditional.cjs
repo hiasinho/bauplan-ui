@@ -39,7 +39,35 @@ const bundle = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   ]}
   radios = '<fieldset id="kinds"><legend>Account</legend><label><input type="radio" name="kind" id="kind_private" value="private" checked> Private</label> <label><input type="radio" name="kind" id="kind_trade" value="trade"> Trade</label></fieldset>'
   html = BauplanUI.render(form, scope: "f") + radios + BauplanUI.render(extra, scope: "x")
-  puts JSON.generate({html: html, css: BauplanUI.asset("css"), js: BauplanUI.asset("js")})
+  choices = ->(id, name, values, **props) do
+    {ui: :radio_group, id: id, name: name, label: id.capitalize, options: values.map { |v| {value: v, label: v.capitalize} }, **props}
+  end
+  method = choices.("method", "method", %w[post courier pickup])
+  method[:options].last[:disabled] = true
+  delivery = {ui: :form, id: "delivery-form", url: "/orders", method: :post, children: [
+    method,
+    when_.("courier", "method", [field.("slot", "Courier time slot", required: true), choices.("time", "time", %w[am pm]),
+      when_.("pm-fields", "time", [field.("gate", "Gate code")], equals: "pm")], equals: "courier", legend: "Courier"),
+    when_.("post-fields", "method", [field.("street", "Street")], equals: "post"),
+    when_.("morning", "time", [field.("bell", "Bell")], equals: "am"),
+    when_.("blank", "method", [field.("never", "Never")], equals: ""),
+    {ui: :cluster, children: [{ui: :button, label: "Send order", type: :submit}, {ui: :button, label: "Clear order", type: :reset}]}
+  ]}
+  # The same radio name in another form, and a natively disabled group.
+  scoped = {ui: :form, id: "second-form", url: "/orders", method: :post, children: [
+    choices.("second", "method", %w[post courier], value: "courier"),
+    when_.("scoped", "second", [field.("dock", "Dock")], equals: "courier"),
+    choices.("locked", "locked", %w[post courier], value: "courier", disabled: true),
+    when_.("locked-fields", "locked", [field.("seal", "Seal")], equals: "courier"),
+    {ui: :button, label: "Clear second", type: :reset}
+  ]}
+  # Invalid in a validated tree, so written as another fragment would: both stay open.
+  stray = %w[method plain].map.with_index do |source, i|
+    %(<fieldset class="bpu-conditional" id="stray-#{i}" data-bpu-source="#{source}" #{i.zero? ? 'data-bpu-checked="true"' : 'data-bpu-equals="x"'}><input aria-label="Stray"></fieldset>)
+  end.join
+  radio_page = BauplanUI.render(delivery, scope: "r") + BauplanUI.render(scoped, scope: "s") +
+    '<fieldset id="plain"><input type="radio" name="plain" value="x" aria-label="Plain"></fieldset>' + stray
+  puts JSON.generate({html: html, radios: radio_page, css: BauplanUI.asset("css"), js: BauplanUI.asset("js")})
 `], { cwd: root, encoding: 'utf8' }));
 
 const turbo = fs.readFileSync(path.join(root, 'node_modules/@hotwired/turbo/dist/turbo.es2017-umd.js'), 'utf8');
@@ -62,7 +90,7 @@ const html = (body, theme) => `<!doctype html><html lang="en"><head><meta charse
       }
       const assets = { '/app.css': ['text/css', bundle.css], '/app.js': ['text/javascript', bundle.js], '/turbo.js': ['text/javascript', turbo] };
       const [contentType, body] = assets[url.pathname] ||
-        ['text/html', html(url.pathname === '/other' ? '<h1>Other page</h1>' : bundle.html, url.searchParams.get('theme'))];
+        ['text/html', html({ '/other': '<h1>Other page</h1>', '/radios': bundle.radios }[url.pathname] || bundle.html, url.searchParams.get('theme'))];
       return route.fulfill({ contentType, body });
     });
     const page = await context.newPage();
@@ -242,6 +270,128 @@ const html = (body, theme) => `<!doctype html><html lang="en"><head><meta charse
     assert.equal(restored.includes('wrap-fields'), await page.isChecked('#gift') && await page.isChecked('#wrap'));
     await page.locator('#gift').setChecked(false);
     assert(!(await openSections(page)).includes('gift-fields'));
+
+    // A radio_group as the source: equals: follows the selected radio.
+    const groupIds = ['courier', 'pm-fields', 'post-fields', 'morning', 'blank', 'scoped', 'locked-fields', 'stray-0', 'stray-1'];
+    const shown = view => view.evaluate(ids => ids.filter(id => !document.getElementById(id).hidden), groupIds);
+    const always = ['scoped', 'locked-fields', 'stray-0', 'stray-1'];
+    const entries = view => view.evaluate(() => [...new FormData(document.getElementById('delivery-form'))].map(([k, v]) => `${k}=${v}`));
+    const focused = view => view.evaluate(() => [document.activeElement.name, document.activeElement.value]);
+
+    const bare = await open({ javaScriptEnabled: false });
+    await bare.goto('http://bauplan.test/radios');
+    for (const id of groupIds) assert(await bare.locator(`#${id}`).isVisible(), `${id} hidden without JS`);
+    await bare.context().close();
+
+    const radios = await open();
+    await radios.goto('http://bauplan.test/radios');
+    // No selection matches nothing, not even equals: "".
+    assert.deepEqual(await shown(radios), always);
+    assert.deepEqual(await entries(radios), []);
+
+    // Keyboard: Space selects, arrows move the selection past the disabled choice, Tab enters.
+    await radios.focus('#method input[value=post]');
+    await radios.keyboard.press('Space');
+    assert.deepEqual(await shown(radios), ['post-fields', ...always]);
+    await radios.keyboard.press('ArrowDown');
+    assert.deepEqual(await shown(radios), ['courier', ...always]);
+    assert.deepEqual(await focused(radios), ['method', 'courier']);
+    await radios.keyboard.press('Tab');
+    assert.equal(await radios.evaluate(() => document.activeElement.id), 'slot');
+
+    // Required fields, nested and sibling groups, and what is really sent.
+    const send = async () => {
+      const before = posts.length;
+      await radios.getByRole('button', { name: 'Send order' }).click();
+      await radios.waitForTimeout(150);
+      return posts.length > before ? [...posts.at(-1)].map(([k, v]) => `${k}=${v}`) : null;
+    };
+    assert.equal(await send(), null);
+    await radios.fill('#slot', 'Noon');
+    await radios.check('#time input[value=am]');
+    assert.deepEqual(await shown(radios), ['courier', 'morning', ...always]);
+    // The controlling radio group itself disappears on a Turbo refresh. Return
+    // focus from a dependent sibling to the closest still-reachable choice.
+    await radios.fill('#bell', 'Left door');
+    await radios.evaluate(() => {
+      const next = document.getElementById('method').cloneNode(true);
+      next.querySelector('input[value=post]').setAttribute('checked', '');
+      Turbo.renderStreamMessage(`<turbo-stream action="replace" target="method"><template>${next.outerHTML}</template></turbo-stream>`);
+    });
+    await radios.locator('#morning').waitFor({state: 'hidden'});
+    assert.deepEqual(await focused(radios), ['method', 'post']);
+    // Restore the original server defaults for the reset checks below.
+    await radios.locator('#method input[value=post]').evaluate(el => el.defaultChecked = false);
+    await radios.check('#method input[value=courier]');
+    assert.equal(await radios.inputValue('#bell'), 'Left door');
+    await radios.check('#time input[value=pm]');
+    assert.deepEqual(await shown(radios), ['courier', 'pm-fields', ...always]);
+    await radios.fill('#gate', '42');
+    assert.deepEqual(await send(), ['method=courier', 'slot=Noon', 'time=pm', 'gate=42']);
+    await radios.check('#method input[value=post]');
+    assert.deepEqual(await shown(radios), ['post-fields', ...always]);
+    assert.deepEqual(await send(), ['method=post', 'street=']);
+    await radios.check('#method input[value=courier]');
+    assert.deepEqual(await shown(radios), ['courier', 'pm-fields', ...always]);
+    assert.equal(await radios.inputValue('#gate'), '42');
+
+    // Closing around focus returns it to the selected radio, or the first enabled one.
+    for (const [value, expected] of [['post', 'post'], [null, 'post']]) {
+      await radios.check('#method input[value=courier]');
+      await radios.focus('#slot');
+      await radios.evaluate(value => {
+        const all = [...document.querySelectorAll('#method input')];
+        all.forEach(radio => { radio.checked = radio.value === value; });
+        all[0].dispatchEvent(new Event('change', { bubbles: true }));
+      }, value);
+      assert.deepEqual(await focused(radios), ['method', expected]);
+    }
+
+    // Reset goes back to no selection, or to the server's choice.
+    await radios.check('#method input[value=courier]');
+    await radios.getByRole('button', { name: 'Clear order' }).click();
+    await frame(radios);
+    assert.deepEqual(await shown(radios), always);
+    // Groups sharing a name in different forms answer for themselves.
+    await radios.check('#second input[value=post]');
+    await radios.check('#method input[value=courier]');
+    assert.deepEqual(await shown(radios), ['courier', 'locked-fields', 'stray-0', 'stray-1']);
+    await radios.getByRole('button', { name: 'Clear second' }).click();
+    await frame(radios);
+    assert.deepEqual(await shown(radios), ['courier', ...always]);
+
+    // Disabled state is not a different answer: the checked radio still is the selection,
+    // although the browser no longer submits it.
+    await radios.locator('#method').evaluate(el => { el.disabled = true; });
+    await frame(radios);
+    assert.deepEqual(await shown(radios), ['courier', ...always]);
+    assert(!(await entries(radios)).some(entry => entry.startsWith('method=')));
+    await radios.locator('#method').evaluate(el => { el.disabled = false; });
+
+    // Replaced choices are read afresh, without any event. No choices at all fails open.
+    const replace = async html => {
+      await radios.locator('#method > .bpu-radio-options').evaluate((el, html) => { el.innerHTML = html; }, html);
+      await frame(radios);
+      return shown(radios);
+    };
+    const choice = (value, checked = '') => `<label><input type="radio" name="method" value="${value}" ${checked}> ${value}</label>`;
+    assert.deepEqual(await replace(choice('post') + choice('courier')), always);
+    assert.deepEqual(await replace(choice('bike') + choice('courier', 'checked')), ['courier', ...always]);
+    assert.deepEqual(await replace(choice('post', 'checked')), ['post-fields', ...always]);
+    assert.deepEqual(await replace(''), ['courier', 'post-fields', 'blank', ...always]);
+    await radios.evaluate(() => {
+      const next = document.getElementById('method').cloneNode(true);
+      next.querySelector('.bpu-radio-options').innerHTML = '<label><input type="radio" name="method" value="courier" checked> Courier</label>';
+      Turbo.renderStreamMessage(`<turbo-stream action="replace" target="method"><template>${next.outerHTML}</template></turbo-stream>`);
+    });
+    await frame(radios);
+    await frame(radios);
+    assert.deepEqual(await shown(radios), ['courier', ...always]);
+    // A missing group fails open.
+    await radios.locator('#method').evaluate(el => el.remove());
+    await frame(radios);
+    assert.deepEqual(await shown(radios), ['courier', 'post-fields', 'blank', ...always]);
+    await radios.context().close();
 
     // Accessibility and narrow layouts with every section open, in both themes.
     for (const theme of ['light', 'dark']) {

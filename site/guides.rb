@@ -28,7 +28,27 @@ module Site
       #{code(File.read('examples/extension.rb'),'Ruby')}
       #{code(File.read('examples/extension.json'),'JSON')}
       #{code("bin/bauplan-ui -r examples/extension.rb contract release_card --compact\nbin/bauplan-ui -r examples/extension.rb check examples/extension.json",'Terminal · source checkout')}
-      <p>Load app registrations with <code>-r</code>. If you need HTML that no component renders, define a Phlex component with <code>BauplanUI.register</code>.</p>
+      <p>Load app registrations with <code>-r</code>. If you need HTML that no component renders, define a Phlex component with <code>BauplanUI.register</code>. A <a href="icons.html#custom">project icon</a> only needs its path data.</p>
+      <h3 id="objects">Pass a Ruby object to a renderer</h3>
+      <p>Recipes and JSON trees work with portable data, and that remains the default. A trusted renderer can instead require an instance of a named Ruby class with <code>{ruby: Inspection}</code>. A new kind such as <code>:inspection</code> fits only the slots that name it; <code>fits: :content</code> also places the leaf in ordinary content slots, including a card.</p>
+      #{code(<<~RUBY, 'config/initializers/ui.rb')}
+        Inspection = Data.define(:room, :passed, :total)
+
+        BauplanUI.register :inspection, kind: :inspection, fits: :content,
+          required: {inspection: {ruby: Inspection}},
+          optional: BauplanUI::BASE do |n|
+          record = n[:inspection]
+          p(**attrs(n), class: "bpu-text") do
+            plain "\#{record.room}: \#{record.passed} of \#{record.total} checks passed"
+          end
+        end
+      RUBY
+      #{code(<<~ERB, 'ERB')}
+        <%= bauplan_ui(ui: :card, title: "Site visit", children: [
+          {ui: :inspection, inspection: Inspection.new(room: "Model shop", passed: 7, total: 8)}
+        ]) %>
+      ERB
+      <p>Object properties work only at the top level of a renderer's <code>required</code> or <code>optional</code> map. Omit optional object properties in portable examples. A node that requires one cannot be rendered from JSON or take an <code>example:</code>. Load the object in your controller; BauplanUI never looks it up from the request. The class is captured when you register it, so use one that Rails does not reload.</p>
       <div class="cta">#{anchor('See combined examples','compositions.html')}</div></article>
       HTML
     end

@@ -117,7 +117,10 @@ module BauplanUIProperties
       unless derived.empty?
         victim, id = draw.pick(authored), draw.pick(derived)
         previous = victim.container["id"]
-        sources = Schema.sites(tree).select { |site| site.key == "source" && site.container["ui"] == "conditional" && site.container["source"] == previous }
+        # References follow their target: a conditional's source and a menu item's dialog.
+        sources = Schema.sites(tree).select do |site|
+          (site.key == "dialog" || (site.key == "source" && site.container["ui"] == "conditional")) && site.container[site.key] == previous
+        end
         renamed = [victim, *sources]
         renamed.each { |site| site.container[site.key] = id }
         begin

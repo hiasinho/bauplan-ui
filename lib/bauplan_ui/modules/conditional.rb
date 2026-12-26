@@ -4,9 +4,10 @@
 module BauplanUI
   CONDITIONAL_BODY = {slot: %i[layout action control content group], min: 1}.freeze
   CONDITIONAL_TOGGLES = %w[checkbox switch toggle].freeze
-  CONDITIONAL_VALUES = %w[input field textarea input_group input_otp select native_select slider date_picker hidden_field].freeze
-  # Built-in controls whose id does not name one native value.
-  CONDITIONAL_UNSUPPORTED = %w[radio_group segments toggle_group multi_select combobox calendar file_upload pagination].freeze
+  CONDITIONAL_VALUES = %w[input field textarea input_group input_otp select native_select slider date_picker hidden_field radio_group].freeze
+  # Built-in controls whose id does not name one value the script can read. A radio_group id does:
+  # equals compares the value of its selected radio.
+  CONDITIONAL_UNSUPPORTED = %w[segments toggle_group multi_select combobox calendar file_upload pagination].freeze
 
   class View
     # A source outside this tree (ERB, another fragment) cannot be checked here; the script leaves
@@ -16,7 +17,7 @@ module BauplanUI
       return unless ui.is_a?(String)
       wrong = n.key?(:checked) ? CONDITIONAL_VALUES : CONDITIONAL_TOGGLES
       return if BauplanUI.registry.fetch(ui)[:kind] == :control && !CONDITIONAL_UNSUPPORTED.include?(ui) && !wrong.include?(ui)
-      expected = n.key?(:checked) ? "a checkbox or switch" : "a select or input"
+      expected = n.key?(:checked) ? "a checkbox or switch" : "a select, input or radio group"
       BauplanUI.fail_at("conditional.source", "expected the id of #{expected}, got #{ui} #{n[:source].inspect}")
     end
 

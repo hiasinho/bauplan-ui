@@ -34,8 +34,27 @@
         {"ui": "input", "name": "visit[contact]", "label": "Site contact", "placeholder": "Full name"}
       ]
     },
-    "notes": "Set source to the ID of the controlling input or select. Use checked for a checkbox or switch, or equals for a value. With JavaScript, inactive fields keep their values but do not submit or block validation.\n\nWithout JavaScript the fields stay available. Apply the same rule on the server and ignore irrelevant parameters. If a field is required only sometimes, validate it on the server so it cannot block a submission without JavaScript.",
+    "notes": "Set source to the ID of the controlling input, select or radio_group. Use checked for a checkbox or switch, or equals for a value. A radio_group compares the value of its selected choice and does not accept checked. equals: \"\" matches an empty value. With JavaScript, inactive fields keep their values but do not submit or block validation.\n\nWithout JavaScript the fields stay available. Apply the same rule on the server and ignore irrelevant parameters. If a field is required only sometimes, validate it on the server so it cannot block a submission without JavaScript.",
     "variants": {
+      "Match an empty option": {
+        "ui": "stack", "children": [
+          {"ui": "select", "id": "reviewer-choice", "name": "review[reviewer]", "label": "Reviewer", "options": {"": "Someone not listed", "maya": "Maya Chen", "kaito": "Kaito Sato"}, "value": ""},
+          {"ui": "conditional", "source": "reviewer-choice", "equals": "", "legend": "New reviewer", "children": [
+            {"ui": "input", "type": "email", "name": "review[reviewer_email]", "label": "Reviewer email"}
+          ]}
+        ]
+      },
+      "Match a radio choice": {
+        "ui": "stack", "children": [
+          {"ui": "radio_group", "id": "handover-format", "name": "handover[format]", "label": "Handover format", "options": [
+            {"value": "digital", "label": "Digital set"},
+            {"value": "printed", "label": "Printed set"}
+          ], "value": "digital"},
+          {"ui": "conditional", "source": "handover-format", "equals": "printed", "legend": "Print order", "children": [
+            {"ui": "input", "type": "number", "name": "handover[copies]", "label": "Number of copies", "min": "1"}
+          ]}
+        ]
+      },
       "Match a delivery option": {
         "ui": "stack", "children": [
           {"ui": "native_select", "id": "delivery", "name": "delivery", "label": "Send drawings by", "options": [

@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.1.0"
+  VERSION = "2.2.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -35,7 +35,7 @@ module BauplanUI
   class << self
     def registry = (@registry ||= {})
     def recipes = (@recipes ||= {})
-    def register(name, kind:, required: {}, optional: {}, rules: [], description: nil, example: nil, &block)
+    def register(name, kind:, fits: nil, required: {}, optional: {}, rules: [], description: nil, example: nil, &block)
       raise ArgumentError, "use a snake_case name" unless /\A[a-z][a-z0-9_]*\z/.match?(name.to_s)
       raise ArgumentError, "duplicate #{name}" if registry.key?(name.to_s)
       keys = required.keys + optional.keys
@@ -48,12 +48,14 @@ module BauplanUI
       unless description.nil? || description.is_a?(String) && !description.strip.empty?
         raise ArgumentError, "#{name} description must be nonblank text"
       end
+      ProjectLeaf.check!(kind, fits, required, optional, example, renderer: !block.nil?)
       # A JSON copy: the same shape as catalog examples, detached from the caller.
       example &&= JSON.parse(JSON.generate(example))
       unless example.nil? || example.is_a?(Hash) && example["ui"] == name.to_s
         raise ArgumentError, "#{name} example must be a node with ui: #{name}"
       end
       registry[name.to_s] = {kind: kind, required: required, optional: optional, rules: rules}
+      registry[name.to_s][:fits] = fits if fits
       own = {"description" => description&.dup, "example" => example}.compact
       registry[name.to_s][:metadata] = own unless own.empty?
       View.define_method("draw_#{name}", &block) if block
@@ -102,7 +104,7 @@ module BauplanUI
     end
 
     def summaries
-      registry.to_h { |name, spec| [name, {kind: spec[:kind], summary: metadata(name, check: false)["description"]}.compact] }
+      registry.to_h { |name, spec| [name, {kind: spec[:kind], fits: spec[:fits], summary: metadata(name, check: false)["description"]}.compact] }
     end
 
     private def check_example(name, tree)
@@ -119,27 +121,36 @@ module BauplanUI
       fail_at("$", "a compact contract needs a node name") if compact && !component
       selected = component ? {component => registry.fetch(component) { unknown("$.ui", component, registry.keys) }} : registry
       definitions = selected.to_h do |name, spec|
-        entry = spec.except(:metadata).merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec))
+        entry = ProjectLeaf.describe(spec.except(:metadata)).merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec))
         [name, entry.merge(metadata(name))]
       end
       return {name: component, **definitions[component].transform_keys(&:to_sym)} if compact
-      {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
+      {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: icons.keys.sort, components: definitions,
        types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
                action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
                date: "valid ISO 8601 date (YYYY-MM-DD)", list: "array with elements matching list; minimum length 1 unless min: 0", record: "object with exactly the specified fields",
                number: "finite number", labels: "nonempty array of strings", text: "nonblank string", string: "string", bool: "true or false",
                id: "HTML id, no whitespace", icon: "one of icons", attrs: "map of lowercase dashed names to strings",
                choices: "nonempty map of value => visible label", children: "array of UI nodes",
+               ruby: "Ruby renderer only: an instance of the named class, never JSON", fits: "additional supported slot kind",
                slot: "array of nodes restricted to the listed kinds", node: "one node restricted to the listed kinds",
                src: "root-relative or HTTPS asset URL"}}
     end
 
     def fail_at(path, message) = raise(Invalid.new(path, message))
 
+    # A misplaced model or collection must not end up in a validation report.
+    def diagnostic_value(value)
+      case value
+      when String, Symbol, Integer, Float, NilClass, TrueClass, FalseClass then value.inspect
+      else value.class.to_s
+      end
+    end
+
     def unknown(path, name, valid)
       keys = valid.map(&:to_s)
-      hint = DidYouMean::SpellChecker.new(dictionary: keys).correct(name.to_s).first
-      fail_at(path, "unexpected #{name.inspect}. #{hint ? "Try #{hint}. " : ""}Allowed: #{keys.join(', ')}")
+      hint = DidYouMean::SpellChecker.new(dictionary: keys).correct(name.to_s).first if name.is_a?(String) || name.is_a?(Symbol)
+      fail_at(path, "unexpected #{diagnostic_value(name)}. #{hint ? "Try #{hint}. " : ""}Allowed: #{keys.join(', ')}")
     end
 
     # Cross-field invariants in native renderers run for validation as well as output.
@@ -149,10 +160,25 @@ module BauplanUI
       normalized
     end
 
+    # The collector and normalizer must apply the same contextual types.
+    def prop_type(name, source, key, type, allowed)
+      if type == :children && allowed && registry.fetch(name)[:kind] == :layout
+        return {slot: allowed}
+      end
+      if name == "text" && key == :text
+        placeholder = source[:hidden] == true && source[:text] == "" && !%w[title heading].include?(source[:role].to_s)
+        return :text unless placeholder
+      end
+      type
+    end
+
     def normalize(node, path = "$", allowed: nil, form: nil)
       fail_at(path, "expected object with ui") unless node.is_a?(Hash)
       fail_at(path, "keys must be names") unless node.keys.all? { |k| k.respond_to?(:to_sym) }
       h = node.transform_keys(&:to_sym)
+      unless h[:ui].nil? || h[:ui].is_a?(String) || h[:ui].is_a?(Symbol)
+        fail_at("#{path}.ui", "expected a component name, got #{h[:ui].class}")
+      end
       if form
         fail_at(path, "forms cannot be nested") if h[:ui].to_s == "form"
         return form.nested(h, path, allowed) if h[:ui].to_s == "fields_for"
@@ -163,7 +189,7 @@ module BauplanUI
       end
       name = h[:ui].to_s
       spec = registry.fetch(name) { unknown("#{path}.ui", name, registry.keys) }
-      if allowed && !allowed.include?(spec[:kind])
+      if allowed && !allowed.include?(spec[:kind]) && !(spec[:fits] && allowed.include?(spec[:fits]))
         fail_at(path, "#{name} not allowed. Expected kind: #{allowed.join(', ')}")
       end
       props = spec[:required].merge(spec[:optional])
@@ -172,10 +198,7 @@ module BauplanUI
       out = {ui: name}
       props.each do |k, type|
         next unless h.key?(k)
-        if spec[:kind] == :layout && allowed && type == :children
-          type = {slot: allowed}
-        end
-        out[k] = check(h[k], type, "#{path}.#{k}", form: form)
+        out[k] = check(h[k], prop_type(name, h, k, type, allowed), "#{path}.#{k}", form: form)
       end
       RESERVED.each do |namespace, keys|
         out[namespace]&.each_key do |k|
@@ -225,11 +248,19 @@ module BauplanUI
         end
       end
       normalize(root, "#{path}>#{name}", allowed: allowed, form: form).tap do |node|
-        fail_at(path, "#{name} must return kind #{spec[:kind]}") unless node && registry.fetch(node[:ui])[:kind] == spec[:kind]
+        fail_at(path, "#{name} must return kind #{spec[:kind]}") unless node && registry.fetch(node[:ui]).values_at(:kind, :fits).include?(spec[:kind])
       end
     end
 
     def check(v, type, path, form: nil)
+      if type.is_a?(Hash) && type[:ruby]
+        return v if type[:ruby] === v
+        message = "expected a Ruby instance of #{type[:ruby].name}"
+        if v.class.name == type[:ruby].name
+          message += "; class reloaded after registration. Use a non-reloadable class and restart"
+        end
+        fail_at(path, message)
+      end
       if type.is_a?(Hash) && (key = %i[integer number].find { |k| type.key?(k) })
         check(v, key, path)
         lo, hi = type.fetch(key)
@@ -262,7 +293,7 @@ module BauplanUI
           next if !h.key?(k) && !type[:record].key?(k)
           result[k] = check(h[k], t, "#{path}.#{k}", form: form)
         end
-        validate_interaction(record, path) if fields[:action] == :action
+        validate_interaction(record, path, menu_item: type[:menu_item]) if fields[:action] == :action
         return record
       end
       if type.is_a?(Hash) && type[:node]
@@ -292,7 +323,7 @@ module BauplanUI
       when :id then v.is_a?(String) && v.match?(/\A[^\s]+\z/)
       when :string then v.is_a?(String)
       when :bool then v == true || v == false
-      when :icon then return check(v, ICONS.keys, path)
+      when :icon then return check(v, icons.keys, path)
       when :src then v.is_a?(String) && v.match?(%r{\A(?:/[^/\\]|https://)[^\s]*\z})
       when :attrs, :choices
         if v.is_a?(Hash) && (type == :attrs || !v.empty?)
@@ -305,7 +336,7 @@ module BauplanUI
           end
         end
       end
-      fail_at(path, "expected #{type}, got #{v.inspect}") unless ok
+      fail_at(path, "expected #{type}, got #{diagnostic_value(v)}") unless ok
       v
     end
 
@@ -439,12 +470,14 @@ module BauplanUI
     def glyph(name)
       svg(class: "bpu-icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
           stroke_width: 1.9, stroke_linecap: "round", stroke_linejoin: "round", aria_hidden: "true") do |s|
-        ICONS.fetch(name).each { |tag, props| s.tag(tag.to_sym, **props) }
+        BauplanUI.icons.fetch(name.to_s).each { |tag, props| s.tag(tag.to_sym, **props) }
       end
     end
   end
 end
 
+require_relative "bauplan_ui/icons"
+require_relative "bauplan_ui/project_leaf"
 require_relative "bauplan_ui/form_context"
 require_relative "bauplan_ui/theme"
 require_relative "bauplan_ui/actions"

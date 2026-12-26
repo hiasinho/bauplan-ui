@@ -72,14 +72,31 @@ class ConditionalTest < Minitest::Test
         invalid("$.children[0].source", ui: :stack, children: [bad, source])
       end
     end
-    [{ui: :radio_group, id: "toggle", label: "R", name: "r", options: options},
-     {ui: :combobox, id: "toggle", label: "C", options: options},
+    [{ui: :combobox, id: "toggle", label: "C", options: options},
      {ui: :multi_select, id: "toggle", label: "M", name: "m[]", options: options},
      {ui: :text, id: "toggle", text: "No control"}].each do |source|
       [section, equals].each { |node| invalid("$.children[1].source", ui: :stack, children: [source, node]) }
     end
     inside = section(children: [{ui: :cluster, children: [{ui: :checkbox, id: "toggle", label: "T"}]}])
     invalid("$.source", inside)
+  end
+
+  def test_a_radio_group_answers_equals_but_not_checked
+    group = {ui: :radio_group, id: "toggle", label: "R", name: "r", options: [{value: "a", label: "A"}]}
+    by_value = section(equals: "a").except(:checked)
+    # Before and after the source, with and without a selection, enabled or not.
+    [group, group.merge(value: "a"), group.merge(disabled: true)].each do |source|
+      assert BauplanUI.validate(ui: :stack, children: [source, by_value])
+      assert BauplanUI.validate(ui: :stack, children: [by_value, source])
+    end
+    [true, false].each do |checked|
+      error = invalid("$.children[1].source", ui: :stack, children: [group, section(checked: checked)])
+      assert_includes error.message, "checkbox or switch"
+    end
+    invalid("$.source", section(equals: "a", children: [group]).except(:checked))
+    doc = fragment(ui: :stack, children: [group, by_value])
+    assert_equal 1, doc.css('fieldset.bpu-radio-group#toggle input[type=radio][name="r"][value="a"]').size
+    assert_empty doc.css('input[type=radio][id]')
   end
 
   def test_nests_inside_layout_groups_and_recipes
@@ -101,6 +118,19 @@ class ConditionalTest < Minitest::Test
     assert_equal [["checked"], ["equals"]], checks[0]["anyOf"].map { |c| c["required"] }
     assert_equal [true, false], checks.drop(1).map { |c| c.dig("if", "properties", "checked", "const") }
     assert(checks.drop(1).all? { |c| c.dig("then", "properties", "equals") == false })
+  end
+
+  def test_rails_bound_radio_group_is_a_source_by_its_inferred_id
+    view = ActionView::Base.with_empty_template_cache.empty.extend(BauplanUI::Helper)
+    def view.protect_against_forgery? = false
+    tree = {ui: :stack, children: [
+      {ui: :radio_group, attribute: :delivery, options: %w[post courier]},
+      {ui: :conditional, source: "order_delivery", equals: "courier", children: [{ui: :input, name: "slot", label: "Slot"}]}
+    ]}
+    doc = Nokogiri::HTML5.fragment(view.bauplan_ui_form(tree, model: Order.new(delivery: "courier"), url: "/orders"))
+    assert_equal "courier", doc.at_css('fieldset.bpu-radio-group#order_delivery input[checked][name="order[delivery]"]')["value"]
+    assert doc.at_css('fieldset.bpu-conditional[data-bpu-source="order_delivery"][data-bpu-equals="courier"]')
+    assert_empty doc.css("fieldset.bpu-conditional[disabled], fieldset.bpu-conditional[hidden]")
   end
 
   def test_rails_bound_controls_and_form_context

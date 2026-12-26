@@ -13,7 +13,7 @@ module BauplanUI
     CODES = %w[unknown_component unknown_property missing_property invalid_value invalid_kind model_binding
                reserved_attribute interaction_conflict rule_violation component_rule recipe_error exception too_deep].freeze
     BROKEN = Object.new.freeze
-    INTERACTION_FIELDS = (INTERACTION.keys + %i[type close pressed form formaction value name data mode]).freeze
+    INTERACTION_FIELDS = (INTERACTION.keys + %i[type close pressed form formaction value name data mode checked dialog]).freeze
 
     def self.call(node)
       stage = BauplanUI.clone
@@ -110,12 +110,12 @@ module BauplanUI
       def bound?(node) = node.equal?(BROKEN) || super
 
       # Report each independent conflict: set the offending field aside and ask again.
-      def validate_interaction(node, path)
+      def validate_interaction(node, path, menu_item: false)
         return if node.values_at(*INTERACTION_FIELDS).any? { |v| v.equal?(BROKEN) }
         node = node.dup
         loop do
           before = @issues.size
-          attempt("interaction_conflict", path) { super(node, path) }
+          attempt("interaction_conflict", path) { super(node, path, menu_item: menu_item) }
           break if @issues.size == before
           key, attribute = @issues.last[:path].delete_prefix("#{path}.").split(".", 2)
           key = key.to_sym
@@ -139,7 +139,7 @@ module BauplanUI
 
         before = @issues.size
         required, props = spec[:required], spec[:required].merge(spec[:optional])
-        loose = {kind: spec[:kind], required: {}, optional: props, rules: []}
+        loose = {kind: spec[:kind], fits: spec[:fits], required: {}, optional: props, rules: []}
         stage = ->(code, values, changes = {}, **options) do
           attempt(code, path) { @stage.run({ui: name}.merge(values), path, name, loose.merge(changes), **options) }
         end
@@ -165,8 +165,7 @@ module BauplanUI
         out = {}
         props.each do |k, type|
           if source.key?(k)
-            type = {slot: allowed} if type == :children && spec[:kind] == :layout && allowed && !misplaced
-            out[k] = check(source[k], type, "#{path}.#{k}")
+            out[k] = check(source[k], prop_type(name, source, k, type, misplaced ? nil : allowed), "#{path}.#{k}")
           elsif required.key?(k)
             out[k] = BROKEN
           end

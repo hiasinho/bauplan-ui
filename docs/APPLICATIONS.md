@@ -1,6 +1,6 @@
 # Building Rails applications with BauplanUI
 
-For agents writing a new application with BauplanUI 2.1.0 or later. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
+For agents writing a new application with BauplanUI 2.1.0 or later; parts marked 2.2 need 2.2.0. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
 
 BauplanUI renders and validates interface trees. Your application owns routes, permissions, persistence, autosave and the words on screen. A valid tree says nothing about whether someone can do their job with it.
 
@@ -27,11 +27,14 @@ If a node or option in this guide is missing, your installed release does not ha
 | Fields that depend on one control | `{ui: :conditional, source:, checked:}` or `equals:` |
 | Keep input during a background Turbo morph | `data: {preserve_draft: true}` on the Rails form |
 | A pattern used twice | `BauplanUI.compose` with `description:` and `example:` |
+| A toggle or separate dialog from a menu (2.2) | Menu item `checked:` or `dialog:` |
+| A project glyph (2.2) | `BauplanUI.register_icon` |
+| A renderer for an application object (2.2) | `register` with `{ruby: NamedClass}`; Ruby only, portable data first |
 
 - **`form`:** `method` is required: `get`, `post`, `put`, `patch` or `delete`. It also takes `data` and `aria`. Never nest forms, or put a `form` node inside `bauplan_ui_form`. Rails rendering supplies CSRF; standalone output is illustration only. Put `formnovalidate: true` on a submit button that should skip browser validation. The server still validates.
-- **`conditional`:** `source` is the rendered ID of one checkbox, switch, select or input. Read it from the HTML rather than guessing. Inactive fields sit in a hidden, disabled fieldset, so they are not submitted. Without JavaScript they stay reachable and may arrive anyway. Enforce the rule on the server both ways. `legend:` is optional.
+- **`conditional`:** `source` is the rendered ID of one checkbox, switch, select, input or, from 2.2, radio group. Read it from the HTML rather than guessing. Inactive fields sit in a hidden, disabled fieldset, so they are not submitted. Without JavaScript they stay reachable and may arrive anyway. Enforce the rule on the server both ways. `legend:` is optional.
 
-Use a recipe to combine built-ins and a registered leaf for something like a scaled diagram. Register each once at boot. Supply a description and a runnable example. For a custom overlay button, see [register_opener](../AGENT.md#project-components). Style only the leaf's own elements. In `.bpu`, use `--ink`, `--muted`, `--paper`, `--subtle`, `--line`, `--accent`, `--good`, `--warn`, `--bad`, `--focus`, `--unit` and `--corner` for project components. Change the theme once, not on individual screens.
+Use a recipe to combine built-ins and a registered leaf for something like a scaled diagram. Register each once at boot. Supply a description and a runnable example. For a custom overlay button, project icons and the Ruby-object boundary, see [project components](../AGENT.md#project-components). Style only the leaf's own elements. In `.bpu`, use `--ink`, `--muted`, `--paper`, `--subtle`, `--line`, `--accent`, `--good`, `--warn`, `--bad`, `--focus`, `--unit` and `--corner` for project components. Change the theme once, not on individual screens.
 
 ## 2. Specify the job
 

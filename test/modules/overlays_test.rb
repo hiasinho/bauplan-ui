@@ -12,7 +12,14 @@ class OverlaysTest < Minitest::Test
     assert_equal expected.sort, CATALOG.keys.sort
     CATALOG.each do |name, entry|
       [entry.fetch("example"), *entry.fetch("variants").values].each do |node|
-        assert_equal name, node.fetch("ui")
+        if name == "dropdown_menu" && node.fetch("ui") == "cluster"
+          menu, dialog = node.fetch("children")
+          assert_equal name, menu.fetch("ui")
+          assert_equal "dialog", dialog.fetch("ui")
+          assert_includes menu.fetch("items").map { |item| item["dialog"] }, dialog.fetch("id")
+        else
+          assert_equal name, node.fetch("ui")
+        end
         doc = Nokogiri::HTML5.fragment(BauplanUI.render(node, scope: "demo"))
         assert_empty doc.css("[style]")
         doc.css("[aria-controls],[aria-describedby],[aria-labelledby]").each do |element|
@@ -47,6 +54,61 @@ class OverlaysTest < Minitest::Test
       assert_raises(BauplanUI::Invalid) { BauplanUI.render(ui: kind, title: "Test", trigger: {ui: :button, label: "Open"}, children: []) }
     end
     assert_raises(BauplanUI::Invalid) { BauplanUI.render(ui: :toast, title: "Time", duration: -1) }
+  end
+
+  def test_menu_discovery_includes_only_supported_interactions
+    %w[dropdown_menu context_menu menubar command].each do |name|
+      props = BauplanUI.contract(name, compact: true)[:interactions].values.flatten
+      assert_equal name == "command" ? [] : %i[data checked dialog], props & %i[data checked dialog]
+    end
+  end
+
+  def test_menu_item_state_hooks_and_destinations
+    items = [
+      {label: "Grid", checked: false, action: "plan#grid", data: {"plan-id" => "A&B"}},
+      {label: "Labels", checked: true, disabled: true, data: {action: "plan#labels"}},
+      {label: "Details", dialog: "edit:plan"},
+      {label: "Locked", dialog: "edit:plan", disabled: true},
+      {label: "Overview", href: "/plans", data: {turbo: "false"}}
+    ]
+    trigger = {ui: :button, label: "View"}
+    [{ui: :dropdown_menu, trigger: trigger, items: items},
+     {ui: :context_menu, trigger: trigger, items: items},
+     {ui: :menubar, label: "Tools", menus: [{label: "View", items: items}]}].each do |node|
+      doc = Nokogiri::HTML5.fragment(BauplanUI.render(node))
+      grid, labels, details, locked, overview = doc.css("[role=menu] > *")
+      assert_equal "menuitemcheckbox", grid["role"]
+      assert_equal "false", grid["aria-checked"]
+      assert_equal "A&B", grid["data-plan-id"]
+      assert_equal "click->plan#grid", grid["data-action"]
+      assert_equal "true", labels["aria-checked"]
+      assert_equal "true", labels["aria-disabled"]
+      assert_nil labels["disabled"], "disabled menu items remain focusable"
+      assert_nil labels["data-action"]
+      assert_equal "menuitem", details["role"]
+      assert_equal "dialog", details["aria-haspopup"]
+      assert_equal "edit:plan", details["data-bpu-dialog"]
+      assert_nil locked["data-bpu-dialog"]
+      assert_equal "false", overview["data-turbo"]
+      assert_nil overview["aria-checked"]
+    end
+  end
+
+  def test_menu_item_conflicts_and_command_isolation
+    trigger = {ui: :button, label: "View"}
+    [{checked: "false"}, {dialog: "not an id"}, {data: {plan: 1}},
+     {dialog: "edit", checked: false}, {dialog: "edit", href: "/edit"},
+     {dialog: "edit", action: "plan#edit"}, {dialog: "edit", data: {action: "plan#edit"}},
+     {checked: true, href: "/plans"}, {data: {"bpu-dialog" => "edit"}}].each do |props|
+      assert_raises(BauplanUI::Invalid, props.inspect) do
+        BauplanUI.render(ui: :dropdown_menu, trigger: trigger, items: [{label: "Grid", **props}])
+      end
+    end
+    [{checked: true}, {dialog: "edit"}, {data: {plan: "A"}}].each do |props|
+      assert_raises(BauplanUI::Invalid, props.inspect) do
+        BauplanUI.render(ui: :command, label: "Search", trigger: trigger, items: [{label: "Grid", **props}])
+      end
+    end
   end
 
   def test_overlay_owns_the_expanded_state_and_preserves_button_hooks

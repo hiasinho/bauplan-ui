@@ -229,7 +229,14 @@ module BauplanUI
     def choice(out, attr, props, path)
       out[:options] = options = options_for(attr, props, path)
       return if out.key?(:value)
-      value = string(read(attr, path))
+      current = read(attr, path)
+      # Rails casts a submitted "" to nil for numbers, booleans, dates, enums and foreign keys, so a
+      # native select redisplays either one as the "" option when the application offers it.
+      if out[:ui] == "native_select" && object && (current.nil? || current == "") &&
+          options.any? { |option| option.is_a?(Hash) && option[:value] == "" }
+        return out[:value] = ""
+      end
+      value = string(current)
       return if value.nil? || value.strip.empty?
       keep_stale(options, [value], attr)
       out[:value] = value

@@ -83,6 +83,10 @@
   }
   .bpu-menu-trigger { font-weight:550; min-height:calc(var(--control) - 6px) }
   .bpu-menu-item { width:100% }
+  .bpu-menu-item[aria-checked=true] > .bpu-indicator {
+    background:var(--accent); border-color:var(--accent); color:var(--on-accent)
+  }
+  .bpu-menu-item[aria-checked=false] > .bpu-indicator .bpu-icon { visibility:hidden }
   .bpu-menu-item > .bpu-icon,.bpu-item-detail { color:var(--muted) }
   .bpu-item-detail { font-size:12px; margin-inline-start:auto; text-align:end; font-weight:430 }
   .bpu-menu-item[aria-disabled=true] { opacity:.55; cursor:not-allowed }

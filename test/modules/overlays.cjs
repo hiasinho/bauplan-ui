@@ -33,6 +33,16 @@ const served = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     drawer: page + BauplanUI.render(edit.merge(ui: :drawer, open: true, trigger: opener), scope: "drawer"),
     closed: page + BauplanUI.render(edit.merge(ui: :drawer, trigger: opener), scope: "drawer") +
       BauplanUI.render(edit.merge(ui: :dialog, trigger: opener), scope: "dialog"),
+    menu: BauplanUI.render(ui: :dropdown_menu, trigger: {ui: :button, label: "View"}, scope: "view",
+      items: [{label: "Construction grid", value: "grid", checked: false, data: {"plan-id" => "42"}},
+              {label: "Labels", checked: true, disabled: true},
+              {label: "Locked", dialog: "edit:plan", disabled: true},
+              {label: "Details", dialog: "edit:plan"}]) +
+      BauplanUI.render(ui: :dialog, id: "edit:plan", open: false, title: "Plan details", scope: "plan",
+        children: [{ui: :text, text: "West elevation"}]),
+    nested_menu: BauplanUI.render(ui: :popover, trigger: {ui: :button, label: "Tools"}, children: [
+      {ui: :dropdown_menu, trigger: {ui: :button, label: "View"}, items: [{label: "Details", dialog: "edit"}]}
+    ]) + BauplanUI.render(edit.merge(ui: :dialog, id: "edit", open: false), scope: "edit"),
     idle: page + BauplanUI.render(edit.merge(ui: :sheet, open: false), scope: "sheet"),
     hidden: page + BauplanUI.render({ui: :sheet, trigger: {ui: :button, label: "Outer"}, title: "Outer",
       children: [edit.merge(ui: :dialog, open: true)]}, scope: "hidden"),
@@ -97,6 +107,98 @@ async function serverOpened(browser, engine) {
     await focusIs(page, 'Refresh');
   };
   const render = (page, name) => page.evaluate(html => { document.querySelector('#app').innerHTML = html; }, served[name]);
+
+  // Menu selection proposes a value before any click handler. Cancellation leaves everything intact.
+  {
+    const page = await load('menu');
+    const trigger = page.getByRole('button', {name: 'View'});
+    const grid = page.locator('[data-plan-id="42"]');
+    const check = grid.locator('.bpu-indicator svg');
+    const press = key => page.keyboard.press(key);
+    await page.evaluate(() => {
+      window.selections = [];
+      window.clicks = [];
+      document.addEventListener('bauplan-ui:select', e => window.selections.push(e.detail));
+      document.querySelector('[data-plan-id]').addEventListener('click', e =>
+        window.clicks.push(e.currentTarget.getAttribute('aria-checked')));
+      document.querySelector('dialog').addEventListener('focusin', () => {
+        window.menuAtOpen = !!document.querySelector('[role=menu]:popover-open');
+      }, {once: true});
+    });
+    const cancelNext = () => page.evaluate(() =>
+      document.addEventListener('bauplan-ui:select', e => e.preventDefault(), {once: true}));
+    await trigger.focus();
+    await press('ArrowDown');
+    await scan(page);
+    await cancelNext();
+    await press('Space');
+    assert.equal(await grid.getAttribute('aria-checked'), 'false');
+    assert(!await check.isVisible());
+    await press('Space');
+    assert(await check.isVisible());
+    assert.equal(await grid.getAttribute('aria-checked'), 'true');
+    await focusIs(page, 'Construction grid');
+    await press('ArrowDown');
+    await focusIs(page, 'Labels');
+    await press('Space');
+    assert.equal(await page.locator(':focus').getAttribute('aria-checked'), 'true');
+    await press('ArrowDown');
+    await focusIs(page, 'Locked');
+    await press('Enter');
+    await focusIs(page, 'Locked');
+    assert.equal((await state(page)).open, false);
+    await press('Home');
+    await press('Enter');
+    await focusIs(page, 'View');
+    assert.equal(await grid.getAttribute('aria-checked'), 'false');
+    assert.deepEqual(await page.evaluate(() => window.clicks), ['true', 'false']);
+    assert.deepEqual(await page.evaluate(() => window.selections), [
+      {value: 'grid', checked: true}, {value: 'grid', checked: true}, {value: 'grid', checked: false}
+    ]);
+    await press('ArrowUp');
+    await cancelNext();
+    await press('Enter');
+    await focusIs(page, 'Details');
+    assert.equal((await state(page)).open, false);
+    await press('Enter');
+    await page.waitForSelector('dialog:modal');
+    assert.equal(await page.evaluate(() => window.menuAtOpen), false);
+    assert.deepEqual(await page.evaluate(() => window.selections.at(-1)), {value: 'Details'});
+    await press('Escape');
+    await focusIs(page, 'View');
+    await trigger.click();
+    await page.getByText('Details', {exact: true}).click();
+    await page.waitForSelector('dialog:modal');
+    await press('Escape');
+    await focusIs(page, 'View');
+
+    // A hidden target must not turn the whole page inert behind an invisible modal.
+    await page.locator('.bpu-dialog').evaluate(target => {
+      const holder = document.createElement('div');
+      holder.className = 'bpu-stack';
+      holder.hidden = true;
+      target.replaceWith(holder);
+      holder.append(target);
+    });
+    await trigger.press('ArrowUp');
+    await press('Enter');
+    assert.equal((await state(page)).modal, false);
+    await focusIs(page, 'View');
+    await page.close();
+  }
+
+  // Opening a dialog outside a containing popover dismisses both floating layers.
+  {
+    const page = await load('nested_menu');
+    await page.getByRole('button', {name:'Tools'}).press('Enter');
+    await page.getByRole('button', {name:'View'}).press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog:modal');
+    assert.equal(await page.locator(':popover-open').count(), 0);
+    await page.keyboard.press('Escape');
+    await focusIs(page, 'Tools');
+    await page.close();
+  }
 
   // First render. No trigger, a real modal, a name from the visible heading, nothing laid out for the wrapper.
   for (const name of ['sheet', 'dialog', 'drawer']) {
