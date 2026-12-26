@@ -12,6 +12,9 @@ class ReleaseTest < Minitest::Test
     assert_equal "bauplan_ui", gemspec.name
     assert_equal BauplanUI::VERSION, gemspec.version.to_s
     assert_equal ["bauplan-ui"], gemspec.executables
+    assert_equal ["phlex"], gemspec.runtime_dependencies.map(&:name)
+    assert_includes gemspec.files, "lib/bauplan_ui/en.json"
+    assert_empty gemspec.files.grep(%r{\A(?:rubocop|apps)/})
 
     Dir.mktmpdir do |root|
       require "open3"

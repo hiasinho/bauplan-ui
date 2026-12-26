@@ -7,6 +7,8 @@ module BauplanUI
   NAV_LINK = {label: :text}.freeze
   # A pager owns its method and rel; the rest of the shared interaction applies.
   PAGER_INTERACTION = INTERACTION.slice(:href, :action, :frame, :target, :disabled).freeze
+  # The browser rewrites the carousel count, so it needs the same templates.
+  CAROUSEL_TEXT = ENGLISH.fetch(:carousel).slice(*%i[position range]).freeze
 
   class View
     # Cross-field rules the declarative contract cannot express yet.
@@ -111,7 +113,7 @@ module BauplanUI
         if item[:disabled]
           # <details> has no disabled state, so an unavailable section is not a control.
           div(class: "bpu-disclosure", data_bpu_disabled: true) do
-            div(class: "bpu-disclosure-head") { face.call; glyph("lock"); span(class: "bpu-sr") { plain "Unavailable" } }
+            div(class: "bpu-disclosure-head") { face.call; glyph("lock"); span(class: "bpu-sr") { plain ui_t("accordion.unavailable") } }
           end
         else
           details(class: "bpu-disclosure", name: n[:multiple] ? nil : group, open: item[:open]) do
@@ -134,7 +136,7 @@ module BauplanUI
           span { plain n[:label] }
           small { plain n[:detail] } if n[:detail]
           glyph("lock")
-          span(class: "bpu-sr") { plain "Unavailable" }
+          span(class: "bpu-sr") { plain ui_t("collapsible.unavailable") }
         end
       else
         details(open: n[:open]) do
@@ -168,13 +170,14 @@ module BauplanUI
         span(class: css) { glyph(item[:icon]) if item[:icon]; span { plain item[:label] } }
       end
     end
-    nav(**attrs(n), class: "bpu-crumbs", aria_label: n.fetch(:label, "Breadcrumb")) do
+    nav(**attrs(n), class: "bpu-crumbs", aria_label: n.fetch(:label) { ui_t("breadcrumb.label") }) do
       ol do
         items.each_with_index do |item, i|
           if middle.any? && i == 1
             key = next_id
+            hidden_levels = ui_t("breadcrumb.hidden_levels", count: middle.length)
             li do
-              button(type: "button", class: "bpu-crumb", popovertarget: key, aria_label: "Show #{middle.length} hidden levels") { glyph("ellipsis") }
+              button(type: "button", class: "bpu-crumb", popovertarget: key, aria_label: hidden_levels) { glyph("ellipsis") }
               div(id: key, class: "bpu-flyout bpu-crumb-menu", popover: "auto", data_bpu_flyout: true) do
                 ol { middle.each { |hidden| li { crumb.call(hidden, "bpu-nav-link") } } }
               end
@@ -286,22 +289,22 @@ module BauplanUI
     # Numbers appear only where their widest digits fit; CSS maps the bucket to a container width.
     room = 250 + shown.sum { |i| [42, 20 + 9 * i.to_s.length].max }
     size = room <= 560 ? "sm" : room <= 720 ? "md" : "lg"
-    nav(**attrs(n.except(:disabled)), class: "bpu-pages", aria_label: n.fetch(:label, "Pagination"), data_bpu_room: numbered ? size : nil) do
+    nav(**attrs(n.except(:disabled)), class: "bpu-pages", aria_label: n.fetch(:label) { ui_t("pagination.label") }, data_bpu_room: numbered ? size : nil) do
       p { plain n[:summary] } if n[:summary]
       div(class: "bpu-pages-row") do
-        nav_step(n, "Previous", "chevron-left", back, back ? link.(back) : n[:previous], "prev")
+        nav_step(n, ui_t("pagination.previous"), "chevron-left", back, back ? link.(back) : n[:previous], "prev")
         if numbered
           ol(class: "bpu-pages-list") do
             shown.each_with_index do |i, at|
-              li(class: "bpu-pages-gap") { glyph("ellipsis"); span(class: "bpu-sr") { plain "Skipped pages" } } if at.positive? && i > shown[at - 1] + 1
+              li(class: "bpu-pages-gap") { glyph("ellipsis"); span(class: "bpu-sr") { plain ui_t("pagination.skipped") } } if at.positive? && i > shown[at - 1] + 1
               li do
-                nav_page(n, i, link.(i), aria_label: "Page #{i}", aria_current: i == n[:page] ? "page" : nil) { plain i.to_s }
+                nav_page(n, i, link.(i), aria_label: ui_t("pagination.page", page: i), aria_current: i == n[:page] ? "page" : nil) { plain i.to_s }
               end
             end
           end
-          span(class: "bpu-pages-compact") { plain "Page #{n[:page]} of #{n[:pages]}" }
+          span(class: "bpu-pages-compact") { plain ui_t("pagination.position", page: n[:page], total: n[:pages]) }
         end
-        nav_step(n, "Next", "chevron-right", ahead, ahead ? link.(ahead) : n[:next], "next")
+        nav_step(n, ui_t("pagination.next"), "chevron-right", ahead, ahead ? link.(ahead) : n[:next], "next")
       end
     end
   end
@@ -335,7 +338,7 @@ module BauplanUI
     end
     nav_bar_rules(primary, "sidebar.groups") if primary.any?
     div(**attrs(n), class: "bpu-sidebar", data_bpu_mode: n.fetch(:mode, "page"), data_bpu_content: n.fetch(:content, "wide"), data_bpu_sidebar: true, data_bpu_collapsed: collapsed.to_s) do
-      a(href: "##{main}", class: "bpu-sidebar-skip") { plain "Skip to content" } if page
+      a(href: "##{main}", class: "bpu-sidebar-skip") { plain ui_t("sidebar.skip") } if page
       div(class: "bpu-sidebar-frame") do
         # One element, two presentations: inline when wide, native popover drawer when narrow.
         div(id: panel, class: "bpu-sidebar-panel", popover: "auto") do
@@ -375,13 +378,13 @@ module BauplanUI
         end
         div(class: "bpu-sidebar-main") do
           header(class: "bpu-sidebar-bar") do
-            button(type: "button", class: "bpu-sidebar-toggle", data_bpu_toggle: "drawer", popovertarget: panel, aria_label: "Open #{n[:label]}") { glyph("menu") }
+            button(type: "button", class: "bpu-sidebar-toggle", data_bpu_toggle: "drawer", popovertarget: panel, aria_label: ui_t("sidebar.open", label: n[:label])) { glyph("menu") }
             button(type: "button", class: "bpu-sidebar-toggle", data_bpu_toggle: "rail", aria_controls: panel, aria_expanded: (!collapsed).to_s,
                    aria_label: n[:label]) { glyph("panel-left") }
             div(class: "bpu-sidebar-header") { nodes(n[:header]) } if n[:header]
           end
           tag(page ? :main : :div, id: main, class: "bpu-sidebar-content", tabindex: page ? -1 : nil) { nodes(n[:children]) }
-          nav_bar(primary, "#{n[:label]} shortcuts", n.fetch(:mode, "page")) if primary.any?
+          nav_bar(primary, ui_t("sidebar.shortcuts", label: n[:label]), n.fetch(:mode, "page")) if primary.any?
         end
       end
     end
@@ -424,19 +427,26 @@ module BauplanUI
     optional: BASE.merge(show: %w[1 2 3], hidden_label: :bool) do |n|
     track = next_id
     total = n[:slides].length
-    section(**attrs(n), class: "bpu-carousel", aria_roledescription: "carousel", aria_label: n[:label], data_bpu_show: n.fetch(:show, "1")) do
+    section(**attrs(n), class: "bpu-carousel", aria_roledescription: ui_t("carousel.roledescription"), aria_label: n[:label],
+            data_bpu_show: n.fetch(:show, "1"), data_bpu_i18n: ui_messages("carousel", **CAROUSEL_TEXT)) do
       div(class: "bpu-carousel-head") do
         strong(class: n[:hidden_label] ? "bpu-sr" : nil) { plain n[:label] }
-        span(class: "bpu-carousel-count", role: "status") { plain "1 of #{total}" }
-        [["prev", "Previous slide", "chevron-left"], ["next", "Next slide", "chevron-right"]].each do |step, label, icon|
+        span(class: "bpu-carousel-count", role: "status") { plain ui_t("carousel.position", index: 1, total: total) }
+        [["prev", ui_t("carousel.previous"), "chevron-left"],
+         ["next", ui_t("carousel.next"), "chevron-right"]].each do |step, label, icon|
           button(type: "button", class: "bpu-carousel-step", data_bpu_slide: step, aria_controls: track, aria_label: label,
                  disabled: step == "prev" || total == 1) { glyph(icon) }
         end
       end
-      div(id: track, class: "bpu-carousel-track", role: "group", tabindex: 0, aria_label: "#{n[:label]} slides", data_bpu_track: true) do
+      div(id: track, class: "bpu-carousel-track", role: "group", tabindex: 0, aria_label: ui_t("carousel.slides", label: n[:label]), data_bpu_track: true) do
         n[:slides].each_with_index do |slide, i|
-          div(class: "bpu-carousel-slide", role: "group", aria_roledescription: "slide",
-              aria_label: [slide[:label], "#{i + 1} of #{total}"].compact.join(", ")) { nodes(slide[:children]) }
+          name = if slide[:label]
+            ui_t("carousel.named_slide", label: slide[:label], index: i + 1, total: total)
+          else
+            ui_t("carousel.position", index: i + 1, total: total)
+          end
+          div(class: "bpu-carousel-slide", role: "group", aria_roledescription: ui_t("carousel.slide"),
+              aria_label: name) { nodes(slide[:children]) }
         end
       end
     end

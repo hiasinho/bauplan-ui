@@ -115,7 +115,7 @@
   .bpu-pages-row { display:flex; align-items:center; justify-content:space-between; gap:8px }
   .bpu-pages-list { display:none; flex:0 1 auto; flex-wrap:wrap; justify-content:center; min-width:0; list-style:none; margin:0; padding:0; gap:2px; align-items:center }
   .bpu-page { position:relative; display:flex; align-items:center; justify-content:center; gap:6px; min-width:max(28px,calc(var(--control) - 4px)); min-height:max(28px,calc(var(--control) - 4px)); padding:4px 8px; border:1px solid transparent; border-radius:var(--corner); font-weight:540; white-space:nowrap; --icon:15px }
-  .bpu-page[data-bpu-step] { flex:none; padding-inline:0; background:var(--paper); border-color:var(--edge); box-shadow:var(--lift) }
+  .bpu-page[data-bpu-step] { flex:0 1 auto; padding-inline:0; background:var(--paper); border-color:var(--edge); box-shadow:var(--lift) }
   .bpu-page:is([href],button):hover { background:var(--hover) }
   .bpu-page[aria-current=page] { background:var(--solid); color:var(--on-solid) }
   .bpu-page:is([aria-disabled],:disabled) { color:var(--faint); cursor:not-allowed }
@@ -123,7 +123,7 @@
   .bpu-page[aria-current]:disabled { background:var(--subtle); border-color:var(--line) }
   .bpu-page[data-bpu-step]:is([aria-disabled],:disabled) { background:var(--subtle); border-color:var(--line); box-shadow:none }
   .bpu-pages-gap { width:26px; display:grid; place-items:center; color:var(--faint); --icon:15px }
-  .bpu-pages-compact { flex:1 1 0; min-width:0; text-align:center; overflow-wrap:anywhere; color:var(--muted) }
+  .bpu-pages-compact { flex:1 1 0; min-width:min(9ch,100%); text-align:center; overflow-wrap:anywhere; color:var(--muted) }
   @container bpu-pages (max-width:339.98px) { .bpu-page-word { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } }
   @container bpu-pages (min-width:340px) { .bpu-page[data-bpu-step] { padding-inline:12px } }
   @container bpu-pages (min-width:560px) { .bpu-pages[data-bpu-room=sm] .bpu-pages-list { display:flex } .bpu-pages[data-bpu-room=sm] .bpu-pages-compact { display:none } }
@@ -256,7 +256,8 @@
   .bpu-carousel { container:bpu-carousel / inline-size; width:100%; min-width:0 }
   .bpu-carousel-head { display:flex; align-items:center; gap:8px; min-height:32px; margin-bottom:10px }
   .bpu-carousel-head strong { min-width:0; overflow-wrap:anywhere; font-size:15px; font-weight:620; letter-spacing:-.025em }
-  .bpu-carousel-count { margin-inline-start:auto; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap }
+  .bpu-carousel-head strong:not(.bpu-sr) { flex-shrink:999; min-width:min(9ch,100%) }
+  .bpu-carousel-count { margin-inline-start:auto; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:normal; text-align:end; overflow-wrap:anywhere }
   .bpu-carousel-step { flex:none; display:grid; place-items:center; width:32px; height:32px; padding:0; border:1px solid var(--edge); border-radius:50%; background:var(--paper); box-shadow:var(--lift); --icon:16px }
   .bpu-carousel-step:not(:disabled):hover { background:var(--hover) }
   .bpu-carousel-step:disabled { color:var(--faint); border-color:var(--line); box-shadow:none; opacity:.6 }

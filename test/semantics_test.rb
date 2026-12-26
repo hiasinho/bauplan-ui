@@ -73,7 +73,7 @@ class SemanticsTest < Minitest::Test
     others = [
       {ui: :text, id: 'text', text: 'Note'},
       {ui: :drawer, id: 'drawer', title: 'Side', open: false, children: [{ui: :text, text: 'Body'}]},
-      {ui: :alert_dialog, id: 'alert', trigger: opener, title: 'Sure?', description: 'Gone.', confirm: 'Remove'}
+      {ui: :sheet, id: 'side', trigger: opener, title: 'Side', children: [{ui: :text, text: 'Body'}]}
     ]
     items = others.map { |node| {label: node[:id], dialog: node[:id]} }
     tree = {ui: :stack, children: [{ui: :menubar, label: 'Rooms', menus: [{label: 'Room', items: items}]}, *others]}
@@ -81,6 +81,16 @@ class SemanticsTest < Minitest::Test
     assert_equal others.each_index.map { |i|
       ['invalid_target', 'error', "$.children[0].menus[0].items[#{i}].dialog", "$.children[#{i + 1}].id"]
     }, problems.map { |issue| issue.values_at(:code, :severity, :path, :related_path) }
+  end
+
+  def test_menu_can_target_an_alert_dialog_with_or_without_a_visible_trigger
+    [{open: false}, {trigger: opener}].each do |props|
+      tree = {ui: :stack, children: [
+        {ui: :dropdown_menu, trigger: opener, items: [{label: 'Remove', dialog: 'alert'}]},
+        {ui: :alert_dialog, id: 'alert', title: 'Sure?', description: 'Gone.', confirm: 'Remove', **props}
+      ]}
+      assert_empty BauplanUI.lint(tree, document: true)
+    end
   end
 
   def test_recipes_can_own_dialog_items_and_targets

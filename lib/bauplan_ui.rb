@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.2.0"
+  VERSION = "2.3.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -130,6 +130,7 @@ module BauplanUI
                action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
                date: "valid ISO 8601 date (YYYY-MM-DD)", list: "array with elements matching list; minimum length 1 unless min: 0", record: "object with exactly the specified fields",
                number: "finite number", labels: "nonempty array of strings", text: "nonblank string", string: "string", bool: "true or false",
+               inline: "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
                id: "HTML id, no whitespace", icon: "one of icons", attrs: "map of lowercase dashed names to strings",
                choices: "nonempty map of value => visible label", children: "array of UI nodes",
                ruby: "Ruby renderer only: an instance of the named class, never JSON", fits: "additional supported slot kind",
@@ -167,7 +168,7 @@ module BauplanUI
       end
       if name == "text" && key == :text
         placeholder = source[:hidden] == true && source[:text] == "" && !%w[title heading].include?(source[:role].to_s)
-        return :text unless placeholder
+        return :string if placeholder
       end
       type
     end
@@ -253,6 +254,7 @@ module BauplanUI
     end
 
     def check(v, type, path, form: nil)
+      return check_inline(v, path) if type == :inline
       if type.is_a?(Hash) && type[:ruby]
         return v if type[:ruby] === v
         message = "expected a Ruby instance of #{type[:ruby].name}"
@@ -316,7 +318,7 @@ module BauplanUI
       when :date
         v.is_a?(String) && v.match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.valid_date?(*v.split("-").map(&:to_i))
       when :action then v.is_a?(String) && v.match?(/\A[a-zA-Z][\w-]*#[a-zA-Z_$][\w$]*\z/)
-      when :href then v.is_a?(String) && v.match?(%r{\A(?:[?#]|/(?!/)|https://[^/\s\\]+|(?:mailto|tel):[^\s\\])[^\s\\\x00-\x1f]*\z})
+      when :href then v.is_a?(String) && v.match?(%r{\A(?:[?#]|/(?!/)|https://[^/\s\\]+|(?:mailto|tel):[^\s\\])[^\s\\\x00-\x1f]*\z}) && !v.match?(/[\p{Z}\uFEFF]/)
       when :number then (v.is_a?(Integer) || v.is_a?(Float)) && v.finite?
       when :labels then return check(v, {list: :text}, path)
       when :text then v.is_a?(String) && !v.strip.empty?
@@ -478,9 +480,11 @@ end
 
 require_relative "bauplan_ui/icons"
 require_relative "bauplan_ui/project_leaf"
+require_relative "bauplan_ui/messages"
 require_relative "bauplan_ui/form_context"
 require_relative "bauplan_ui/theme"
 require_relative "bauplan_ui/actions"
+require_relative "bauplan_ui/inline"
 require_relative "bauplan_ui/primitives"
 require_relative "bauplan_ui/components"
 require_relative "bauplan_ui/media"

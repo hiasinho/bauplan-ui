@@ -24,6 +24,27 @@
   let orphan;
   const lost = () => !document.activeElement || document.activeElement === document.body;
   const reveal = new ResizeObserver(entries => entries.forEach(entry => promote(entry.target)));
+  // Keep the question readable in a short viewport. The text area only
+  // needs a tab stop when a keyboard user has to scroll it.
+  const questions = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.scrollHeight > target.clientHeight) target.tabIndex = 0;
+      else target.removeAttribute('tabindex');
+    }
+  });
+  function showModal(box) {
+    if (box.matches('[role=alertdialog]')) {
+      // WebKit can otherwise focus the dialog itself on a second opening
+      // from another modal. Let native focus placement choose Cancel.
+      box.querySelector('[data-bpu-overlay-dismiss]')?.setAttribute('autofocus', '');
+      const question = box.querySelector(':scope > .bpu-stack');
+      if (question) {
+        question.scrollTop = 0;
+        questions.observe(question);
+      }
+    }
+    box.showModal();
+  }
   function promote(box) {
     if (!box.isConnected || !box.hasAttribute('open') || box.matches(':modal')) return reveal.unobserve(box);
     // Inside a closed tab, accordion or panel it would block the page unseen. Wait until it shows.
@@ -33,7 +54,7 @@
     const from = lost() || box.contains(document.activeElement) ? orphan : document.activeElement;
     if (from) returns.set(box, from);
     box.removeAttribute('open');
-    box.showModal();
+    showModal(box);
     if (box.matches('.bpu-modal')) expanded(owner(box), true);
   }
   // The browser returns focus only to an element it saw before the modal opened
@@ -107,7 +128,7 @@
         input.value = '';
         filter(input);
       }
-      if (!box.open) box.showModal();
+      if (!box.open) showModal(box);
       return;
     }
     floats.set(root, { box, point, preview });
@@ -261,7 +282,7 @@
       hide(root, true);
       if (!item.dataset.bpuDialog) return;
       const target = document.getElementById(item.dataset.bpuDialog);
-      if (!target?.matches('.bpu .bpu-dialog')) return;
+      if (!target?.matches('.bpu .bpu-dialog, .bpu [data-bpu-overlay=alert_dialog]')) return;
       const dialog = target.querySelector(':scope > dialog:not([open])');
       if (!dialog) return;
       // A triggerless wrapper uses display:contents. Check its first real box
@@ -281,7 +302,8 @@
         }
       }
       returns.set(dialog, from);
-      return dialog.showModal();
+      expanded(target, true);
+      return showModal(dialog);
     }
     if (e.target === box && box.matches('.bpu-modal:not([role=alertdialog])')) {
       const rect = box.getBoundingClientRect();
@@ -291,6 +313,8 @@
   on('close', e => {
     if (e.target.matches('.bpu dialog') && !e.target.open) {
       if (e.target.matches('.bpu-modal')) expanded(owner(e.target), false);
+      const question = e.target.querySelector(':scope[role=alertdialog] > .bpu-stack');
+      if (question) questions.unobserve(question);
       floats.forEach((_, child) => { if (e.target.contains(child)) hide(child); });
       notices.forEach((_, box) => { if (e.target.contains(box)) dismiss(box); });
       // A calendar or column menu opened by the browser would stay open, unseen.

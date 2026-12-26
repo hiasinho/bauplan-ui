@@ -47,9 +47,17 @@
     }
     delete btn.dataset.state;
     const label = btn.querySelector('[data-bpu-copy-label]');
-    if (label) label.textContent = 'Copy';
+    if (label) label.textContent = window.BauplanUI?.message?.(btn, 'copy') || 'Copy';
     const live = btn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
     if (live) live.textContent = '';
+  }
+
+  function resetJump(scroller, jump) {
+    scroller.dataset.bpuUnread = '0';
+    const label = jump.querySelector('[data-bpu-scroller-label]');
+    if (label) label.textContent = window.BauplanUI?.message?.(scroller, 'latest') || 'Latest';
+    jump.setAttribute('aria-label', window.BauplanUI?.message?.(scroller, 'jump_latest') || 'Jump to latest messages');
+    jump.hidden = true;
   }
 
   function syncScroller(scroller) {
@@ -60,10 +68,7 @@
     const unread = parseInt(scroller.dataset.bpuUnread || '0', 10) || 0;
     const scrollable = viewport.scrollHeight > viewport.clientHeight + 8;
     if (distance <= 24) {
-      scroller.dataset.bpuUnread = '0';
-      const lbl = jump.querySelector('[data-bpu-scroller-label]');
-      if (lbl) lbl.textContent = 'Latest';
-      jump.hidden = true;
+      if (unread || !jump.hidden) resetJump(scroller, jump);
     } else if (distance > 48 && scrollable) {
       jump.hidden = false;
     } else if (unread > 0) {
@@ -90,13 +95,13 @@
     if (!status || root.dataset.state === 'submitted') return;
     if (root.dataset.bpuMode === 'stepped') {
       const step = parseInt(root.dataset.bpuStep || '0', 10) || 0;
-      status.textContent = `Step ${step + 1} of ${steps.length}`;
+      status.textContent = window.BauplanUI?.message?.(root, 'step', {step: step + 1, total: steps.length}) || `Step ${step + 1} of ${steps.length}`;
       return;
     }
     const answered = steps.filter(fs =>
       fs.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked')
     ).length;
-    status.textContent = `${answered} / ${steps.length} answered`;
+    status.textContent = window.BauplanUI?.message?.(root, 'answered', {count: answered, total: steps.length}) || `${answered} / ${steps.length} answered`;
   }
 
   function setQuestionnaireStep(root, nextIndex) {
@@ -140,9 +145,9 @@
         if (prev) clearTimeout(prev);
         copyBtn.dataset.state = 'copied';
         const label = copyBtn.querySelector('[data-bpu-copy-label]');
-        if (label) label.textContent = 'Copied';
+        if (label) label.textContent = window.BauplanUI?.message?.(copyBtn, 'copied') || 'Copied';
         const live = copyBtn.closest('.bpu-code-tools')?.querySelector('[data-bpu-copy-live]');
-        if (live) live.textContent = 'Copied to clipboard';
+        if (live) live.textContent = window.BauplanUI?.message?.(copyBtn, 'copied_live') || 'Copied to clipboard';
         copyBtn.dispatchEvent(new CustomEvent('bauplan-ui:copy', {bubbles: true, detail: {length: text.length}}));
         copyTimers.set(copyBtn, setTimeout(() => resetCopyButton(copyBtn), 1800));
       });
@@ -159,10 +164,7 @@
         top: viewport.scrollHeight,
         behavior: prefersReducedMotion() ? 'auto' : 'smooth'
       });
-      scroller.dataset.bpuUnread = '0';
-      const lbl = jumpBtn.querySelector('[data-bpu-scroller-label]');
-      if (lbl) lbl.textContent = 'Latest';
-      jumpBtn.hidden = true;
+      resetJump(scroller, jumpBtn);
       viewport.focus({preventScroll: true});
       return;
     }

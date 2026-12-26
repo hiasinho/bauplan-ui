@@ -161,6 +161,7 @@ module BauplanUIProperties
     TEXT = ["Save", "A", "Très bien 界 🎹", "<i data-pwn>x</i>", "\" data-pwn=\"1", "Tom & Jerry's", "line\nbreak",
             "A label long enough to wrap on a narrow screen and push its neighbours around"].freeze
     HREFS = ["/tracks/1", "?page=2", "#top", "https://example.com/a?b=c&d=e", "mailto:a@example.com", "tel:+15550100"].freeze
+    SPACING = ["", " ", "  ", "\n", " \t "].freeze
     SKIP = %i[attribute].freeze # Model bindings belong to the Rails differential suite.
     LOCAL = ["/tracks", "/tracks/1", "/tracks?page=2", "/search#results"].freeze
     VERBS = %w[get post put patch delete].freeze
@@ -364,6 +365,11 @@ module BauplanUIProperties
         node["href"] || node["action"] ? node.delete("formnovalidate") : node["type"] = "submit"
       end
       spec[:rules].each do |rule|
+        # Overlays need a trigger or an explicit open state; draw one rather than losing the node.
+        if (keys = rule[:any]) && keys.none? { |key| node.key?(key.to_s) }
+          key = @draw.pick(keys)
+          node[key.to_s] = key == :trigger ? {"ui" => "button", "label" => text} : value(props[key], key, allowed, depth)
+        end
         if rule[:when]&.all? { |key, expected| node[key.to_s] == expected }
           Array(rule[:require]).each { |key| node[key.to_s] = value(props[key], key, allowed, depth) unless node.key?(key.to_s) }
           Array(rule[:exclude]).each { |key| node.delete(key.to_s) }
@@ -388,6 +394,7 @@ module BauplanUIProperties
       when Hash then structured(type, key, allowed, depth)
       when :children then slot(allowed, 0, depth)
       when :text then text
+      when :inline then inline
       when :string then @draw.pick([""] + TEXT)
       when :bool then @draw.bool
       when :id then key == :id ? uid : @draw.pick(%w[main-form results_frame])
@@ -424,6 +431,21 @@ module BauplanUIProperties
     end
 
     def text = @draw.pick(TEXT)
+
+    # One string, or a flat list of literal strings and strong, em and link records.
+    def inline
+      return text if @draw.bool
+      runs = Array.new(@draw.int(1, 4)) do
+        case @draw.int(0, 3)
+        when 0 then @draw.pick(SPACING + TEXT)
+        when 1 then {"strong" => text}
+        when 2 then {"em" => text}
+        else {"label" => text, "href" => @draw.pick(HREFS)}
+        end
+      end
+      # Spacing may stand between runs, but something has to be readable.
+      runs.all? { |run| run.is_a?(String) && run.strip.empty? } ? runs << text : runs
+    end
 
     # Author ids are unique, yet close to the ids BauplanUI derives (title and title-hint).
     def uid
@@ -519,6 +541,16 @@ module BauplanUIProperties
       when :src then here.call("//evil.example/x.png", "javascript:alert(1)", "relative.png", "data:image/png;base64,AA==")
       when :labels then here.call([], 5, "zz") + [[["ok", " "], "[1]"]]
       when :text then here.call("", "   ", 5, nil)
+      when :inline
+        # No "": a hidden text node may hold one, so it is not always an error.
+        link = ->(href) { {"label" => "x", "href" => href} }
+        here.call("   ", 5, nil, [], ["  ", ""], {"strong" => "bare record"}) + [
+          [[1], "[0]"], [["ok", ["nested"]], "[1]"], [["ok", nil], "[1]"],
+          [[{"html" => "<b>x</b>"}], "[0].html"], [[{"strong" => "x", "class" => "y"}], "[0].class"],
+          [[{"strong" => "  "}], "[0].strong"], [["ok", {"em" => 5}], "[1].em"],
+          [[{"label" => "x"}], "[0].href"], [[{"href" => "/a"}], "[0].label"],
+          [[link.call("javascript:alert(1)")], "[0].href"], [["ok", link.call("//evil.example")], "[1].href"]
+        ]
       when :id then here.call("has space", "", 5)
       when :string then here.call(5, true, nil)
       when :bool then here.call("true", 1, nil)

@@ -27,6 +27,11 @@ const served = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   edit = {title: "Edit track", description: "Fix the highlighted field.", children: form, footer: foot}
   opener = {ui: :button, label: "Edit track"}
   page = BauplanUI.render({ui: :button, label: "Refresh", id: "refresh"}, scope: "page")
+  actions = {ui: :dropdown_menu, id: "actions", trigger: {ui: :button, label: "Actions"},
+    items: [{label: "Rename"}, {label: "Archive", dialog: "archive"}]}
+  menu = page + BauplanUI.render(actions, scope: "actions")
+  archive = {ui: :alert_dialog, id: "archive", title: "Archive the west elevation?", description: "It leaves the current drawing set.",
+    confirm: "Archive drawing", tone: :danger, accept: {action: "drawings#archive"}}
   puts JSON.generate(
     sheet: page + BauplanUI.render(edit.merge(ui: :sheet, open: true), scope: "sheet"),
     dialog: page + BauplanUI.render(edit.merge(ui: :dialog, open: true, title: long), scope: "dialog"),
@@ -43,6 +48,16 @@ const served = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     nested_menu: BauplanUI.render(ui: :popover, trigger: {ui: :button, label: "Tools"}, children: [
       {ui: :dropdown_menu, trigger: {ui: :button, label: "View"}, items: [{label: "Details", dialog: "edit"}]}
     ]) + BauplanUI.render(edit.merge(ui: :dialog, id: "edit", open: false), scope: "edit"),
+    archive: menu + BauplanUI.render(archive.merge(open: false), scope: "archive"),
+    archive_trigger: menu + BauplanUI.render(archive.merge(trigger: {ui: :button, label: "Archive now"}), scope: "archive"),
+    archive_mutation: menu + BauplanUI.render(archive.merge(open: false, accept: {href: "/drawings/7", method: "delete"}), scope: "archive"),
+    archive_open: page + BauplanUI.render(archive.merge(open: true), scope: "archive"),
+    archive_long: page + BauplanUI.render(archive.merge(open: true, description: "Long description. " * 60), scope: "archive"),
+    archive_external: page + BauplanUI.render({ui: :sheet, id: "outer", title: "Drawing",
+      trigger: {ui: :button, label: "Drawing"}, children: [actions]}, scope: "nested") +
+      BauplanUI.render(archive.merge(open: false), scope: "archive"),
+    **%i[sheet popover].to_h { |ui| [:"archive_#{ui}", page + BauplanUI.render({ui: ui, id: "outer", title: "Drawing",
+      trigger: {ui: :button, label: "Drawing"}, children: [actions, archive.merge(open: false)]}, scope: "nested")] },
     idle: page + BauplanUI.render(edit.merge(ui: :sheet, open: false), scope: "sheet"),
     hidden: page + BauplanUI.render({ui: :sheet, trigger: {ui: :button, label: "Outer"}, title: "Outer",
       children: [edit.merge(ui: :dialog, open: true)]}, scope: "hidden"),
@@ -61,6 +76,11 @@ async function serverOpened(browser, engine) {
     if (viewport) await page.setViewportSize(viewport);
     page.on('pageerror', err => errors.push(name + ': ' + err.message));
     page.setDefaultTimeout(3000);
+    if (name === 'archive_mutation') {
+      // Requests need an origin. Nothing leaves this page.
+      await page.route('https://app.test/**', route => route.fulfill({contentType: 'text/html', body: ''}));
+      await page.goto('https://app.test/');
+    }
     await page.setContent(`<!doctype html><html lang="en"><title>Tracks</title><style>.bpu { background:var(--canvas) }</style>
       <body><main class="bpu bpu-stack" id="app">${served[name]}</main></body></html>`);
     for (const file of ['bauplan-ui.css', 'patterns.css', 'modules/data.css', 'modules/forms.css', 'modules/overlays.css']) {
@@ -72,6 +92,7 @@ async function serverOpened(browser, engine) {
       await page.addScriptTag({path: require.resolve('@hotwired/turbo/dist/turbo.es2017-umd.js')});
       await page.addScriptTag({path: root + '/assets/modules/data.js'});
     }
+    if (name === 'archive_mutation') await page.addScriptTag({path: root + '/assets/modules/actions.js'});
     // Twice: connecting again must not reopen, close or double-bind anything.
     for (const file of ['bauplan-ui.js', 'modules/overlays.js', 'bauplan-ui.js', 'modules/overlays.js']) {
       await page.addScriptTag({path: root + '/assets/' + file});
@@ -197,6 +218,180 @@ async function serverOpened(browser, engine) {
     assert.equal(await page.locator(':popover-open').count(), 0);
     await page.keyboard.press('Escape');
     await focusIs(page, 'Tools');
+    await page.close();
+  }
+
+  // A confirmation opened from a menu item: no trigger of its own, safe default focus, one way back.
+  {
+    const page = await load('archive');
+    const press = key => page.keyboard.press(key);
+    const alert = page.getByRole('alertdialog', {name: 'Archive the west elevation?'});
+    const closed = {open: false, modal: false, inside: false, focus: 'Actions', expanded: 'false'};
+    // The menu trigger is the first opener on the page.
+    const asking = {open: true, modal: true, inside: true, focus: 'Cancel', expanded: 'false'};
+    const ask = async key => {
+      await page.locator('#actions > button').press('ArrowUp');
+      await focusIs(page, 'Archive');
+      await press(key);
+      await settled(() => state(page), asking, key);
+    };
+    assert.equal(await page.locator('#archive').evaluate(el => el.getClientRects().length), 0, 'the closed wrapper takes no space');
+    await page.evaluate(() => {
+      window.accepted = [];
+      window.confirms = 0;
+      // Stands in for the application's controller, which listens on the button itself.
+      document.querySelector('[data-action="click->drawings#archive"]').addEventListener('click', () => window.accepted.push(!!document.querySelector('dialog:modal')));
+      document.addEventListener('bauplan-ui:confirm', e => { window.confirms++; if (window.veto) e.preventDefault(); });
+    });
+    for (const key of ['Enter', 'Space']) {
+      await ask(key);
+      await scan(page);
+      await press('Escape');
+      await settled(() => state(page), closed, key);
+    }
+    await ask('Enter');
+    await page.mouse.click(5, 5);
+    assert(await alert.isVisible(), 'a click outside is not an answer');
+    await press('Tab');
+    await focusIs(page, 'Cancel');
+    await press('Enter');
+    await settled(() => state(page), closed, 'Cancel is the default');
+    assert.deepEqual(await page.evaluate(() => [window.confirms, window.accepted]), [0, []]);
+    // A veto keeps the question open and the action unsent.
+    await ask('Enter');
+    await page.evaluate(() => { window.veto = true; });
+    await press('Tab');
+    await focusIs(page, 'Archive drawing');
+    await press('Enter');
+    assert.deepEqual(await page.evaluate(() => [window.confirms, window.accepted]), [1, []]);
+    await settled(() => state(page), {...asking, focus: 'Archive drawing'});
+    await page.evaluate(() => { window.veto = false; });
+    await press('Enter');
+    await settled(() => state(page), closed, 'accepted');
+    assert.deepEqual(await page.evaluate(() => [window.confirms, window.accepted]), [2, [true]]);
+    await reachable(page);
+    // The action may make the menu busy. Focus must not stay behind in the closed question.
+    await page.evaluate(() => document.querySelector('[data-bpu-confirm]').addEventListener('click', () => {
+      document.querySelector('#actions > button').disabled = true;
+    }));
+    await ask('Enter');
+    await page.click('[data-bpu-confirm]');
+    await settled(() => state(page), {...closed, focus: 'body'});
+    await page.evaluate(() => { document.querySelector('#actions > button').disabled = false; });
+    // Without a trigger there is nothing to click, but the wrapper may still be somewhere unseen.
+    await page.locator('#archive').evaluate(el => {
+      const holder = document.createElement('section');
+      holder.hidden = true;
+      el.replaceWith(holder);
+      holder.append(el);
+    });
+    await page.locator('#actions > button').press('ArrowUp');
+    await press('Enter');
+    await settled(() => state(page), closed, 'hidden target');
+    await reachable(page);
+    await page.close();
+  }
+
+  // With a trigger as well, that button announces the state however the question was reached.
+  {
+    const page = await load('archive_trigger');
+    const own = page.locator('#archive > button');
+    await page.locator('#actions > button').press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await focusIs(page, 'Cancel');
+    assert.equal(await own.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+    await focusIs(page, 'Actions');
+    assert.equal(await own.getAttribute('aria-expanded'), 'false');
+    await own.press('Enter');
+    await focusIs(page, 'Cancel');
+    await page.keyboard.press('Escape');
+    await focusIs(page, 'Archive now');
+    await page.close();
+  }
+
+  // Inside a sheet or popover, only the question closes and the layer around it stays.
+  for (const name of ['archive_sheet', 'archive_popover', 'archive_external']) {
+    const page = await load(name);
+    const layer = name === 'archive_popover' ? '#outer > :popover-open' : '#outer > dialog:modal';
+    await page.locator('#outer > button').press('Enter');
+    for (const answer of ['Escape', 'Enter']) {
+      await page.locator('#actions > button').press('ArrowUp');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#archive > dialog:modal');
+      await focusIs(page, 'Cancel', name);
+      await page.keyboard.press(answer);
+      await page.waitForFunction(() => !document.querySelector('#archive > dialog').open);
+      await focusIs(page, 'Actions', name);
+      assert.equal(await page.locator(layer).count(), 1, name);
+    }
+    await page.keyboard.press('Escape');
+    await focusIs(page, 'Drawing', name);
+    await reachable(page);
+    await page.close();
+  }
+
+  // The request outlives the question. Asking again meanwhile offers Cancel, not a second request.
+  {
+    const page = await load('archive_mutation');
+    await page.evaluate(() => {
+      window.sent = [];
+      document.addEventListener('submit', e => {
+        e.preventDefault();
+        window.sent.push([new URL(e.target.action).pathname, new FormData(e.target).get('_method')]);
+        e.target.dispatchEvent(new Event('turbo:submit-start', {bubbles: true}));
+        window.finish = () => e.target.dispatchEvent(new Event('turbo:submit-end', {bubbles: true}));
+      });
+    });
+    const ask = async () => {
+      await page.locator('#actions > button').press('ArrowUp');
+      await page.keyboard.press('Enter');
+      await focusIs(page, 'Cancel');
+    };
+    await ask();
+    await page.click('[data-bpu-confirm]');
+    await focusIs(page, 'Actions');
+    await ask();
+    assert(await page.locator('[data-bpu-confirm]').isDisabled());
+    await page.keyboard.press('Escape');
+    await focusIs(page, 'Actions');
+    await page.evaluate(() => window.finish());
+    await ask();
+    assert(await page.locator('[data-bpu-confirm]').isEnabled());
+    assert.deepEqual(await page.evaluate(() => window.sent), [['/drawings/7', 'delete']]);
+    await page.close();
+  }
+
+  // A long translation on a landscape phone must not open scrolled past the title.
+  {
+    const page = await load('archive_long', {width: 568, height: 320});
+    await focusIs(page, 'Cancel');
+    const question = page.locator('#archive dialog > .bpu-stack[tabindex="0"]');
+    await question.waitFor();
+    assert(await question.evaluate(el => el.scrollHeight > el.clientHeight && el.parentElement.scrollTop === 0));
+    const icon = await page.locator('.bpu-alert-dialog-icon').boundingBox();
+    assert.equal(icon.width, icon.height);
+    await page.keyboard.press('Shift+Tab');
+    assert(await question.evaluate(el => el === document.activeElement));
+    await page.keyboard.press('End');
+    await page.waitForFunction(() => document.querySelector('#archive dialog > .bpu-stack').scrollTop > 0);
+    await scan(page);
+    await page.close();
+  }
+
+  // Rendered open by the server, the question fits a phone in both schemes and answers to Escape.
+  {
+    const page = await load('archive_open', {width: 320, height: 568});
+    await settled(() => state(page), {open: true, modal: true, inside: true, focus: 'Cancel', expanded: null});
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(value => { document.querySelector('#app').dataset.theme = value; }, theme);
+      const box = await page.getByRole('alertdialog').boundingBox();
+      assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= 320 && box.y + box.height <= 568, 'inside viewport');
+      await scan(page);
+    }
+    await page.keyboard.press('Escape');
+    await settled(() => state(page), {open: false, modal: false, inside: false, focus: 'body', expanded: null});
+    await reachable(page);
     await page.close();
   }
 
@@ -423,10 +618,15 @@ async function serverOpened(browser, engine) {
   }
   assert.deepEqual(errors, []);
   await context.close();
-  console.log(`PASS overlays: server-opened dialog, drawer and sheet (${engine})`);
+  console.log(`PASS overlays: menu confirmations, server-opened dialog, drawer, sheet and alert (${engine})`);
 }
 
 (async () => {
+  const engine = process.env.OVERLAY_ENGINE || 'chromium';
+  if (engine !== 'chromium') {
+    const browser = await require('playwright-core')[engine].launch();
+    try { return await serverOpened(browser, engine); } finally { await browser.close(); }
+  }
   const browser = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome'});
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce', viewport: {width: 900, height: 900} });

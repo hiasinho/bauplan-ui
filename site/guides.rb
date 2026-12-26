@@ -4,7 +4,7 @@ module Site
     page('docs.html','Getting started','Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v#{BauplanUI::VERSION}</div><h1>Getting started</h1><p>Pass a Ruby hash or JSON object to a Rails view. BauplanUI renders the HTML on the server. You can use the JavaScript file without a build step.</p></div>
-      <nav class="guide-nav"><a href="#install-prompt">Install prompt</a><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
+      <nav class="guide-nav"><a href="#install-prompt">Install prompt</a><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="#inline">Inline text</a><a href="#translations">Translations</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
       <h2 id="install-prompt">Install with a coding agent</h2>
       <p>Paste this prompt into your agent with the Rails project open. <a href="install.txt">Plain text</a> · <a href="#install">Manual install</a></p>
       #{code(INSTALL_PROMPT,'Install prompt')}
@@ -19,6 +19,12 @@ module Site
       <h2 id="render">2. Render a component</h2><p>Wrap the components in an element with <code>class="bpu"</code> to apply the theme. Phlex escapes text and attribute values.</p>
       #{code(%(<main class="bpu" data-theme="light">\n  <%= bauplan_ui(ui: :button, label: "New project", icon: :plus,\n             variant: :primary, href: new_project_path) %>\n</main>),'ERB')}
       <p>The <a href="components.html">catalog</a> shows each example in Ruby and JSON. The installer skips sample images. Replace <code>/art/</code> and <code>/people/</code> with your own paths or copy those folders from <code>studio/</code> into <code>public/</code>.</p><p>To change the theme, export CSS from the <a href="themes.html">theme editor</a> and load it after <code>bauplan-ui.css</code>.</p>
+      <h2 id="inline">Inline text</h2>
+      #{readme("Inline text")}
+      <h3>Translated sentences</h3>
+      #{readme("Translated sentences")}
+      <h2 id="translations">Translations</h2>
+      #{readme("Translations").sub("#{URL}/en.yml", "en.yml")}
       <h2 id="forms">3. Connect a Rails form</h2><p>Use <a href="forms.html">model bindings</a> to read field names, labels, values and errors from Rails. You can also name each field yourself, as in this example. <code>bauplan_ui_form</code> calls <code>form_with</code> for routing, request methods, CSRF protection and Turbo options. Never nest forms. For <a href="forms.html#independent">independent forms in one layout</a>, use <code>form</code> nodes. A <a href="components/conditional.html">conditional</a> node shows fields that depend on another control.</p>
       #{code(%(<%= bauplan_ui_form({\n  ui: :card, title: "Drawing view",\n  children: [{ ui: :switch, label: "Show dimensions",\n               name: "user[show_dimensions]", checked: @user.show_dimensions }],\n  footer: [{ ui: :button, label: "Save", type: :submit }]\n}, url: user_path(@user), method: :patch) %>),'ERB')}
       <p>Set <code>type: :submit</code> on the save button. The default button does not submit the form. For file inputs, the helper enables multipart encoding.</p><p>Give fields stable IDs so the error summary can link to them. By default, Rails helpers generate a new scope for each render. To keep IDs stable across Turbo morphs or cached fragments, pass a unique scope such as <code>scope: dom_id(@user)</code>.</p>

@@ -86,11 +86,10 @@ module BauplanUI
       checks = rules.filter_map { |rule| condition(rule) }
       if name == "text"
         # Empty placeholders are for scripts to populate before showing them.
-        checks << {"anyOf" => [
-          {"properties" => {"text" => value(:text)}},
-          {"required" => ["hidden"], "properties" => {"hidden" => {"const" => true}, "text" => {"const" => ""},
-            "role" => {"enum" => %w[body muted caption number]}}}
-        ]}
+        props["text"] = {"anyOf" => [value(:inline), {"const" => ""}]}
+        checks << {"if" => {"properties" => {"text" => {"const" => ""}}},
+                   "then" => {"required" => ["hidden"], "properties" => {"hidden" => {"const" => true},
+                     "role" => {"enum" => %w[body muted caption number]}}}}
       end
       checks << interaction(name) if fields[:action] == :action
       if menu_item
@@ -132,6 +131,13 @@ module BauplanUI
           array(nodes(type[:slot]), type.fetch(:min, 0))
         else
           nodes(type.fetch(:node))
+        end
+      when :inline
+        reference("Inline") do
+          runs = INLINE_RUNS.values.map { |fields| object(fields, {}) }
+          parts = array({"anyOf" => [value(:string), *runs]})
+          parts["contains"] = {"anyOf" => [value(:text), {"type" => "object"}]}
+          {"anyOf" => [value(:text), parts]}
         end
       when :children then array(nodes, 0)
       when :labels then array(value(:text))

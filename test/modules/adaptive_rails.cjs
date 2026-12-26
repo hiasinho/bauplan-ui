@@ -452,25 +452,61 @@ async function draftLimits(browser, url) {
   await page.evaluate(() => document.querySelector('#objective_description').setSelectionRange(5, 14));
   await refresh(page, onPage);
   await assertDraft(page, 'after a preview');
-  // An autosave answers without touching the form.
-  let release;
-  await page.route(/objectives\/1(\?|$)/, async handled => {
-    if (handled.request().method() !== 'POST') return handled.continue();
-    await new Promise(done => { release = done; });
-    await handled.fulfill({ contentType: 'text/vnd.turbo-stream.html',
-      body: '<turbo-stream action="update" target="result"><template>Autosaved</template></turbo-stream>' });
-  });
-  const autosave = async typed => {
-    const requested = page.waitForRequest(r => r.method() === 'POST');
-    await page.getByRole('button', { name: 'Save objective' }).click();
-    await requested;
-    if (typed) await page.fill('#objective_title', typed);
-    const ended = page.evaluate(() => new Promise(done => addEventListener('turbo:submit-end', () => done(), { once: true })));
-    release();
-    await ended;
-    await refresh(page, onPage);
+
+  // An autosave answers without touching the form. Pause either before submit-start
+  // (Turbo has already built the body) or after the POST reaches the transport.
+  const button = page.getByRole('button', { name: 'Save objective' });
+  const pause = async () => {
+    await button.evaluate(el => el.form.addEventListener('turbo:before-fetch-request', event => {
+      event.preventDefault();
+      el.resume = event.detail.resume;
+    }, { once: true }));
+    await button.click();
   };
-  await autosave('Typed during the save');
+  const resume = () => button.evaluate(el => el.resume());
+  await page.evaluate(() => {
+    window.autosaveResults = [];
+    addEventListener('turbo:submit-end', event => window.autosaveResults.push(event.detail.success));
+  });
+  const ended = async () => {
+    await page.waitForFunction(() => window.autosaveResults.length);
+    return page.evaluate(() => window.autosaveResults.shift());
+  };
+  const autosave = async ({ paused, typed, cancelled, status } = {}) => {
+    const response = Promise.withResolvers();
+    await page.route(/objectives\/1(\?|$)/, async route => route.fulfill(await response.promise), { times: 1 });
+    const [post] = await Promise.all([
+      page.waitForRequest(r => r.method() === 'POST'),
+      paused ? resume() : button.click()
+    ]);
+    const sent = new URLSearchParams(post.postData()).get('objective[title]');
+    if (typed) await page.fill('#objective_title', typed);
+    if (cancelled) {
+      // Starting this save aborted its paused predecessor. Let the old submit-end arrive first.
+      await resume();
+      assert.equal(await ended(), undefined);
+    }
+    response.resolve(status ? { status } : { contentType: 'text/vnd.turbo-stream.html',
+      body: '<turbo-stream action="update" target="result"><template>Autosaved</template></turbo-stream>' });
+    assert.equal(await ended(), status !== 422);
+    await refresh(page, onPage);
+    return sent;
+  };
+  await pause();
+  await page.fill('#objective_title', 'Typed while paused');
+  assert.equal(await autosave({ paused: true, status: 204 }), DRAFT.title);
+  await shot(page, 'draft-paused');
+  assert.equal((await values(page)).title, 'Typed while paused', 'a 204 cannot settle unsent input');
+  await autosave({ status: 422 });
+  assert.equal((await values(page)).title, 'Typed while paused', 'a failed request leaves the draft');
+  for (const edit of [false, true]) {
+    await page.fill('#objective_title', 'First save');
+    await pause();
+    if (edit) await page.fill('#objective_title', 'Superseding save');
+    assert.equal(await autosave({ cancelled: true, status: 204 }), edit ? 'Superseding save' : 'First save');
+    assert.equal((await values(page)).title, FIRST, 'a late cancellation cannot undo the newer save');
+  }
+  await autosave({ typed: 'Typed during the save' });
   assert.equal((await values(page)).title, 'Typed during the save');
   await autosave();
   assert.equal((await values(page)).title, FIRST, 'after a save the server owns the form again');

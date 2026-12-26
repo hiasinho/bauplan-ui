@@ -14,6 +14,20 @@
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const announce = (el, detail) => el.dispatchEvent(new CustomEvent('bauplan-ui:change', {bubbles: true, detail}));
 
+  /* ---------- messages ---------- */
+  // The server sends translated templates on each root. These cover the module on its
+  // own and markup cached before it carried any; keep them equal to modules/data.rb.
+  const ENGLISH = {
+    status: '%{from}–%{to} of %{total}', status_filtered: '%{from}–%{to} of %{total} (%{all} total)',
+    pages: 'Page %{page} of %{pages}', selected: '%{count} selected',
+    title: '%{month} %{year}', day: '%{weekday}, %{month} %{day}, %{year}',
+    nothing_scheduled: 'Nothing scheduled', select_date: 'Select a date to see what is scheduled',
+    unavailable: 'This date is unavailable. Choose another date.',
+    end_before_start: 'The end date must be on or after the start date.'
+  };
+  const say = (root, name, values = {}) => window.BauplanUI?.message?.(root, name, values) ||
+    ENGLISH[name].replace(/%\{(\w+)\}/g, (_, part) => values[part]);
+
   /* ---------- data table ---------- */
   const compare = {
     number: (a, b) => Number(a) - Number(b),
@@ -89,8 +103,8 @@
     }
     const from = matches.length ? (page - 1) * size + 1 : 0;
     write(root.querySelector('[data-bpu-status]'),
-      `${from}–${Math.min(page * size, matches.length)} of ${matches.length}${narrowed ? ` (${rows.length} total)` : ''}`);
-    write(root.querySelector('[data-bpu-pages]'), `Page ${page} of ${pages}`);
+      say(root, narrowed ? 'status_filtered' : 'status', {from, to: Math.min(page * size, matches.length), total: matches.length, all: rows.length}));
+    write(root.querySelector('[data-bpu-pages]'), say(root, 'pages', {page, pages}));
     const steps = all(root, '[data-bpu-page]');
     steps.forEach(button => {
       const off = button.dataset.bpuPage < 0 ? page <= 1 : page >= pages;
@@ -113,7 +127,7 @@
     const chosen = picks.filter(box => box.checked).length;
     const bulk = root.querySelector('[data-bpu-bulk]');
     if (bulk) flag(bulk, 'hidden', chosen === 0);
-    write(root.querySelector('[data-bpu-selected]'), `${chosen} selected`);
+    write(root.querySelector('[data-bpu-selected]'), say(root, 'selected', {count: chosen}));
   }
 
   function tableChanged(root, page) {
@@ -140,8 +154,14 @@
     return iso(date);
   };
   const today = () => { const d = new Date(); return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))); };
-  const long = new Intl.DateTimeFormat('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'});
-  const title = new Intl.DateTimeFormat('en-US', {year: 'numeric', month: 'long', timeZone: 'UTC'});
+  // Month and weekday names come from the server too, so repainting never changes language.
+  const englishNames = (count, at, options) => Array.from({length: count}, (_, i) =>
+    new Intl.DateTimeFormat('en-US', {...options, timeZone: 'UTC'}).format(at(i)));
+  const englishMonths = englishNames(12, i => Date.UTC(2026, i, 1), {month: 'long'});
+  const NAMES = {months: englishMonths, titles: englishMonths, days: englishNames(7, i => Date.UTC(2026, 1, 1 + i), {weekday: 'long'})};
+  const namesOf = cal => { try { return JSON.parse(cal.dataset.bpuNames ?? 'null') ?? NAMES; } catch { return NAMES; } };
+  const dayText = (cal, names, date) => say(cal, 'day', {weekday: names.days[date.getUTCDay()],
+    month: names.months[date.getUTCMonth()], day: date.getUTCDate(), year: date.getUTCFullYear()});
   const inputs = el => { const host = el.closest('[data-bpu-dates]'); return ['start', 'end'].map(part => host?.querySelector(`[data-bpu-date=${part}]`)); };
   const values = cal => inputs(cal).map(input => input?.value ?? '');
   const isRange = cal => cal.hasAttribute('data-bpu-range');
@@ -177,14 +197,15 @@
     // The served week start is recovered from the first column.
     const offset = parse(buttons[0].dataset.bpuDay).getUTCDay();
     const start = shift(first, -((parse(first).getUTCDay() - offset + 7) % 7));
-    const list = events(cal), off = cal.hasAttribute('data-bpu-off');
+    const list = events(cal), off = cal.hasAttribute('data-bpu-off'), names = namesOf(cal);
+    const heading = say(cal, 'title', {month: names.titles[parse(first).getUTCMonth()], year: parse(first).getUTCFullYear()});
     set(cal, 'data-bpu-cal', month);
     buttons.forEach((button, i) => {
       const day = shift(start, i), notes = list.filter(event => event.date === day);
       set(button, 'data-bpu-day', day);
       set(button, 'data-bpu-out', day.slice(0, 7) !== month ? '' : null);
       set(button, 'aria-disabled', off || blocked(cal, day) ? 'true' : null);
-      set(button, 'aria-label', [long.format(parse(day)), ...notes.map(event => event.label)].join(', '));
+      set(button, 'aria-label', [dayText(cal, names, parse(day)), ...notes.map(event => event.label)].join(', '));
       write(button.firstElementChild, String(parse(day).getUTCDate()));
       const dots = button.lastElementChild;
       if (dots.childElementCount || notes.length) dots.replaceChildren(...notes.slice(0, 3).map(event => {
@@ -195,8 +216,8 @@
     const wanted = [focus, from, to, today()].map(day => inside.find(button => button.dataset.bpuDay === day)).find(Boolean)
       ?? inside.find(button => !button.hasAttribute('aria-disabled')) ?? inside[0];
     buttons.forEach(button => set(button, 'tabindex', button === wanted ? 0 : -1));
-    write(cal.querySelector('[data-bpu-title]'), title.format(parse(first)));
-    set(cal.querySelector('table'), 'aria-label', title.format(parse(first)));
+    write(cal.querySelector('[data-bpu-title]'), heading);
+    set(cal.querySelector('table'), 'aria-label', heading);
     all(cal, '[data-bpu-jump]').forEach(select => {
       const part = select.dataset.bpuJump === 'year' ? month.slice(0, 4) : String(Number(month.slice(5)));
       if (![...select.options].some(option => option.value === part)) {
@@ -220,7 +241,7 @@
     const [from, to] = values(cal), list = events(cal).filter(event => from && event.date >= from && event.date <= (to || from));
     if (!list.length) {
       const p = document.createElement('p');
-      p.textContent = from ? 'Nothing scheduled' : 'Select a date to see what is scheduled';
+      p.textContent = say(cal, from ? 'nothing_scheduled' : 'select_date');
       return el.replaceChildren(p);
     }
     const ul = document.createElement('ul');
@@ -239,8 +260,8 @@
     [start, end].forEach(input => {
       if (!input) return;
       const taken = input.value && !input.validity.rangeUnderflow && !input.validity.rangeOverflow && parse(input.value) && blocked(cal, input.value);
-      input.setCustomValidity(taken ? 'This date is unavailable. Choose another date.' :
-        input === end && start.value && end.value && end.value < start.value ? 'The end date must be on or after the start date.' : '');
+      input.setCustomValidity(taken ? say(cal, 'unavailable') :
+        input === end && start.value && end.value && end.value < start.value ? say(cal, 'end_before_start') : '');
     });
   }
 

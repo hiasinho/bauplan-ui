@@ -14,6 +14,9 @@ module BauplanUI
     week_start: %w[sunday monday], disabled_dates: {list: :date}, disabled_weekdays: {list: DATE_WEEKDAY},
     dropdowns: :bool, clearable: :bool, disabled: :bool, name: :text, name_end: :text, value: :date, value_end: :date,
     presets: {list: {record: {label: :text, value: :date}, optional: {end: :date}}}}.freeze
+  # Templates data.js fills in after the first render. Its English fallbacks match these.
+  DATA_TABLE_MESSAGES = ENGLISH.fetch(:data_table).slice(*%i[status status_filtered pages selected]).freeze
+  CALENDAR_MESSAGES = ENGLISH.fetch(:calendar).slice(*%i[title day nothing_scheduled select_date unavailable end_before_start]).freeze
 
   class View
     # Table, data_table and index accept plain cell arrays and labeled row actions.
@@ -42,6 +45,43 @@ module BauplanUI
     end
 
     # -- dates ---------------------------------------------------------------
+    # Name lists in the shape of Date::MONTHNAMES. bauplan_ui.calendar.KEY wins over
+    # Rails' own date.KEY; an incomplete list falls back whole.
+    def date_names(key, default, rails: key)
+      (@date_names ||= {})[key] ||= [ui_translation("calendar.#{key}"), rails_date_names(rails)].find do |names|
+        names.is_a?(Array) && names.size == default.size &&
+          names.last(default.compact.size).all? { |name| name.is_a?(String) && !name.strip.empty? }
+      end || default
+    end
+
+    # The same guard as ui_translation, for lists outside the bauplan_ui scope.
+    def rails_date_names(key)
+      return unless key && defined?(::I18n)
+      return if ::I18n.enforce_available_locales && !::I18n.available_locales.include?(::I18n.locale)
+      ::I18n.t("date.#{key}", default: nil)
+    end
+
+    def month_names = date_names(:month_names, Date::MONTHNAMES)
+    def abbr_month_names = date_names(:abbr_month_names, Date::ABBR_MONTHNAMES)
+    def day_names = date_names(:day_names, Date::DAYNAMES)
+    # Some languages inflect a month beside a day but not in a heading.
+    def title_month_names = date_names(:title_month_names, month_names, rails: :standalone_month_names)
+
+    # Two characters, unless that makes weekdays indistinguishable.
+    def short_day_names
+      abbr = date_names(:abbr_day_names, Date::ABBR_DAYNAMES)
+      short = abbr.map { |name| name.grapheme_clusters.first(2).join }
+      date_names(:short_day_names, short.uniq.size == 7 ? short : abbr, rails: nil)
+    end
+
+    # The names data.js needs to repaint a month; English is built in there.
+    def calendar_names
+      names = {months: month_names.last(12), titles: title_month_names.last(12), days: day_names}
+      JSON.generate(names) unless names == {months: Date::MONTHNAMES.last(12), titles: Date::MONTHNAMES.last(12), days: Date::DAYNAMES}
+    end
+
+    def calendar_t(key, **values) = ui_t("calendar.#{key}", **values)
+
     def date_rules!(n)
       ui = n[:ui]
       BauplanUI.fail_at("#{ui}.max", "must be on or after min") if n[:min] && n[:max] && n[:max] < n[:min]
@@ -76,30 +116,31 @@ module BauplanUI
       days = (0...42).map { |i| first + i }
       inside = days.select { |d| d.month == month.month }
       stop = inside.find { |d| d.iso8601 == from } || inside.find { |d| !date_blocked?(n, d) } || month
-      title = month.strftime("%B %Y")
+      title = calendar_t(:title, month: title_month_names[month.month], year: month.year)
       div(class: "bpu-cal", data_bpu_cal: month.strftime("%Y-%m"), data_bpu_range: range, data_bpu_off: !!n[:disabled],
           data_bpu_min: n[:min], data_bpu_max: n[:max], data_bpu_blocked: n[:disabled_dates]&.join(" "),
           data_bpu_weekdays: n[:disabled_weekdays]&.join(" "),
-          data_bpu_events: n[:events] && JSON.generate(n[:events])) do
+          data_bpu_events: n[:events] && JSON.generate(n[:events]),
+          data_bpu_i18n: ui_messages("calendar", **CALENDAR_MESSAGES), data_bpu_names: calendar_names) do
         div(class: "bpu-cal-head") do
-          calendar_step("Previous month", "chevron-left", -1, n[:min] && n[:min] >= month.iso8601)
+          calendar_step(ui_t("calendar.previous_month"), "chevron-left", -1, n[:min] && n[:min] >= month.iso8601)
           if n[:dropdowns]
             low = n[:min] ? n[:min][0, 4].to_i : month.year - 10
             high = n[:max] ? n[:max][0, 4].to_i : month.year + 10
             div(class: "bpu-cal-jump") do
-              calendar_jump("Month", "month", (1..12).map { |i| [i, Date::ABBR_MONTHNAMES[i]] }, month.month, n[:disabled])
-              calendar_jump("Year", "year", ([low, month.year].min..[high, month.year].max).map { |y| [y, y.to_s] }, month.year, n[:disabled])
+              calendar_jump(ui_t("calendar.month"), "month", (1..12).map { |i| [i, abbr_month_names[i]] }, month.month, n[:disabled])
+              calendar_jump(ui_t("calendar.year"), "year", ([low, month.year].min..[high, month.year].max).map { |y| [y, y.to_s] }, month.year, n[:disabled])
             end
           end
           div(class: n[:dropdowns] ? "bpu-sr" : "bpu-cal-title", data_bpu_title: true, aria_live: "polite") { plain title }
-          calendar_step("Next month", "chevron-right", 1, n[:max] && n[:max] < (month >> 1).iso8601)
+          calendar_step(ui_t("calendar.next_month"), "chevron-right", 1, n[:max] && n[:max] < (month >> 1).iso8601)
         end
         table(role: "grid", aria_label: title, aria_multiselectable: range ? "true" : nil) do
           thead do
             tr do
               7.times do |i|
                 wday = (i + offset) % 7
-                th(scope: "col", abbr: Date::DAYNAMES[wday]) { plain Date::ABBR_DAYNAMES[wday][0, 2] }
+                th(scope: "col", abbr: day_names[wday]) { plain short_day_names[wday] }
               end
             end
           end
@@ -116,7 +157,7 @@ module BauplanUI
               draw_button(label: preset[:label], size: "sm", variant: "outline", disabled: n[:disabled],
                 data: {"bpu-preset" => preset[:value], "bpu-preset-end" => preset[:end]}.compact)
             end
-            draw_button(label: "Clear", size: "sm", variant: "ghost", disabled: n[:disabled], data: {"bpu-clear-date" => ""}) if n[:clearable]
+            draw_button(label: ui_t("calendar.clear"), size: "sm", variant: "ghost", disabled: n[:disabled], data: {"bpu-clear-date" => ""}) if n[:clearable]
           end
         end
         calendar_agenda(n, from, to) if n[:events]
@@ -144,7 +185,8 @@ module BauplanUI
       part = if picked && to && from != to
         iso == from ? "start" : iso == to ? "end" : "middle"
       end
-      label = [day.strftime("%A, %B %-d, %Y"), *events.map { |e| e[:label] }].join(", ")
+      spoken = calendar_t(:day, weekday: day_names[day.wday], month: month_names[day.month], day: day.day, year: day.year)
+      label = [spoken, *events.map { |e| e[:label] }].join(", ")
       td(role: "gridcell", aria_selected: picked ? "true" : "false", data_bpu_part: part) do
         button(type: "button", class: "bpu-day", tabindex: day == stop ? 0 : -1, aria_label: label, data_bpu_day: iso,
           data_bpu_out: day.month != month.month, aria_disabled: n[:disabled] || date_blocked?(n, day) ? "true" : nil) do
@@ -158,7 +200,7 @@ module BauplanUI
       div(class: "bpu-cal-agenda", aria_live: "polite", data_bpu_agenda: true) do
         chosen = from ? n[:events].select { |e| e[:date].between?(from, to || from) } : []
         if chosen.empty?
-          p { plain from ? "Nothing scheduled" : "Select a date to see what is scheduled" }
+          p { plain calendar_t(from ? :nothing_scheduled : :select_date) }
         else
           ul { chosen.each { |e| li(data_tone: e.fetch(:tone, "accent")) { strong { plain e[:label] }; small { plain e[:detail] } if e[:detail] } } }
         end
@@ -169,13 +211,18 @@ module BauplanUI
     def data_number(value)
       value = value.to_i if value.is_a?(Float) && value == value.to_i
       whole, decimals = value.to_s.split(".")
-      [whole.gsub(/(\d)(?=(\d{3})+\z)/, '\1,'), decimals].compact.join(".")
+      @number_marks ||= [ui_t("number.delimiter"), ui_t("number.separator")]
+      delimiter, separator = @number_marks
+      [whole.gsub(/\d(?=(\d{3})+\z)/) { |digit| "#{digit}#{delimiter}" }, decimals].compact.join(separator)
     end
 
     def chart_value(n, value, compact: false)
       text = if compact && value.abs >= 1_000
-        size, letter = value.abs >= 1_000_000_000 ? [1e9, "B"] : value.abs >= 1_000_000 ? [1e6, "M"] : [1e3, "K"]
-        "#{data_number((value / size).round(1))}#{letter}"
+        size, unit = if value.abs >= 1_000_000_000 then [1e9, "billions"]
+        elsif value.abs >= 1_000_000 then [1e6, "millions"]
+        else [1e3, "thousands"]
+        end
+        ui_t("chart.#{unit}", number: data_number((value / size).round(1)).delete_prefix("-"))
       else
         data_number(value.is_a?(Float) ? value.round(4) : value)
       end
@@ -201,10 +248,10 @@ module BauplanUI
 
     def chart_data(n)
       details(class: "bpu-viz-data") do
-        summary { plain "View data" }
-        div(class: "bpu-scroll", role: "region", tabindex: 0, aria_label: "#{n[:label]} data") do
+        summary { plain ui_t("chart.view_data") }
+        div(class: "bpu-scroll", role: "region", tabindex: 0, aria_label: ui_t("chart.data", label: n[:label])) do
           table do
-            thead { tr { th(scope: "col") { plain n.fetch(:axis, "Label") }; n[:series].each { |s| th(scope: "col") { plain s[:name] } } } }
+            thead { tr { th(scope: "col") { plain n.fetch(:axis) { ui_t("chart.axis") } }; n[:series].each { |s| th(scope: "col") { plain s[:name] } } } }
             tbody do
               n[:labels].each_with_index do |label, i|
                 tr { th(scope: "row") { plain label }; n[:series].each { |s| td { plain chart_value(n, s[:values][i]) } } }
@@ -227,7 +274,7 @@ module BauplanUI
       band = 100.0 / count
       div(class: "bpu-viz-frame", data_bpu_size: n.fetch(:height, "md")) do
         div(class: "bpu-viz-ticks", aria_hidden: "true") { ticks.reverse_each { |t| span { plain chart_value(n, t, compact: true) } } }
-        div(class: "bpu-viz-plot", role: "group", aria_label: "#{n[:label]}, use arrow keys to read values", data_bpu_plot: type) do
+        div(class: "bpu-viz-plot", role: "group", aria_label: ui_t("chart.plot", label: n[:label]), data_bpu_plot: type) do
           svg(class: "bpu-viz-svg", width: "100%", height: "100%", aria_hidden: "true") do |s|
             ticks.each { |t| s.line(x1: 0, x2: "100%", y1: "#{at[t]}%", y2: "#{at[t]}%", class: t.zero? || t == floor && floor.positive? ? "bpu-viz-base" : "bpu-viz-line") }
             if %w[line area].include?(type)
@@ -330,7 +377,7 @@ module BauplanUI
         end
         ul do
           n[:labels].each_with_index do |label, i|
-            li { chart_key(i); span { plain label }; b { plain chart_value(n, values[i]) }; small { plain "#{(100 * values[i] / total).round}%" } }
+            li { chart_key(i); span { plain label }; b { plain chart_value(n, values[i]) }; small { plain ui_t("chart.percent", number: (100 * values[i] / total).round) } }
           end
         end
       end
@@ -369,7 +416,7 @@ module BauplanUI
           tbody(role: priorities && "rowgroup") do
             n.fetch(:rows, []).each(&render_row)
             if n[:rows].to_a.empty?
-              tr(role: priorities && "row") { td(role: priorities && "cell", colspan: n[:headers].size) { div(class: "bpu-state") { glyph("folder"); plain n.fetch(:message, "Nothing here yet") } } }
+              tr(role: priorities && "row") { td(role: priorities && "cell", colspan: n[:headers].size) { div(class: "bpu-state") { glyph("folder"); plain n.fetch(:message) { ui_t("table.empty") } } } }
             end
           end
           tfoot(role: priorities && "rowgroup") { n[:summary].each(&render_row) } if n[:summary]
@@ -423,25 +470,26 @@ module BauplanUI
         span(class: "bpu-sr") { plain label }
       end
     end
-    div(**attrs(n), id: base, class: "bpu-table bpu-data", data_bpu_data: 1, data_bpu_presentation: n[:presentation]) do
+    div(**attrs(n), id: base, class: "bpu-table bpu-data", data_bpu_data: 1, data_bpu_presentation: n[:presentation],
+        data_bpu_i18n: ui_messages("data_table", **DATA_TABLE_MESSAGES)) do
       div(class: "bpu-data-bar", data_bpu_live: true, hidden: true) do
         if n[:search] != false
-          draw_field(label: "Search #{n[:label]}", hidden_label: true, type: "search", icon: "search", autocomplete: "off",
-            placeholder: n.fetch(:placeholder, "Search…"), id: part_id(base, "search"), data: {"bpu-search" => ""})
+          draw_field(label: ui_t("data_table.search", label: n[:label]), hidden_label: true, type: "search", icon: "search", autocomplete: "off",
+            placeholder: n.fetch(:placeholder) { ui_t("data_table.placeholder") }, id: part_id(base, "search"), data: {"bpu-search" => ""})
         end
         columns.each_with_index do |c, i|
           next unless c[:filter]
           values = n[:rows].map { |r| row_cells(r)[i][:value] }.reject(&:empty?).uniq.sort
-          draw_select(label: "Filter by #{c[:label]}", hidden_label: true, id: part_id(base, "filter-#{i}"), data: {"bpu-filter" => i.to_s},
-            options: {"" => "#{c[:label]}: Any"}.merge(values.to_h { |v| [v, v] }))
+          draw_select(label: ui_t("data_table.filter", label: c[:label]), hidden_label: true, id: part_id(base, "filter-#{i}"), data: {"bpu-filter" => i.to_s},
+            options: {"" => ui_t("data_table.any", label: c[:label])}.merge(values.to_h { |v| [v, v] }))
         end
-        draw_button(label: "Reset", variant: "ghost", icon: "x", data: {"bpu-reset" => ""})
+        draw_button(label: ui_t("data_table.reset"), variant: "ghost", icon: "x", data: {"bpu-reset" => ""})
         div(class: "bpu-data-end") do
           if n[:column_menu]
             button(type: "button", class: "bpu-btn", data_variant: "outline", popovertarget: part_id(base, "columns")) do
-              span(class: "bpu-btn-body") { glyph("sliders-horizontal"); plain "Columns" }
+              span(class: "bpu-btn-body") { glyph("sliders-horizontal"); plain ui_t("data_table.columns") }
             end
-            div(id: part_id(base, "columns"), popover: "auto", class: "bpu-pop bpu-pop-menu", role: "group", aria_label: "Visible columns", data_bpu_pop: "end") do
+            div(id: part_id(base, "columns"), popover: "auto", class: "bpu-pop bpu-pop-menu", role: "group", aria_label: ui_t("data_table.visible_columns"), data_bpu_pop: "end") do
               columns.each_with_index do |c, i|
                 label(class: "bpu-choice") do
                   input(type: "checkbox", checked: !c[:hidden], autocomplete: "off", data_bpu_column: i)
@@ -455,8 +503,8 @@ module BauplanUI
         end
       end
       if n[:bulk_actions]
-        div(class: "bpu-data-bulk", data_bpu_bulk: true, hidden: true, role: "group", aria_label: "Selected rows") do
-          span(data_bpu_selected: true) { plain "0 selected" }
+        div(class: "bpu-data-bulk", data_bpu_bulk: true, hidden: true, role: "group", aria_label: ui_t("data_table.selected_rows")) do
+          span(data_bpu_selected: true) { plain ui_t("data_table.selected", count: 0) }
           nodes(n[:bulk_actions])
         end
       end
@@ -465,7 +513,7 @@ module BauplanUI
           caption(class: "bpu-sr") { plain n[:label] }
           thead(role: priorities && "rowgroup") do
             tr(role: priorities && "row") do
-              th(scope: "col", role: priorities && "columnheader", class: "bpu-data-pick") { pick.call("Select all rows on this page", data_bpu_all: true) } if n[:select_name]
+              th(scope: "col", role: priorities && "columnheader", class: "bpu-data-pick") { pick.call(ui_t("data_table.select_all"), data_bpu_all: true) } if n[:select_name]
               columns.each_with_index do |c, i|
                 sorted = c[:key] == n[:sort] ? (n[:direction] == "desc" ? "descending" : "ascending") : nil
                 th(scope: "col", role: priorities && "columnheader", data_align: align[c], data_bpu_col: i, data_bpu_type: c.fetch(:type, "text"), aria_sort: sorted, hidden: c[:hidden]) do
@@ -489,7 +537,7 @@ module BauplanUI
                   value = cells[keys.index(n[:row_key])][:value]
                   td(class: "bpu-data-pick", role: priorities && "cell") do
                     surface_action(action, action[:label]) if action
-                    pick.call("Select #{value}", name: n[:select_name], value: value, data_bpu_pick: true)
+                    pick.call(ui_t("data_table.select_row", value: value), name: n[:select_name], value: value, data_bpu_pick: true)
                   end
                 end
                 cells.each_with_index do |cell, i|
@@ -501,11 +549,12 @@ module BauplanUI
                     if cell[:content]
                       draw(cell[:content])
                     elsif cell[:value].empty?
-                      span(class: "bpu-data-blank") { span(aria_hidden: "true") { plain "—" }; span(class: "bpu-sr") { plain "No value" } }
+                      span(class: "bpu-data-blank") { span(aria_hidden: "true") { plain "—" }; span(class: "bpu-sr") { plain ui_t("data_table.no_value") } }
                     elsif c[:type] == "number"
                       plain data_number(cell[:value])
                     elsif c[:type] == "date"
-                      time(datetime: cell[:value]) { plain Date.iso8601(cell[:value]).strftime("%b %-d, %Y") }
+                      date = Date.iso8601(cell[:value])
+                      time(datetime: cell[:value]) { plain ui_t("data_table.date", month: abbr_month_names[date.month], day: date.day, year: date.year) }
                     else
                       plain cell[:value]
                     end
@@ -515,17 +564,17 @@ module BauplanUI
             end
           end
         end
-        div(class: "bpu-state", hidden: !n[:rows].empty?, data_bpu_none: true) { glyph("search"); plain n.fetch(:message, n[:rows].empty? ? "No records yet" : "No rows match these filters") }
+        div(class: "bpu-state", hidden: !n[:rows].empty?, data_bpu_none: true) { glyph("search"); plain n.fetch(:message) { n[:rows].empty? ? ui_t("data_table.empty") : ui_t("data_table.no_matches") } }
       end
       div(class: "bpu-data-foot", data_bpu_live: true, hidden: true) do
         span(role: "status", data_bpu_status: true)
         div(class: "bpu-data-end") do
-          draw_select(label: "Rows per page", hidden_label: true, id: part_id(base, "size"), value: size.to_s, data: {"bpu-size" => ""},
-            options: sizes.to_h { |s| [s.to_s, "#{s} per page"] })
+          draw_select(label: ui_t("data_table.page_size"), hidden_label: true, id: part_id(base, "size"), value: size.to_s, data: {"bpu-size" => ""},
+            options: sizes.to_h { |s| [s.to_s, ui_t("data_table.per_page", count: s)] })
           span(data_bpu_pages: true, class: "bpu-data-pages")
           div(class: "bpu-data-steps") do
-            draw_button(label: "Previous page", icon: "chevron-left", icon_only: true, size: "sm", data: {"bpu-page" => "-1"})
-            draw_button(label: "Next page", icon: "chevron-right", icon_only: true, size: "sm", data: {"bpu-page" => "1"})
+            draw_button(label: ui_t("data_table.previous_page"), icon: "chevron-left", icon_only: true, size: "sm", data: {"bpu-page" => "-1"})
+            draw_button(label: ui_t("data_table.next_page"), icon: "chevron-right", icon_only: true, size: "sm", data: {"bpu-page" => "1"})
           end
         end
       end
@@ -586,16 +635,16 @@ module BauplanUI
       aria_labelledby: range ? part_id(key, "label") : nil, data_bpu_dates: true) do
       label(for: key, id: part_id(key, "label"), class: n[:hidden_label] ? "bpu-sr" : nil) { plain n[:label] }
       div(class: "bpu-input", data_bpu_range: range) do
-        input(**shared, id: key, name: n[:name], value: n[:value], data_bpu_date: "start", aria_label: range ? "#{n[:label]}, start" : nil)
+        input(**shared, id: key, name: n[:name], value: n[:value], data_bpu_date: "start", aria_label: range ? ui_t("date_picker.start", label: n[:label]) : nil)
         if range
           glyph("arrow-right")
-          input(**shared, id: part_id(key, "end"), name: n[:name_end], value: n[:value_end], data_bpu_date: "end", aria_label: "#{n[:label]}, end")
+          input(**shared, id: part_id(key, "end"), name: n[:name_end], value: n[:value_end], data_bpu_date: "end", aria_label: ui_t("date_picker.end", label: n[:label]))
         end
         button(type: "button", class: "bpu-picker-open", popovertarget: part_id(key, "calendar"), disabled: n[:disabled],
-          aria_label: "Choose #{n[:label]} from calendar", title: "Open calendar") { glyph("calendar") }
+          aria_label: ui_t("date_picker.choose_from_calendar", label: n[:label]), title: ui_t("date_picker.open_calendar")) { glyph("calendar") }
       end
       span(id: part_id(key, "help"), data_error: !!n[:error]) { plain help } if help
-      div(id: part_id(key, "calendar"), popover: "auto", class: "bpu-pop", role: "dialog", aria_label: "Choose #{n[:label]}", data_bpu_pop: "start") { calendar_view(n) }
+      div(id: part_id(key, "calendar"), popover: "auto", class: "bpu-pop", role: "dialog", aria_label: ui_t("date_picker.choose", label: n[:label]), data_bpu_pop: "start") { calendar_view(n) }
     end
   end
 end

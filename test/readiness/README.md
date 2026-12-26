@@ -1,4 +1,4 @@
-# Two local Rails workflows
+# Local Rails workflows
 
 These are development fixtures, not templates for deployment. Each process boots Rails 8.1 and Puma on a random loopback port, creates a temporary SQLite database, seeds invented records and serves local assets. Closing it discards the records. The membership fixture uses a cookie in place of sign-in. Do not expose these servers on a network.
 
@@ -8,8 +8,10 @@ From the repository root, install the development dependencies with `bundle inst
 bundle exec ruby test/readiness/server.rb membership
 bundle exec ruby test/readiness/server.rb inventory
 bundle exec ruby test/readiness/server.rb inspections
+bundle exec ruby test/readiness/server.rb drawings
 ```
 
+- [Drawing register](drawings.cjs). Switch between English and German. Check the word order, follow the reviewer link and archive a drawing from the menu. Without JavaScript, use the confirmation page and its native form.
 - [Glass pavilion](inspections.cjs). Open Inspection, try the temporary checks and edit the inspection. Hold the sill for repair without assigning a trade, recover from the error and save. Release it and check that the server ignores the inactive trade even without JavaScript. The card renders an authorized Ruby object with a project component; the actions use a project icon.
 - [Studio settings](membership/JOBS.md). Change your name and tab out, change time zone, or turn off email. Clear your name to see a failed save, then correct it. Manage a teammate and check the seat count after removal. With scripts disabled, submit preferences explicitly.
 - [Material store](inventory/JOBS.md). Filter by location, check the storage summary, select stock and request a count. Edit AD-0616 and set On hand to 1, below the reserved quantity. Correct the rejection and check the updated row. Without scripts, use the item link and save on the edit page. Bulk selection requires JavaScript.

@@ -5,11 +5,11 @@ module BauplanUI
 
   class View
     def panel_head(n)
-      return unless n[:title] || n[:actions]
+      return unless n[:title] || n[:description] || n[:actions]
       div(class: "bpu-panel-head") do
         div do
           h2 { plain n[:title] } if n[:title]
-          p { plain n[:description] } if n[:description]
+          p { inline_text(n[:description]) } if n[:description]
         end
         div(class: "bpu-cluster", data_gap: "sm") { nodes(n[:actions]) } if n[:actions]
       end
@@ -20,7 +20,7 @@ module BauplanUI
   end
 
   register :card, kind: :group, required: {children: BODY}, optional: BASE.merge(INTERACTION).merge(label: :text,
-    title: :text, description: :text, actions: ACTIONS, footer: ACTIONS, footer_align: %w[start center end between],
+    title: :text, description: :inline, actions: ACTIONS, footer: ACTIONS, footer_align: %w[start center end between],
     media: {node: [:media]}) do |n|
     BauplanUI.fail_at("card.label", "provide title or label for an interactive card") if BauplanUI.bound?(n) && !n[:title] && !n[:label]
     section(**attrs(n.except(:disabled)), class: "bpu-panel", data_bpu_surface: BauplanUI.bound?(n)) do
@@ -86,7 +86,7 @@ module BauplanUI
       else
         div(class: "bpu-state", role: state == "error" ? "alert" : "status") do
           state == "loading" ? span(class: "bpu-spinner", aria_hidden: "true") : glyph(state == "error" ? "circle-x" : "folder")
-          plain n.fetch(:message, state == "loading" ? "Loading…" : "No records yet")
+          plain n.fetch(:message) { state == "loading" ? ui_t("index.loading") : ui_t("index.empty") }
         end
       end
       panel_footer(n)
@@ -97,7 +97,7 @@ module BauplanUI
     optional: BASE.merge(trigger: {node: [:action]}, open: :bool, description: :text, footer: ACTIONS),
     rules: [{opener: :trigger}, {any: %i[trigger open]}] do |n|
     key = next_id
-    close = {ui: "button", icon: "x", label: "Close", variant: "ghost", icon_only: true, close: true, commandfor: key, command: "close"}
+    close = {ui: "button", icon: "x", label: ui_t("dialog.close"), variant: "ghost", icon_only: true, close: true, commandfor: key, command: "close"}
     div(**attrs(n), class: "bpu-dialog") do
       draw(n[:trigger].merge(commandfor: key, command: "show-modal")) if n[:trigger]
       # A bare open attribute is the no-script fallback. The overlays script promotes it to a modal.

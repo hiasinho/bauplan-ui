@@ -20,9 +20,11 @@
   .bpu-dialog > dialog > .bpu-panel-head { flex-wrap:nowrap }
   .bpu-dialog > dialog > .bpu-panel-head > :first-child { flex:1; min-width:0 }
   /* Without a trigger the wrapper has nothing to lay out. */
-  :is(.bpu-overlay:is([data-bpu-overlay=sheet],[data-bpu-overlay=drawer]),.bpu-dialog):not(:has(> button)) { display:contents }
+  :is(.bpu-overlay:is([data-bpu-overlay=alert_dialog],[data-bpu-overlay=sheet],[data-bpu-overlay=drawer]),.bpu-dialog):not(:has(> button)) { display:contents }
+  .bpu-modal[role=alertdialog] > .bpu-stack { overflow:auto; min-height:3lh; overscroll-behavior:contain }
+  .bpu-modal[role=alertdialog] > .bpu-stack[tabindex] { box-shadow:inset 0 -1px var(--edge) }
   .bpu-alert-dialog-icon {
-    width:var(--control); height:var(--control); display:grid; place-items:center;
+    flex:none; width:var(--control); height:var(--control); display:grid; place-items:center;
     color:var(--tone); background:color-mix(in srgb,var(--tone) 10%,var(--paper)); border-radius:50%; --icon:20px
   }
   .bpu .bpu-sheet {

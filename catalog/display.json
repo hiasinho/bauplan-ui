@@ -79,8 +79,16 @@
       "badge": { "ui": "badge", "label": "Approved", "tone": "positive", "dot": true },
       "href": "#preview"
     },
-    "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.",
+    "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.\n\ndescription also takes strong, em and link runs, as described for text. A link there keeps its own destination; in a linked or actionable row, the title then activates the row. Disabled items show the link label as text.",
     "variants": {
+      "Link in the description": {
+        "ui": "item",
+        "variant": "outline",
+        "icon": "file-text",
+        "title": "West studio — Revision D",
+        "description": ["Issued by ", {"strong": "Maya Lin"}, " for ", {"em": "planning review"}, ". Read the ", {"label": "revision notes", "href": "#preview"}, "."],
+        "href": "#preview"
+      },
       "Selected with action": {
         "ui": "item",
         "variant": "outline",
@@ -689,7 +697,7 @@
         }
       ]
     },
-    "notes": "Each entry needs value, content or both. Put links and buttons in content or actions. Choose horizontal rows or a grid of two or three columns. BauplanUI renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
+    "notes": "Each entry needs value, content or both. Put buttons and standalone links in content or actions. For emphasis or a link within a sentence, value and detail take the same runs as text. Choose horizontal rows or a grid of two or three columns. BauplanUI renders a definition list with dl, dt and dd elements. The layout works without JavaScript.",
     "variants": {
       "Grid summary": {
         "ui": "description_list",

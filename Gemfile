@@ -9,4 +9,5 @@ group :test do
   gem "nokogiri"
   gem "hegeltest", "= 0.5.8", require: false
   gem "rubyzip", "~> 3.0"
+  gem "rubocop-bauplan_ui", path: "rubocop", require: false
 end

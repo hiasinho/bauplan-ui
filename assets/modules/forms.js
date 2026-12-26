@@ -12,15 +12,20 @@
   const write = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const flag = (el, name, state) => { if (el.hasAttribute(name) !== state) el.toggleAttribute(name, state); };
   const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  // Translations travel on the control's root; the English argument covers markup without them.
+  const say = (el, name, values, english) => window.BauplanUI?.message?.(el, name, values) || english;
 
   // Slider: Firefox paints progress natively; elsewhere the track gradient reads --bpu-ratio.
   const paintSlider = range => {
     const min = Number(range.min || 0), max = Number(range.max || 100);
     const ratio = String(max > min ? (Number(range.value) - min) / (max - min) : 0);
     if (range.style.getPropertyValue('--bpu-ratio') !== ratio) range.style.setProperty('--bpu-ratio', ratio);
-    write(range.closest('.bpu-slider').querySelector('[data-bpu-value]'), range.value);
+    const root = range.closest('.bpu-slider');
+    write(root.querySelector('[data-bpu-value]'), range.value);
     const unit = range.dataset.bpuUnit;
-    if (unit && range.getAttribute('aria-valuetext') !== `${range.value} ${unit}`) range.setAttribute('aria-valuetext', `${range.value} ${unit}`);
+    if (!unit) return;
+    const text = say(root, 'value_text', { value: range.value, unit }, `${range.value} ${unit}`);
+    if (range.getAttribute('aria-valuetext') !== text) range.setAttribute('aria-valuetext', text);
   };
 
   const paintCount = control => {

@@ -1,0 +1,12 @@
+BauplanUI/UnknownComponent:
+  Description: Checks literal component names against the BauplanUI registry.
+  Enabled: true
+  AllowedComponents: []
+
+BauplanUI/UnknownProperty:
+  Description: Checks literal component and record keys against the BauplanUI registry.
+  Enabled: true
+
+BauplanUI/InvalidValue:
+  Description: Checks literal enum and boolean values against the BauplanUI registry.
+  Enabled: true

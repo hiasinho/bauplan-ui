@@ -55,7 +55,7 @@ module BauplanUI
       end
     end
 
-    def overlay_close(key = nil, label: "Close")
+    def overlay_close(label, key = nil)
       draw_button(label: label, icon: "x", variant: "ghost", size: "sm", icon_only: true,
                   commandfor: key, command: key && "close", data: {"bpu-overlay-dismiss" => "true"})
     end
@@ -86,13 +86,13 @@ module BauplanUI
   end
 
   register :alert_dialog, kind: :action,
-    required: {trigger: OVERLAY_TRIGGER, title: :text, description: :text, confirm: :text},
-    optional: BASE.merge(cancel: :text, tone: %w[danger neutral],
-                         accept: {record: {}, optional: INTERACTION.except(:confirm)}), rules: OVERLAY_RULES do |n|
+    required: {title: :text, description: :text, confirm: :text},
+    optional: BASE.merge(OVERLAY_OPEN).merge(cancel: :text, tone: %w[danger neutral],
+                         accept: {record: {}, optional: INTERACTION.except(:confirm)}), rules: OVERLAY_OPEN_RULES do |n|
     BauplanUI.fail_at("alert_dialog.accept", "requires href or action") if n[:accept] && !BauplanUI.bound?(n[:accept])
     overlay(n) do |key|
       danger = n[:tone] == "danger"
-      dialog(id: key, class: "bpu-panel bpu-modal", role: "alertdialog",
+      dialog(id: key, class: "bpu-panel bpu-modal", role: "alertdialog", open: n[:open],
              aria_labelledby: part_id(key, "title"), aria_describedby: part_id(key, "description")) do
         span(class: "bpu-alert-dialog-icon", data_tone: danger ? "danger" : "accent") do
           glyph(danger ? "triangle-exclamation-point" : "info")
@@ -102,7 +102,7 @@ module BauplanUI
           p(id: part_id(key, "description"), class: "bpu-text", data_role: "muted") { plain n[:description] }
         end
         div(class: "bpu-cluster", data_justify: "end", data_gap: "sm") do
-          draw_button(label: n.fetch(:cancel, "Cancel"), commandfor: key, command: "close",
+          draw_button(label: n.fetch(:cancel) { ui_t("alert_dialog.cancel") }, commandfor: key, command: "close",
                       data: {"bpu-overlay-dismiss" => "true"})
           binding = n[:accept] || {commandfor: key, command: "close"}
           draw_button(**binding, label: n[:confirm], variant: danger ? "danger" : "primary",
@@ -126,7 +126,7 @@ module BauplanUI
           div(class: "bpu-drawer-handle", aria_hidden: "true") if kind == :drawer
           div(class: "bpu-split", data_gap: "sm") do
             draw_text(text: n[:title], role: "heading", id: part_id(key, "title"))
-            overlay_close(key)
+            overlay_close(ui_t("#{kind}.close"), key)
           end
           draw_text(text: n[:description], role: "muted", id: part_id(key, "description")) if n[:description]
           nodes(n[:children])
@@ -192,12 +192,12 @@ module BauplanUI
           input(type: "text", class: "bpu-command-input", role: "combobox", autocomplete: "off",
                 aria_autocomplete: "list", aria_label: n[:label], aria_expanded: "true",
                 aria_controls: part_id(key, "list"), placeholder: n.fetch(:placeholder, n[:label]))
-          overlay_close(key)
+          overlay_close(ui_t("command.close"), key)
         end
         div(class: "bpu-command-list", role: "listbox", id: part_id(key, "list"), aria_label: n[:label]) do
           overlay_items(n[:items], key, command: true)
         end
-        div(class: "bpu-command-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No results") }
+        div(class: "bpu-command-empty", role: "status", hidden: true) { plain n.fetch(:empty) { ui_t("command.empty") } }
       end
     end
   end
@@ -217,7 +217,7 @@ module BauplanUI
           draw_text(text: n[:description], role: "muted") if n[:description]
           action_tag(n[:link], class: "bpu-toast-link") { plain n[:link][:label] } if n[:link]
         end
-        overlay_close(label: "Dismiss")
+        overlay_close(ui_t("toast.dismiss"))
       end
     end
   end

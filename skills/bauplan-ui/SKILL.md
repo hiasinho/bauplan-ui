@@ -13,7 +13,7 @@ Run `bundle show bauplan_ui` in the application. If the gem is missing:
 
 ```ruby
 # Gemfile
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.2.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.3.0"
 ```
 
 Run `bundle install` and `bundle exec bauplan-ui install` (again after every upgrade). Then `include BauplanUI::Helper` in `ApplicationHelper`, load `/bauplan-ui/bauplan-ui.css` and, deferred, `/bauplan-ui/bauplan-ui.js` in the layout, and render inside an element with class `bpu`. Upgrade notes: the README in the gem directory.
@@ -75,7 +75,9 @@ Design with restraint: one primary action per region, named for the result; one 
 - Project glyph: `BauplanUI.register_icon("section-mark", path: "M2 12h20")`, then `icon: "section-mark"`. Path data only, 24×24, stroked, monochrome.
 - Application object (only when portable data will not do): `BauplanUI.register :inspection, kind: :inspection, fits: :content, required: {inspection: {ruby: Inspection}} do |n| ... end`. Top-level renderer props only, passed from trusted Ruby: no JSON, CLI rendering, `example:` or request lookup. Define the class where a code reload does not replace it. Inspect with `-r file.rb contract inspection --compact`.
 - Blank choice: `{value: "", label: "Any room"}` in `native_select`, without `placeholder`. `hidden: true` on `stack`, `split`, `cluster`, `grid` and `text` hides but still submits; a hidden non-heading `text` may be `text: ""`.
-- Menu items (`dropdown_menu`, `context_menu`, `menubar`): `data:`; `checked:` for a toggle, persisted by you from `bauplan-ui:select` `{value, checked}`; `dialog: "id"` to open a separate `dialog` node (`open: false` if it has no trigger). No `dialog` with `checked`, `href` or `action`; no `checked` with `href`.
+- Menu items (`dropdown_menu`, `context_menu`, `menubar`): `data:`; `checked:` for a toggle, persisted by you from `bauplan-ui:select` `{value, checked}`; `dialog: "id"` to open a separate `dialog` or (2.3) `alert_dialog` node (`open: false` if it has no trigger). To confirm a choice, use `alert_dialog` with `accept:`; without JavaScript, use a server confirmation route and native form. No `dialog` with `checked`, `href` or `action`; no `checked` with `href`.
+- Link or emphasis in a sentence (2.3): props the contract types `inline` take `["See ", {label: "the plan", href: "/plans"}, "."]`, with `strong:` and `em:` records too. No HTML.
+- Translations (2.3): library strings come from `bauplan_ui.` I18n keys, else English; check each locale. For your own sentences use `BauplanUI.inline(I18n.t("key"), name: {strong: value})` with `%{name}` in the translation.
 - Authorized collections only. Never build trees or method names from request params. Include `csrf_meta_tags`.
 - Return 422 for invalid input and 303 after success.
 
@@ -86,13 +88,15 @@ Design with restraint: one primary action per region, named for the result; one 
 - Needs bauplan-ui.js, Turbo morphing, and a stable form ID and action.
 - Nothing survives reload, Back, navigation, tab close or deletion of the record. Build persistence if the job needs it.
 - Hidden fields such as `lock_version` are kept too. Detect stale writes in Rails; this does not merge conflicts.
-- A 422 response, stream or replaced frame still replaces the form. Redisplay every submitted value, with `error_summary`.
+- A 422 response, ordinary stream or replaced frame still replaces the form. For a background stream only, mark the single-target `replace` or `update` tag with `method="morph" data-preserve-draft="true"` and return the same marked editor inside the target. Redisplay every submitted value, with `error_summary`.
 - Closing a dialog, drawer or sheet around the form drops protection.
 - It is not autosave. Keep an explicit Save.
 
 Test what survives. Do not assume it.
 
 ## 5. Prove
+
+If the project configured `rubocop-bauplan_ui`, run `bundle exec rubocop --only BauplanUI app`. It checks literals, not ERB or rendered behavior.
 
 With disposable data, never real records:
 
@@ -102,7 +106,7 @@ With disposable data, never real records:
 - Keyboard only, then a coarse-pointer context, then JavaScript off.
 - Back, Turbo return, reload and draft clearing.
 
-Resolved JSON trees can also use `bundle exec bauplan-ui check --all` and `lint`. Neither judges usability. Say which checks you could not run.
+Resolved JSON trees can also use `bundle exec bauplan-ui check --all` and `lint`; from 2.3, `lint` flags a condition that can never match. Neither judges usability. Say which checks you could not run.
 
 ## 6. Hand off
 

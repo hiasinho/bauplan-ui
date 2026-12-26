@@ -9,9 +9,31 @@ module BauplanUI
   FIELD_ERROR = {record: {message: :text}, optional: {field: :id}}.freeze
   FIELD_FILE = {record: {value: :text, label: :text}, optional: {detail: :text, keep: :bool}}.freeze
   FIELD_BODY = {slot: %i[layout action control content group], min: 1}.freeze
+  # English defaults of the strings fields.js rewrites; hosts translate bauplan_ui.<component>.*.
+  MULTI_SELECT_MESSAGES = ENGLISH.fetch(:multi_select).slice(*%i[selected required list_separator]).freeze
+  FILE_UPLOAD_MESSAGES = ENGLISH.fetch(:file_upload).slice(*%i[remove_file uploading size_b size_kb size_mb size_gb size_tb]).freeze
 
   class View
     def fields_described(*ids) = ids.compact.then { |list| list.empty? ? nil : list.join(" ") }
+
+    # Splits a translated phrase around the part that stays visible, so the screen reader text around it
+    # can follow the language's word order. A phrase without that part keeps `rest` after it.
+    def fields_around(phrase, visible, rest)
+      before, found, after = phrase.partition(/#{Regexp.escape(visible)}/i)
+      found.empty? ? ["", " #{rest}"] : [before, after]
+    end
+
+    # The visible number with its words around it; fields.js repaints them. On the trigger nothing may
+    # come between the chosen labels and the number (WCAG 2.5.3), so a phrase that starts with words
+    # is read after it instead.
+    def fields_selected(count, trigger: false)
+      phrase = ui_t("multi_select.selected", count: count)
+      before, after = fields_around(phrase, count.to_s, phrase)
+      after = " (#{phrase})" if trigger && !before.empty?
+      span(data_bpu_selected_before: true) { plain before } unless trigger
+      span(data_bpu_selected: true) { plain count.to_s }
+      span(class: (trigger ? "bpu-sr" : nil), data_bpu_selected_after: true) { plain after }
+    end
 
     def fields_option(n, o, chosen)
       label(class: "bpu-choice bpu-multi-select-option", data_kind: "checkbox") do
@@ -31,7 +53,8 @@ module BauplanUI
     # They precede the file input: for a single attachment the last value wins, so a new file replaces the old one.
     def fields_files(n)
       input(type: "hidden", name: n[:name], value: "", autocomplete: "off", disabled: n[:disabled])
-      ul(class: "bpu-file-kept", aria_label: "Current files for #{n[:label]}") do
+      keep = ui_t("file_upload.keep")
+      ul(class: "bpu-file-kept", aria_label: ui_t("file_upload.current_files", label: n[:label])) do
         n[:files].each do |file|
           li(class: "bpu-file-item") do
             glyph("file")
@@ -41,8 +64,10 @@ module BauplanUI
               input(type: "checkbox", name: n[:name], value: file[:value], checked: file.fetch(:keep, true), disabled: n[:disabled])
               span(class: "bpu-indicator") { glyph("check") }
               span do
-                plain "Keep"
-                span(class: "bpu-sr") { plain " #{file[:label]}" }
+                before, after = fields_around(ui_t("file_upload.keep_file", name: file[:label]), keep, file[:label])
+                span(class: "bpu-sr") { plain before } unless before.empty?
+                plain keep
+                span(class: "bpu-sr") { plain after } unless after.empty?
               end
             end
           end
@@ -103,17 +128,19 @@ module BauplanUI
     inline = n[:variant] == "inline"
     empty = n[:options].empty?
     picked = n[:options].select { |o| chosen.include?(o[:value]) }
-    placeholder = n.fetch(:placeholder, "Select…")
+    placeholder = n.fetch(:placeholder) { ui_t("multi_select.placeholder") }
+    separator = ui_t("multi_select.list_separator")
     described = forms_described(n, key)
     fieldset(**attrs(n.except(:name)), id: key, class: "bpu-multi-select", data_bpu_multi_select: (!empty || nil),
              data_variant: inline ? "inline" : "popover", data_size: n[:size], data_bpu_required: (n[:required] && !empty) || nil,
+             data_bpu_i18n: (ui_messages("multi_select", **MULTI_SELECT_MESSAGES) unless empty),
              aria_describedby: described, aria_invalid: n[:error] ? "true" : nil) do
       legend(id: part_id(key, "label"), class: n[:hidden_label] ? "bpu-sr" : nil) do
         plain n[:label]
         forms_required_mark if n[:required]
       end
       if empty
-        empty_text = n.fetch(:empty, "No options available")
+        empty_text = n.fetch(:empty) { ui_t("multi_select.no_options") }
         # Omit the empty hidden input when there are no options so submitting never silently clears an association.
         if inline
           div(id: part_id(key, "panel"), class: "bpu-multi-select-panel") do
@@ -134,12 +161,11 @@ module BauplanUI
                  aria_labelledby: [part_id(key, "label"), part_id(key, "value"), part_id(key, "count")].join(" "), aria_describedby: described) do
             # Everything visible on the button is part of its name (WCAG 2.5.3), joined the way it reads.
             span(id: part_id(key, "value"), class: "bpu-multi-select-value", data_bpu_placeholder: placeholder, data_bpu_empty: picked.empty?) do
-              plain picked.empty? ? placeholder : picked.map { |o| o[:label] }.join(", ")
+              plain picked.empty? ? placeholder : picked.map { |o| o[:label] }.join(separator)
             end
             whitespace
             span(id: part_id(key, "count"), class: "bpu-multi-select-count", hidden: picked.empty?) do
-              span(data_bpu_selected: true) { plain picked.length.to_s }
-              span(class: "bpu-sr") { plain " selected" }
+              fields_selected(picked.length, trigger: true)
             end
             glyph("chevrons-up-down")
           end
@@ -148,7 +174,8 @@ module BauplanUI
           if n.fetch(:searchable, true)
             div(class: "bpu-multi-select-search") do
               glyph("search")
-              input(type: "search", aria_label: "Search #{n[:label]}", aria_controls: part_id(key, "list"), placeholder: "Search",
+              input(type: "search", aria_label: ui_t("multi_select.search_label", label: n[:label]),
+                    aria_controls: part_id(key, "list"), placeholder: ui_t("multi_select.search"),
                     autocomplete: "off", autocapitalize: "none", spellcheck: "false", enterkeyhint: "search")
             end
           end
@@ -167,18 +194,18 @@ module BauplanUI
               end
             end
           end
-          div(class: "bpu-multi-select-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No matches") }
+          div(class: "bpu-multi-select-empty", role: "status", hidden: true) { plain n.fetch(:empty) { ui_t("multi_select.no_matches") } }
           div(class: "bpu-multi-select-foot") do
-            span do
-              span(data_bpu_selected: true) { plain picked.length.to_s }
-              plain " selected"
-            end
+            span { fields_selected(picked.length) }
             button(type: "button", class: "bpu-btn", data_variant: "ghost", data_size: "sm", data_bpu_clear: true,
                    disabled: picked.none? { |o| !o[:disabled] }) do
               span(class: "bpu-btn-body") do
                 span do
-                  plain "Clear"
-                  span(class: "bpu-sr") { plain " #{n[:label]}" }
+                  clear = ui_t("multi_select.clear")
+                  before, after = fields_around(ui_t("multi_select.clear_label", label: n[:label]), clear, n[:label])
+                  span(class: "bpu-sr") { plain before } unless before.empty?
+                  plain clear
+                  span(class: "bpu-sr") { plain after } unless after.empty?
                 end
               end
             end
@@ -206,31 +233,37 @@ module BauplanUI
     control[:required] = nil if files.any? { |file| file.fetch(:keep, true) }
     control[:aria_describedby] = fields_described(n[:description] && part_id(key, "description"), control[:aria_describedby])
     forms_field(n, key) do
-      div(class: "bpu-file-upload", data_bpu_upload: true, data_bpu_required: files.any? && n[:required]) do
+      div(class: "bpu-file-upload", data_bpu_upload: true, data_bpu_required: files.any? && n[:required],
+          data_bpu_i18n: ui_messages("file_upload", **FILE_UPLOAD_MESSAGES)) do
         fields_files(n) if files.any?
         div(class: "bpu-file-drop") do
           glyph(n.fetch(:icon, "upload"))
           # The prompt replaces the native button text once fields.js stretches the input over the zone.
           span(class: "bpu-file-prompt", aria_hidden: "true") do
-            plain n.fetch(:prompt) { n[:multiple] ? "Choose files or drop them here" : "Choose a file or drop it here" }
+            plain(n.fetch(:prompt) {
+              next ui_t("file_upload.prompt_many") if n[:multiple]
+              ui_t("file_upload.prompt_one")
+            })
           end
           input(**control, type: "file", accept: n[:accept], multiple: n[:multiple])
           small(id: part_id(key, "description")) { plain n[:description] } if n[:description]
         end
-        ul(class: "bpu-file-list", aria_label: "Selected for #{n[:label]}", aria_live: "polite")
+        ul(class: "bpu-file-list", aria_label: ui_t("file_upload.selected_for", label: n[:label]),
+           aria_live: "polite")
         template do
+          remove = ui_t("file_upload.remove")
           li(class: "bpu-file-item") do
             glyph("file")
             span(class: "bpu-file-name")
             span(class: "bpu-file-size")
             button(type: "button", class: "bpu-btn", data_variant: "ghost", data_size: "sm", data_square: true,
-                   data_bpu_file_remove: true, title: "Remove") do
+                   data_bpu_file_remove: true, title: remove) do
               span(class: "bpu-btn-body") do
                 glyph("x")
-                span(class: "bpu-sr") { plain "Remove" }
+                span(class: "bpu-sr") { plain remove }
               end
             end
-            span(class: "bpu-file-error", hidden: true) { plain "Upload failed. Submit again to retry." }
+            span(class: "bpu-file-error", hidden: true) { plain ui_t("file_upload.failed") }
             progress(class: "bpu-file-progress", max: 100, value: 0, hidden: true)
           end
         end

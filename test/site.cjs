@@ -18,7 +18,10 @@ for(const file of [playbook,skill,'AGENT.md','README.md','llms.txt']){
 const prompt=text('install.txt').trimEnd();
 assert(prompt.includes('gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v'+JSON.parse(text('contract.json')).version+'"'));
 for(const step of ['bundle install','bundle exec bauplan-ui install',skill,'BauplanUI::Helper','/bauplan-ui/bauplan-ui.css','/bauplan-ui/bauplan-ui.js','bundle exec bauplan-ui verify','<%= bauplan_ui('])assert(prompt.includes(step),step);
-for(const link of [playbook,skill,'install.txt','contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
+assert(text('en.yml').includes('bauplan_ui:') && text('en.yml').includes('jump_unread:'));
+assert(text('verify.html').includes('plugins: [rubocop-bauplan_ui]'));
+assert(text('forms.html').includes('turbo_stream_action_tag'));
+for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const origin='https://bauplan-ui.test/';

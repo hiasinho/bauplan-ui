@@ -10,6 +10,8 @@ module BauplanUI
   FORM_COMBO_OPTION = {record: {value: :text, label: :text},
                        optional: {hint: :text, group: :text, icon: :icon, src: :src, disabled: :bool}}.freeze
   FORM_INPUT_MODES = %w[text decimal numeric tel search email url].freeze
+  # English defaults of the strings forms.js rewrites; hosts translate bauplan_ui.slider.*.
+  SLIDER_MESSAGES = ENGLISH.fetch(:slider).slice(*%i[value_text]).freeze
 
   class View
     # Cross-field checks that the declarative rules cannot express run before any markup is emitted.
@@ -173,7 +175,7 @@ module BauplanUI
         select(**control, autocomplete: n[:autocomplete]) do
           if empty
             # Disable an empty select so submitting the form does not silently clear an existing value.
-            option(value: "", selected: true, disabled: true) { plain n.fetch(:empty) { n[:placeholder] || "No options available" } }
+            option(value: "", selected: true, disabled: true) { plain n.fetch(:empty) { n[:placeholder] || ui_t("native_select.no_options") } }
           elsif n[:placeholder]
             # An empty value keeps `required` meaningful: the browser refuses to submit the prompt.
             option(value: "", selected: n[:value].to_s.empty?, disabled: n[:required], hidden: n[:required]) { plain n[:placeholder] }
@@ -216,12 +218,13 @@ module BauplanUI
         if n[:reveal] || n[:trailing]&.any?
           div(class: "bpu-input-group-actions") do
             if n[:reveal]
+              show = ui_t("input_group.show", label: n[:label])
               button(type: "button", class: "bpu-btn", data_variant: "ghost", data_size: "sm", data_square: true,
-                     data_bpu_reveal: true, aria_pressed: "false", aria_controls: key, title: "Show #{n[:label]}", disabled: n[:disabled]) do
+                     data_bpu_reveal: true, aria_pressed: "false", aria_controls: key, title: show, disabled: n[:disabled]) do
                 span(class: "bpu-btn-body") do
                   glyph("eye")
                   glyph("eye-off")
-                  span(class: "bpu-sr") { plain "Show #{n[:label]}" }
+                  span(class: "bpu-sr") { plain show }
                 end
               end
             end
@@ -296,7 +299,8 @@ module BauplanUI
     forms_fail(n, :value, "expected a value from #{min} to #{max}") unless value.between?(min, max)
     forms_fail(n, :marks, "expected at least two marks, first for min and last for max") if n[:marks] && n[:marks].length < 2
     key = n.fetch(:id) { next_id }
-    div(class: "bpu-slider") do
+    unit = n[:unit]
+    div(class: "bpu-slider", data_bpu_i18n: (ui_messages("slider", **SLIDER_MESSAGES) if unit)) do
       div(class: "bpu-form-head") do
         label(for: key, class: n[:hidden_label] ? "bpu-sr" : nil) { plain n[:label] }
         unless n[:hide_value]
@@ -308,7 +312,8 @@ module BauplanUI
       end
       input(**attrs(n), id: key, type: "range", min: forms_number(min), max: forms_number(max), step: forms_number(step),
             value: forms_number(value), aria_describedby: forms_described(n, key),
-            aria_valuetext: n[:unit] ? "#{forms_number(value)} #{n[:unit]}" : nil, data_bpu_unit: n[:unit])
+            aria_valuetext: unit ? ui_t("slider.value_text", value: forms_number(value), unit: unit) : nil,
+            data_bpu_unit: unit)
       div(class: "bpu-slider-marks", aria_hidden: "true") { n[:marks].each { |mark| span { plain mark } } } if n[:marks]
       forms_help(n, key)
     end
@@ -369,7 +374,7 @@ module BauplanUI
           input(**forms_control(n.except(:name), key), type: "text", role: "combobox", value: selected && selected[:label],
                 placeholder: n[:placeholder], autocomplete: "off", autocapitalize: "none", spellcheck: "false",
                 aria_expanded: "false", aria_controls: part_id(key, "list"), aria_autocomplete: "list", aria_haspopup: "listbox")
-          button(type: "button", class: "bpu-combobox-toggle", tabindex: -1, aria_label: "Show #{n[:label]} options",
+          button(type: "button", class: "bpu-combobox-toggle", tabindex: -1, aria_label: ui_t("combobox.show_options", label: n[:label]),
                  disabled: n[:disabled]) { glyph("chevrons-up-down") }
         end
         div(class: "bpu-combobox-pop", popover: "manual") do
@@ -402,7 +407,7 @@ module BauplanUI
               end
             end
           end
-          div(class: "bpu-combobox-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No matches") }
+          div(class: "bpu-combobox-empty", role: "status", hidden: true) { plain n.fetch(:empty) { ui_t("combobox.no_matches") } }
         end
       end
     end

@@ -1,6 +1,6 @@
 # Building Rails applications with BauplanUI
 
-For agents writing a new application with BauplanUI 2.1.0 or later; parts marked 2.2 need 2.2.0. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
+For agents writing a new application with BauplanUI 2.1.0 or later; parts marked 2.2 or 2.3 need that release or later. [Install the library](../README.md#rails) and the [agent skill](../README.md#agent-skill) first. Rewriting an existing screen comes [last](#rewriting-an-existing-screen).
 
 BauplanUI renders and validates interface trees. Your application owns routes, permissions, persistence, autosave and the words on screen. A valid tree says nothing about whether someone can do their job with it.
 
@@ -28,6 +28,9 @@ If a node or option in this guide is missing, your installed release does not ha
 | Keep input during a background Turbo morph | `data: {preserve_draft: true}` on the Rails form |
 | A pattern used twice | `BauplanUI.compose` with `description:` and `example:` |
 | A toggle or separate dialog from a menu (2.2) | Menu item `checked:` or `dialog:` |
+| Confirm a menu choice first (2.3) | Menu item `dialog:` naming an [`alert_dialog`](../README.md#menu-confirmations) |
+| A link or emphasis inside a sentence (2.3) | [Inline text](../README.md#inline-text); translated sentences with `BauplanUI.inline` |
+| Library strings in another language (2.3) | `bauplan_ui.` [I18n keys](../README.md#translations); English otherwise |
 | A project glyph (2.2) | `BauplanUI.register_icon` |
 | A renderer for an application object (2.2) | `register` with `{ruby: NamedClass}`; Ruby only, portable data first |
 
@@ -152,7 +155,7 @@ Run the app with disposable records, never real ones.
 6. **JavaScript off:** complete the job.
 7. **Navigation:** Back, Turbo return, reload, and the draft rules above.
 
-`bauplan-ui check --all` and `lint` help with resolved JSON trees. They do not replace these steps. Automated checks do not replace a screen reader or a person doing the job.
+`bauplan-ui check --all` and `lint` help with resolved JSON trees. From 2.3, `lint` also flags an `equals:` that no option of its radio group or select has. They do not replace these steps. Automated checks do not replace a screen reader or a person doing the job.
 
 ## 7. Hand off
 

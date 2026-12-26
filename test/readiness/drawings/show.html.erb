@@ -1,0 +1,53 @@
+<%
+  t = ->(key) { I18n.t("drawings.#{key}") }
+  archived = @drawing.archived_at?
+  named = {
+    drawing: {strong: @drawing.title},
+    lead: {label: @drawing.lead, href: lead_path(I18n.locale, @drawing)}
+  }
+  details = {
+    ui: :dialog, id: "details", title: t.("details"),
+    trigger: {ui: :button, label: t.("details")},
+    children: [{ui: :text, text: BauplanUI.inline(t.("responsible"), **named)}]
+  }
+  menu = {
+    ui: :dropdown_menu, align: :end,
+    trigger: {ui: :button, label: t.("actions"), trailing: "chevron-down"},
+    items: [{label: t.("archive"), dialog: "archive"}]
+  }
+  card = {
+    ui: :card, title: @drawing.title,
+    description: BauplanUI.inline(t.("revision"), revision: {em: @drawing.revision}),
+    children: [{ui: :text, text: BauplanUI.inline(t.("review"), **named)}, details]
+  }
+  card[:actions] = [menu] unless archived
+
+  main = []
+  if @drawing.errors.any?
+    main << {ui: :alert, tone: :danger, title: t.("refused"), description: @drawing.errors.full_messages.to_sentence}
+  elsif archived
+    main << {ui: :alert, tone: :positive, title: t.("archived"),
+             description: BauplanUI.inline(t.("archived_notice"), drawing: named[:drawing])}
+  end
+  main << card
+  unless archived
+    # ?confirm=1 is a link straight to the question. It is still only a question.
+    main << {
+      ui: :alert_dialog, id: "archive", open: params[:confirm] == "1", tone: :danger,
+      title: t.("archive_question"), description: t.("consequence"),
+      cancel: t.("keep"), confirm: t.("confirm"),
+      accept: {href: archive_path(I18n.locale, @drawing), method: :post}
+    }
+  end
+%>
+<main>
+  <%= bauplan_ui({ui: :page, width: :form, padding: :lg,
+        header: [{ui: :page_header, title: t.("project")}], main: main}, scope: @drawing) %>
+  <% unless archived %>
+    <noscript>
+      <%= bauplan_ui({ui: :stack, width: :form, padding: :lg, children: [
+            {ui: :button, label: t.("archive"), href: archive_path(I18n.locale, @drawing)}
+          ]}, scope: "no_script") %>
+    </noscript>
+  <% end %>
+</main>

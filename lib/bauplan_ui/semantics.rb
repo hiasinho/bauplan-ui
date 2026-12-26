@@ -48,6 +48,7 @@ module BauplanUI
       # Ordinary fragment links may refer to another route's state. Error links
       # specifically promise to move focus to a field on this page.
       fragment.css('.bpu-error-summary a[href^="#"]').each { |el| check(el, 'field', el['href'][1..]) }
+      fragment.css('fieldset.bpu-conditional[data-bpu-source][data-bpu-equals]').each { |el| check_condition(el) }
       fragment.css('button, a[href]').each do |el|
         next unless el.at_css('a[href], button, select, textarea, input:not([type=hidden])')
         issue('nested_control', @paths[['id', el['id']]].first, el['id'], 'An interactive wrapper contains a control.',
@@ -70,6 +71,10 @@ module BauplanUI
             value[:errors].each_with_index { |e, i| @paths[['field', e[:field]]] << "#{path}.errors[#{i}].field" }
           end
           index_dialog_items(value, path)
+          if value[:ui] == 'conditional' && value.key?(:equals)
+            # Keyed as the parsed attribute reads: HTML normalizes line breaks.
+            @paths[['equals', value[:source], value[:equals].gsub(/\r\n?/, "\n")]] << "#{path}.equals"
+          end
         end
         value.each_value { |item| index_sources(item) }
       end
@@ -89,6 +94,38 @@ module BauplanUI
       end
     end
 
+    # conditional.js compares equals with the value of a radio or select option. Report only a value
+    # that none of the rendered choices has; any other source can still be given one.
+    def check_condition(section)
+      id, expected = section['data-bpu-source'], section['data-bpu-equals']
+      path = @paths[['equals', id, expected]].shift
+      # A missing source may be outside this tree. A duplicate id is already reported.
+      source, duplicate = @targets[id]
+      return if !source || duplicate
+      values = condition_choices(source)
+      return if !values || values.include?(expected)
+      shown = values.first(12).map(&:inspect).join(', ')
+      shown += ", and #{values.size - 12} more" if values.size > 12
+      issue('impossible_condition', path, id, "equals #{expected.inspect} matches no option of #{id.inspect}.",
+        "Use one of the option values: #{shown}.", severity: @document ? 'error' : 'warning',
+        related_path: @paths[['id', id]].first || '$')
+    end
+
+    # nil when the choices are not known to be complete. Disabled ones count: the server may select them.
+    def condition_choices(source)
+      # A Stimulus controller or target on the source may replace its choices.
+      return if source.keys.any? { |key| key == 'data-controller' || key.match?(/\Adata-.+-target\z/) }
+      if source.name == 'fieldset' && source.classes.include?('bpu-radio-group')
+        values = source.css('input[type=radio]').map { |radio| radio['value'] || 'on' }
+      elsif source.name == 'select'
+        options = source.css('option')
+        # No usable option, as in an empty native_select, means the application fills it later.
+        return if options.all? { |option| option.key?('disabled') || option.parent.key?('disabled') }
+        values = options.map { |option| option['value'] || option.text.split(/[\t\n\f\r ]+/).reject(&:empty?).join(' ') }
+      end
+      values.uniq unless !values || values.empty?
+    end
+
     def check(el, attr, id)
       path = @paths[[attr, id]].shift
       target = @targets[id]&.first
@@ -102,14 +139,15 @@ module BauplanUI
               when 'list' then target.name == 'datalist'
               when 'form' then target.name == 'form'
               when 'popovertarget' then target.key?('popover')
-              # The overlays script opens the dialog inside a :dialog wrapper, not any element with the id.
+              # Keep this in sync with the menu handoff in overlays.js.
               when 'data-bpu-dialog'
-                target.classes.include?('bpu-dialog') && target.element_children.any? { |child| child.name == 'dialog' }
+                (target.classes.include?('bpu-dialog') || target['data-bpu-overlay'] == 'alert_dialog') &&
+                  target.element_children.any? { |child| child.name == 'dialog' }
               else true
               end
       return if valid
       issue('invalid_target', path, id, "#{el.name}[#{attr}] cannot target this #{target.name}.",
-        attr == 'data-bpu-dialog' ? 'Use the authored id of a :dialog node.' : 'Reference a compatible element.',
+        attr == 'data-bpu-dialog' ? 'Use the authored id of a :dialog or :alert_dialog node.' : 'Reference a compatible element.',
         related_path: @paths[['id', id]].first || '$')
     end
 

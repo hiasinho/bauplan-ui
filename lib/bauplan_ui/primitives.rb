@@ -119,11 +119,11 @@ module BauplanUI
     end
   end
 
-  register :text, kind: :content, required: {text: :string}, optional: BASE.merge(
+  register :text, kind: :content, required: {text: :inline}, optional: BASE.merge(
     role: %w[title heading body muted caption number], hidden: :bool) do |n|
     role = n.fetch(:role, "body")
     tag({"title" => :h2, "heading" => :h3}.fetch(role, :p), **attrs(n), class: "bpu-text", data_role: role,
-        hidden: n[:hidden]) { plain n[:text] }
+        hidden: n[:hidden]) { inline_text(n[:text]) }
   end
 
   MEASURES = %w[prose form wide full].freeze

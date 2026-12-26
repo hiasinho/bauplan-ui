@@ -1,0 +1,17 @@
+<%
+  t = ->(key) { I18n.t("drawings.#{key}") }
+  form = {ui: :form, url: archive_path(I18n.locale, @drawing), method: :post, children: [
+    {ui: :cluster, children: [
+      {ui: :button, label: t.("keep"), href: drawing_path(I18n.locale, @drawing)},
+      {ui: :button, label: t.("confirm"), type: :submit, variant: :danger}
+    ]}
+  ]}
+%>
+<main>
+  <%= bauplan_ui({ui: :stack, width: :form, padding: :lg, children: [
+        {ui: :text, role: :title, text: t.("archive_question")},
+        {ui: :text, text: BauplanUI.inline("%{drawing}", drawing: {strong: @drawing.title})},
+        {ui: :text, role: :muted, text: t.("consequence")},
+        form
+      ]}, scope: @drawing) %>
+</main>

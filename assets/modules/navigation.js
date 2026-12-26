@@ -220,7 +220,9 @@
       return x > -2 && x + slide.offsetWidth <= track.clientWidth + 2;
     }).length;
     const end = Math.min(slides.length, index + Math.max(1, seen));
-    const label = `${end > index + 1 ? `${index + 1}–${end}` : index + 1} of ${slides.length}`;
+    const total = slides.length;
+    const label = end > index + 1 ? window.BauplanUI?.message?.(root, 'range', {from: index + 1, to: end, total}) || `${index + 1}–${end} of ${total}`
+      : window.BauplanUI?.message?.(root, 'position', {index: index + 1, total}) || `${index + 1} of ${total}`;
     const count = root.querySelector('.bpu-carousel-count');
     if (count.textContent !== label) count.textContent = label;
     for (const [step, off] of [['prev', first], ['next', last]]) {

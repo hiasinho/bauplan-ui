@@ -79,8 +79,75 @@ const invalid = [
   {ui: 'select', label: 'Mood', options: {}}, {ui: 'calendar', label: 'Date', value: '01/02/2026'},
   {ui: 'input', label: 'Files', type: 'file', value: 'foo'}, {ui: 'progress', label: 'Load', value: -1}
 ]
-const fixtures = [...valid, ...invalid]
-const expected = fixtures.map((_, i) => i < valid.length)
+// Inline text is one closed type, shared by every field that takes it.
+const inlineFields = {
+  'text.text': v => ({ui:'text', text:v}),
+  'empty.description': v => ({ui:'empty', title:'No plans', description:v}),
+  'item.description': v => ({ui:'item', title:'Plan', description:v}),
+  'alert.description': v => ({ui:'alert', title:'Notice', description:v}),
+  'card.description': v => ({ui:'card', title:'Review', description:v, children:[]}),
+  'description_list.value': v => ({ui:'description_list', items:[{term:'Room', value:v}]}),
+  'description_list.detail': v => ({ui:'description_list', items:[{term:'Room', value:'B2', detail:v}]}),
+  'message.text': v => ({ui:'message', author:'Maya', text:v}),
+  'bubble.text': v => ({ui:'bubble', text:v})
+}
+const link = {label:'the plan', href:'/plans/1'}
+const inlineValid = ['Read', ['Read'], [' Read ', {strong:'now'}], [{em:'today'}, ' ', {strong:'only'}],
+  ['', link, '  '], [link], [{strong:'A'}, '\n\t', {em:'B'}]]
+const inlineInvalid = ['', '  ', [], ['  '], ['', ' \t\n'], 5, null, true, {strong:'bare'}, link, [['nested']], ['a', 5],
+  ['a', null], [{}], [{html:'<b>x</b>'}], [{strong:''}], [{em:' '}], [{strong:'a', em:'b'}], [{strong:'a', class:'x'}],
+  [{label:'x'}], [{href:'/x'}], [{label:' ', href:'/x'}], [{...link, target:'_blank'}], [{...link, action:'plan#open'}],
+  [{...link, href:'/a\u00a0b'}], [{...link, href:'javascript:alert(1)'}], [{...link, href:'//evil.example'}], [{...link, href:'http://example.com'}],
+  [{ui:'button', label:'Run'}]]
+for (const build of Object.values(inlineFields)) {
+  valid.push(...inlineValid.map(build))
+  invalid.push(...inlineInvalid.map(build))
+}
+// Only text takes "", and only as a hidden placeholder. Names and attributes stay plain.
+const hidden = {ui:'text', hidden:true}
+valid.push({...hidden, text:''}, {...hidden, text:['Ready']})
+invalid.push({...hidden, text:[]}, {...hidden, text:['']}, {...hidden, text:' '}, {ui:'bubble', text:''},
+  {ui:'item', title:['Plan']}, {ui:'card', title:[{strong:'x'}], children:[]}, {ui:'button', label:['Save']},
+  {ui:'alert', title:[link]}, {ui:'message', author:['Maya'], text:'x'})
+
+// A modal takes a trigger, an explicit open state or both.
+const confirmation = {ui:'alert_dialog', title:'Archive?', description:'It leaves the set.', confirm:'Archive'}
+valid.push({...confirmation, id:'archive', open:false, tone:'danger', accept:{action:'drawings#archive'}},
+  {...confirmation, open:true}, {...confirmation, trigger:button}, {...confirmation, open:true, trigger:button},
+  {ui:'stack', children:[menu({dialog:'archive'}), {...confirmation, id:'archive', open:false}]})
+invalid.push(confirmation, {...confirmation, open:'true'}, {...confirmation, open:null},
+  {...confirmation, open:true, trigger:{...button, type:'submit'}}, {...confirmation, open:false, trigger:{...button, close:true}},
+  {...confirmation, open:false, accept:{action:'a#b', confirm:'Sure?'}})
+
+// Seeded mixtures: no hand-picked expectation, Ruby and Ajv only have to agree.
+let seed = 246
+const random = n => {
+  seed = (seed + 0x6D2B79F5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) % n
+}
+const pick = list => list[random(list.length)]
+const words = ['', ' ', '\n\t', '\u000b\f\r', '\u0000', '\u00a0', '\u2003', 'Save', ' padded ', '界', '<b>x</b>']
+const keys = ['strong', 'em', 'label', 'href', 'html']
+const hrefs = ['/a', '?q=1', '#top', 'https://example.com', 'mailto:a@example.com', 'tel:+15550100', '//x', 'javascript:x', 'a', '/a b', '']
+const run = () => {
+  switch (random(9)) {
+    case 0: return pick(words)
+    case 1: return {strong: pick(words)}
+    case 2: return {em: pick(words)}
+    case 3: case 4: return {label: pick(words), href: pick(hrefs)}
+    case 5: return pick([5, null, false, [pick(words)]])
+    case 6: return Object.fromEntries(Array.from({length: random(3)}, () => { const k = pick(keys); return [k, k === 'href' ? pick(hrefs) : pick(words)] }))
+    default: return pick(['Read', 'the plan', ' '])
+  }
+}
+const seeded = Array.from({length: 1500}, () => {
+  const value = random(5) === 0 ? pick(words) : Array.from({length: random(4)}, run)
+  return pick(Object.values(inlineFields))(value)
+})
+
+const fixtures = [...valid, ...invalid, ...seeded]
 const rubyResults = ruby(`
   results = JSON.parse(STDIN.read).map do |node|
     BauplanUI.validate(node)
@@ -91,7 +158,10 @@ const rubyResults = ruby(`
   puts JSON.generate(results)
 `, JSON.stringify(fixtures))
 fixtures.forEach((node, i) => {
-  assert.equal(rubyResults[i], expected[i], JSON.stringify(node))
-  assert.equal(validate(node), expected[i], JSON.stringify(node))
+  const expected = i < valid.length ? true : i < valid.length + invalid.length ? false : rubyResults[i]
+  assert.equal(rubyResults[i], expected, `Ruby: ${JSON.stringify(node)}`)
+  assert.equal(validate(node), expected, `Ajv: ${JSON.stringify(node)}`)
 })
+const accepted = rubyResults.slice(-seeded.length).filter(Boolean).length
+assert.ok(accepted > seeded.length / 5 && accepted < seeded.length * 4 / 5, `seeded mixtures are one-sided: ${accepted}`)
 console.log(`Schema verified against ${examples.length} examples and ${fixtures.length} Ruby validation cases`)

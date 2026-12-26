@@ -37,6 +37,8 @@ module BauplanUI
   # Per render, never global. The same context follows slots, records and recipe
   # expansion, switching builders only at a Rails fields_for boundary.
   class FormContext
+    include Messages
+
     # The discriminator still compares as "stack". Its opaque token survives
     # normalization (to_s) and Ruby copies; only this render holds Rails HTML.
     class RecordStack < String
@@ -141,7 +143,7 @@ module BauplanUI
         BauplanUI.normalize({title: 'Errors'}.merge(node.except(:fields), errors: [{message: 'Error'}]), path)
         return
       end
-      title = I18n.t('bauplan_ui.error_summary', count: errors.size, default: 'Check the following fields')
+      title = ui_t('error_summary', ENGLISH.fetch(:error_summary), count: errors.size)
       {title: title}.merge(node.except(:fields), errors: errors)
     end
   end

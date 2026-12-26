@@ -350,8 +350,12 @@
       "text": "Project details",
       "role": "title"
     },
-    "notes": "Use typography for editorial content. Pass plain strings rather than markup. Set hidden: true for display only, for example to reveal a message from your script. Hidden body, muted, caption or number text may use text: \"\" as a placeholder to fill before showing it. Visible text, titles and headings need words.",
+    "notes": "Use typography for editorial content. Pass plain strings rather than markup. Set hidden: true for display only, for example to reveal a message from your script. Hidden body, muted, caption or number text may use text: \"\" as a placeholder to fill before showing it. Visible text, titles and headings need words.\n\nFor emphasis or a link within a sentence, make text a list of runs: strings, {strong: \"…\"}, {em: \"…\"} and {label: \"…\", href: \"…\"}. Include the spaces between runs in the strings. In Ruby, BauplanUI.inline fills %{named} placeholders with runs, so each translation can order them: BauplanUI.inline(t(\".issued\"), author: {strong: author.name}).",
     "variants": {
+      "Emphasis and a link": {
+        "ui": "text",
+        "text": ["Revision D is ", {"strong": "ready for planning"}, ". The stair headroom is ", {"em": "measured, not assumed"}, ": see the ", {"label": "site notes", "href": "#preview"}, "."]
+      },
       "Roles": {
         "ui": "stack",
         "children": [

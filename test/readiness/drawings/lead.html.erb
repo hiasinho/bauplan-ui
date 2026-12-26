@@ -1,0 +1,6 @@
+<main>
+  <%= bauplan_ui({ui: :stack, width: :form, padding: :lg, children: [
+        {ui: :text, role: :title, text: @drawing.lead},
+        {ui: :button, label: I18n.t("drawings.back"), href: drawing_path(I18n.locale, @drawing)}
+      ]}, scope: @drawing) %>
+</main>

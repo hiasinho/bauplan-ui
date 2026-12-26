@@ -14,6 +14,8 @@
   const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const live = el => !el.matches(':disabled');
   const announce = el => ['input', 'change'].forEach(type => el.dispatchEvent(new Event(type, { bubbles: true })));
+  // Translations travel on the control's root; the English argument covers markup without them.
+  const say = (el, name, values, english) => window.BauplanUI?.message?.(el, name, values) || english;
 
   // Multi-select: real checkboxes. The script paints the summary, filters and places the popover.
   const MULTI = '[data-bpu-multi-select]';
@@ -25,21 +27,31 @@
     clear: root.querySelector('[data-bpu-clear]'), boxes: [...root.querySelectorAll('.bpu-multi-select-list input[type=checkbox]')]
   });
   const isOpen = panel => panel.matches('[popover]:popover-open');
+  // The number stays visible; the words may sit before or after it. The trigger's badge has no slot
+  // before the number, so a phrase that starts with words is read after it.
+  const paintTotal = (root, number, count) => {
+    const phrase = say(root, 'selected', { count: Number(count) }, `${count} selected`);
+    const at = phrase.indexOf(count), before = number.previousElementSibling;
+    write(before, at < 0 ? '' : phrase.slice(0, at));
+    write(number, count);
+    write(number.nextElementSibling, at < 0 || (at && !before) ? (before ? ` ${phrase}` : ` (${phrase})`) : phrase.slice(at + count.length));
+  };
   const paintMulti = root => {
     const { value, badge, totals, clear, boxes } = multi(root);
     const checked = boxes.filter(box => box.checked), count = String(checked.length);
     if (value) {
-      write(value, checked.length ? checked.map(box => box.dataset.bpuLabel).join(', ') : value.dataset.bpuPlaceholder);
+      const separator = say(root, 'list_separator', {}, ', ');
+      write(value, checked.length ? checked.map(box => box.dataset.bpuLabel).join(separator) : value.dataset.bpuPlaceholder);
       flag(value, 'data-bpu-empty', !checked.length);
       flag(badge, 'hidden', !checked.length);
     }
-    totals.forEach(total => write(total, count));
+    totals.forEach(total => paintTotal(root, total, count));
     const clearable = checked.some(live);
     if (clear.disabled === clearable) clear.disabled = !clearable;
     // "At least one" has no native constraint: the first usable box carries it for the group.
     const anchor = boxes.find(live), missing = root.hasAttribute('data-bpu-required') && !checked.some(live);
     boxes.forEach(box => {
-      const message = box === anchor && missing ? 'Select at least one option.' : '';
+      const message = box === anchor && missing ? say(root, 'required', {}, 'Select at least one option.') : '';
       if (box.validationMessage !== message) box.setCustomValidity(message);
     });
     flag(root, 'data-bpu-ready', true);
@@ -87,11 +99,19 @@
     kept: root.querySelector('.bpu-file-kept')
   });
   const stamp = file => `${file.name}/${file.size}/${file.lastModified}`;
-  const size = bytes => {
+  // The decimal mark follows the root's locale; an unknown tag falls back to a point.
+  const decimal = (root, value) => {
+    try {
+      const { locale } = JSON.parse(root.dataset.bpuI18n);
+      return value.toLocaleString(locale, { numberingSystem: 'latn', minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
+    } catch { return value.toFixed(1); }
+  };
+  const size = (root, bytes) => {
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let at = 0, value = bytes;
     while (value >= 1000 && at < units.length - 1) { value /= 1024; at += 1; }
-    return `${at && value < 100 ? value.toFixed(1) : Math.round(value)} ${units[at]}`;
+    const number = at && value < 100 ? decimal(root, value) : String(Math.round(value));
+    return say(root, `size_${units[at].toLowerCase()}`, { size: number }, `${number} ${units[at]}`);
   };
   const paintUpload = root => {
     const { input, list, row, kept } = upload(root);
@@ -103,11 +123,11 @@
         item.dataset.bpuFile = want[i];
         const label = item.querySelector('.bpu-file-name');
         label.textContent = label.title = file.name; // the title keeps a truncated name readable
-        item.querySelector('.bpu-file-size').textContent = size(file.size);
-        const name = `${remove.title} ${file.name}`;
+        item.querySelector('.bpu-file-size').textContent = size(root, file.size);
+        const name = say(root, 'remove_file', { name: file.name }, `Remove ${file.name}`);
         remove.title = name;
         remove.querySelector('.bpu-sr').textContent = name;
-        item.querySelector('progress').setAttribute('aria-label', `Uploading ${file.name}`);
+        item.querySelector('progress').setAttribute('aria-label', say(root, 'uploading', { name: file.name }, `Uploading ${file.name}`));
         return item;
       }));
     }

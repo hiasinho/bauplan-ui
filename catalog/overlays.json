@@ -1,6 +1,6 @@
 {
   "alert_dialog": {
-    "defaults": {"cancel": "Cancel", "tone": "neutral"},
+    "defaults": {"cancel": "Cancel", "tone": "neutral", "open": false},
     "description": "Ask users to confirm an action such as deleting a drawing.",
     "example": {
       "ui": "alert_dialog",
@@ -10,8 +10,19 @@
       "confirm": "Remove option",
       "tone": "danger"
     },
-    "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for bauplan-ui:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
+    "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for bauplan-ui:confirm on the root. Prevent the event to cancel activation and keep the dialog open.\n\nPass trigger, open or both. To open it from a menu, give it an id and open: false, then set dialog: to that id on the menu item. Set open: true to render it open from the server. A Turbo morph follows the server's open value. Focus returns to the button that led there, such as the menu button. Opening from a menu and confirming with accept need JavaScript. Where confirmation must work without it, link to a server confirmation route with a native form.",
     "variants": {
+      "Open from a menu": {
+        "ui": "cluster", "children": [
+          {"ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Drawing actions", "icon": "ellipsis"}, "items": [
+            {"label": "Drawing details", "icon": "info", "href": "#preview"},
+            {"label": "Archive…", "icon": "file-archive", "dialog": "archive"}
+          ]},
+          {"ui": "alert_dialog", "id": "archive", "open": false, "title": "Archive this drawing?",
+            "description": "It leaves the current set. You can restore it from the archive.",
+            "confirm": "Archive drawing", "tone": "danger", "accept": {"action": "drawings#archive"}}
+        ]
+      },
       "Confirm a Rails action": {
         "ui":"alert_dialog", "trigger":{"ui":"button","label":"Archive drawing"},
         "title":"Archive this drawing?", "description":"You can restore this drawing from the archive.",
@@ -145,7 +156,7 @@
         {"label": "Archive", "icon": "file-archive", "disabled": true}
       ]
     },
-    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
+    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
     "variants": {
       "Checkable items and a dialog": {
         "ui": "cluster", "children": [

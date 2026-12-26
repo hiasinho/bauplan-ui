@@ -19,6 +19,12 @@ module BauplanUIProperties
     html.scan(%r{<(/?)form\b}).map { |close,| depth += close.empty? ? 1 : -1 }.max.to_i
   end
 
+  # An inline link or a slot must never put a control inside another one.
+  def self.control_depth(html)
+    depth = 0
+    html.scan(%r{<(/?)(?:a|button)\b}).map { |close,| depth += close.empty? ? 1 : -1 }.max.to_i
+  end
+
   # Ids are unique in a fragment and every reference BauplanUI wrote lands on one of them. A
   # reference the author wrote (label for:, button form:) may point outside the fragment.
   def self.check_ids(html, tree)
@@ -69,6 +75,7 @@ module BauplanUIProperties
 
       ids = check_ids(html, tree)
       ensure!(form_depth(html) <= 1, "rendered markup nests one form in another")
+      ensure!(control_depth(html) <= 1, "rendered markup nests one link or button in another")
 
       # The scope names generated ids and changes nothing else.
       other = BauplanUI.render(Schema.copy(tree), scope: "zzalt")
@@ -136,6 +143,66 @@ module BauplanUIProperties
       authored = Schema.sites(tree).select { |site| site.type == :id && site.key == "id" }.map { |site| site.container["id"] }
       ensure!(authored.uniq == authored, "generator bug: authored ids repeat")
       check_ids(BauplanUI.render(Schema.copy(tree)), tree)
+    }
+
+  property :overlay_opening, "a modal takes a trigger, an explicit open state or both, and a menu item can open a dialog or alert_dialog",
+    generate: lambda { |draw|
+      {"ui" => draw.pick(%w[alert_dialog dialog drawer sheet]), "trigger" => draw.bool,
+       "open" => draw.pick([nil, false, true]), "accept" => draw.int(0, 3), "menu" => draw.bool, "form" => draw.bool}
+    },
+    check: lambda { |input|
+      require "nokogiri"
+      ui, open = input.fetch("ui"), input["open"]
+      node = {"ui" => ui, "id" => "archive", "title" => "Archive <this>?"}
+      node["trigger"] = {"ui" => "button", "label" => "Archive drawing"} if input.fetch("trigger")
+      node["open"] = open unless open.nil?
+      if ui == "alert_dialog"
+        node.merge!("description" => "It leaves the current set.", "confirm" => "Archive", "tone" => "danger")
+        accept = [nil, {"action" => "drawings#archive"}, {"href" => "/drawings/42/archive", "method" => "post"},
+                  {"href" => "/drawings"}][input.fetch("accept")]
+        node["accept"] = accept if accept
+      else
+        node["children"] = [{"ui" => "text", "text" => "West elevation"}]
+      end
+
+      unless input.fetch("trigger") || !open.nil?
+        error = failure_of(Schema.copy(node)) { |copy| BauplanUI.validate(copy) }
+        ensure!(error&.path == "$.trigger") { "no trigger and no open: #{error&.message.inspect}" }
+        ensure!(BauplanUI.diagnose(Schema.copy(node)).map { |issue| issue[:path] } == ["$.trigger"], "diagnose disagrees")
+        next
+      end
+
+      tree = node
+      if input.fetch("menu")
+        menu = {"ui" => "dropdown_menu", "trigger" => {"ui" => "button", "label" => "Actions"},
+                "items" => [{"label" => "Archive", "dialog" => "archive"}]}
+        # A dialog node only takes a menu; alert_dialog is new as a target.
+        if %w[alert_dialog dialog].include?(ui)
+          tree = {"ui" => "stack", "children" => [menu, node]}
+          issues = BauplanUI.lint(Schema.copy(tree), document: true)
+          ensure!(issues.empty?) { "lint rejects a menu item that opens #{ui}: #{issues.first.inspect}" }
+        end
+      end
+      tree = {"ui" => "form", "url" => "/drawings", "method" => "post", "children" => [tree]} if input.fetch("form") && ui == "alert_dialog"
+
+      html = BauplanUI.render(Schema.copy(tree))
+      check_ids(html, tree)
+      root = Nokogiri::HTML5.fragment(html).at_css("#archive")
+      panel = root.at_css("> dialog")
+      ensure!(panel, "no dialog inside the authored id")
+      ensure!(panel.key?("open") == (open == true), "open attribute does not follow the open prop")
+      openers = root.css("> button")
+      ensure!(openers.size == (input.fetch("trigger") ? 1 : 0), "trigger does not follow the trigger prop")
+      openers.each do |button|
+        ensure!(button["type"] == "button" && button["commandfor"] == panel["id"], "trigger is not an opener for its dialog")
+        ensure!(button["aria-expanded"] == (open == true).to_s, "aria-expanded disagrees with open") unless ui == "dialog"
+      end
+      next unless ui == "alert_dialog"
+      ensure!(panel["role"] == "alertdialog", "lost the alertdialog role")
+      buttons = panel.css("button, a")
+      ensure!(buttons.map { |b| b.text.strip } == ["Cancel", "Archive"], "Cancel must come first, so it gets focus")
+      ensure!(buttons.first["command"] == "close" && buttons.first["commandfor"] == panel["id"], "Cancel does not close")
+      ensure!(!html.include?("data-action=\"click-&gt;drawings#archive") || buttons.last.key?("data-bpu-confirm"), "accept bound elsewhere")
     }
 
   # Proves the pipeline end to end: `PROPERTY=selftest` must fail, shrink and write a fixture.

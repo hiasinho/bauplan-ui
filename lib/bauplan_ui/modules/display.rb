@@ -44,7 +44,7 @@ module BauplanUI
   end
 
   register :alert, kind: :content, required: {title: :text},
-    optional: BASE.merge(description: :text, tone: TONES, icon: :icon, actions: ACTIONS,
+    optional: BASE.merge(description: :inline, tone: TONES, icon: :icon, actions: ACTIONS,
       dismissible: :bool, children: DISPLAY_BODY) do |n|
     tone = n.fetch(:tone, "neutral")
     role = %w[danger warning].include?(tone) ? "alert" : "status"
@@ -52,13 +52,14 @@ module BauplanUI
       span(class: "bpu-alert-icon") { glyph(n.fetch(:icon) { display_tone_icon(tone) }) }
       div(class: "bpu-alert-body") do
         strong(class: "bpu-alert-title") { plain n[:title] }
-        p(class: "bpu-alert-desc") { plain n[:description] } if n[:description]
+        p(class: "bpu-alert-desc") { inline_text(n[:description]) } if n[:description]
         div(class: "bpu-alert-extra") { nodes(n[:children]) } if n[:children]&.any?
         div(class: "bpu-cluster bpu-alert-actions", data_gap: "sm") { nodes(n[:actions]) } if n[:actions]&.any?
       end
       if n[:dismissible]
         button(type: "button", class: "bpu-btn bpu-alert-dismiss", data_variant: "ghost", data_size: "sm",
-          data_square: true, data_bpu_dismiss: "alert", aria_label: "Dismiss #{n[:title]}", title: "Dismiss") do
+          data_square: true, data_bpu_dismiss: "alert",
+          aria_label: ui_t("alert.dismiss_label", title: n[:title]), title: ui_t("alert.dismiss")) do
           span(class: "bpu-btn-body") { glyph("x") }
         end
       end
@@ -66,7 +67,7 @@ module BauplanUI
   end
 
   register :empty, kind: :content, required: {title: :text},
-    optional: BASE.merge(description: :text, icon: :icon, tone: TONES, media: {node: [:media]},
+    optional: BASE.merge(description: :inline, icon: :icon, tone: TONES, media: {node: [:media]},
       actions: ACTIONS, variant: %w[panel plain], size: %w[sm md]) do |n|
     tone = n.fetch(:tone, "neutral")
     section(**attrs(n), class: "bpu-empty", data_tone: tone,
@@ -77,13 +78,13 @@ module BauplanUI
         div(class: "bpu-empty-icon") { glyph(n.fetch(:icon, "inbox")) }
       end
       h3(class: "bpu-empty-title") { plain n[:title] }
-      p(class: "bpu-empty-desc") { plain n[:description] } if n[:description]
+      p(class: "bpu-empty-desc") { inline_text(n[:description]) } if n[:description]
       div(class: "bpu-cluster bpu-empty-actions", data_gap: "sm", data_justify: "center") { nodes(n[:actions]) } if n[:actions]&.any?
     end
   end
 
   register :item, kind: :content, required: {title: :text},
-    optional: BASE.merge(INTERACTION).merge(description: :text, meta: :text, icon: :icon, src: :src,
+    optional: BASE.merge(INTERACTION).merge(description: :inline, meta: :text, icon: :icon, src: :src,
       badge: {node: [:content]}, leading: {node: %i[content media]}, trailing: ACTIONS,
       tone: TONES, variant: %w[default outline subtle], size: %w[sm md],
       selected: :bool) do |n|
@@ -92,7 +93,7 @@ module BauplanUI
     disabled = !!n[:disabled]
     has_trailing = n[:trailing]&.any?
     # Slots may contain interactive extensions, even inside several layout layers.
-    has_inner = !!(has_trailing || n[:leading] || n[:badge])
+    has_inner = !!(has_trailing || n[:leading] || n[:badge] || BauplanUI.inline_link?(n[:description]))
     root_action = bound && !disabled && !has_inner
     surface = bound && !disabled && has_inner
     nav_href = n[:href] && !BauplanUI.mutation?(n)
@@ -127,7 +128,7 @@ module BauplanUI
           end
           draw(n[:badge]) if n[:badge]
         end
-        p(class: "bpu-item-desc") { plain n[:description] } if n[:description]
+        p(class: "bpu-item-desc") { inline_text(n[:description], links: !disabled) } if n[:description]
       end
       span(class: "bpu-item-meta") { plain n[:meta] } if n[:meta]
       if has_trailing
@@ -166,28 +167,31 @@ module BauplanUI
     indeterminate = !n.key?(:value)
     val = indeterminate ? nil : [[n[:value], 0].max, max].min
     pct = indeterminate ? nil : ((val.to_f / max) * 100).round
-    display_val = n[:value_text] || (n[:show_value] && !indeterminate ? "#{pct}%" : nil)
+    value_text = n.fetch(:value_text) do
+      indeterminate ? ui_t("progress.indeterminate") : ui_t("progress.percent", value: pct)
+    end
+    show_value = n[:value_text] || (n[:show_value] && !indeterminate)
     div(**attrs(n), class: "bpu-progress", data_tone: n.fetch(:tone, "accent"),
       data_size: n.fetch(:size, "md"), data_state: indeterminate ? "indeterminate" : "determinate") do
       div(class: "bpu-progress-head") do
         label(class: "bpu-progress-label", for: part_id(key, "bar")) { plain n[:label] }
-        span(class: "bpu-progress-val") { plain display_val } if display_val
+        span(class: "bpu-progress-val") { plain value_text } if show_value
       end
       progress_attrs = {
         id: part_id(key, "bar"),
         class: "bpu-progress-bar",
         max: max,
-        aria_valuetext: n[:value_text] || (indeterminate ? "In progress" : "#{pct}%")
+        aria_valuetext: value_text
       }
       progress_attrs[:value] = val unless indeterminate
-      progress(**progress_attrs) { plain(display_val || (indeterminate ? "In progress" : "#{pct}%")) }
+      progress(**progress_attrs) { plain value_text }
       small(class: "bpu-progress-hint") { plain n[:hint] } if n[:hint]
     end
   end
 
   register :spinner, kind: :content, required: {},
     optional: BASE.merge(label: :text, show_label: :bool, size: %w[sm md lg], tone: TONES) do |n|
-    label_text = n.fetch(:label, "Loading")
+    label_text = n.fetch(:label) { ui_t("spinner.loading") }
     span(**attrs(n), class: "bpu-loader", role: "status", aria_live: "polite",
       data_size: n.fetch(:size, "md"), data_tone: n.fetch(:tone, "accent")) do
       span(class: "bpu-loader-ring", aria_hidden: "true")
@@ -202,7 +206,7 @@ module BauplanUI
     width = n.fetch(:width, "full")
     height = n.fetch(:height, "md")
     div(**attrs(n), class: "bpu-skeleton-wrap", role: "status", aria_busy: "true",
-      aria_label: n.fetch(:label, "Loading content"), data_variant: variant, data_size: height) do
+      aria_label: n.fetch(:label) { ui_t("skeleton.loading") }, data_variant: variant, data_size: height) do
       case variant
       when "text"
         count = n.fetch(:lines, 3)
@@ -288,7 +292,7 @@ module BauplanUI
         blockquote(class: "bpu-typo", data_variant: "blockquote") do
           p { plain n[:text] }
         end
-        figcaption(class: "bpu-typo-cite") { plain "— #{n[:cite]}" } if n[:cite]
+        figcaption(class: "bpu-typo-cite") { plain ui_t("typography.citation", cite: n[:cite]) } if n[:cite]
       end
     when "ul", "ol"
       tag(variant.to_sym, **common) do
@@ -296,6 +300,8 @@ module BauplanUI
       end
     end
   end
+
+  CODE_COPY_MESSAGES = ENGLISH.fetch(:code_block).slice(*%i[copy copied copied_live]).freeze
 
   register :code_block, kind: :content, required: {code: :text},
     optional: BASE.merge(language: :text, filename: :text, copyable: :bool,
@@ -305,7 +311,13 @@ module BauplanUI
     lines = n[:code].split("\n", -1)
     highlighted = Array(n[:highlight_lines])
     use_lines = n[:line_numbers] || highlighted.any?
-    region_label = n[:filename] || (n[:language] ? "#{n[:language]} code" : "Code snippet")
+    region_label = n.fetch(:filename) do
+      if n[:language]
+        ui_t("code_block.language", language: n[:language])
+      else
+        ui_t("code_block.snippet")
+      end
+    end
 
     figure(**attrs(n), class: "bpu-code-block") do
       if show_head
@@ -316,12 +328,14 @@ module BauplanUI
             span(class: "bpu-code-lang") { plain n[:language] } if n[:language]
           end
           if copyable
-            div(class: "bpu-code-tools") do
+            div(class: "bpu-code-tools", data_bpu_i18n: ui_messages("code_block", **CODE_COPY_MESSAGES)) do
               button(type: "button", class: "bpu-btn bpu-code-copy", data_variant: "ghost", data_size: "sm",
-                data_bpu_copy: "code", aria_label: "Copy #{region_label}") do
+                data_bpu_copy: "code", aria_label: ui_t("code_block.copy_label", label: region_label)) do
                 span(class: "bpu-btn-body") do
                   glyph("copy")
-                  span(class: "bpu-code-copy-label", data_bpu_copy_label: "true") { plain "Copy" }
+                  span(class: "bpu-code-copy-label", data_bpu_copy_label: "true") do
+                    plain ui_t("code_block.copy")
+                  end
                 end
               end
               span(class: "bpu-sr", role: "status", aria_live: "polite", data_bpu_copy_live: "true")
@@ -387,7 +401,8 @@ module BauplanUI
           small(class: "bpu-attachment-meta") { plain n[:meta] }
         end
         if status == "uploading"
-          bar_attrs = {class: "bpu-progress-bar bpu-attachment-progress", max: 100, aria_label: "Uploading #{n[:name]}"}
+          bar_attrs = {class: "bpu-progress-bar bpu-attachment-progress", max: 100,
+            aria_label: ui_t("attachment.uploading", name: n[:name])}
           bar_attrs[:value] = n[:progress] if n.key?(:progress)
           progress(**bar_attrs)
         end
@@ -396,7 +411,8 @@ module BauplanUI
         div(class: "bpu-cluster bpu-attachment-actions", data_gap: "xs") { nodes(n[:actions]) }
       elsif nav_href && n[:download] && status == "ready" && !disabled
         action_tag(n, class: "bpu-btn", data_variant: "ghost", data_size: "sm", data_square: true,
-          download: true, aria_label: "Download #{n[:name]}", title: "Download") do
+          download: true, aria_label: ui_t("attachment.download_label", name: n[:name]),
+          title: ui_t("attachment.download")) do
           span(class: "bpu-btn-body") { glyph("download") }
         end
       end
@@ -406,7 +422,11 @@ module BauplanUI
   register :marker, kind: :content, required: {label: :text},
     optional: BASE.merge(detail: :text, icon: :icon, tone: TONES, variant: %w[pill line]) do |n|
     tone = n.fetch(:tone, "neutral")
-    aria = n[:detail] ? "#{n[:label]} — #{n[:detail]}" : n[:label]
+    aria = if n[:detail]
+      ui_t("marker.label_detail", label: n[:label], detail: n[:detail])
+    else
+      n[:label]
+    end
     div(**attrs(n), class: "bpu-marker", role: "separator", aria_label: aria,
       data_tone: tone, data_variant: n.fetch(:variant, "pill")) do
       span(class: "bpu-marker-chip") do
@@ -418,7 +438,7 @@ module BauplanUI
   end
 
   register :bubble, kind: :content, required: {},
-    optional: BASE.merge(text: :text, children: DISPLAY_INLINE, align: %w[start end center],
+    optional: BASE.merge(text: :inline, children: DISPLAY_INLINE, align: %w[start end center],
       tone: TONES, variant: %w[subtle solid outline], status: %w[sent pending streaming error],
       timestamp: :text, meta: :text) do |n|
     align = n.fetch(:align, "start")
@@ -427,10 +447,10 @@ module BauplanUI
     status = n.fetch(:status, "sent")
     div(**attrs(n), class: "bpu-bubble", data_align: align, data_variant: variant,
       data_tone: tone, data_state: status) do
-      p(class: "bpu-bubble-text") { plain n[:text] } if n[:text]
+      p(class: "bpu-bubble-text") { inline_text(n[:text]) } if n[:text]
       div(class: "bpu-bubble-body") { nodes(n[:children]) } if n[:children]&.any?
       if status == "streaming" && !n[:text] && !n[:children]&.any?
-        span(class: "bpu-typing", role: "status", aria_label: "Composing reply") do
+        span(class: "bpu-typing", role: "status", aria_label: ui_t("bubble.composing")) do
           3.times { span(class: "bpu-typing-dot", aria_hidden: "true") }
         end
       end
@@ -440,12 +460,12 @@ module BauplanUI
           time(class: "bpu-bubble-time") { plain n[:timestamp] } if n[:timestamp]
           case status
           when "pending"
-            span(class: "bpu-bubble-status") { glyph("clock"); span(class: "bpu-sr") { plain "Sending" } }
+            span(class: "bpu-bubble-status") { glyph("clock"); span(class: "bpu-sr") { plain ui_t("bubble.sending") } }
           when "error"
-            span(class: "bpu-bubble-status", role: "alert") { glyph("circle-exclamation-point"); plain "Failed" }
+            span(class: "bpu-bubble-status", role: "alert") { glyph("circle-exclamation-point"); plain ui_t("bubble.failed") }
           when "streaming"
             if n[:text] || n[:children]&.any?
-              span(class: "bpu-bubble-status") { glyph("sparkles"); span(class: "bpu-sr") { plain "Streaming" } }
+              span(class: "bpu-bubble-status") { glyph("sparkles"); span(class: "bpu-sr") { plain ui_t("bubble.streaming") } }
             end
           end
         end
@@ -455,7 +475,7 @@ module BauplanUI
 
   register :message, kind: :content, required: {author: :text},
     optional: BASE.merge(role: %w[user assistant system], avatar_src: :src, avatar_tone: TONES,
-      badge: :text, timestamp: :text, text: :text, children: {slot: %i[content layout action control group], min: 1},
+      badge: :text, timestamp: :text, text: :inline, children: {slot: %i[content layout action control group], min: 1},
       attachments: {slot: [:content], min: 1}, actions: ACTIONS,
       status: %w[sent pending streaming error], grouped: :bool) do |n|
     msg_role = n.fetch(:role, "assistant")
@@ -465,7 +485,7 @@ module BauplanUI
     grouped = !!n[:grouped]
     article(**attrs(n), class: "bpu-message", data_role: msg_role, data_align: align,
       data_state: n.fetch(:status, "sent"), data_bpu_grouped: grouped ? "true" : nil,
-      aria_label: "Message from #{n[:author]}") do
+      aria_label: ui_t("message.from", author: n[:author])) do
       if msg_role != "system"
         div(class: "bpu-message-rail") do
           unless grouped
@@ -498,6 +518,8 @@ module BauplanUI
     end
   end
 
+  SCROLLER_MESSAGES = ENGLISH.fetch(:message_scroller).slice(*%i[latest jump_latest]).freeze
+
   register :message_scroller, kind: :group,
     required: {label: :text, children: {slot: %i[content group layout], min: 1}},
     optional: BASE.merge(height: %w[sm md lg], stick_to_bottom: :bool,
@@ -506,18 +528,24 @@ module BauplanUI
     stick = n.fetch(:stick_to_bottom, true)
     section(**attrs(n), class: "bpu-panel bpu-scroller", data_size: n.fetch(:height, "md"),
       data_bpu_scroller: "true", data_bpu_stick: stick ? "true" : "false",
-      data_bpu_unread: unread.to_s) do
+      data_bpu_unread: unread.to_s, data_bpu_i18n: ui_messages("message_scroller", **SCROLLER_MESSAGES)) do
       div(class: "bpu-scroller-stage") do
         div(class: "bpu-scroller-viewport", role: "log", aria_label: n[:label], aria_live: "polite",
           aria_relevant: "additions", tabindex: 0, data_bpu_scroller_viewport: "true") do
           div(class: "bpu-scroller-list") { nodes(n[:children]) }
         end
+        if unread > 0
+          jump_label = ui_t("message_scroller.jump_unread", count: unread)
+          label = ui_t("message_scroller.unread", count: unread)
+        else
+          jump_label = ui_t("message_scroller.jump_latest")
+          label = ui_t("message_scroller.latest")
+        end
         button(type: "button", class: "bpu-btn bpu-scroller-jump", data_variant: "solid", data_size: "sm",
-          data_bpu_scroller_jump: "true", hidden: unread > 0 ? nil : true,
-          aria_label: unread > 0 ? "Jump to #{unread} new messages" : "Jump to latest messages") do
+          data_bpu_scroller_jump: "true", hidden: unread > 0 ? nil : true, aria_label: jump_label) do
           span(class: "bpu-btn-body") do
             glyph("arrow-down")
-            span(data_bpu_scroller_label: "true") { plain(unread > 0 ? "#{unread} new" : "Latest") }
+            span(data_bpu_scroller_label: "true") { plain label }
           end
         end
       end
@@ -532,6 +560,8 @@ module BauplanUI
     optional: {description: :text, multiple: :bool, required: :bool, selected: :labels,
       value: :text, allow_other: :bool, other_placeholder: :string}
   }.freeze
+
+  QUESTIONNAIRE_MESSAGES = ENGLISH.fetch(:questionnaire).slice(*%i[step answered]).freeze
 
   register :questionnaire, kind: :group,
     required: {title: :text, questions: {list: QUESTION_RECORD}},
@@ -564,7 +594,8 @@ module BauplanUI
 
     section(**attrs(n), class: "bpu-panel bpu-questionnaire", data_variant: mode,
       data_state: status, data_bpu_questionnaire: "true", data_bpu_mode: mode,
-      data_bpu_total: total.to_s, data_bpu_step: "0") do
+      data_bpu_total: total.to_s, data_bpu_step: "0",
+      data_bpu_i18n: status == "submitted" ? nil : ui_messages("questionnaire", **QUESTIONNAIRE_MESSAGES)) do
       div(class: "bpu-panel-head") do
         div do
           h2 { plain n[:title] }
@@ -574,11 +605,11 @@ module BauplanUI
           data_bpu_q_status: "true") do
           if status == "submitted"
             glyph("circle-check")
-            plain "Submitted"
+            plain ui_t("questionnaire.submitted")
           elsif mode == "stepped"
-            plain "Step 1 of #{total}"
+            plain ui_t("questionnaire.step", step: 1, total: total)
           else
-            plain "#{answered} / #{total} answered"
+            plain ui_t("questionnaire.answered", count: answered, total: total)
           end
         end
       end
@@ -600,7 +631,7 @@ module BauplanUI
               span { plain q[:prompt] }
               if q[:required]
                 span(class: "bpu-q-req", aria_hidden: "true") { plain "*" }
-                span(class: "bpu-sr") { plain " (required)" }
+                span(class: "bpu-sr") { plain ui_t("questionnaire.required") }
               end
             end
             p(class: "bpu-q-desc") { plain q[:description] } if q[:description]
@@ -620,10 +651,10 @@ module BauplanUI
             if q[:allow_other]
               other_id = next_id
               div(class: "bpu-field bpu-q-other") do
-                label(for: other_id) { plain "Other note" }
+                label(for: other_id) { plain ui_t("questionnaire.other_note") }
                 div(class: "bpu-input") do
                   input(id: other_id, type: "text", name: "#{prefix}[#{q[:id]}_other]",
-                    placeholder: q.fetch(:other_placeholder, "Add custom detail"), disabled: disabled)
+                    placeholder: q.fetch(:other_placeholder) { ui_t("questionnaire.other_placeholder") }, disabled: disabled)
                 end
               end
             end
@@ -636,12 +667,12 @@ module BauplanUI
             div(class: "bpu-cluster", data_gap: "sm") do
               button(type: "button", class: "bpu-btn", data_variant: "outline", data_size: "sm",
                 data_bpu_q_prev: "true", disabled: true) do
-                span(class: "bpu-btn-body") { glyph("chevron-left"); plain "Back" }
+                span(class: "bpu-btn-body") { glyph("chevron-left"); plain ui_t("questionnaire.back") }
               end
               if total > 1
                 button(type: "button", class: "bpu-btn", data_variant: "solid", data_size: "sm",
                   data_bpu_q_next: "true", disabled: disabled) do
-                  span(class: "bpu-btn-body") { plain "Next"; glyph("chevron-right") }
+                  span(class: "bpu-btn-body") { plain ui_t("questionnaire.next"); glyph("chevron-right") }
                 end
               end
             end
@@ -649,7 +680,10 @@ module BauplanUI
           button(type: n.fetch(:submit_type, "submit"), class: "bpu-btn", data_variant: "primary",
             data_bpu_q_submit: "true", hidden: (mode == "stepped" && total > 1) ? true : nil,
             disabled: disabled) do
-            span(class: "bpu-btn-body") { glyph("check"); plain n.fetch(:submit_label, "Submit answers") }
+            span(class: "bpu-btn-body") do
+              glyph("check")
+              plain n.fetch(:submit_label) { ui_t("questionnaire.submit") }
+            end
           end
         end
       end
@@ -743,8 +777,8 @@ module BauplanUI
   DESCRIPTION_ITEM_RECORD = {
     record: {term: :text},
     optional: {
-      value: :text,
-      detail: :text,
+      value: :inline,
+      detail: :inline,
       content: {node: %i[content action control layout]},
       actions: ACTIONS,
       icon: :icon,
@@ -779,9 +813,9 @@ module BauplanUI
             end
             dd(class: "bpu-dl-def") do
               div(class: "bpu-dl-main") do
-                span(class: "bpu-dl-value") { plain item[:value] } if item[:value]
+                span(class: "bpu-dl-value") { inline_text(item[:value]) } if item[:value]
                 div(class: "bpu-dl-slot") { draw(item[:content]) } if item[:content]
-                small(class: "bpu-dl-detail") { plain item[:detail] } if item[:detail]
+                small(class: "bpu-dl-detail") { inline_text(item[:detail]) } if item[:detail]
               end
               if item[:actions]&.any?
                 div(class: "bpu-cluster bpu-dl-actions", data_gap: "xs") { nodes(item[:actions]) }

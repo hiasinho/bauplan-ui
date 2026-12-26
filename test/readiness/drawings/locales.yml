@@ -1,0 +1,51 @@
+en:
+  drawings:
+    project: "Drawing register"
+    review: "Review %{drawing} with %{lead}"
+    revision: "Current revision: %{revision}"
+    actions: "Drawing actions"
+    details: "Drawing details"
+    responsible: "%{lead} is responsible for %{drawing}."
+    archive: "Archive drawing"
+    archive_question: "Archive this drawing?"
+    consequence: "It leaves the active register. The drawing and its history are kept."
+    keep: "Keep drawing"
+    confirm: "Archive"
+    archived: "Archived"
+    archived_notice: "%{drawing} is no longer in the active register."
+    back: "Back to drawing"
+    refused: "Nothing changed"
+  activerecord:
+    errors:
+      models:
+        drawing:
+          attributes:
+            base:
+              already_archived: "This drawing was already archived."
+de:
+  bauplan_ui:
+    dialog:
+      close: "Schließen"
+  drawings:
+    project: "Planverzeichnis"
+    review: "Mit %{lead} %{drawing} prüfen"
+    revision: "Aktueller Stand: %{revision}"
+    actions: "Planaktionen"
+    details: "Plandetails"
+    responsible: "Für %{drawing} ist %{lead} verantwortlich."
+    archive: "Plan archivieren"
+    archive_question: "Diesen Plan archivieren?"
+    consequence: "Er verlässt das aktive Verzeichnis. Plan und Verlauf bleiben erhalten."
+    keep: "Plan behalten"
+    confirm: "Archivieren"
+    archived: "Archiviert"
+    archived_notice: "%{drawing} steht nicht mehr im aktiven Verzeichnis."
+    back: "Zurück zum Plan"
+    refused: "Nichts geändert"
+  activerecord:
+    errors:
+      models:
+        drawing:
+          attributes:
+            base:
+              already_archived: "Dieser Plan wurde bereits archiviert."

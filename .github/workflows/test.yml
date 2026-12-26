@@ -39,6 +39,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: bundle exec ruby bin/bauplan-ui verify
       - run: bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'
+      - name: Check optional RuboCop plugin
+        run: |
+          bundle exec ruby -e 'Dir["rubocop/test/**/*_test.rb"].sort.each { |f| require_relative f }; abort "Plugin tests missing" unless defined?(Minitest)'
+          (cd rubocop && gem build rubocop-bauplan_ui.gemspec --output "$RUNNER_TEMP/rubocop-bauplan_ui.gem")
       - run: bundle exec ruby test/mutations.rb
       - run: |
           bundle exec ruby test/properties.rb
@@ -110,6 +114,13 @@ jobs:
       - run: npx playwright-core install --with-deps chromium firefox webkit
       - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
       - run: npm run engines
+      - name: Exercise draft streams and localized decisions
+        run: |
+          for engine in firefox webkit; do
+            OVERLAY_ENGINE="$engine" node test/modules/overlays.cjs
+            READINESS_ENGINE="$engine" node test/modules/stream_drafts.cjs
+            READINESS_ENGINE="$engine" node test/readiness/drawings.cjs
+          done
       - run: npm run adaptive
         env:
           ENGINES: chromium,firefox,webkit

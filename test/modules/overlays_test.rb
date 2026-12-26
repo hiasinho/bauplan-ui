@@ -2,6 +2,7 @@
 
 require "minitest/autorun"
 require "nokogiri"
+require "i18n"
 require_relative "../../lib/bauplan_ui"
 
 class OverlaysTest < Minitest::Test
@@ -12,10 +13,10 @@ class OverlaysTest < Minitest::Test
     assert_equal expected.sort, CATALOG.keys.sort
     CATALOG.each do |name, entry|
       [entry.fetch("example"), *entry.fetch("variants").values].each do |node|
-        if name == "dropdown_menu" && node.fetch("ui") == "cluster"
+        if %w[dropdown_menu alert_dialog].include?(name) && node.fetch("ui") == "cluster"
           menu, dialog = node.fetch("children")
-          assert_equal name, menu.fetch("ui")
-          assert_equal "dialog", dialog.fetch("ui")
+          assert_includes [menu, dialog].map { |child| child.fetch("ui") }, name
+          assert_includes %w[dialog alert_dialog], dialog.fetch("ui")
           assert_includes menu.fetch("items").map { |item| item["dialog"] }, dialog.fetch("id")
         else
           assert_equal name, node.fetch("ui")
@@ -155,9 +156,73 @@ class OverlaysTest < Minitest::Test
         BauplanUI.render(ui: kind, open: true, title: "Edit track", trigger: {ui: :button, label: "Save", type: "submit"}, children: body)
       end
     end
-    assert_raises(BauplanUI::Invalid) do
-      BauplanUI.render(ui: :alert_dialog, open: true, title: "Remove?", description: "Gone.", confirm: "Remove")
+  end
+
+  ARCHIVE = {ui: :alert_dialog, id: "archive", title: "Archive drawing?", description: "It leaves the current set.",
+             confirm: "Archive drawing", tone: :danger, accept: {action: "drawings#archive"}}.freeze
+
+  def test_alert_dialog_opens_from_a_trigger_a_menu_or_the_server
+    [true, false].each do |open|
+      doc = Nokogiri::HTML5.fragment(BauplanUI.render(**ARCHIVE, open: open))
+      root = doc.at_css("#archive[data-bpu-overlay=alert_dialog]")
+      assert_equal ["dialog"], root.element_children.map(&:name), "no empty trigger"
+      panel = root.at_css("> dialog[role=alertdialog]")
+      assert_equal open, panel.key?("open")
+      assert_equal "Archive drawing?", doc.at_css("##{panel["aria-labelledby"]}").text
+      assert_equal "It leaves the current set.", doc.at_css("##{panel["aria-describedby"]}").text
+      cancel, confirm = panel.css("button").to_a
+      assert_equal ["Cancel", panel["id"], "close"], [cancel.text, cancel["commandfor"], cancel["command"]]
+      assert_equal ["Archive drawing", "click->drawings#archive", nil], [confirm.text, confirm["data-action"], confirm["commandfor"]]
+      assert_empty doc.css("[data-bpu-opener],[command=show-modal]")
     end
+
+    trigger = {ui: :button, label: "Archive"}
+    {nil => "false", false => "false", true => "true"}.each do |open, expanded|
+      doc = Nokogiri::HTML5.fragment(BauplanUI.render(**ARCHIVE, trigger: trigger, **{open: open}.compact))
+      opener = doc.at_css("[data-bpu-opener][command=show-modal]")
+      assert_equal [expanded, doc.at_css("dialog")["id"]], [opener["aria-expanded"], opener["commandfor"]]
+      assert_equal open == true, doc.at_css("dialog").key?("open")
+    end
+
+    error = assert_raises(BauplanUI::Invalid) { BauplanUI.render(**ARCHIVE) }
+    assert_equal "$.trigger", error.path
+    [{open: "true"}, {open: nil}, {open: false, trigger: {ui: :button, label: "Save", type: "submit"}},
+     {open: false, accept: {disabled: true}}].each do |props|
+      assert_raises(BauplanUI::Invalid, props.inspect) { BauplanUI.render(**ARCHIVE, **props) }
+    end
+  end
+
+  # Every phrase this module supplies itself, in its own locale so no other test sees it.
+  def test_built_in_words_are_translated_and_authored_words_win
+    I18n.backend.store_translations(:"x-overlays", bauplan_ui: {
+      alert_dialog: {cancel: "Abbrechen & zurück"}, drawer: {close: "Schublade schließen"}, sheet: {close: "Blatt schließen"},
+      command: {close: "Suche schließen", empty: "Keine Treffer"}, toast: {dismiss: "Ausblenden"}
+    })
+    trigger = {ui: :button, label: "Open"}
+    body = [{ui: :text, text: "West elevation"}]
+    command = {ui: :command, label: "Search", trigger: trigger, items: [{label: "Plans"}]}
+    phrases = lambda do |node, selector|
+      Nokogiri::HTML5.fragment(BauplanUI.render(node)).css(selector).map(&:text)
+    end
+    dismiss = "[data-bpu-overlay-dismiss]"
+    cases = [
+      [ARCHIVE.merge(open: false), dismiss, ["Cancel"], ["Abbrechen & zurück"]],
+      [ARCHIVE.merge(open: false, cancel: "Keep it"), dismiss, ["Keep it"], ["Keep it"]],
+      [{ui: :drawer, open: false, title: "Edit", children: body}, dismiss, ["Close"], ["Schublade schließen"]],
+      [{ui: :sheet, open: false, title: "Edit", children: body}, dismiss, ["Close"], ["Blatt schließen"]],
+      [command, "#{dismiss},.bpu-command-empty", ["Close", "No results"], ["Suche schließen", "Keine Treffer"]],
+      [command.merge(empty: "Nothing here"), ".bpu-command-empty", ["Nothing here"], ["Nothing here"]],
+      [{ui: :toast, title: "Saved"}, dismiss, ["Dismiss"], ["Ausblenden"]]
+    ]
+    enforced, I18n.enforce_available_locales = I18n.enforce_available_locales, false
+    cases.each do |node, selector, english, translated|
+      assert_equal english, phrases.call(node, selector)
+      assert_equal translated, I18n.with_locale(:"x-overlays") { phrases.call(node, selector) }
+      assert_equal english, I18n.with_locale(:"x-untranslated") { phrases.call(node, selector) }
+    end
+  ensure
+    I18n.enforce_available_locales = enforced unless enforced.nil?
+    I18n.backend.translations.delete(:"x-overlays")
   end
 
   def test_safe_labels_and_unavailable_links

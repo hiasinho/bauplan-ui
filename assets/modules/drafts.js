@@ -1,6 +1,6 @@
 // BauplanUI drafts: a form marked data-preserve-draft="true" keeps unsaved input while Turbo morphs the
-// page or its frame for an unrelated refresh. Everything the server sends on purpose still wins: a rejected
-// save, a stream, a replaced frame, a successful submission. State lives on the form (data-bpu-draft).
+// page or its frame for an unrelated refresh. Background morph streams must explicitly opt in too.
+// Ordinary streams, rejected saves and removal remain authoritative.
 (() => {
   const key = Symbol.for('bauplan_ui.drafts.v1');
   if (document[key]) return;
@@ -13,17 +13,92 @@
 
   // edited: unsaved input. submitting: sent, outcome unknown. saved: accepted, the server owns it again.
   const STATE = 'data-bpu-draft';
+  // Only requests built from the current edit can settle it. A new edit invalidates
+  // the whole group, including requests paused before turbo:submit-start.
+  const requests = new WeakMap(), resets = new WeakMap(), lastInput = new WeakMap();
   const touched = event => {
     const form = event.target.form || event.target.closest?.('form');
-    if (marked(form)) form.setAttribute(STATE, 'edited');
+    if (marked(form)) {
+      const field = event.target;
+      // Blurring a text field fires change for the same value after an input
+      // autosave. Do not turn that already submitted edit into a new draft.
+      if (field instanceof HTMLTextAreaElement || (field instanceof HTMLInputElement &&
+          !['checkbox', 'radio', 'file'].includes(field.type))) {
+        const previous = lastInput.get(field);
+        if (event.type === 'input') lastInput.set(field, field.value);
+        else {
+          lastInput.delete(field);
+          if (previous === field.value) return;
+        }
+      }
+      resets.delete(form);
+      requests.delete(form);
+      form.setAttribute(STATE, 'edited');
+    }
   };
-  on('input', touched);
-  on('change', touched);
+  // Capture before a form-level autosave calls requestSubmit().
+  on('input', touched, true);
+  on('change', touched, true);
   on('reset', event => {
-    if (marked(event.target)) setTimeout(() => { if (!event.defaultPrevented) event.target.removeAttribute(STATE); });
+    const form = event.target;
+    if (!marked(form)) return;
+    resets.set(form, event);
+    setTimeout(() => {
+      if (resets.get(form) !== event) return;
+      resets.delete(form);
+      if (event.defaultPrevented) return;
+      requests.delete(form);
+      form.removeAttribute(STATE);
+      for (const field of form.elements) lastInput.delete(field);
+    });
+  }, true);
+  // A morph can reuse the same form for a different server revision. Skipped
+  // forms do not receive this event and keep their in-flight submissions.
+  on('turbo:morph-element', ({ target }) => {
+    requests.delete(target);
+    resets.delete(target);
+    lastInput.delete(target);
   });
-  on('turbo:submit-start', event => {
-    if (marked(event.target) && unsaved(event.target)) event.target.setAttribute(STATE, 'submitting');
+  // Turbo serializes on submit, before confirmation. A standalone FormData
+  // snapshot must never associate an older confirmation with a later edit.
+  on('submit', event => {
+    const form = event.target;
+    if (!marked(form)) return;
+    if (!requests.has(form)) requests.set(form, { pending: new WeakSet(), active: new Set() });
+    requests.get(form).submit = event;
+  }, true);
+  on('formdata', ({ target, formData }) => {
+    const group = requests.get(target);
+    // Only keep the serialization made during a submit that can await
+    // confirmation. Turbo appends the submitter to this same FormData.
+    if (group?.submit.eventPhase && (target.hasAttribute('data-turbo-confirm') ||
+        group.submit.submitter?.hasAttribute('data-turbo-confirm'))) group.confirmation = formData;
+  }, true);
+  on('turbo:before-fetch-request', ({ target, detail }) => {
+    const group = requests.get(target);
+    if (!group) return;
+    const { fetchOptions, url } = detail;
+    // Normally Turbo builds the request inside submit. A late confirmation
+    // can instead arrive after a second submit (even one vetoed locally).
+    // Only associate it if it carries this edit's serialized values.
+    if (!group.submit.eventPhase) {
+      const data = group.confirmation;
+      if (!data) return;
+      if (fetchOptions.body !== data) {
+        const sent = fetchOptions.body ?? url.searchParams;
+        const expected = new URLSearchParams([...data].filter(([, value]) => !(value instanceof File)));
+        if (!(sent instanceof URLSearchParams) || sent.toString() !== expected.toString()) return;
+      }
+    }
+    group.pending.add(fetchOptions);
+  }, true);
+  on('turbo:submit-start', ({ target, detail }) => {
+    const group = requests.get(target);
+    if (!group || !marked(target) || !unsaved(target)) return;
+    const { formSubmission } = detail;
+    if (!group.pending.delete(formSubmission.fetchRequest.fetchOptions)) return;
+    group.active.add(formSubmission);
+    target.setAttribute(STATE, 'submitting');
   });
   // Success saves the form, except through a formaction that answers in place: that may be a preview, so only
   // a redirect counts. data-preserve-draft on the submit button says it outright: true keeps, false settles.
@@ -31,11 +106,15 @@
     const keep = submitter?.getAttribute('data-preserve-draft');
     return success && (keep ? keep !== 'true' : !submitter?.hasAttribute('formaction') || !!fetchResponse?.redirected);
   };
-  // Input typed while the request was running has already put the form back to edited.
-  on('turbo:submit-end', event => {
-    if (marked(event.target) && event.target.getAttribute(STATE) === 'submitting') {
-      event.target.setAttribute(STATE, settles(event.detail) ? 'saved' : 'edited');
-    }
+  // A cancelled or failed request must not disarm another save still in flight.
+  on('turbo:submit-end', ({ target, detail }) => {
+    const group = requests.get(target);
+    if (!group?.active.delete(detail.formSubmission)) return;
+    if (!marked(target) || target.getAttribute(STATE) !== 'submitting') return;
+    if (settles(detail)) {
+      requests.delete(target);
+      target.setAttribute(STATE, 'saved');
+    } else if (!group.active.size) target.setAttribute(STATE, 'edited');
   });
 
   // A rejected save is unsaved input that arrives in new markup, recognizable by its errors.
@@ -68,12 +147,15 @@
     return null;
   };
 
-  // Set only while Turbo morphs for a refresh, which is synchronous. Morphing streams run outside of it.
+  // Turbo performs the morph synchronously. Restrict protection to this one render.
   let refresh = null, sequence = 0;
-  function begin(current, next) {
+  function begin(current, next, streamAction = null) {
     const mine = forms(current), theirs = forms(next), aliases = [];
+    if (streamAction === 'replace' && marked(current)) mine.unshift(current);
     refresh = { kept: new Set(), frames: new Set(), drafts: [] };
     for (const form of mine) {
+      // A partial stream cannot prove that an anonymous form is unique across the page.
+      if (streamAction && (!form.id || !form.getAttribute('action'))) continue;
       const name = identity(form), match = only(mine, name) && only(theirs, name);
       const draft = unsaved(form);
       if (match) {
@@ -85,7 +167,7 @@
         }
         if (draft && !rejected(match)) refresh.kept.add(form);
       }
-      const frame = !match && draft && placeholderFor(form, next);
+      const frame = !streamAction && !match && draft && placeholderFor(form, next);
       if (frame) refresh.frames.add(frame);
       if (frame || refresh.kept.has(form)) refresh.drafts.push(form);
     }
@@ -113,6 +195,20 @@
       fields.forEach(el => el.removeAttribute('autofocus'));
       frame.addEventListener('turbo:frame-render', () => fields.forEach(el => el.setAttribute('autofocus', '')), { once: true });
     });
+  });
+
+  on('turbo:before-stream-render', event => {
+    const { newStream, render } = event.detail;
+    if (newStream?.getAttribute('data-preserve-draft') !== 'true' || !render) return;
+    const action = newStream.getAttribute('action');
+    if (newStream.getAttribute('method') !== 'morph' || !['replace', 'update'].includes(action)) return;
+    event.detail.render = stream => {
+      // Recheck identity and dirtiness at render time: a save may have settled since arrival.
+      const targets = stream.targetElements;
+      if (targets.length !== 1) return render(stream);
+      const end = begin(targets[0], stream.templateElement.content, action);
+      try { return render(stream); } finally { end(); }
+    };
   });
 
   on('turbo:before-morph-element', event => {

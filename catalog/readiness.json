@@ -34,7 +34,7 @@
         {"ui": "input", "name": "visit[contact]", "label": "Site contact", "placeholder": "Full name"}
       ]
     },
-    "notes": "Set source to the ID of the controlling input, select or radio_group. Use checked for a checkbox or switch, or equals for a value. A radio_group compares the value of its selected choice and does not accept checked. equals: \"\" matches an empty value. With JavaScript, inactive fields keep their values but do not submit or block validation.\n\nWithout JavaScript the fields stay available. Apply the same rule on the server and ignore irrelevant parameters. If a field is required only sometimes, validate it on the server so it cannot block a submission without JavaScript.",
+    "notes": "Set source to the ID of the controlling input, select or radio_group. Use checked for a checkbox or switch, or equals for a value. A radio_group compares the value of its selected choice and does not accept checked. equals: \"\" matches an empty value. Compare against option values, not labels. lint reports impossible_condition when equals matches no option of a radio_group or select in the same tree: a warning for a fragment and an error with --document. With JavaScript, inactive fields keep their values but do not submit or block validation.\n\nWithout JavaScript the fields stay available. Apply the same rule on the server and ignore irrelevant parameters. If a field is required only sometimes, validate it on the server so it cannot block a submission without JavaScript.",
     "variants": {
       "Match an empty option": {
         "ui": "stack", "children": [
