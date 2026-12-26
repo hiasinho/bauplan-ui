@@ -170,6 +170,10 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert.equal(await focused(), 'ines');
     await page.keyboard.press('Home');
     assert.equal(await focused(), 'maya');
+    await page.keyboard.type('fe'); // typing on an option carries on in the search box
+    assert.equal(await page.inputValue('#crew-panel input[type=search]'), 'fe');
+    assert.deepEqual(await shown('crew'), ['felix']);
+    await page.keyboard.press('Escape');
     assert.deepEqual(await seen(), ['change:crew[]:felix=true']);
 
     // Clear leaves disabled choices alone and keeps focus inside the panel
@@ -240,6 +244,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
       assert(chooser.isMultiple());
     }
     await page.setInputFiles('#stems', [wav('drums.wav'), wav('bass-take-2.wav'), wav('keys.wav')]);
+    assert.equal(await page.getAttribute('.tmb-file-upload:has(#stems) .tmb-file-name', 'title'), 'drums.wav');
     assert.deepEqual(await rows('stems'), ['drums.wav|6.2 KB|Remove drums.wav', 'bass-take-2.wav|10.3 KB|Remove bass-take-2.wav', 'keys.wav|5.5 KB|Remove keys.wav']);
     assert.deepEqual(await seen(), ['change:stems[]:3']);
     await axe('files selected');

@@ -96,7 +96,8 @@
       list.replaceChildren(...files.map((file, i) => {
         const item = row.content.firstElementChild.cloneNode(true), remove = item.querySelector('[data-tmb-file-remove]');
         item.dataset.tmbFile = want[i];
-        item.querySelector('.tmb-file-name').textContent = file.name;
+        const label = item.querySelector('.tmb-file-name');
+        label.textContent = label.title = file.name; // the title keeps a truncated name readable
         item.querySelector('.tmb-file-size').textContent = size(file.size);
         const name = `${remove.title} ${file.name}`;
         remove.title = name;
@@ -241,6 +242,8 @@
       // Inside the popover Enter picks, like every other listbox; it must not submit the form behind it.
       event.preventDefault();
       target.click();
+    } else if (search && event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      search.focus(); // typing on an option continues in the search box, which receives this key
     }
   });
 
@@ -328,7 +331,7 @@
   // One observer covers first paint, Turbo renders, frames, streams and morphs. The attribute filter
   // catches a morph that strips the ready flag without touching any child.
   observer.observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['data-tmb-ready'] });
-  ['turbo:load', 'turbo:render', 'turbo:frame-render', 'turbo:morph'].forEach(type => on(type, schedule));
+  ['turbo:load', 'turbo:render', 'turbo:frame-render', 'turbo:morph', 'turbo:morph-element'].forEach(type => on(type, schedule));
   addEventListener('pageshow', schedule);
   if (document.readyState === 'loading') on('DOMContentLoaded', refresh, { once: true });
   else refresh();
