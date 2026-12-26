@@ -1971,13 +1971,21 @@
   .tmb-file-drop[data-tmb-drag] { border-color:var(--accent); border-style:solid; background:color-mix(in srgb,var(--accent) 6%,var(--paper)); color:color-mix(in srgb,var(--accent),var(--ink) 22%) }
   .tmb-file-drop:has(input:disabled) { background:var(--subtle); border-color:var(--line) }
   .tmb-file-drop:has(input:disabled) .tmb-file-prompt { color:var(--muted) }
-  .tmb-file-list { display:grid; gap:4px; margin:0; padding:0; list-style:none; min-width:0 }
-  .tmb-file-list:empty { display:none }
-  .tmb-file-item { display:flex; align-items:center; gap:9px; min-width:0; padding:4px; padding-inline-start:11px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--corner); font-size:13px; --icon:16px }
+  .tmb-file-list,.tmb-file-kept { display:grid; gap:4px; margin:0; padding:0; list-style:none; min-width:0 }
+  .tmb-file-list:empty,.tmb-file-kept[hidden] { display:none }
+  .tmb-file-item { display:flex; flex-wrap:wrap; align-items:center; gap:9px; min-width:0; padding:4px; padding-inline-start:11px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--corner); font-size:13px; --icon:16px }
   .tmb-file-item > .tmb-icon { color:var(--muted) }
   .tmb-file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:520 }
   .tmb-file-size { flex:none; color:var(--muted); font-size:12px; font-weight:420; font-variant-numeric:tabular-nums }
   .tmb-file-item .tmb-btn { color:var(--muted) }
+  .tmb-file-keep { flex:none; gap:7px; min-height:30px; padding-inline-end:7px }
+  .tmb-file-item:has(.tmb-file-keep input:not(:checked)) .tmb-file-name { text-decoration:line-through; color:var(--muted) }
+  .tmb-file-error { flex:1 0 100%; padding-block-end:4px; color:var(--bad); font-size:12px }
+  .tmb-file-progress { appearance:none; flex:1 0 calc(100% - 7px); min-width:0; height:4px; margin-block-end:4px; margin-inline-end:7px; overflow:hidden; border:0; border-radius:99px; background:var(--line); --fill:var(--accent) }
+  .tmb-file-progress::-webkit-progress-bar { background:transparent }
+  .tmb-file-progress::-webkit-progress-value { background:var(--fill); border-radius:99px }
+  .tmb-file-progress::-moz-progress-bar { background:var(--fill); border-radius:99px }
+  .tmb-file-item > [hidden] { display:none }
 
   @media (pointer:coarse) {
     .tmb-multi-select-search input { font-size:16px }
@@ -1988,6 +1996,7 @@
     .tmb-multi-select-trigger:focus-visible,.tmb-file-drop:has(input:focus-visible) { outline:2px solid Highlight; outline-offset:2px }
     .tmb-multi-select-option:has(:focus-visible) { outline:2px solid Highlight; outline-offset:-2px }
     .tmb-file-drop[data-tmb-drag] { border-color:Highlight }
+    .tmb-file-progress { border:1px solid CanvasText; --fill:Highlight; forced-color-adjust:none }
   }
 }
 
@@ -2002,8 +2011,9 @@
   .tmb-form-help[data-error] { color:var(--bad) }
   /* Disabled: recolour the control instead of fading the whole field, so labels and hints stay readable. */
   .tmb-field:has(> .tmb-form-head) { opacity:1; cursor:auto }
-  .tmb-field:has(> .tmb-form-head):has(:is(input,select,textarea):disabled) label,.tmb-slider:has(input:disabled) label,:is(.tmb-radio-group,.tmb-toggle-group):disabled > legend { color:var(--muted) }
+  .tmb-field:has(> .tmb-form-head):has(:is(input,select:not([data-tmb-empty]),textarea):disabled) label,.tmb-slider:has(input:disabled) label,:is(.tmb-radio-group,.tmb-toggle-group):disabled > legend { color:var(--muted) }
   .tmb-form-head ~ .tmb-input :is(input,select):disabled,.tmb-combobox input:disabled,.tmb-textarea:disabled,.tmb-input-group:has(> input:disabled),.tmb-otp input:disabled,.tmb-otp:has(input:disabled) .tmb-otp-slot { background:var(--subtle); color:var(--muted); box-shadow:none; border-color:var(--line); opacity:1 }
+  .tmb-form-head ~ .tmb-input :is(input,select)[aria-invalid=true] { border-color:var(--bad) }
   .tmb-input-group:has(> input:disabled) > input { color:var(--muted) }
   .tmb-field[data-size=sm] { --tmb-control:max(28px,calc(var(--control) - 6px)); --tmb-type:12.5px }
   .tmb-field[data-size=lg] { --tmb-control:calc(var(--control) + 8px); --tmb-type:15px }
@@ -2083,6 +2093,15 @@
   .tmb-radio-group > .tmb-form-help { margin-block-start:8px }
   .tmb-radio-group[aria-invalid=true] .tmb-indicator { border-color:var(--bad) }
 
+  /* switch and checkbox errors */
+  .tmb-choice-field { display:grid; gap:4px; min-width:0 }
+  .tmb-choice-field > .tmb-choice { min-height:20px }
+  .tmb-choice-field[data-kind=checkbox] > .tmb-choice { align-items:flex-start }
+  .tmb-choice-field[data-kind=checkbox] > .tmb-choice .tmb-indicator { margin-block-start:2px }
+  .tmb-choice-field[data-kind=checkbox] > .tmb-form-help { padding-inline-start:27px }
+  .tmb-choice[data-kind=checkbox]:has([aria-invalid=true]) .tmb-indicator { border-color:var(--bad) }
+  .tmb-choice[data-kind=switch]:has([aria-invalid=true]) .tmb-indicator { box-shadow:0 0 0 1.5px var(--bad) }
+
   /* slider */
   .tmb-slider { display:grid; gap:7px; min-width:0; font-size:13px; font-weight:550; letter-spacing:-.012em; line-height:1.45 }
   .tmb-slider-value { color:var(--muted); font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap }
@@ -2159,6 +2178,7 @@
   @media (pointer:coarse) {
     .tmb-textarea,.tmb-input-group > input { font-size:16px }
     .tmb-combobox-option { min-height:44px }
+    .tmb-choice-field > .tmb-choice { min-height:36px }
   }
   @media (forced-colors:active) {
     .tmb-toggle > :checked + .tmb-btn { background:Highlight; color:HighlightText; forced-color-adjust:none }

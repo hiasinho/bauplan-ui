@@ -1,5 +1,70 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "form_binding": {
+    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "controls": [
+      "input",
+      "field",
+      "textarea",
+      "input_group",
+      "input_otp",
+      "select",
+      "native_select",
+      "combobox",
+      "radio_group",
+      "multi_select",
+      "checkbox",
+      "switch",
+      "date_picker",
+      "file_upload"
+    ],
+    "property": "attribute",
+    "inferred": [
+      "name",
+      "id",
+      "label",
+      "value",
+      "checked",
+      "values",
+      "hint",
+      "error",
+      "required"
+    ],
+    "options": {
+      "choices": [
+        "values",
+        "[label, value] pairs",
+        "value => label",
+        "option records",
+        "model collection"
+      ],
+      "records": {
+        "value_method": "id",
+        "label_method": "to_label, name or title"
+      }
+    },
+    "date_picker": {
+      "attribute_end": "second attribute for range mode"
+    },
+    "uploads": {
+      "direct_upload": "bool; use on bound file_upload or input with type file"
+    },
+    "rules": [
+      "Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.",
+      "A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.",
+      "Use direct_upload: true with Active Storage JS for direct uploads.",
+      "Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes."
+    ],
+    "example": {
+      "ui": "input",
+      "attribute": "name"
+    },
+    "fields_for": {
+      "association": "nested attributes association",
+      "children": "template repeated for each Rails child builder"
+    },
+    "error_summary": "Omit errors to show model errors when present. Optional title, focus and fields (attribute to DOM id)."
+  },
   "interaction": {
     "properties": {
       "href": "href",
@@ -98,7 +163,7 @@
     }
   },
   "theme": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -409,7 +474,7 @@
         "focus": "bool"
       },
       "rules": [],
-      "enhanced": false,
+      "enhanced": true,
       "interactions": {},
       "description": "List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.",
       "notes": "Render it above the form when the server rejects a submission, and give each control the same id you pass as field: the id Rails generates (form.field_id(:title) gives release_title) or one you choose. Every Timbre control puts id on its focusable element, and radio_group, toggle_group, multi_select and fieldset put it on the group. Each message with a field is a link to #field, which works without JavaScript; with timbre.js the link also moves focus into the field, choosing the checked radio or the first usable control when the target is a group. Leave field out for a problem that belongs to no single control. The container has role alert, so a summary inserted by a Turbo Stream is announced, and tabindex -1, so it can take focus without becoming a tab stop. focus adds autofocus, which the browser honours on load and Turbo honours after each render; set it on one summary per page and on no other control. Keep the per-field error on each control as well: the summary tells people what is wrong, the field tells them where.",

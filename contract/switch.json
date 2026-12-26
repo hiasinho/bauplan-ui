@@ -1,5 +1,70 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "form_binding": {
+    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "controls": [
+      "input",
+      "field",
+      "textarea",
+      "input_group",
+      "input_otp",
+      "select",
+      "native_select",
+      "combobox",
+      "radio_group",
+      "multi_select",
+      "checkbox",
+      "switch",
+      "date_picker",
+      "file_upload"
+    ],
+    "property": "attribute",
+    "inferred": [
+      "name",
+      "id",
+      "label",
+      "value",
+      "checked",
+      "values",
+      "hint",
+      "error",
+      "required"
+    ],
+    "options": {
+      "choices": [
+        "values",
+        "[label, value] pairs",
+        "value => label",
+        "option records",
+        "model collection"
+      ],
+      "records": {
+        "value_method": "id",
+        "label_method": "to_label, name or title"
+      }
+    },
+    "date_picker": {
+      "attribute_end": "second attribute for range mode"
+    },
+    "uploads": {
+      "direct_upload": "bool; use on bound file_upload or input with type file"
+    },
+    "rules": [
+      "Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.",
+      "A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.",
+      "Use direct_upload: true with Active Storage JS for direct uploads.",
+      "Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes."
+    ],
+    "example": {
+      "ui": "input",
+      "attribute": "name"
+    },
+    "fields_for": {
+      "association": "nested attributes association",
+      "children": "template repeated for each Rails child builder"
+    },
+    "error_summary": "Omit errors to show model errors when present. Optional title, focus and fields (attribute to DOM id)."
+  },
   "interaction": {
     "properties": {
       "href": "href",
@@ -98,7 +163,7 @@
     }
   },
   "theme": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -399,6 +464,7 @@
         "disabled": "bool",
         "checked": "bool",
         "hint": "text",
+        "error": "text",
         "value": "string",
         "required": "bool",
         "unchecked": "string",
@@ -408,7 +474,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Turn one setting on or off with a native checkbox.",
-      "notes": "Space toggles the setting. The value is persisted only when your app saves it.",
+      "notes": "Space toggles the setting. The value is persisted only when your app saves it. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
       "example": {
         "ui": "switch",
         "label": "Autoplay",
