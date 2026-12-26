@@ -180,6 +180,11 @@
   const refresh = () => {
     all(MULTI).forEach(paintMulti);
     all(UPLOAD).forEach(paintUpload);
+    // A reset or Turbo update can change the height of an earlier inline
+    // list without scrolling the page or resizing the window.
+    if ('showPopover' in HTMLElement.prototype) {
+      all(MULTI + ' .tmb-multi-select-panel:popover-open').forEach(panel => place(panel.closest(MULTI)));
+    }
   };
   let queued = null;
   const schedule = () => {

@@ -60,7 +60,14 @@ jobs:
           persist-credentials: false
       - name: Compare with the approved release
         run: |
-          (cd build/baseline && bundle exec ruby bin/build && bundle exec ruby site/build.rb && FAST=1 VISUAL=1 node test/site.cjs)
+          (
+            cd build/baseline
+            export BUNDLE_PATH="$GITHUB_WORKSPACE/vendor/bundle" BUNDLE_FROZEN=true
+            bundle check || bundle install
+            bundle exec ruby bin/build
+            bundle exec ruby site/build.rb
+            FAST=1 VISUAL=1 node test/site.cjs
+          )
           npm run diff -- build/baseline/build/visual build/visual --advisory
       - uses: actions/upload-artifact@v4
         if: always()
@@ -117,13 +124,15 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts
       - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
-      - name: Explore a fresh seed
+      - name: Generate larger trees
         continue-on-error: true
-        run: |
-          export SEED="$GITHUB_RUN_ID" CASES=1500 STEPS=300
-          bundle exec ruby test/properties.rb
-          bundle exec ruby test/differential.rb
-          npm run model
+        run: SEED="$GITHUB_RUN_ID" CASES=1500 bundle exec ruby test/properties.rb
+      - name: Compare with native Rails
+        continue-on-error: true
+        run: SEED="$GITHUB_RUN_ID" CASES=1500 bundle exec ruby test/differential.rb
+      - name: Explore longer interactions
+        continue-on-error: true
+        run: SEED="$GITHUB_RUN_ID" STEPS=300 npm run model
       - name: Explore disposable fixtures with Bombadil
         continue-on-error: true
         run: |

@@ -370,6 +370,20 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert.equal(await page.locator('#late[data-tmb-ready]').count(), 1);
     assert.equal(await page.locator('#late input:invalid').count(), 1);
 
+    // Resetting an earlier inline filter moves the next trigger. Its
+    // fixed-position popover must follow it rather than cover the trigger.
+    await page.evaluate(() => {
+      const form = document.createElement('form');
+      form.append(document.querySelector('#stores'), document.querySelector('#crew'));
+      document.querySelector('main').replaceChildren(form);
+    });
+    await page.fill('#stores input[type=search]', 'vinyl');
+    await trigger.click();
+    await crewSearch.waitFor();
+    await page.evaluate(() => document.querySelector('#stores').form.reset());
+    await frame();
+    const [anchor, list] = await Promise.all([trigger.boundingBox(), page.locator('#crew-panel').boundingBox()]);
+    assert(Math.abs(list.y - anchor.y - anchor.height - 6) < 1, 'panel follows after an inline filter resets');
     assert.deepEqual(errors, []);
     console.log('fields browser checks passed');
   } finally {

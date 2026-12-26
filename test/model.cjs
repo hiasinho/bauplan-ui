@@ -31,15 +31,17 @@ const people = [
 const stores = [{ value: 'stream', label: 'Streaming' }, { value: 'download', label: 'Downloads', hint: 'FLAC and MP3' }, { value: 'vinyl', label: 'Vinyl' }];
 const formats = [{ value: 'wav', label: 'WAV' }, { value: 'flac', label: 'FLAC', disabled: true }, { value: 'mp3', label: 'MP3' }];
 const tags = [{ value: 'calm', label: 'Calm', group: 'Mood' }, { value: 'dark', label: 'Dark', group: 'Mood' }, { value: 'live', label: 'Live' }, { value: 'demo', label: 'Demo', hint: 'Unmixed' }];
+// Keep geometry stable here. The moving-trigger regression after an inline
+// filter resets is checked separately in modules/fields.cjs.
 const FORMS = {
-  kit: [
-    { ui: 'multi_select', id: 'crew', label: 'Crew', name: 'crew[]', values: ['maya', 'june'], options: people, placeholder: 'Add people' },
-    { ui: 'multi_select', id: 'stores', label: 'Stores', name: 'stores[]', variant: 'inline', include_hidden: false, values: ['vinyl'], options: stores },
-    { ui: 'multi_select', id: 'need', label: 'Formats', name: 'need[]', required: true, searchable: false, options: formats, placeholder: 'Pick formats' },
-    { ui: 'multi_select', id: 'locked', label: 'Territories', name: 'locked[]', disabled: true, values: ['stream'], options: stores, placeholder: 'Locked' }
-  ],
   side: [
     { ui: 'multi_select', id: 'tags', label: 'Tags', name: 'tags[]', size: 'sm', hidden_label: true, values: ['live'], options: tags, placeholder: 'Tag it' }
+  ],
+  kit: [
+    { ui: 'multi_select', id: 'crew', label: 'Crew', name: 'crew[]', values: ['maya', 'june'], options: people, placeholder: 'Add people' },
+    { ui: 'multi_select', id: 'need', label: 'Formats', name: 'need[]', required: true, searchable: false, options: formats, placeholder: 'Pick formats' },
+    { ui: 'multi_select', id: 'locked', label: 'Territories', name: 'locked[]', disabled: true, values: ['stream'], options: stores, placeholder: 'Locked' },
+    { ui: 'multi_select', id: 'stores', label: 'Stores', name: 'stores[]', variant: 'inline', include_hidden: false, values: ['vinyl'], options: stores }
   ]
 };
 const QUERIES = ['leo', 'LÉO', 'mast', 'MIX', 'zzz', 'a', 'e', 'ya ok', 'in', 'vin', 'studio', 'mood', 'rmi', 'oadsf', 'un', 'd', ''];
@@ -74,6 +76,12 @@ const reveal = (model, m) => {
   m.query = '';
   const first = reachable(m)[0];
   return m.searchable ? `${m.id}/search` : first ? `${m.id}/option/${first.value}` : `${m.id}/trigger`;
+};
+// Where a typed letter lands is native text editing (tabbing into the box selects its text), so the
+// caret is not predicted: it is read back from the page after every command.
+const type = (m, key) => {
+  const [from, to] = m.caret || [m.query.length, m.query.length];
+  m.query = m.query.slice(0, from) + key + m.query.slice(to);
 };
 const toggle = (m, o) => {
   const state = !m.checked.has(o.value);
@@ -135,7 +143,7 @@ function apply(model, cmd) {
         if (key === 'ArrowDown') return to(list[0]);
         if (key === 'Enter') return stay; // must not submit the form
         if (!letter) return null;
-        f.query += key;
+        type(f, key);
         return stay;
       }
       if (part !== 'option' || at < 0) return null;
@@ -147,7 +155,7 @@ function apply(model, cmd) {
       if (key === 'Enter') return f.popover ? { events: toggle(f, list[at]), ...stay } : null; // inline: native, may submit
       if (!letter) return null;
       if (!f.searchable) return stay;
-      f.query += key; // typing on an option continues in the search box
+      type(f, key); // typing on an option continues in the search box
       return { focus: `${f.id}/search` };
     }
     case 'tab':
@@ -238,6 +246,7 @@ const observe = ({ page, errors }) => page.evaluate(ids => {
       checked: boxes.filter(box => box.checked).map(box => box.value),
       open: panel.hasAttribute('popover') ? panel.matches(':popover-open') : null,
       query: search ? search.value : null,
+      caret: search ? [search.selectionStart, search.selectionEnd] : null,
       visible: boxes.filter(box => seen(box.closest('label'))).map(box => box.value),
       headings: [...control.querySelectorAll('.tmb-multi-select-heading')].filter(seen).map(heading => heading.textContent),
       empty: seen(q('.tmb-multi-select-empty')),
@@ -404,6 +413,7 @@ async function run(browser, source) {
         if (plan.after) plan.after(seen);
         bad = compare(model, plan, seen, extra);
         model.focus = seen.focus;
+        for (const m of Object.values(model.controls)) m.caret = seen.controls[m.id].caret;
       } catch (error) {
         bad = [{ kind: 'driver', where: cmd.op, expected: 'the command to run', actual: error.message.split('\n')[0] }];
       }
