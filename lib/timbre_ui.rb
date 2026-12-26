@@ -6,13 +6,16 @@ require "phlex"
 require "did_you_mean"
 
 module Timbre
-  VERSION = "1.1.0"
+  VERSION = "1.2.0"
+  autoload :FormBuilder, File.join(__dir__, "timbre_ui/form_builder")
+  autoload :FormBinding, File.join(__dir__, "timbre_ui/form_binding")
+  autoload :FormUploads, File.join(__dir__, "timbre_ui/form_uploads")
   ICONS = JSON.parse(File.read(File.join(__dir__, "timbre_ui/icons.json"))).freeze
   RESERVED = {data: %w[ui ratio variant size square full tone error kind role gap align justify columns density theme state tmb], aria: %w[busy invalid describedby label hidden pressed]}.freeze
   ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
     tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar
     combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
-    chart textarea input_group multi_select file_upload].freeze
+    chart textarea input_group multi_select file_upload error_summary].freeze
   ROOT = File.expand_path("..", __dir__)
   class Invalid < ArgumentError
     attr_reader :path, :detail
@@ -64,7 +67,7 @@ module Timbre
         metadata = catalog.fetch(name, {}).slice("description", "notes", "example", "defaults", "behavior")
         [name, spec.merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec)).merge(metadata)]
       end
-      {version: VERSION, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
+      {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
        types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
                action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
                date: "valid ISO 8601 date (YYYY-MM-DD)", list: "array with elements matching list; minimum length 1 unless min: 0", record: "object with exactly the specified fields",
@@ -90,10 +93,17 @@ module Timbre
       normalized
     end
 
-    def normalize(node, path = "$", allowed: nil)
+    def normalize(node, path = "$", allowed: nil, form: nil)
       fail_at(path, "expected object with ui") unless node.is_a?(Hash)
       fail_at(path, "keys must be names") unless node.keys.all? { |k| k.respond_to?(:to_sym) }
       h = node.transform_keys(&:to_sym)
+      if form
+        return form.nested(h, path, allowed) if h[:ui].to_s == "fields_for"
+        h = form.bind(h, path)
+        return nil unless h # A model summary with no errors has no markup.
+      elsif (h.key?(:attribute) && FORM_CONTROLS.include?(h[:ui].to_s)) || h[:ui].to_s == "fields_for"
+        fail_at(path, "model bindings require timbre_form(model: ...) or Timbre::FormBuilder")
+      end
       name = h[:ui].to_s
       spec = registry.fetch(name) { unknown("#{path}.ui", name, registry.keys) }
       if allowed && !allowed.include?(spec[:kind])
@@ -108,7 +118,7 @@ module Timbre
         if spec[:kind] == :layout && allowed && type == :children
           type = {slot: allowed}
         end
-        out[k] = check(h[k], type, "#{path}.#{k}")
+        out[k] = check(h[k], type, "#{path}.#{k}", form: form)
       end
       RESERVED.each do |namespace, keys|
         out[namespace]&.each_key do |k|
@@ -153,12 +163,12 @@ module Timbre
           end
         end
       end
-      normalize(root, "#{path}>#{name}", allowed: allowed).tap do |node|
-        fail_at(path, "#{name} must return kind #{spec[:kind]}") unless registry.fetch(node[:ui])[:kind] == spec[:kind]
+      normalize(root, "#{path}>#{name}", allowed: allowed, form: form).tap do |node|
+        fail_at(path, "#{name} must return kind #{spec[:kind]}") unless node && registry.fetch(node[:ui])[:kind] == spec[:kind]
       end
     end
 
-    def check(v, type, path)
+    def check(v, type, path, form: nil)
       if type.is_a?(Hash) && (key = %i[integer number].find { |k| type.key?(k) })
         check(v, key, path)
         lo, hi = type.fetch(key)
@@ -171,15 +181,15 @@ module Timbre
       end
       if type.is_a?(Hash) && type[:row]
         cells = {list: type[:row]}
-        return check(v, cells, path) if v.is_a?(Array)
-        row = check(v, {record: {label: :text, cells: cells}, optional: INTERACTION}, path)
+        return check(v, cells, path, form: form) if v.is_a?(Array)
+        row = check(v, {record: {label: :text, cells: cells}, optional: INTERACTION}, path, form: form)
         fail_at(path, "row record requires href or action") unless bound?(row)
         return row
       end
       if type.is_a?(Hash) && type[:list]
         fail_at(path, "expected list") unless v.is_a?(Array)
         fail_at(path, "expected nonempty list") if v.empty? && type.fetch(:min, 1) > 0
-        return v.each_with_index.map { |item, i| check(item, type[:list], "#{path}[#{i}]") }
+        return v.each_with_index.map { |item, i| check(item, type[:list], "#{path}[#{i}]", form: form) }
       end
       if type.is_a?(Hash) && type[:record]
         fail_at(path, "expected record") unless v.is_a?(Hash)
@@ -189,21 +199,21 @@ module Timbre
         (h.keys - fields.keys).each { |k| unknown("#{path}.#{k}", k, fields.keys) }
         record = fields.each_with_object({}) do |(k,t), result|
           next if !h.key?(k) && !type[:record].key?(k)
-          result[k] = check(h[k], t, "#{path}.#{k}")
+          result[k] = check(h[k], t, "#{path}.#{k}", form: form)
         end
         validate_interaction(record, path) if fields[:action] == :action
         return record
       end
       if type.is_a?(Hash) && type[:node]
-        return normalize(v, path, allowed: type[:node])
+        return normalize(v, path, allowed: type[:node], form: form) || fail_at(path, "required node cannot be empty")
       end
       if type == :children || type.is_a?(Hash) && type[:slot]
         fail_at(path, "expected array") unless v.is_a?(Array)
-        if type.is_a?(Hash)
-          allowed = type[:slot]
-          fail_at(path, "expected at least #{type[:min]} node(s)") if v.length < type.fetch(:min, 0)
-        end
-        return v.each_with_index.map { |child, i| normalize(child, "#{path}[#{i}]", allowed: allowed) }
+        allowed = type[:slot] if type.is_a?(Hash)
+        # Constrain the authored template. An empty association or a clean model
+        # can legitimately produce zero visible children from a nonempty slot.
+        fail_at(path, "expected at least #{type[:min]} node(s)") if type.is_a?(Hash) && v.length < type.fetch(:min, 0)
+        return v.each_with_index.filter_map { |child, i| normalize(child, "#{path}[#{i}]", allowed: allowed, form: form) }
       end
       ok = case type
       when :integer then v.is_a?(Integer)
@@ -235,19 +245,20 @@ module Timbre
     end
 
     def render(node = nil, scope: "root", **props)
-      fail_at("scope", "expected letters, digits, underscore or dash") unless scope.is_a?(String) && scope.match?(/\A[\w-]+\z/)
       View.new(normalize(node.nil? ? props : node), scope: scope).call
     end
   end
 
   module Helper
     # Let Rails produce the route, method override, Turbo options and authenticity field.
-    def timbre_form(node, scope: nil, **form_options)
-      html = timbre(node, scope: scope)
-      if html.include?('type="file"') && !form_options.key?(:multipart)
-        form_options[:multipart] = true
+    def timbre_form(node, scope: nil, form_scope: nil, **form_options)
+      form_with(scope: form_scope, **form_options) do |builder|
+        html = FormContext.new(builder).render(node, scope: scope)
+        # Custom Phlex leaves may render native file inputs outside the registry's
+        # built-in controls. Preserve the explicit Rails option and v1.1 fallback.
+        builder.multipart = form_options.fetch(:multipart) { builder.multipart? || html.include?('type="file"') }
+        html
       end
-      form_with(**form_options) { html }
     end
 
     def timbre(node = nil, scope: nil, **props)
@@ -259,6 +270,7 @@ module Timbre
 
   class View < Phlex::HTML
     def initialize(node, scope: "root")
+      Timbre.fail_at("scope", "expected letters, digits, underscore or dash") unless scope.is_a?(String) && scope.match?(/\A[\w-]+\z/)
       @node, @scope, @sequence = node, scope, 0
     end
     def next_id
@@ -291,6 +303,7 @@ module Timbre
   end
 end
 
+require_relative "timbre_ui/form_context"
 require_relative "timbre_ui/theme"
 require_relative "timbre_ui/actions"
 require_relative "timbre_ui/primitives"

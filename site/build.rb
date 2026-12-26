@@ -98,7 +98,7 @@ module Site
     <script defer src="#{prefix}timbre.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
     <body class="tmb" data-root="#{prefix}" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('timbre.mode')||'light'}catch{}</script>
     #{header(active)}<main id="content">#{body}</main>
-    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{LOGO}Timbre</a><span>v#{Timbre::VERSION}</span><div><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
+    <footer class="site-footer wrap"><a class="brand" href="#{prefix}index.html">#{LOGO}Timbre</a><span>v#{Timbre::VERSION}</span><div><a href="#{prefix}forms.html">Rails forms</a><a href="#{prefix}actions.html">Actions</a><a href="#{prefix}icons.html">Icons</a><a href="#{prefix}contract.json">JSON contract</a><a href="#{prefix}llms.txt">llms.txt</a><a href="#{REPO}">GitHub ↗</a></div></footer>
     <dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head">#{icon('search')}<input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off">#{btn('Close','x','close','ghost',true)}</div><div class="results"></div></dialog>
     #{unless path=='themes.html' then %(<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2>#{btn('Close','x','close','ghost',true)}</div>#{controls}</dialog>) end}
     <div class="notice" role="status"></div></body></html>
@@ -112,7 +112,7 @@ module Site
       team={ui:'card',title:'Project access',data:{sample:'team'},actions:[{ui:'button',label:'Invite',icon:'plus',size:'sm',data:{site:'invite'}}],children:[
         ['Maya Chen','maya','editor'],['Felix Hart','felix','viewer'],['June Park','june','editor']].map { |name,id,role| {ui:'person',label:name,src:"/people/#{id}.jpg",detail:"#{id}@studio.fm",actions:[{ui:'select',label:"Role for #{name}",hidden_label:true,value:role,options:{editor:'Can edit',viewer:'Can view'}}]} }}
       <<~HTML
-      <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v#{Timbre::VERSION}"><span></span>Timbre UI v1.1 #{icon('arrow-up-right')}</a>
+      <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v#{Timbre::VERSION}"><span></span>Timbre UI v#{Timbre::VERSION.split('.').first(2).join('.')} #{icon('arrow-up-right')}</a>
       <h1>UI components<br>for AI agents<span>.</span></h1>
       <p>#{NAMES.size} composable components for Ruby on Rails. Your agent writes Ruby or JSON. Timbre validates it and renders HTML.</p>
       <div class="cta">#{anchor('Get started','docs.html')}#{anchor('Browse components','components.html','outline',nil)}</div></div>
@@ -207,7 +207,7 @@ module Site
       <div class="toolrow"><h1>#{title(id)}</h1>#{btn('Customize','sliders-horizontal','tune')}</div>
       <p class="lead">#{h meta['description']}</p><div id="preview">#{sample(meta.fetch('example'),id)}</div>
       <h2>Usage</h2><p>#{h meta['notes']}</p>
-      <p class="assist">#{h behavior(id)} · #{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
+      <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if Timbre::FORM_CONTROLS.include?(id) || %w[error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
       #{unless bindings.empty?
         rows=bindings.map { |path,keys| %(<tr><td><code>#{h path.sub('$',id)}</code></td><td>#{h keys.join(', ')}</td></tr>) }.join
         %(<h3>Where to bind actions</h3><div class="props"><table><thead><tr><th>Target</th><th>Properties</th></tr></thead><tbody>#{rows}</tbody></table></div>)
@@ -242,7 +242,7 @@ module Site
     write('.nojekyll','')
     write('contract.json',JSON.pretty_generate(Timbre.contract))
     write('llms.txt',"# Timbre UI v#{Timbre::VERSION}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Actions'=>'actions.html','Icons'=>'icons.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search=PAGES.merge('Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     write('search.js',"window.TimbreIndex=#{search.to_json};")
     home
     directory
@@ -252,10 +252,12 @@ module Site
     end
     guides
     action_guide
+    form_guide
     icons_guide
     puts "Generated #{NAMES.size} component pages in #{OUT}."
   end
 end
 require_relative 'guides'
 require_relative 'interaction'
+require_relative 'forms'
 Site.generate

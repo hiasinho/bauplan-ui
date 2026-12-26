@@ -27,6 +27,7 @@ File.write('build/visual.html', <<~HTML)
     @media(max-width:720px){.pair,.compare{grid-template-columns:1fr}.pair img:last-child{max-width:350px}.compare img{cursor:auto}}
   </style></head><body><aside>TIMBRE UI / #{version}</aside><h1>Visual review</h1><p>#{components.size} components · Chromium screenshots at 1440 px in light mode and 390 px in dark mode. Open any component title for the interactive demo.</p>
   #{comparison}
+  <details open><summary>Rails forms · model binding and request parameters</summary><div class="pair">#{photo('build/visual/light/forms.png', 'Rails form, desktop')}#{photo('build/visual/dark/forms.png', 'Rails form, phone')}</div></details>
   <header><input type="search" aria-label="Filter by component" placeholder="Filter by component…"><output>#{components.size} shown</output></header>
   #{rows.join}
   <script>const rows=[...document.querySelectorAll('article')];document.querySelector('input').oninput=e=>{const q=e.target.value.trim().toLowerCase().replace(/[_ ]/g,'-');for(const row of rows)row.hidden=!row.dataset.name.includes(q);document.querySelector('output').value=rows.filter(r=>!r.hidden).length+' shown'};document.querySelectorAll('figure').forEach(el=>el.onclick=()=>el.classList.toggle('expanded'));</script></body></html>

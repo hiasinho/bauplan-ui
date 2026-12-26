@@ -136,6 +136,24 @@
     }
   });
   document.addEventListener('timbre:select',e=>{if(e.detail?.value)notify('Selected: '+e.detail.value)});
+  const project = $('#project-preview');
+  if (project) {
+    // Reproduce Rails' last scalar wins and [] array conventions for this fixture.
+    const preview = () => {
+      const data = new FormData(project), values = {};
+      for (const [name, value] of data) {
+        const match = name.match(/^project\[(\w+)\](\[\])?$/);
+        if (match) values[match[1]] = match[2] ? data.getAll(name) : value;
+      }
+      $('.form-lab .params code').textContent = JSON.stringify(values, null, 2);
+    };
+    project.addEventListener('submit', event => {
+      event.preventDefault();
+      preview();
+      notify('Parameters updated · no request sent');
+    });
+    preview();
+  }
   // Sandbox request examples on the public documentation site.
   document.addEventListener('submit',e=>{
     if(!e.target.matches('[data-tmb-submission]'))return;

@@ -107,7 +107,7 @@ module Timbre
     type = n.fetch(:type, "text")
     forms_fail(n, :multiple, "only file and email inputs accept multiple") if n[:multiple] && !%w[file email].include?(type)
     forms_fail(n, :accept, "only file inputs accept a type filter") if n[:accept] && type != "file"
-    forms_fail(n, :value, "longer than maxlength") if n[:maxlength] && n[:value].to_s.length > n[:maxlength]
+    forms_fail(n, :value, "longer than maxlength") if n[:maxlength] && !n[:error] && n[:value].to_s.length > n[:maxlength]
     key = n.fetch(:id) { next_id }
     forms_field(n, key, count: n[:count] && n[:maxlength]) do
       div(class: "tmb-input", data_type: type) do
@@ -128,7 +128,7 @@ module Timbre
       minlength: {integer: [0, 100_000]}, maxlength: {integer: [1, 100_000]}, count: :bool,
       resize: %w[none vertical auto], autocomplete: :text),
     rules: [{when: {count: true}, require: :maxlength}] do |n|
-    forms_fail(n, :value, "longer than maxlength") if n[:maxlength] && n[:value].to_s.length > n[:maxlength]
+    forms_fail(n, :value, "longer than maxlength") if n[:maxlength] && !n[:error] && n[:value].to_s.length > n[:maxlength]
     key = n.fetch(:id) { next_id }
     forms_field(n, key, count: n[:count] && n[:maxlength]) do
       textarea(**forms_control(n, key), class: "tmb-textarea", rows: n.fetch(:rows, 4), placeholder: n[:placeholder],
@@ -137,16 +137,25 @@ module Timbre
     end
   end
 
-  register :native_select, kind: :control, required: {label: :text, options: {list: FORM_SELECT_OPTION}},
-    optional: FORM_FIELD.merge(value: :text, placeholder: :text, size: FORM_SIZES, autocomplete: :text) do |n|
+  register :native_select, kind: :control, required: {label: :text, options: {list: FORM_SELECT_OPTION, min: 0}},
+    optional: FORM_FIELD.merge(value: :text, placeholder: :text, empty: :text, size: FORM_SIZES, autocomplete: :text) do |n|
     forms_unique(n, n[:options])
     forms_member(n, n[:options], n[:value])
     key = n.fetch(:id) { next_id }
+    empty = n[:options].empty?
+    control = forms_control(n, key)
+    if empty
+      control[:disabled] = true
+      control[:data_tmb_empty] = true unless n[:disabled]
+    end
     draw_option = ->(o) { option(value: o[:value], selected: o[:value] == n[:value], disabled: o[:disabled]) { plain o[:label] } }
     forms_field(n, key) do
       div(class: "tmb-input") do
-        select(**forms_control(n, key), autocomplete: n[:autocomplete]) do
-          if n[:placeholder]
+        select(**control, autocomplete: n[:autocomplete]) do
+          if empty
+            # Disable an empty select so submitting the form does not silently clear an existing value.
+            option(value: "", selected: true, disabled: true) { plain n.fetch(:empty) { n[:placeholder] || "No options available" } }
+          elsif n[:placeholder]
             # An empty value keeps `required` meaningful: the browser refuses to submit the prompt.
             option(value: "", selected: !n[:value], disabled: n[:required], hidden: n[:required]) { plain n[:placeholder] }
           end
@@ -174,6 +183,7 @@ module Timbre
     unless n[:prefix] || n[:suffix] || n[:icon] || n[:reveal] || n[:leading]&.any? || n[:trailing]&.any?
       forms_fail(n, :prefix, "give the group an addon (prefix, suffix, icon, reveal, leading or trailing) or use input")
     end
+    forms_fail(n, :value, "longer than maxlength") if n[:maxlength] && !n[:error] && n[:value].to_s.length > n[:maxlength]
     key = n.fetch(:id) { next_id }
     forms_field(n, key) do
       div(class: "tmb-input-group") do

@@ -277,12 +277,20 @@
       "name": "track[downloads]",
       "hint": "Applies to everyone with access."
     },
-    "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box.",
+    "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
     "variants": {
       "Selected": {
         "ui": "checkbox",
         "label": "Include metadata",
         "checked": true
+      },
+      "Error": {
+        "ui": "checkbox",
+        "label": "I confirm I hold the rights to this audio",
+        "name": "track[rights]",
+        "hint": "Required before publishing to stores.",
+        "required": true,
+        "error": "Confirm rights before publishing."
       }
     },
     "defaults": {
@@ -300,12 +308,20 @@
       "hint": "Continue with the next track.",
       "name": "player[autoplay]"
     },
-    "notes": "Space toggles the setting. The value is persisted only when your app saves it.",
+    "notes": "Space toggles the setting. The value is persisted only when your app saves it. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
     "variants": {
       "Disabled": {
         "ui": "switch",
         "label": "Offline mode",
         "disabled": true
+      },
+      "Error": {
+        "ui": "switch",
+        "label": "Public release",
+        "name": "release[public]",
+        "hint": "Anyone with the link can listen.",
+        "required": true,
+        "error": "Enable public release or choose a private share link."
       }
     },
     "defaults": {

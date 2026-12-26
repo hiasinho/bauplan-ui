@@ -85,13 +85,21 @@
   .tmb-file-drop[data-tmb-drag] { border-color:var(--accent); border-style:solid; background:color-mix(in srgb,var(--accent) 6%,var(--paper)); color:color-mix(in srgb,var(--accent),var(--ink) 22%) }
   .tmb-file-drop:has(input:disabled) { background:var(--subtle); border-color:var(--line) }
   .tmb-file-drop:has(input:disabled) .tmb-file-prompt { color:var(--muted) }
-  .tmb-file-list { display:grid; gap:4px; margin:0; padding:0; list-style:none; min-width:0 }
-  .tmb-file-list:empty { display:none }
-  .tmb-file-item { display:flex; align-items:center; gap:9px; min-width:0; padding:4px; padding-inline-start:11px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--corner); font-size:13px; --icon:16px }
+  .tmb-file-list,.tmb-file-kept { display:grid; gap:4px; margin:0; padding:0; list-style:none; min-width:0 }
+  .tmb-file-list:empty,.tmb-file-kept[hidden] { display:none }
+  .tmb-file-item { display:flex; flex-wrap:wrap; align-items:center; gap:9px; min-width:0; padding:4px; padding-inline-start:11px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--corner); font-size:13px; --icon:16px }
   .tmb-file-item > .tmb-icon { color:var(--muted) }
   .tmb-file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:520 }
   .tmb-file-size { flex:none; color:var(--muted); font-size:12px; font-weight:420; font-variant-numeric:tabular-nums }
   .tmb-file-item .tmb-btn { color:var(--muted) }
+  .tmb-file-keep { flex:none; gap:7px; min-height:30px; padding-inline-end:7px }
+  .tmb-file-item:has(.tmb-file-keep input:not(:checked)) .tmb-file-name { text-decoration:line-through; color:var(--muted) }
+  .tmb-file-error { flex:1 0 100%; padding-block-end:4px; color:var(--bad); font-size:12px }
+  .tmb-file-progress { appearance:none; flex:1 0 calc(100% - 7px); min-width:0; height:4px; margin-block-end:4px; margin-inline-end:7px; overflow:hidden; border:0; border-radius:99px; background:var(--line); --fill:var(--accent) }
+  .tmb-file-progress::-webkit-progress-bar { background:transparent }
+  .tmb-file-progress::-webkit-progress-value { background:var(--fill); border-radius:99px }
+  .tmb-file-progress::-moz-progress-bar { background:var(--fill); border-radius:99px }
+  .tmb-file-item > [hidden] { display:none }
 
   @media (pointer:coarse) {
     .tmb-multi-select-search input { font-size:16px }
@@ -102,5 +110,6 @@
     .tmb-multi-select-trigger:focus-visible,.tmb-file-drop:has(input:focus-visible) { outline:2px solid Highlight; outline-offset:2px }
     .tmb-multi-select-option:has(:focus-visible) { outline:2px solid Highlight; outline-offset:-2px }
     .tmb-file-drop[data-tmb-drag] { border-color:Highlight }
+    .tmb-file-progress { border:1px solid CanvasText; --fill:Highlight; forced-color-adjust:none }
   }
 }

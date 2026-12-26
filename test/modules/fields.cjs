@@ -287,8 +287,14 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     assert.equal(await count('locked'), 0, 'a disabled field takes no files');
 
     // Turbo: snapshots drop the script-built rows, restoration repaints them from the live input
-    await page.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache')));
-    assert.equal(await page.locator('.tmb-file-item').count(), 0);
+    await page.evaluate(() => {
+      // A repaint already queued by a morph must not race the cache snapshot.
+      document.dispatchEvent(new Event('turbo:morph'));
+      document.dispatchEvent(new Event('turbo:before-cache'));
+    });
+    await frame();
+    assert.equal(await page.locator('.tmb-file-list .tmb-file-item').count(), 0);
+    assert.equal(await page.locator('.tmb-file-kept .tmb-file-item').count(), 2);
     assert.equal(await page.locator('[data-tmb-upload][data-tmb-ready]').count(), 0);
     await page.evaluate(() => document.dispatchEvent(new Event('turbo:load')));
     await frame();
@@ -305,7 +311,7 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
 
     // Reset restores the server-rendered selection everywhere
     await page.evaluate(() => document.querySelector('#kit').reset());
-    await page.waitForFunction(() => !document.querySelector('.tmb-file-item'));
+    await page.waitForFunction(() => !document.querySelector('.tmb-file-list .tmb-file-item'));
     assert.equal(await value(), 'Maya Okafor, June Park');
     assert.equal(await page.textContent('#stores .tmb-multi-select-foot > span'), '1 selected');
     assert.deepEqual(await shown('stores'), ['stream', 'download', 'vinyl']);

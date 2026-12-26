@@ -448,8 +448,19 @@
       "description": "WAV, FLAC or AIFF, up to 2 GB each",
       "hint": "Files upload when you save the session."
     },
-    "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. Use input with type file for a compact single-line picker.",
+    "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. A bound file_upload infers multiple, displays saved files with Keep checkboxes and resolves direct_upload: true from Rails routes. In an explicit files list use signed blob IDs for value; keep defaults to true. Use input with type file for a compact single-line picker.",
     "variants": {
+      "Existing attachments": {
+        "ui": "file_upload",
+        "label": "Session files",
+        "name": "session[files][]",
+        "multiple": true,
+        "files": [
+          {"label": "Blue Meridian.flac", "detail": "24 MB", "value": "example-signed-id-1"},
+          {"label": "Studio notes.pdf", "detail": "160 KB", "value": "example-signed-id-2", "keep": false}
+        ],
+        "hint": "Uncheck Keep to remove a file when you save."
+      },
       "Single file": {
         "ui": "file_upload",
         "label": "Cover art",

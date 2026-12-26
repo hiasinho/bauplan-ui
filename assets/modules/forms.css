@@ -9,8 +9,9 @@
   .tmb-form-help[data-error] { color:var(--bad) }
   /* Disabled: recolour the control instead of fading the whole field, so labels and hints stay readable. */
   .tmb-field:has(> .tmb-form-head) { opacity:1; cursor:auto }
-  .tmb-field:has(> .tmb-form-head):has(:is(input,select,textarea):disabled) label,.tmb-slider:has(input:disabled) label,:is(.tmb-radio-group,.tmb-toggle-group):disabled > legend { color:var(--muted) }
+  .tmb-field:has(> .tmb-form-head):has(:is(input,select:not([data-tmb-empty]),textarea):disabled) label,.tmb-slider:has(input:disabled) label,:is(.tmb-radio-group,.tmb-toggle-group):disabled > legend { color:var(--muted) }
   .tmb-form-head ~ .tmb-input :is(input,select):disabled,.tmb-combobox input:disabled,.tmb-textarea:disabled,.tmb-input-group:has(> input:disabled),.tmb-otp input:disabled,.tmb-otp:has(input:disabled) .tmb-otp-slot { background:var(--subtle); color:var(--muted); box-shadow:none; border-color:var(--line); opacity:1 }
+  .tmb-form-head ~ .tmb-input :is(input,select)[aria-invalid=true] { border-color:var(--bad) }
   .tmb-input-group:has(> input:disabled) > input { color:var(--muted) }
   .tmb-field[data-size=sm] { --tmb-control:max(28px,calc(var(--control) - 6px)); --tmb-type:12.5px }
   .tmb-field[data-size=lg] { --tmb-control:calc(var(--control) + 8px); --tmb-type:15px }
@@ -90,6 +91,15 @@
   .tmb-radio-group > .tmb-form-help { margin-block-start:8px }
   .tmb-radio-group[aria-invalid=true] .tmb-indicator { border-color:var(--bad) }
 
+  /* switch and checkbox errors */
+  .tmb-choice-field { display:grid; gap:4px; min-width:0 }
+  .tmb-choice-field > .tmb-choice { min-height:20px }
+  .tmb-choice-field[data-kind=checkbox] > .tmb-choice { align-items:flex-start }
+  .tmb-choice-field[data-kind=checkbox] > .tmb-choice .tmb-indicator { margin-block-start:2px }
+  .tmb-choice-field[data-kind=checkbox] > .tmb-form-help { padding-inline-start:27px }
+  .tmb-choice[data-kind=checkbox]:has([aria-invalid=true]) .tmb-indicator { border-color:var(--bad) }
+  .tmb-choice[data-kind=switch]:has([aria-invalid=true]) .tmb-indicator { box-shadow:0 0 0 1.5px var(--bad) }
+
   /* slider */
   .tmb-slider { display:grid; gap:7px; min-width:0; font-size:13px; font-weight:550; letter-spacing:-.012em; line-height:1.45 }
   .tmb-slider-value { color:var(--muted); font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap }
@@ -166,6 +176,7 @@
   @media (pointer:coarse) {
     .tmb-textarea,.tmb-input-group > input { font-size:16px }
     .tmb-combobox-option { min-height:44px }
+    .tmb-choice-field > .tmb-choice { min-height:36px }
   }
   @media (forced-colors:active) {
     .tmb-toggle > :checked + .tmb-btn { background:Highlight; color:HighlightText; forced-color-adjust:none }

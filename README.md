@@ -1,6 +1,6 @@
-# Timbre UI · 1.1.0
+# Timbre UI · 1.2.0
 
-[Website](https://hiasinho.github.io/timbre-ui/) · [86 components](https://hiasinho.github.io/timbre-ui/components.html) · [Actions](https://hiasinho.github.io/timbre-ui/actions.html) · [193 Lucide icons](https://hiasinho.github.io/timbre-ui/icons.html) · [Compositions](https://hiasinho.github.io/timbre-ui/compositions.html) · [Theme studio](https://hiasinho.github.io/timbre-ui/themes.html) · [Agent contract](https://hiasinho.github.io/timbre-ui/contract.json)
+[Website](https://hiasinho.github.io/timbre-ui/) · [86 components](https://hiasinho.github.io/timbre-ui/components.html) · [Rails forms](https://hiasinho.github.io/timbre-ui/forms.html) · [Actions](https://hiasinho.github.io/timbre-ui/actions.html) · [193 Lucide icons](https://hiasinho.github.io/timbre-ui/icons.html) · [Compositions](https://hiasinho.github.io/timbre-ui/compositions.html) · [Theme studio](https://hiasinho.github.io/timbre-ui/themes.html) · [Agent contract](https://hiasinho.github.io/timbre-ui/contract.json)
 
 <img src="site/instrument.webp" alt="Timbre studio sampler" width="425">
 
@@ -12,7 +12,7 @@ A Rails-ready UI kit for agent-authored applications. An agent picks a registere
 Add the tagged source to the host app's Gemfile:
 
 ```ruby
-gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.1.0"
+gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.2.0"
 ```
 
 Run `bundle install`, then `bundle exec timbre install` from the Rails root. This writes `public/timbre/timbre.css` and `timbre.js`; re-run after updates. Alternatively, feed `Timbre.asset('css')` and `Timbre.asset('js')` into your own asset pipeline. Serve Inter separately if required; otherwise system fonts fall back automatically.
@@ -41,6 +41,46 @@ end
 ```
 
 Use standard Rails routes and strong params. `timbre_form` delegates routing, CSRF, method overrides and Turbo to Rails `form_with`. Inside an existing form use `timbre` instead. A named checkbox or switch posts 0 when off and 1 when on. Use `include_hidden: false` for repeated array fields (automatic for names ending in []). Include the JS bundle for enhanced controls and Turbo cleanup. Use a unique explicit scope for fragments reused in the same document. For native forms, placeholders and plain layout there is no hydration step.
+
+## Model-bound forms
+
+Inside a `.tmb` wrapper, use the builder without an initializer or global configuration:
+
+```erb
+<%= form_with model: @project, builder: Timbre::FormBuilder, class: "tmb-stack" do |f| %>
+  <%= f.error_summary focus: true %>
+  <%= f.input :name %>
+  <%= f.textarea :description %>
+  <%= f.switch :public %>
+  <%= f.select :status, options: Project.statuses.keys %>
+  <%= f.multi_select :tag_ids, options: @tags %>
+  <%= f.file_upload :cover, accept: "image/*" %>
+  <%= f.fields_for :tracks do |track| %>
+    <%= track.input :title %>
+  <% end %>
+  <%= f.submit "Save project", variant: :primary %>
+<% end %>
+```
+
+With `Timbre::Helper`, bind an agent-authored tree to the same model:
+
+```erb
+<%= timbre_form({
+  ui: :card, title: "Edit project",
+  children: [
+    { ui: :error_summary },
+    { ui: :input, attribute: :name },
+    { ui: :fields_for, association: :tracks, children: [
+      { ui: :input, attribute: :title }
+    ] }
+  ],
+  footer: [{ ui: :button, label: "Save", type: :submit, variant: :primary }]
+}, model: @project) %>
+```
+
+Rails supplies names, namespaces, nested indices and hidden IDs. Use `accepts_nested_attributes_for :tracks` and permit the corresponding `tracks_attributes: [:id, :title]`. Supply authorized collections and permit `tag_ids: []`. Bound controls infer values, errors, translations (`helpers.label.project.name`, `helpers.hint.project.name`) and unconditional presence validations. Explicit props win. Use `namespace:` to distinguish copies of a form, `form_scope:` to change the parameter root in `timbre_form`, and `scope:` for generated fragment IDs.
+
+For Active Storage, use `file_upload` to retain or remove saved files. For direct uploads, also start Rails' Active Storage JS and set `direct_upload: true`. A Turbo Frame failure should return the same frame and invalid model with status 422. On success redirect with 303 or render a Turbo Stream. [Full guide and interactive preview](https://hiasinho.github.io/timbre-ui/forms.html) · [Runnable Rails test app](test/rails/server.rb).
 
 ## Actions and links
 
@@ -99,7 +139,7 @@ The packaged gem includes the core library and example recipe. The full source a
 
 - Ruby + Phlex 2.4. `bundle install`, then `bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'`. Tests exercise Rails ActionView, form behavior, validation and coverage. Run `bin/timbre verify` for the packaged contract and every catalog example.
 - `ruby bin/build` rebuilds the two contracts, examples, and offline `build/index.html`. This runs from disk without a server. Next, `ruby site/build.rb` generates the public static site under `build/site/`, with independent, deep-linkable HTML pages for all 86 nodes.
-- `npm install --ignore-scripts` then `CHROME=/path/to/chrome npm test` runs the browser tests against the build. Default Chrome: /usr/bin/google-chrome. The actions fixture runs real Turbo and Stimulus against intercepted HTTPS requests. Other module tests simulate Turbo lifecycle events. No full Rails server is started. Run `npm run visual` to capture desktop and phone component previews in `build/visual/` and an offline sheet at `build/visual.html`. CI also attaches the sheet as `component-previews`. Inspect the screenshots before release.
+- `npm install --ignore-scripts` then `CHROME=/path/to/chrome npm test` runs the browser tests against the build. Default Chrome: /usr/bin/google-chrome. The actions fixture runs real Turbo and Stimulus against intercepted HTTPS requests. The Rails integration test starts an isolated Rails 8.1 server with SQLite, Disk storage and Turbo on a random loopback port. It exercises both builder and declarative forms, including JS-off submissions. Standalone rendering still requires only Phlex. Run `npm run visual` to capture desktop and phone component previews in `build/visual/` and an offline sheet at `build/visual.html`. CI also attaches the sheet as `component-previews`. Inspect the screenshots before release.
 - `ruby bin/release` packages the gem and a complete source ZIP and embeds the ZIP in the gallery. Requires the development gem rubyzip.
 - Replace `/art/` and `/people/` paths with your own media, or copy the example files in `studio/art` and `studio/people` to their corresponding public directories. To check the gallery use `bin/timbre -r studio/nodes.rb check examples/gallery.json`. Its sample inline_form only intercepts local demo submissions.
 - `test/sheet.rb` produces the primitive review sheet. `test/snap.cjs` captures the gallery or sheet in Chrome.

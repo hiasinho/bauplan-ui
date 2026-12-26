@@ -26,6 +26,12 @@ Timbre is an independently implemented Rails library. The design review used the
 - **Add semantics, compose presentation.** Link, fieldset, error summary, multi-select, file upload, description list and timeline fill native navigation, form and detail-page gaps. A split button, banner, bulk toolbar and filter bar are compositions of existing nodes. A tree view and a generic server-query protocol were deferred: the host owns query policy, paging and authorization.
 - **Visual review is a separate check.** The original pagination sample fit inside the viewport but its own contents overlapped. Desktop and mobile screenshots, bounds assertions on individual controls, and exercising the live page are all release checks.
 
+## v1.2: Rails forms council
+
+Astra, Fable, Opus and Neon agreed on a lazy Action View subclass and one resolver. We rejected both interpolating parameter strings and an independent preprocessor: Rails owns indices, scope and persisted IDs; recipes can create bound controls after a pre-pass. Instead the current builder follows normalization through slots, typed records and recipe expansion. Nested fields_for collects normal nodes and Rails' hidden ID capture separately. HTML never becomes a node prop. A tree is trusted application code, not a way to invoke arbitrary methods from request parameters.
+
+Keep ordinary Rails positional helpers, use options: for the enhanced select and require a real model context for attribute:. Infer conservatively; the server decides validity. Invalid submissions must re-render rather than fail component validation. Keep direct uploads in the host's Active Storage client; signed IDs preserve persisted blobs, and native multipart is the fallback. Test these decisions with a real Rails app in Chromium as well as a standalone gem smoke test.
+
 ## Boundaries
 
 The host application owns persistence, authorization, error recovery, translation and expensive queries. The kit supplies HTML, interaction behavior and CSS. Examples use sample data. The browser test suite exercises Chrome, simulated Turbo lifecycle events and automated accessibility rules, not every assistive technology or browser. A passing schema cannot decide if a screen solves the right problem.

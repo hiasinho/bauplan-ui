@@ -66,7 +66,7 @@ class FormsTest < Minitest::Test
     invalid("$.rows", ui: :textarea, label: "Notes", rows: 1)
     invalid("$.length", ui: :input_otp, label: "Code", length: 9)
     invalid("$.options[0].colour", ui: :radio_group, label: "Format", name: "f", options: [{value: "a", label: "A", colour: "red"}])
-    invalid("$.options", ui: :native_select, label: "Format", options: [])
+    invalid("$.options[0]", ui: :native_select, label: "Format", options: [nil])
     invalid("$.children", ui: :button_group, label: "Transport", children: [])
     invalid("$.children[0]", ui: :button_group, label: "Transport", children: [{ui: :input, label: "Title"}])
     invalid("$.icon", ui: :toggle, label: "Mute", icon_only: true)

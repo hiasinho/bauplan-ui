@@ -85,7 +85,7 @@ class FieldsTest < Minitest::Test
     invalid("$.errors[0].field", ui: :error_summary, title: "Stop", errors: [{message: "Fix", field: "track title"}])
     invalid("$.errors[0].href", ui: :error_summary, title: "Stop", errors: [{message: "Fix", href: "/tracks"}])
     invalid("$.name", ui: :multi_select, label: "Genres", options: OPTIONS)
-    invalid("$.options", ui: :multi_select, label: "Genres", name: "g[]", options: [])
+    invalid("$.options[0]", ui: :multi_select, label: "Genres", name: "g[]", options: [nil])
     invalid("$.options[0].colour", ui: :multi_select, label: "Genres", name: "g[]", options: [{value: "a", label: "A", colour: "red"}])
     invalid("$.variant", ui: :multi_select, label: "Genres", name: "g[]", options: OPTIONS, variant: "dropdown")
     invalid("$.value", ui: :multi_select, label: "Genres", name: "g[]", options: OPTIONS, value: "house")

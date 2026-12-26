@@ -1,5 +1,70 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "form_binding": {
+    "context": "Rails only: timbre_form(tree, model: record) or form_with model: record, builder: Timbre::FormBuilder",
+    "controls": [
+      "input",
+      "field",
+      "textarea",
+      "input_group",
+      "input_otp",
+      "select",
+      "native_select",
+      "combobox",
+      "radio_group",
+      "multi_select",
+      "checkbox",
+      "switch",
+      "date_picker",
+      "file_upload"
+    ],
+    "property": "attribute",
+    "inferred": [
+      "name",
+      "id",
+      "label",
+      "value",
+      "checked",
+      "values",
+      "hint",
+      "error",
+      "required"
+    ],
+    "options": {
+      "choices": [
+        "values",
+        "[label, value] pairs",
+        "value => label",
+        "option records",
+        "model collection"
+      ],
+      "records": {
+        "value_method": "id",
+        "label_method": "to_label, name or title"
+      }
+    },
+    "date_picker": {
+      "attribute_end": "second attribute for range mode"
+    },
+    "uploads": {
+      "direct_upload": "bool; use on bound file_upload or input with type file"
+    },
+    "rules": [
+      "Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.",
+      "A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.",
+      "Use direct_upload: true with Active Storage JS for direct uploads.",
+      "Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes."
+    ],
+    "example": {
+      "ui": "input",
+      "attribute": "name"
+    },
+    "fields_for": {
+      "association": "nested attributes association",
+      "children": "template repeated for each Rails child builder"
+    },
+    "error_summary": "Omit errors to show model errors when present. Optional title, focus and fields (attribute to DOM id)."
+  },
   "interaction": {
     "properties": {
       "href": "href",
@@ -98,7 +163,7 @@
     }
   },
   "theme": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "layer": "timbre.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -725,6 +790,7 @@
         "disabled": "bool",
         "checked": "bool",
         "hint": "text",
+        "error": "text",
         "value": "string",
         "required": "bool",
         "unchecked": "string",
@@ -734,7 +800,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Turn one setting on or off with a native checkbox.",
-      "notes": "Space toggles the setting. The value is persisted only when your app saves it.",
+      "notes": "Space toggles the setting. The value is persisted only when your app saves it. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
       "example": {
         "ui": "switch",
         "label": "Autoplay",
@@ -761,6 +827,7 @@
         "disabled": "bool",
         "checked": "bool",
         "hint": "text",
+        "error": "text",
         "value": "string",
         "required": "bool",
         "unchecked": "string",
@@ -770,7 +837,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Opt into a choice or select a member of a set.",
-      "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box.",
+      "notes": "Named checkboxes post 0 when off and 1 when on, except for array names. Space toggles a focused box. required adds a marker and error links validation feedback through aria-invalid and aria-describedby.",
       "example": {
         "ui": "checkbox",
         "label": "Allow downloads",
@@ -4335,7 +4402,8 @@
               "group": "text",
               "disabled": "bool"
             }
-          }
+          },
+          "min": 0
         }
       },
       "optional": {
@@ -4350,6 +4418,7 @@
         "hidden_label": "bool",
         "value": "text",
         "placeholder": "text",
+        "empty": "text",
         "size": [
           "sm",
           "md",
@@ -5041,7 +5110,7 @@
         "focus": "bool"
       },
       "rules": [],
-      "enhanced": false,
+      "enhanced": true,
       "interactions": {},
       "description": "List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.",
       "notes": "Render it above the form when the server rejects a submission, and give each control the same id you pass as field: the id Rails generates (form.field_id(:title) gives release_title) or one you choose. Every Timbre control puts id on its focusable element, and radio_group, toggle_group, multi_select and fieldset put it on the group. Each message with a field is a link to #field, which works without JavaScript; with timbre.js the link also moves focus into the field, choosing the checked radio or the first usable control when the target is a group. Leave field out for a problem that belongs to no single control. The container has role alert, so a summary inserted by a Turbo Stream is announced, and tabindex -1, so it can take focus without becoming a tab stop. focus adds autofocus, which the browser honours on load and Turbo honours after each render; set it on one summary per page and on no other control. Keep the per-field error on each control as well: the summary tells people what is wrong, the field tells them where.",
@@ -5083,7 +5152,8 @@
               "src": "src",
               "disabled": "bool"
             }
-          }
+          },
+          "min": 0
         }
       },
       "optional": {
@@ -5197,13 +5267,26 @@
         "multiple": "bool",
         "prompt": "text",
         "description": "text",
-        "icon": "icon"
+        "icon": "icon",
+        "files": {
+          "list": {
+            "record": {
+              "value": "text",
+              "label": "text"
+            },
+            "optional": {
+              "detail": "text",
+              "keep": "bool"
+            }
+          },
+          "min": 0
+        }
       },
       "rules": [],
       "enhanced": true,
       "interactions": {},
       "description": "Pick or drop one or more files and see exactly what will be sent before submitting.",
-      "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. Use input with type file for a compact single-line picker.",
+      "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. A bound file_upload infers multiple, displays saved files with Keep checkboxes and resolves direct_upload: true from Rails routes. In an explicit files list use signed blob IDs for value; keep defaults to true. Use input with type file for a compact single-line picker.",
       "example": {
         "ui": "file_upload",
         "label": "Stems",

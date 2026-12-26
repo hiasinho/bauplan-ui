@@ -79,7 +79,8 @@
   const UPLOAD = '[data-tmb-upload]';
   const upload = root => ({
     input: root.querySelector('input[type=file]'), zone: root.querySelector('.tmb-file-drop'),
-    list: root.querySelector('.tmb-file-list'), row: root.querySelector('template')
+    list: root.querySelector('.tmb-file-list'), row: root.querySelector('template'),
+    kept: root.querySelector('.tmb-file-kept')
   });
   const stamp = file => `${file.name}/${file.size}/${file.lastModified}`;
   const size = bytes => {
@@ -89,7 +90,7 @@
     return `${at && value < 100 ? value.toFixed(1) : Math.round(value)} ${units[at]}`;
   };
   const paintUpload = root => {
-    const { input, list, row } = upload(root);
+    const { input, list, row, kept } = upload(root);
     const files = [...input.files], want = files.map(stamp);
     const have = [...list.children].map(item => item.dataset.tmbFile);
     if (want.length !== have.length || want.some((mark, i) => mark !== have[i])) {
@@ -102,11 +103,52 @@
         const name = `${remove.title} ${file.name}`;
         remove.title = name;
         remove.querySelector('.tmb-sr').textContent = name;
+        item.querySelector('progress').setAttribute('aria-label', `Uploading ${file.name}`);
         return item;
       }));
     }
+    if (kept) {
+      kept.hidden = !input.multiple && files.length > 0; // a new single file replaces the saved one
+      if (root.hasAttribute('data-tmb-required')) input.required = !kept.querySelector('input:checked');
+    }
     flag(root, 'data-tmb-ready', true);
   };
+  // Active Storage puts each signed ID in a hidden input before the file input. Drop them whenever the same
+  // files can be sent again, or a retry would attach every finished file twice.
+  const DIRECT = ':is(.tmb-file-drop,.tmb-input) > input[type=file][data-direct-upload-url]';
+  const releaseUploads = input => {
+    const sent = input.parentElement.querySelectorAll('input[type=hidden]');
+    if (!sent.length) return false;
+    sent.forEach(el => el.remove());
+    input.disabled = false; // Rails disabled it to submit the IDs instead
+    return true;
+  };
+  const paintProgress = (event, value, failed = false) => {
+    const root = up(event.target, UPLOAD);
+    if (!root) return;
+    const { input, list } = upload(root), item = list.children[[...input.files].indexOf(event.detail.file)];
+    if (!item) return;
+    const bar = item.querySelector('progress');
+    bar.hidden = failed;
+    bar.value = value;
+    item.querySelector('.tmb-file-error').hidden = !failed;
+  };
+  on('direct-upload:initialize', event => paintProgress(event, 0));
+  on('direct-upload:progress', event => paintProgress(event, event.detail.progress));
+  // Any failure stops the submit, so every upload in the form starts over next time.
+  on('direct-upload:error', event => {
+    if (up(event.target, UPLOAD)) event.preventDefault(); // the row reports it instead of alert()
+    const form = event.target.form;
+    form?.querySelectorAll('.tmb ' + DIRECT).forEach(releaseUploads);
+    form?.querySelectorAll('.tmb .tmb-file-list progress').forEach(bar => { bar.hidden = true; });
+    paintProgress(event, 0, true);
+  });
+  // Morphing keeps chosen files. Once uploaded, the server's markup already lists them.
+  on('turbo:before-morph-element', event => {
+    if (!(event.target instanceof Element) || !event.target.matches('.tmb :is(.tmb-file-upload,.tmb-input)')) return;
+    const input = event.target.querySelector(DIRECT);
+    if (input && releaseUploads(input)) input.value = '';
+  });
   const assign = (input, files) => {
     try {
       const next = new DataTransfer();
@@ -135,11 +177,10 @@
     all(MULTI).forEach(paintMulti);
     all(UPLOAD).forEach(paintUpload);
   };
-  let queued = false;
+  let queued = null;
   const schedule = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; refresh(); });
+    if (queued !== null) return;
+    queued = requestAnimationFrame(() => { queued = null; refresh(); });
   };
   const observer = new MutationObserver(schedule);
 
@@ -147,7 +188,7 @@
     const root = up(event.target, MULTI);
     if (root && event.target.matches('input[type=checkbox]')) paintMulti(root);
     const files = up(event.target, UPLOAD);
-    if (files && event.target.matches('input[type=file]')) paintUpload(files);
+    if (files) paintUpload(files);
   });
 
   on('input', event => {
@@ -172,6 +213,7 @@
     const remove = up(event.target, '[data-tmb-file-remove]');
     if (remove) {
       const root = remove.closest(UPLOAD), { input, list } = upload(root);
+      if (!live(input)) return; // uploading
       const at = [...list.children].indexOf(remove.closest('.tmb-file-item'));
       if (!assign(input, [...input.files].filter((_, i) => i !== at))) assign(input, []);
       paintUpload(root);
@@ -281,7 +323,7 @@
     const zone = up(event.target, '.tmb-file-drop');
     if (!zone || !carriesFiles(event)) return;
     event.preventDefault();
-    const usable = live(zone.querySelector('input'));
+    const usable = live(zone.querySelector('input[type=file]'));
     event.dataTransfer.dropEffect = usable ? 'copy' : 'none';
     flag(zone, 'data-tmb-drag', usable);
   };
@@ -296,7 +338,7 @@
     if (!zone || !carriesFiles(event)) return;
     event.preventDefault();
     flag(zone, 'data-tmb-drag', false);
-    const input = zone.querySelector('input'), files = [...event.dataTransfer.files];
+    const input = zone.querySelector('input[type=file]'), files = [...event.dataTransfer.files];
     if (live(input) && files.length) assign(input, input.multiple ? files : files.slice(0, 1));
   });
   on('dragend', () => all('.tmb-file-drop[data-tmb-drag]').forEach(zone => zone.removeAttribute('data-tmb-drag')));
@@ -313,6 +355,8 @@
 
   // Leave snapshots in their server-rendered shape: closed panels, no filter, no script-built rows.
   const settle = () => {
+    if (queued !== null) cancelAnimationFrame(queued);
+    queued = null;
     all(MULTI).forEach(root => {
       const { panel } = multi(root);
       if (isOpen(panel)) panel.hidePopover();
@@ -320,10 +364,13 @@
       root.removeAttribute('data-tmb-ready');
     });
     all(UPLOAD).forEach(root => {
-      upload(root).list.replaceChildren();
+      const { list, kept } = upload(root);
+      list.replaceChildren();
+      if (kept) kept.hidden = false;
       root.removeAttribute('data-tmb-ready');
       root.querySelector('[data-tmb-drag]')?.removeAttribute('data-tmb-drag');
     });
+    all(DIRECT).forEach(releaseUploads);
     observer.takeRecords(); // these edits are for the snapshot: do not repaint the page being left
   };
   on('turbo:before-cache', settle);
@@ -332,7 +379,10 @@
   // catches a morph that strips the ready flag without touching any child.
   observer.observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['data-tmb-ready'] });
   ['turbo:load', 'turbo:render', 'turbo:frame-render', 'turbo:morph', 'turbo:morph-element'].forEach(type => on(type, schedule));
-  addEventListener('pageshow', schedule);
+  addEventListener('pageshow', event => {
+    if (event.persisted) all(DIRECT).forEach(releaseUploads);
+    schedule();
+  });
   if (document.readyState === 'loading') on('DOMContentLoaded', refresh, { once: true });
   else refresh();
 })();

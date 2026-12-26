@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const base=path.resolve('build/site');
 const urls=Object.keys(require('../contract.json').components).map(id=>'components/'+id.replaceAll('_','-')+'.html');
-urls.push('icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
+urls.push('forms.html','icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const origin='https://timbre.test/';
@@ -46,10 +46,10 @@ urls.push('icons.html','actions.html','docs.html','themes.html','index.html','co
           await p.setViewportSize({width,height:800});
           const delta=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
           if(delta>1)report('overflow '+width+': '+delta+'px');
-          if(process.env.VISUAL && name.startsWith('components/') && [390,1440].includes(width)){
+          if(process.env.VISUAL && (name.startsWith('components/') || name==='forms.html') && [390,1440].includes(width)){
             const theme=width===390?'dark':'light';
             await p.evaluate(theme=>{document.body.dataset.theme=theme},theme);
-            await p.locator('#preview .preview').screenshot({
+            await p.locator(name==='forms.html'?'.form-lab':'#preview .preview').screenshot({
               path:path.join('build','visual',theme,path.basename(name,'.html')+'.png'),animations:'disabled'
             });
           }
@@ -100,6 +100,16 @@ urls.push('icons.html','actions.html','docs.html','themes.html','index.html','co
     await p.goto(origin+'components/data-table.html');
     assert(await p.locator('#preview .tmb-data-steps').evaluate(n=>n.firstElementChild.offsetTop===n.lastElementChild.offsetTop&&n.offsetWidth<100));
     await p.setViewportSize({width:1280,height:800});
+    await p.goto(origin+'forms.html');
+    await p.fill('#project_name','Midnight <mix>');
+    await p.locator('#project_public').press('Space');
+    await p.click('#project_tag_ids-trigger');
+    await p.getByText('Jazz',{exact:true}).click();
+    await p.keyboard.press('Escape');
+    await p.click('#project-preview [type=submit]');
+    assert.deepEqual(JSON.parse(await p.locator('.form-lab .params code').textContent()),{
+      name:'Midnight <mix>',status:'draft',tag_ids:['','3','8'],public:'0'
+    });
     await p.goto(origin+'actions.html');
     assert(await p.locator('.sample > .snippet').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>getComputedStyle(n).margin==='0px')));
     await p.goto(origin+'icons.html');await p.fill('#icon-search','chevron left');

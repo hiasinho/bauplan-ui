@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit project</title>
+  <%= csrf_meta_tags %>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/timbre.css">
+  <script defer src="/activestorage.js"></script>
+  <script type="module" src="/turbo.min.js"></script>
+  <script defer src="/timbre.js"></script>
+  <style>
+    body { background:var(--paper); margin:0; padding:16px }
+    main { max-width:32rem; margin:auto }
+    form { display:grid; gap:16px }
+  </style>
+</head>
+<body class="tmb" data-theme="<%= params[:theme] %>">
+  <main>
+    <h1>Edit project</h1>
+    <p id="result" role="status"></p>
+    <%= turbo_frame_tag "editor" do %>
+      <% if params[:declarative] %>
+        <%= timbre_form({ ui: :stack, children: [
+          { ui: :error_summary },
+          { ui: :input, attribute: :name },
+          { ui: :textarea, attribute: :description },
+          { ui: :switch, attribute: :public },
+          { ui: :native_select, attribute: :status, options: Project.statuses.keys },
+          { ui: :multi_select, attribute: :tag_ids, options: Tag.all },
+          { ui: :fields_for, association: :tracks, children: [
+            { ui: :input, attribute: :title }, { ui: :checkbox, attribute: :_destroy, label: "Remove track" }
+          ] },
+          { ui: :file_upload, attribute: :cover },
+          { ui: :button, type: :submit, label: "Save project", variant: :primary }
+        ] }, model: @project, url: project_path(@project, declarative: 1, theme: params[:theme])) %>
+      <% else %>
+        <%= form_with model: @project, builder: Timbre::FormBuilder do |f| %>
+          <%= f.error_summary %>
+          <%= f.input :name %>
+          <%= f.textarea :description %>
+          <%= f.switch :public %>
+          <%= f.select :status, options: Project.statuses.keys %>
+          <%= f.multi_select :tag_ids, options: Tag.all %>
+          <%= f.fields_for :tracks do |track| %>
+            <%= track.input :title %>
+            <%= track.checkbox :_destroy, label: "Remove track" %>
+          <% end %>
+          <%= f.file_upload :cover, direct_upload: true %>
+          <%= f.submit "Save project", variant: :primary %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </main>
+</body>
+</html>

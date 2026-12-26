@@ -86,15 +86,31 @@ module Timbre
 
   %i[switch checkbox].each do |kind|
     register kind, kind: :control, required: {label: :text},
-      optional: CONTROL.merge(checked: :bool, hint: :text, value: :string, required: :bool, unchecked: :string, include_hidden: :bool) do |n|
-      if n[:name] && n.fetch(:include_hidden, !n[:name].end_with?('[]'))
-        input(type: "hidden", name: n[:name], value: n.fetch(:unchecked,"0"), disabled: n[:disabled], autocomplete: "off")
+      optional: CONTROL.merge(checked: :bool, hint: :text, error: :text, value: :string, required: :bool, unchecked: :string, include_hidden: :bool) do |n|
+      key = n[:id] || ((n[:hint] || n[:error]) ? next_id : nil)
+      described = [(n[:hint] && "#{key}-hint"), (n[:error] && "#{key}-error")].compact
+      choice = lambda do
+        if n[:name] && n.fetch(:include_hidden, !n[:name].end_with?('[]'))
+          input(type: "hidden", name: n[:name], value: n.fetch(:unchecked, "0"), disabled: n[:disabled], autocomplete: "off")
+        end
+        label(class: "tmb-choice", data_kind: kind.to_s) do
+          input(**attrs(n).merge(id: key), type: "checkbox", checked: n[:checked], value: n.fetch(:value, '1'),
+                required: n[:required], aria_invalid: n[:error] ? "true" : nil,
+                aria_describedby: described.empty? ? nil : described.join(" "),
+                role: kind == :switch ? "switch" : nil)
+          span(class: "tmb-indicator") { glyph("check") if kind == :checkbox }
+          span do
+            plain n[:label]
+            span(class: "tmb-form-req", aria_hidden: "true") { plain "*" } if n[:required]
+            small(id: "#{key}-hint") { plain n[:hint] } if n[:hint]
+          end
+        end
+        span(id: "#{key}-error", class: "tmb-form-help", data_error: true) { plain n[:error] } if n[:error]
       end
-      label(class: "tmb-choice", data_kind: kind.to_s) do
-        input(**attrs(n), type: "checkbox", checked: n[:checked], value: n.fetch(:value, '1'),
-              required: n[:required], role: kind == :switch ? "switch" : nil)
-        span(class: "tmb-indicator") { glyph("check") if kind == :checkbox }
-        span { plain n[:label]; small { plain n[:hint] } if n[:hint] }
+      if n[:error]
+        div(class: "tmb-choice-field", data_kind: kind.to_s) { choice.call }
+      else
+        choice.call
       end
     end
   end

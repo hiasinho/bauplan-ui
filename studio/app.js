@@ -101,7 +101,7 @@ document.addEventListener('click',e=>{
       const name=page==='gallery'?'Studio gallery':page==='showcases'?(screen==='settings'?'Workspace settings':'Index'):null;
       const data=name?DEMO.specs[name]:$$('#'+page+' .demo-card').map(c=>DEMO.specs[c.dataset.name]);
       showCode(name||pages[page],data);break}
-    case 'source':download('timbre-ui-1.1.0.zip',Uint8Array.from(atob(DEMO.source),ch=>ch.charCodeAt(0)),'application/zip');break;
+    case 'source':download('timbre-ui-1.2.0.zip',Uint8Array.from(atob(DEMO.source),ch=>ch.charCodeAt(0)),'application/zip');break;
     case 'download':download('timbre-'+filename+'.json',$('#code>pre').textContent);break;
     case 'copy':copy($('#code>pre').textContent,b);break;
     case 'copy-link':copy(location.href,b);break;

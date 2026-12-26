@@ -7,6 +7,7 @@ require_relative "forms"
 
 module Timbre
   FIELD_ERROR = {record: {message: :text}, optional: {field: :id}}.freeze
+  FIELD_FILE = {record: {value: :text, label: :text}, optional: {detail: :text, keep: :bool}}.freeze
   FIELD_BODY = {slot: %i[layout action control content group], min: 1}.freeze
 
   class View
@@ -22,6 +23,29 @@ module Timbre
         span do
           plain o[:label]
           small { plain o[:hint] } if o[:hint]
+        end
+      end
+    end
+
+    # Saved files are native checkboxes holding signed IDs, so keeping and removing work without the script.
+    # They precede the file input: for a single attachment the last value wins, so a new file replaces the old one.
+    def fields_files(n)
+      input(type: "hidden", name: n[:name], value: "", autocomplete: "off", disabled: n[:disabled])
+      ul(class: "tmb-file-kept", aria_label: "Current files for #{n[:label]}") do
+        n[:files].each do |file|
+          li(class: "tmb-file-item") do
+            glyph("file")
+            span(class: "tmb-file-name", title: file[:label]) { plain file[:label] }
+            span(class: "tmb-file-size") { plain file[:detail] } if file[:detail]
+            label(class: "tmb-choice tmb-file-keep", data_kind: "checkbox") do
+              input(type: "checkbox", name: n[:name], value: file[:value], checked: file.fetch(:keep, true), disabled: n[:disabled])
+              span(class: "tmb-indicator") { glyph("check") }
+              span do
+                plain "Keep"
+                span(class: "tmb-sr") { plain " #{file[:label]}" }
+              end
+            end
+          end
         end
       end
     end
@@ -66,7 +90,7 @@ module Timbre
     end
   end
 
-  register :multi_select, kind: :control, required: {label: :text, name: :text, options: {list: FORM_COMBO_OPTION}},
+  register :multi_select, kind: :control, required: {label: :text, name: :text, options: {list: FORM_COMBO_OPTION, min: 0}},
     optional: BASE.merge(values: {list: :text, min: 0}, placeholder: :text, empty: :text, variant: %w[popover inline],
       size: FORM_SIZES, searchable: :bool, include_hidden: :bool, hint: :text, error: :text, required: :bool,
       disabled: :bool, hidden_label: :bool) do |n|
@@ -77,68 +101,85 @@ module Timbre
     chosen.each { |value| forms_member(n, n[:options], value, :values) }
     key = n.fetch(:id) { next_id }
     inline = n[:variant] == "inline"
+    empty = n[:options].empty?
     picked = n[:options].select { |o| chosen.include?(o[:value]) }
     placeholder = n.fetch(:placeholder, "Select…")
     described = forms_described(n, key)
-    fieldset(**attrs(n.except(:name)), id: key, class: "tmb-multi-select", data_tmb_multi_select: true,
-             data_variant: inline ? "inline" : "popover", data_size: n[:size], data_tmb_required: n[:required],
+    fieldset(**attrs(n.except(:name)), id: key, class: "tmb-multi-select", data_tmb_multi_select: (!empty || nil),
+             data_variant: inline ? "inline" : "popover", data_size: n[:size], data_tmb_required: (n[:required] && !empty) || nil,
              aria_describedby: described, aria_invalid: n[:error] ? "true" : nil) do
       legend(id: "#{key}-label", class: n[:hidden_label] ? "tmb-sr" : nil) do
         plain n[:label]
         forms_required_mark if n[:required]
       end
-      # Rails convention: an empty member keeps the key in params when every box is unchecked.
-      input(type: "hidden", name: n[:name], value: "", autocomplete: "off") if n.fetch(:include_hidden, true)
-      unless inline
-        button(type: "button", id: "#{key}-trigger", class: "tmb-multi-select-trigger", popovertarget: "#{key}-panel",
-               aria_labelledby: "#{key}-label #{key}-value #{key}-count", aria_describedby: described) do
-          # Everything visible on the button is part of its name (WCAG 2.5.3), joined the way it reads.
-          span(id: "#{key}-value", class: "tmb-multi-select-value", data_tmb_placeholder: placeholder, data_tmb_empty: picked.empty?) do
-            plain picked.empty? ? placeholder : picked.map { |o| o[:label] }.join(", ")
+      if empty
+        empty_text = n.fetch(:empty, "No options available")
+        # Omit the empty hidden input when there are no options so submitting never silently clears an association.
+        if inline
+          div(id: "#{key}-panel", class: "tmb-multi-select-panel") do
+            div(class: "tmb-multi-select-empty", role: "status") { plain empty_text }
           end
-          whitespace
-          span(id: "#{key}-count", class: "tmb-multi-select-count", hidden: picked.empty?) do
-            span(data_tmb_selected: true) { plain picked.length.to_s }
-            span(class: "tmb-sr") { plain " selected" }
-          end
-          glyph("chevrons-up-down")
-        end
-      end
-      div(id: "#{key}-panel", class: "tmb-multi-select-panel", popover: inline ? nil : "auto") do
-        if n.fetch(:searchable, true)
-          div(class: "tmb-multi-select-search") do
-            glyph("search")
-            input(type: "search", aria_label: "Search #{n[:label]}", aria_controls: "#{key}-list", placeholder: "Search",
-                  autocomplete: "off", autocapitalize: "none", spellcheck: "false", enterkeyhint: "search")
+        else
+          button(type: "button", id: "#{key}-trigger", class: "tmb-multi-select-trigger", disabled: true,
+                 aria_labelledby: "#{key}-label #{key}-value", aria_describedby: described) do
+            span(id: "#{key}-value", class: "tmb-multi-select-value", data_tmb_empty: true) { plain empty_text }
+            glyph("chevrons-up-down")
           end
         end
-        div(id: "#{key}-list", class: "tmb-multi-select-list") do
-          index = 0
-          n[:options].chunk_while { |a, b| a[:group] == b[:group] }.each do |run|
-            index += 1
-            if run.first[:group]
-              heading = "#{key}-group-#{index}"
-              div(role: "group", aria_labelledby: heading) do
-                div(id: heading, class: "tmb-multi-select-heading") { plain run.first[:group] }
-                run.each { |o| fields_option(n, o, chosen) }
-              end
-            else
-              run.each { |o| fields_option(n, o, chosen) }
+      else
+        # Rails convention: an empty member keeps the key in params when every box is unchecked.
+        input(type: "hidden", name: n[:name], value: "", autocomplete: "off") if n.fetch(:include_hidden, true)
+        unless inline
+          button(type: "button", id: "#{key}-trigger", class: "tmb-multi-select-trigger", popovertarget: "#{key}-panel",
+                 aria_labelledby: "#{key}-label #{key}-value #{key}-count", aria_describedby: described) do
+            # Everything visible on the button is part of its name (WCAG 2.5.3), joined the way it reads.
+            span(id: "#{key}-value", class: "tmb-multi-select-value", data_tmb_placeholder: placeholder, data_tmb_empty: picked.empty?) do
+              plain picked.empty? ? placeholder : picked.map { |o| o[:label] }.join(", ")
+            end
+            whitespace
+            span(id: "#{key}-count", class: "tmb-multi-select-count", hidden: picked.empty?) do
+              span(data_tmb_selected: true) { plain picked.length.to_s }
+              span(class: "tmb-sr") { plain " selected" }
+            end
+            glyph("chevrons-up-down")
+          end
+        end
+        div(id: "#{key}-panel", class: "tmb-multi-select-panel", popover: inline ? nil : "auto") do
+          if n.fetch(:searchable, true)
+            div(class: "tmb-multi-select-search") do
+              glyph("search")
+              input(type: "search", aria_label: "Search #{n[:label]}", aria_controls: "#{key}-list", placeholder: "Search",
+                    autocomplete: "off", autocapitalize: "none", spellcheck: "false", enterkeyhint: "search")
             end
           end
-        end
-        div(class: "tmb-multi-select-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No matches") }
-        div(class: "tmb-multi-select-foot") do
-          span do
-            span(data_tmb_selected: true) { plain picked.length.to_s }
-            plain " selected"
+          div(id: "#{key}-list", class: "tmb-multi-select-list") do
+            index = 0
+            n[:options].chunk_while { |a, b| a[:group] == b[:group] }.each do |run|
+              index += 1
+              if run.first[:group]
+                heading = "#{key}-group-#{index}"
+                div(role: "group", aria_labelledby: heading) do
+                  div(id: heading, class: "tmb-multi-select-heading") { plain run.first[:group] }
+                  run.each { |o| fields_option(n, o, chosen) }
+                end
+              else
+                run.each { |o| fields_option(n, o, chosen) }
+              end
+            end
           end
-          button(type: "button", class: "tmb-btn", data_variant: "ghost", data_size: "sm", data_tmb_clear: true,
-                 disabled: picked.none? { |o| !o[:disabled] }) do
-            span(class: "tmb-btn-body") do
-              span do
-                plain "Clear"
-                span(class: "tmb-sr") { plain " #{n[:label]}" }
+          div(class: "tmb-multi-select-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No matches") }
+          div(class: "tmb-multi-select-foot") do
+            span do
+              span(data_tmb_selected: true) { plain picked.length.to_s }
+              plain " selected"
+            end
+            button(type: "button", class: "tmb-btn", data_variant: "ghost", data_size: "sm", data_tmb_clear: true,
+                   disabled: picked.none? { |o| !o[:disabled] }) do
+              span(class: "tmb-btn-body") do
+                span do
+                  plain "Clear"
+                  span(class: "tmb-sr") { plain " #{n[:label]}" }
+                end
               end
             end
           end
@@ -149,15 +190,24 @@ module Timbre
   end
 
   register :file_upload, kind: :control, required: {label: :text},
-    optional: FORM_FIELD.merge(accept: :text, multiple: :bool, prompt: :text, description: :text, icon: :icon) do |n|
+    optional: FORM_FIELD.merge(accept: :text, multiple: :bool, prompt: :text, description: :text, icon: :icon,
+      files: {list: FIELD_FILE, min: 0}) do |n|
     if n[:multiple] && n[:name] && !n[:name].end_with?("[]")
       forms_fail(n, :name, "must end with [] when multiple so the files arrive as an array")
     end
+    files = n.fetch(:files, [])
+    if files.any?
+      forms_fail(n, :name, "required to keep or remove files") unless n[:name]
+      forms_fail(n, :files, "only one file unless multiple") if files.length > 1 && !n[:multiple]
+      forms_fail(n, :files, "file values must be unique") unless files.map { |file| file[:value] }.uniq.length == files.length
+    end
     key = n.fetch(:id) { next_id }
     control = forms_control(n, key)
+    control[:required] = nil if files.any? { |file| file.fetch(:keep, true) }
     control[:aria_describedby] = fields_described(n[:description] && "#{key}-description", control[:aria_describedby])
     forms_field(n, key) do
-      div(class: "tmb-file-upload", data_tmb_upload: true) do
+      div(class: "tmb-file-upload", data_tmb_upload: true, data_tmb_required: files.any? && n[:required]) do
+        fields_files(n) if files.any?
         div(class: "tmb-file-drop") do
           glyph(n.fetch(:icon, "upload"))
           # The prompt replaces the native button text once fields.js stretches the input over the zone.
@@ -180,6 +230,8 @@ module Timbre
                 span(class: "tmb-sr") { plain "Remove" }
               end
             end
+            span(class: "tmb-file-error", hidden: true) { plain "Upload failed. Submit again to retry." }
+            progress(class: "tmb-file-progress", max: 100, value: 0, hidden: true)
           end
         end
       end

@@ -3,6 +3,20 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  standalone:
+    if: github.ref != 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+      - run: |
+          gem build timbre_ui.gemspec
+          gem install ./timbre_ui-*.gem --no-document
+          cd "$RUNNER_TEMP"
+          ruby -rtimbre_ui -e 'abort if defined?(ActionView); puts Timbre.render(ui: :input, label: "Name")'
+          timbre verify
   verify:
     if: github.ref != 'refs/heads/gh-pages'
     runs-on: ubuntu-latest
