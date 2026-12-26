@@ -4,11 +4,14 @@ module Site
     page('docs.html','Getting started','Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v#{BauplanUI::VERSION}</div><h1>Getting started</h1><p>Pass a Ruby hash or JSON object to a Rails view. BauplanUI renders the HTML on the server. You can use the JavaScript file without a build step.</p></div>
-      <nav class="guide-nav"><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
+      <nav class="guide-nav"><a href="#install-prompt">Install prompt</a><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
+      <h2 id="install-prompt">Install with a coding agent</h2>
+      <p>Paste this prompt into your agent with the Rails project open. <a href="install.txt">Plain text</a> · <a href="#install">Manual install</a></p>
+      #{code(INSTALL_PROMPT,'Install prompt')}
       <p>Upgrading from 1.x? Follow the <a href="#{REPO}/blob/main/MIGRATING.md">2.0 migration guide</a> before replacing your gem and assets.</p>
       <h2 id="new-app">Start a new application</h2><p>Write down the job, permissions, states and small-screen criteria before you choose components. The <a href="#{PLAYBOOK}">application playbook</a> works through an example from the first note to the handoff. The <a href="#{SKILL}">BauplanUI skill</a> gives your agent the same method.</p>
       <h2 id="install">1. Install in Rails</h2><p>Add this release to your Gemfile. BauplanUI uses Phlex to render components in your ERB views.</p>
-      #{code(%(gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v#{BauplanUI::VERSION}"),'Gemfile')}
+      #{code(GEM_LINE,'Gemfile')}
       #{code("bundle install\nbundle exec bauplan-ui install",'Terminal')}
       <p>The installer copies the stylesheet and script into <code>public/bauplan-ui</code>. Run it again after each upgrade. Load both files in your application layout and include the helper in <code>ApplicationHelper</code>.</p>
       #{code(%(<link rel="stylesheet" href="/bauplan-ui/bauplan-ui.css">\n<script defer src="/bauplan-ui/bauplan-ui.js"></script>),'Layout head')}

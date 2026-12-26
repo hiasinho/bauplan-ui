@@ -1,6 +1,8 @@
 (() => {
   const $=s=>document.querySelector(s);
-  document.addEventListener('click',e=>{
+  const install=$('#install-action');
+  install?.replaceWith(install.content);
+  document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.drawing){
       const image=$('.model img');
@@ -14,6 +16,14 @@
       document.querySelectorAll('[data-sample-view]').forEach(view=>view.hidden=view.dataset.sampleView!==b.dataset.sampleTab);
     }
     switch(b.dataset.site){
+      case 'install':
+        try {
+          await navigator.clipboard.writeText(b.dataset.prompt);
+          window.BauplanUINotice('Install prompt copied. Paste it into your coding agent.');
+        } catch {
+          location.href='docs.html#install-prompt';
+        }
+        break;
       case 'bookmark': {
         const saved=b.getAttribute('aria-pressed')!=='true';
         b.setAttribute('aria-pressed',String(saved));

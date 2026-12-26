@@ -30,6 +30,23 @@ module Site
   PAGES = {'Docs'=>'docs.html','Components'=>'components.html','Compositions'=>'compositions.html','Themes'=>'themes.html'}
   PLAYBOOK = 'docs/APPLICATIONS.md'
   SKILL = 'skills/bauplan-ui/SKILL.md'
+  GEM_LINE = %(gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v#{BauplanUI::VERSION}")
+  INSTALL_PROMPT = <<~TEXT.chomp
+    Install BauplanUI in this Rails app. Check existing setup first. Keep current screens intact and ask before changing a version pin.
+
+    1. Add this to the Gemfile if missing:
+       #{GEM_LINE}
+
+    2. Run `bundle install` and `bundle exec bauplan-ui install` from the Rails root. Read #{SKILL} in the directory returned by `bundle show bauplan_ui`. If the project uses agent skills, copy it there without overwriting local edits.
+
+    3. Include BauplanUI::Helper in ApplicationHelper. In the layout head, load /bauplan-ui/bauplan-ui.css and defer /bauplan-ui/bauplan-ui.js once. Wrap only BauplanUI content in an element with class="bpu".
+
+    4. Run `bundle exec bauplan-ui verify` and relevant app tests. In a temporary Rails view, try:
+       <div class="bpu"><%= bauplan_ui(ui: :button, label: "Preview") %></div>
+       Check styling and both asset requests in a local browser. Remove temporary code.
+
+    Report the version, changes and checks, including any you skipped. Do not commit or deploy.
+  TEXT
   # Served as written. AGENT.md and README.md come along because the playbook links to them.
   SOURCES = [PLAYBOOK, SKILL, 'AGENT.md', 'README.md']
   def h(obj) = CGI.escapeHTML(obj.to_s)
@@ -126,7 +143,7 @@ module Site
       <section class="wrap hero"><div class="intro"><a class="release" href="#{REPO}/releases/tag/v#{BauplanUI::VERSION}"><span></span>BauplanUI v#{BauplanUI::VERSION.split('.').first(2).join('.')} #{icon('arrow-up-right')}</a>
       <h1>Form follows<br>specification<span>.</span></h1>
       <p>A Rails UI library for coding agents. Combine #{NAMES.size} components in Ruby or JSON. BauplanUI checks each property and renders the HTML.</p>
-      <div class="cta">#{anchor('Get started','docs.html')}#{anchor('Browse components','components.html','outline',nil)}</div></div>
+      <div class="cta">#{anchor('Get started','docs.html')}<template id="install-action">#{render(ui:'button',label:'Copy install prompt',icon:'copy',size:'lg',variant:'outline',data:{site:'install',prompt:INSTALL_PROMPT})}</template></div></div>
       <figure class="model"><img fetchpriority="high" src="mark.webp" width="1350" height="990" alt="#{h drawings.first.last}">
       <figcaption><span>#{drawings.first[1]}</span><div role="group" aria-label="Drawing view">
       #{drawings.map.with_index { |(view,subject,description),i| %(<button type="button" data-drawing="#{view.downcase}" data-subject="#{subject}" data-description="#{h description}" aria-pressed="#{i.zero?}">#{view}</button>) }.join}</div></figcaption></figure></section>
@@ -136,7 +153,7 @@ module Site
       <div class="sample-grid" data-sample-view="0">#{render(project)}#{render(example('metric'))}#{render(team)}</div>
       <div data-sample-view="1" hidden>#{render(example('index').merge('title'=>'Project register','description'=>'Status by project'))}</div>
       <div data-sample-view="2" hidden>#{render(example('settings'))}</div>
-      <div class="inline-links"><a href="compositions.html">See combined examples #{icon('arrow-right')}</a><a href="studio.html">Open the studio #{icon('arrow-up-right')}</a></div></section>
+      <div class="inline-links"><a href="components.html">Browse components #{icon('arrow-right')}</a><a href="compositions.html">See combined examples #{icon('arrow-right')}</a><a href="studio.html">Open the studio #{icon('arrow-up-right')}</a></div></section>
       <section class="wrap explain"><div><div class="eyebrow">Code example</div><h2>The same button in Ruby and JSON</h2><p>Switch between the Ruby hash and the JSON object. BauplanUI applies the same rules to both and renders identical HTML.</p><a class="text-link" href="docs.html#agents">Set up your agent #{icon('arrow-right')}</a></div>#{sample(example('button'),'button',compact:true)}</section>
       <dialog class="site-pop invite" id="invite" aria-label="Invite to project"><form><div class="toolrow"><h2>Invite to project</h2>#{btn('Close','x','close','ghost',true)}</div><p>This demo adds a name to the list without sending an email.</p>#{render(ui:'field',label:'Email address',name:'email',required:true,type:'email',placeholder:'name@studio.example')}#{render(ui:'button',label:'Add collaborator',variant:'primary',type:'submit',full:true)}</form></dialog>
       HTML
@@ -263,9 +280,10 @@ module Site
       FileUtils.mkdir_p(File.dirname("#{OUT}/#{file}"))
       FileUtils.cp(file,"#{OUT}/#{file}")
     end
-    start="## New Rails application\n\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
+    write('install.txt',INSTALL_PROMPT+"\n")
+    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
     write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{start}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL).map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL).map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     write('search.js',"window.BauplanUIIndex=#{search.to_json};")
     home
     directory

@@ -15,7 +15,10 @@ for(const file of [playbook,skill,'AGENT.md','README.md','llms.txt']){
     assert(fs.existsSync(path.resolve(base,path.dirname(file),href.split('#')[0])),file+' links to missing '+href);
   }
 }
-for(const link of [playbook,skill,'contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
+const prompt=text('install.txt').trimEnd();
+assert(prompt.includes('gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v'+JSON.parse(text('contract.json')).version+'"'));
+for(const step of ['bundle install','bundle exec bauplan-ui install',skill,'BauplanUI::Helper','/bauplan-ui/bauplan-ui.css','/bauplan-ui/bauplan-ui.js','bundle exec bauplan-ui verify','<%= bauplan_ui('])assert(prompt.includes(step),step);
+for(const link of [playbook,skill,'install.txt','contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const origin='https://bauplan-ui.test/';
@@ -172,6 +175,24 @@ for(const link of [playbook,skill,'contract/form.json','contract/conditional.jso
     await p.goto(origin+'icons.html');await p.fill('#icon-search','chevron left');
     assert(await p.locator('[data-glyph=chevron-left]').isVisible());
     assert(!await p.locator('[data-glyph=trash]').isVisible());
+    await p.goto(origin+'index.html');
+    const install=p.getByRole('button',{name:'Copy install prompt'});
+    const captureClipboard=()=>p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}));
+    await captureClipboard();
+    await install.press('Enter');
+    assert.equal(await p.evaluate(()=>window.copied),prompt);
+    assert.match(await p.locator('.notice').textContent(),/Install prompt copied/);
+    await p.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('Clipboard blocked')}});
+    await install.click();
+    await p.waitForURL('**/docs.html#install-prompt');
+    const snippet=p.locator('#install-prompt ~ .snippet').first();
+    assert.equal(await snippet.locator('code').textContent(),prompt);
+    await p.setViewportSize({width:320,height:800});
+    assert(await snippet.locator('pre').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await captureClipboard();
+    await snippet.getByRole('button',{name:'Copy'}).click();
+    assert.equal(await p.evaluate(()=>window.copied),prompt);
+    await p.setViewportSize({width:1280,height:800});
     await p.goto(origin+'index.html');
     const hero=p.locator('.model img');
     assert.equal(await hero.getAttribute('src'),'mark.webp');
