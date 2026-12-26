@@ -255,11 +255,18 @@ const wav = name => ({ name, mimeType: 'audio/wav', buffer: Buffer.alloc(name.le
     const [zone, native] = await Promise.all([page.locator('.tmb-file-drop:has(#stems)').boundingBox(), page.locator('#stems').boundingBox()]);
     assert(Math.abs(zone.width - native.width) < 3 && Math.abs(zone.height - native.height) < 3, 'the input covers the drop zone');
     assert(await page.locator('.tmb-file-upload:has(#stems) .tmb-file-prompt').isVisible());
+    // Keep interception active across both gestures. Tearing down and
+    // re-enabling Chromium's chooser between click and Enter can lose Enter.
+    const choosers = [];
+    const record = chooser => choosers.push(chooser);
+    page.on('filechooser', record);
     for (const act of [() => page.locator('.tmb-file-drop:has(#stems) .tmb-file-prompt').click({ force: true }), () => page.keyboard.press('Enter')]) {
       await page.locator('#stems').focus();
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), act()]);
       assert(chooser.isMultiple());
     }
+    page.off('filechooser', record);
+    assert.equal(choosers.length, 2);
     await page.setInputFiles('#stems', [wav('drums.wav'), wav('bass-take-2.wav'), wav('keys.wav')]);
     assert.equal(await page.getAttribute('.tmb-file-upload:has(#stems) .tmb-file-name', 'title'), 'drums.wav');
     assert.deepEqual(await rows('stems'), ['drums.wav|6.2 KB|Remove drums.wav', 'bass-take-2.wav|10.3 KB|Remove bass-take-2.wav', 'keys.wav|5.5 KB|Remove keys.wav']);
