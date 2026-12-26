@@ -56,10 +56,10 @@ module Timbre
       hidden_label: :bool, variant: %w[plain outline], gap: GAP) do |n|
     key = n.fetch(:id) { next_id }
     fieldset(**attrs(n), id: key, class: "tmb-fieldset", data_variant: n.fetch(:variant, "plain"),
-             aria_describedby: fields_described(n[:description] && "#{key}-description", forms_described(n, key)),
+             aria_describedby: fields_described(n[:description] && part_id(key, "description"), forms_described(n, key)),
              aria_invalid: n[:error] ? "true" : nil) do
       forms_legend(n)
-      p(id: "#{key}-description", class: "tmb-fieldset-description") { plain n[:description] } if n[:description]
+      p(id: part_id(key, "description"), class: "tmb-fieldset-description") { plain n[:description] } if n[:description]
       div(class: "tmb-stack tmb-fieldset-body", data_gap: n.fetch(:gap, "md")) { nodes(n[:children]) }
       forms_help(n, key)
     end
@@ -70,10 +70,10 @@ module Timbre
     key = n.fetch(:id) { next_id }
     # tabindex -1 lets the page, Turbo or the app move focus here after a failed submit without adding a tab stop.
     div(**attrs(n), id: key, class: "tmb-error-summary", role: "alert", tabindex: -1, autofocus: n[:focus],
-        aria_labelledby: "#{key}-title") do
+        aria_labelledby: part_id(key, "title")) do
       span(class: "tmb-error-summary-icon") { glyph("circle-exclamation-point") }
       div(class: "tmb-error-summary-body") do
-        h2(id: "#{key}-title") { plain n[:title] }
+        h2(id: part_id(key, "title")) { plain n[:title] }
         p { plain n[:description] } if n[:description]
         ul do
           n[:errors].each do |error|
@@ -108,7 +108,7 @@ module Timbre
     fieldset(**attrs(n.except(:name)), id: key, class: "tmb-multi-select", data_tmb_multi_select: (!empty || nil),
              data_variant: inline ? "inline" : "popover", data_size: n[:size], data_tmb_required: (n[:required] && !empty) || nil,
              aria_describedby: described, aria_invalid: n[:error] ? "true" : nil) do
-      legend(id: "#{key}-label", class: n[:hidden_label] ? "tmb-sr" : nil) do
+      legend(id: part_id(key, "label"), class: n[:hidden_label] ? "tmb-sr" : nil) do
         plain n[:label]
         forms_required_mark if n[:required]
       end
@@ -116,13 +116,13 @@ module Timbre
         empty_text = n.fetch(:empty, "No options available")
         # Omit the empty hidden input when there are no options so submitting never silently clears an association.
         if inline
-          div(id: "#{key}-panel", class: "tmb-multi-select-panel") do
+          div(id: part_id(key, "panel"), class: "tmb-multi-select-panel") do
             div(class: "tmb-multi-select-empty", role: "status") { plain empty_text }
           end
         else
-          button(type: "button", id: "#{key}-trigger", class: "tmb-multi-select-trigger", disabled: true,
-                 aria_labelledby: "#{key}-label #{key}-value", aria_describedby: described) do
-            span(id: "#{key}-value", class: "tmb-multi-select-value", data_tmb_empty: true) { plain empty_text }
+          button(type: "button", id: part_id(key, "trigger"), class: "tmb-multi-select-trigger", disabled: true,
+                 aria_labelledby: [part_id(key, "label"), part_id(key, "value")].join(" "), aria_describedby: described) do
+            span(id: part_id(key, "value"), class: "tmb-multi-select-value", data_tmb_empty: true) { plain empty_text }
             glyph("chevrons-up-down")
           end
         end
@@ -130,34 +130,34 @@ module Timbre
         # Rails convention: an empty member keeps the key in params when every box is unchecked.
         input(type: "hidden", name: n[:name], value: "", autocomplete: "off") if n.fetch(:include_hidden, true)
         unless inline
-          button(type: "button", id: "#{key}-trigger", class: "tmb-multi-select-trigger", popovertarget: "#{key}-panel",
-                 aria_labelledby: "#{key}-label #{key}-value #{key}-count", aria_describedby: described) do
+          button(type: "button", id: part_id(key, "trigger"), class: "tmb-multi-select-trigger", popovertarget: part_id(key, "panel"),
+                 aria_labelledby: [part_id(key, "label"), part_id(key, "value"), part_id(key, "count")].join(" "), aria_describedby: described) do
             # Everything visible on the button is part of its name (WCAG 2.5.3), joined the way it reads.
-            span(id: "#{key}-value", class: "tmb-multi-select-value", data_tmb_placeholder: placeholder, data_tmb_empty: picked.empty?) do
+            span(id: part_id(key, "value"), class: "tmb-multi-select-value", data_tmb_placeholder: placeholder, data_tmb_empty: picked.empty?) do
               plain picked.empty? ? placeholder : picked.map { |o| o[:label] }.join(", ")
             end
             whitespace
-            span(id: "#{key}-count", class: "tmb-multi-select-count", hidden: picked.empty?) do
+            span(id: part_id(key, "count"), class: "tmb-multi-select-count", hidden: picked.empty?) do
               span(data_tmb_selected: true) { plain picked.length.to_s }
               span(class: "tmb-sr") { plain " selected" }
             end
             glyph("chevrons-up-down")
           end
         end
-        div(id: "#{key}-panel", class: "tmb-multi-select-panel", popover: inline ? nil : "auto") do
+        div(id: part_id(key, "panel"), class: "tmb-multi-select-panel", popover: inline ? nil : "auto") do
           if n.fetch(:searchable, true)
             div(class: "tmb-multi-select-search") do
               glyph("search")
-              input(type: "search", aria_label: "Search #{n[:label]}", aria_controls: "#{key}-list", placeholder: "Search",
+              input(type: "search", aria_label: "Search #{n[:label]}", aria_controls: part_id(key, "list"), placeholder: "Search",
                     autocomplete: "off", autocapitalize: "none", spellcheck: "false", enterkeyhint: "search")
             end
           end
-          div(id: "#{key}-list", class: "tmb-multi-select-list") do
+          div(id: part_id(key, "list"), class: "tmb-multi-select-list") do
             index = 0
             n[:options].chunk_while { |a, b| a[:group] == b[:group] }.each do |run|
               index += 1
               if run.first[:group]
-                heading = "#{key}-group-#{index}"
+                heading = part_id(key, "group-#{index}")
                 div(role: "group", aria_labelledby: heading) do
                   div(id: heading, class: "tmb-multi-select-heading") { plain run.first[:group] }
                   run.each { |o| fields_option(n, o, chosen) }
@@ -204,7 +204,7 @@ module Timbre
     key = n.fetch(:id) { next_id }
     control = forms_control(n, key)
     control[:required] = nil if files.any? { |file| file.fetch(:keep, true) }
-    control[:aria_describedby] = fields_described(n[:description] && "#{key}-description", control[:aria_describedby])
+    control[:aria_describedby] = fields_described(n[:description] && part_id(key, "description"), control[:aria_describedby])
     forms_field(n, key) do
       div(class: "tmb-file-upload", data_tmb_upload: true, data_tmb_required: files.any? && n[:required]) do
         fields_files(n) if files.any?
@@ -215,7 +215,7 @@ module Timbre
             plain n.fetch(:prompt) { n[:multiple] ? "Choose files or drop them here" : "Choose a file or drop it here" }
           end
           input(**control, type: "file", accept: n[:accept], multiple: n[:multiple])
-          small(id: "#{key}-description") { plain n[:description] } if n[:description]
+          small(id: part_id(key, "description")) { plain n[:description] } if n[:description]
         end
         ul(class: "tmb-file-list", aria_label: "Selected for #{n[:label]}", aria_live: "polite")
         template do

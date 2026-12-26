@@ -1,4 +1,4 @@
-# Timbre UI · 1.2.0
+# Timbre UI · 1.2.1
 
 [Website](https://hiasinho.github.io/timbre-ui/) · [86 components](https://hiasinho.github.io/timbre-ui/components.html) · [Rails forms](https://hiasinho.github.io/timbre-ui/forms.html) · [Actions](https://hiasinho.github.io/timbre-ui/actions.html) · [193 Lucide icons](https://hiasinho.github.io/timbre-ui/icons.html) · [Compositions](https://hiasinho.github.io/timbre-ui/compositions.html) · [Theme studio](https://hiasinho.github.io/timbre-ui/themes.html) · [Agent contract](https://hiasinho.github.io/timbre-ui/contract.json)
 
@@ -12,7 +12,7 @@ A Rails-ready UI kit for agent-authored applications. An agent picks a registere
 Add the tagged source to the host app's Gemfile:
 
 ```ruby
-gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.2.0"
+gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.2.1"
 ```
 
 Run `bundle install`, then `bundle exec timbre install` from the Rails root. This writes `public/timbre/timbre.css` and `timbre.js`; re-run after updates. Alternatively, feed `Timbre.asset('css')` and `Timbre.asset('js')` into your own asset pipeline. Serve Inter separately if required; otherwise system fonts fall back automatically.

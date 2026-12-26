@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module Timbre
-  VERSION = "1.2.0"
+  VERSION = "1.2.1"
   autoload :FormBuilder, File.join(__dir__, "timbre_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "timbre_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "timbre_ui/form_uploads")
@@ -272,10 +272,38 @@ module Timbre
     def initialize(node, scope: "root")
       Timbre.fail_at("scope", "expected letters, digits, underscore or dash") unless scope.is_a?(String) && scope.match?(/\A[\w-]+\z/)
       @node, @scope, @sequence = node, scope, 0
+      @reserved_ids, @part_ids = {}, {}
+      reserve_ids(node)
     end
+
+    # Authored IDs have priority, even for later siblings or nested recipe output.
+    def reserve_ids(value)
+      case value
+      when Hash
+        @reserved_ids[value[:id]] = true if value[:id]
+        value.each_value { |item| reserve_ids(item) }
+      when Array
+        value.each { |item| reserve_ids(item) }
+      end
+    end
+
     def next_id
-      @sequence += 1
-      "tmb-#{@scope}-#{@sequence}"
+      loop do
+        @sequence += 1
+        id = "tmb-#{@scope}-#{@sequence}"
+        return id unless @reserved_ids[id]
+      end
+    end
+
+    # Reuse the same allocation at the target and at every referencing attribute.
+    def part_id(owner, suffix)
+      preferred = "#{owner}-#{suffix}"
+      @part_ids[[owner, suffix]] ||= if @reserved_ids[preferred]
+        next_id
+      else
+        @reserved_ids[preferred] = true
+        preferred
+      end
     end
     def view_template = draw(@node)
     def draw(node)

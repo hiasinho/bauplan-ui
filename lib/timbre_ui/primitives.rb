@@ -63,7 +63,7 @@ module Timbre
       key = n.fetch(:id) { next_id }
       hint = n[:error] || n[:hint]
       base = attrs(n).merge(id: key, required: n[:required], aria_invalid: n[:error] ? "true" : nil,
-                            aria_describedby: hint ? "#{key}-help" : nil)
+                            aria_describedby: hint ? part_id(key, "help") : nil)
       div(class: "tmb-field") do
         label(for: key, class: n[:hidden_label] ? "tmb-sr" : nil) { plain n[:label] }
         div(class: "tmb-input") do
@@ -78,7 +78,7 @@ module Timbre
           end
         end
         if hint
-          span(id: "#{key}-help", data_error: !!n[:error]) { plain hint }
+          span(id: part_id(key, "help"), data_error: !!n[:error]) { plain hint }
         end
       end
     end
@@ -88,7 +88,7 @@ module Timbre
     register kind, kind: :control, required: {label: :text},
       optional: CONTROL.merge(checked: :bool, hint: :text, error: :text, value: :string, required: :bool, unchecked: :string, include_hidden: :bool) do |n|
       key = n[:id] || ((n[:hint] || n[:error]) ? next_id : nil)
-      described = [(n[:hint] && "#{key}-hint"), (n[:error] && "#{key}-error")].compact
+      described = [(n[:hint] && part_id(key, "hint")), (n[:error] && part_id(key, "error"))].compact
       choice = lambda do
         if n[:name] && n.fetch(:include_hidden, !n[:name].end_with?('[]'))
           input(type: "hidden", name: n[:name], value: n.fetch(:unchecked, "0"), disabled: n[:disabled], autocomplete: "off")
@@ -102,10 +102,10 @@ module Timbre
           span do
             plain n[:label]
             span(class: "tmb-form-req", aria_hidden: "true") { plain "*" } if n[:required]
-            small(id: "#{key}-hint") { plain n[:hint] } if n[:hint]
+            small(id: part_id(key, "hint")) { plain n[:hint] } if n[:hint]
           end
         end
-        span(id: "#{key}-error", class: "tmb-form-help", data_error: true) { plain n[:error] } if n[:error]
+        span(id: part_id(key, "error"), class: "tmb-form-help", data_error: true) { plain n[:error] } if n[:error]
       end
       if n[:error]
         div(class: "tmb-choice-field", data_kind: kind.to_s) { choice.call }

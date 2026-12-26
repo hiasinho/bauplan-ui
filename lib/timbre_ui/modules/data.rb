@@ -402,21 +402,21 @@ module Timbre
       div(class: "tmb-data-bar", data_tmb_live: true, hidden: true) do
         if n[:search] != false
           draw_field(label: "Search #{n[:label]}", hidden_label: true, type: "search", icon: "search", autocomplete: "off",
-            placeholder: n.fetch(:placeholder, "Search…"), id: "#{base}-search", data: {"tmb-search" => ""})
+            placeholder: n.fetch(:placeholder, "Search…"), id: part_id(base, "search"), data: {"tmb-search" => ""})
         end
         columns.each_with_index do |c, i|
           next unless c[:filter]
           values = n[:rows].map { |r| row_cells(r)[i][:value] }.reject(&:empty?).uniq.sort
-          draw_select(label: "Filter by #{c[:label]}", hidden_label: true, id: "#{base}-filter-#{i}", data: {"tmb-filter" => i.to_s},
+          draw_select(label: "Filter by #{c[:label]}", hidden_label: true, id: part_id(base, "filter-#{i}"), data: {"tmb-filter" => i.to_s},
             options: {"" => "#{c[:label]}: Any"}.merge(values.to_h { |v| [v, v] }))
         end
         draw_button(label: "Reset", variant: "ghost", icon: "x", data: {"tmb-reset" => ""})
         div(class: "tmb-data-end") do
           if n[:column_menu]
-            button(type: "button", class: "tmb-btn", data_variant: "outline", popovertarget: "#{base}-columns") do
+            button(type: "button", class: "tmb-btn", data_variant: "outline", popovertarget: part_id(base, "columns")) do
               span(class: "tmb-btn-body") { glyph("sliders-horizontal"); plain "Columns" }
             end
-            div(id: "#{base}-columns", popover: "auto", class: "tmb-pop tmb-pop-menu", role: "group", aria_label: "Visible columns", data_tmb_pop: "end") do
+            div(id: part_id(base, "columns"), popover: "auto", class: "tmb-pop tmb-pop-menu", role: "group", aria_label: "Visible columns", data_tmb_pop: "end") do
               columns.each_with_index do |c, i|
                 label(class: "tmb-choice") do
                   input(type: "checkbox", checked: !c[:hidden], autocomplete: "off", data_tmb_column: i)
@@ -493,7 +493,7 @@ module Timbre
       div(class: "tmb-data-foot", data_tmb_live: true, hidden: true) do
         span(role: "status", data_tmb_status: true)
         div(class: "tmb-data-end") do
-          draw_select(label: "Rows per page", hidden_label: true, id: "#{base}-size", value: size.to_s, data: {"tmb-size" => ""},
+          draw_select(label: "Rows per page", hidden_label: true, id: part_id(base, "size"), value: size.to_s, data: {"tmb-size" => ""},
             options: sizes.to_h { |s| [s.to_s, "#{s} per page"] })
           span(data_tmb_pages: true, class: "tmb-data-pages")
           div(class: "tmb-data-steps") do
@@ -554,21 +554,21 @@ module Timbre
     range = n[:mode] == "range"
     help = n[:error] || n[:hint]
     shared = {type: "date", min: n[:min], max: n[:max], required: n[:required], disabled: n[:disabled],
-              aria_invalid: n[:error] ? "true" : nil, aria_describedby: help ? "#{key}-help" : nil}
+              aria_invalid: n[:error] ? "true" : nil, aria_describedby: help ? part_id(key, "help") : nil}
     div(**attrs(n.slice(:data, :aria)), class: "tmb-field tmb-picker", role: range || n[:aria] ? "group" : nil,
-      aria_labelledby: range ? "#{key}-label" : nil, data_tmb_dates: true) do
-      label(for: key, id: "#{key}-label", class: n[:hidden_label] ? "tmb-sr" : nil) { plain n[:label] }
+      aria_labelledby: range ? part_id(key, "label") : nil, data_tmb_dates: true) do
+      label(for: key, id: part_id(key, "label"), class: n[:hidden_label] ? "tmb-sr" : nil) { plain n[:label] }
       div(class: "tmb-input", data_tmb_range: range) do
         input(**shared, id: key, name: n[:name], value: n[:value], data_tmb_date: "start", aria_label: range ? "#{n[:label]}, start" : nil)
         if range
           glyph("arrow-right")
-          input(**shared, id: "#{key}-end", name: n[:name_end], value: n[:value_end], data_tmb_date: "end", aria_label: "#{n[:label]}, end")
+          input(**shared, id: part_id(key, "end"), name: n[:name_end], value: n[:value_end], data_tmb_date: "end", aria_label: "#{n[:label]}, end")
         end
-        button(type: "button", class: "tmb-picker-open", popovertarget: "#{key}-calendar", disabled: n[:disabled],
+        button(type: "button", class: "tmb-picker-open", popovertarget: part_id(key, "calendar"), disabled: n[:disabled],
           aria_label: "Choose #{n[:label]} from calendar", title: "Open calendar") { glyph("calendar") }
       end
-      span(id: "#{key}-help", data_error: !!n[:error]) { plain help } if help
-      div(id: "#{key}-calendar", popover: "auto", class: "tmb-pop", role: "dialog", aria_label: "Choose #{n[:label]}", data_tmb_pop: "start") { calendar_view(n) }
+      span(id: part_id(key, "help"), data_error: !!n[:error]) { plain help } if help
+      div(id: part_id(key, "calendar"), popover: "auto", class: "tmb-pop", role: "dialog", aria_label: "Choose #{n[:label]}", data_tmb_pop: "start") { calendar_view(n) }
     end
   end
 end

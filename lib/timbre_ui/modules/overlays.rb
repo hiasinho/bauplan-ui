@@ -39,7 +39,7 @@ module Timbre
 
     def overlay_items(items, key, command: false)
       items.each_with_index do |item, index|
-        action_tag(item, class: "tmb-menu-item", id: "#{key}-item-#{index}", tabindex: -1,
+        action_tag(item, class: "tmb-menu-item", id: part_id(key, "item-#{index}"), tabindex: -1,
             role: command ? "option" : "menuitem", aria_selected: command ? "false" : nil,
             aria_disabled: item[:disabled] ? "true" : nil,
             data_tmb_value: item.fetch(:value, item[:label])) do
@@ -65,13 +65,13 @@ module Timbre
     overlay(n) do |key|
       danger = n[:tone] == "danger"
       dialog(id: key, class: "tmb-panel tmb-modal", role: "alertdialog",
-             aria_labelledby: "#{key}-title", aria_describedby: "#{key}-description") do
+             aria_labelledby: part_id(key, "title"), aria_describedby: part_id(key, "description")) do
         span(class: "tmb-alert-dialog-icon", data_tone: danger ? "danger" : "accent") do
           glyph(danger ? "triangle-exclamation-point" : "info")
         end
         div(class: "tmb-stack", data_gap: "xs") do
-          h2(id: "#{key}-title", class: "tmb-text", data_role: "heading") { plain n[:title] }
-          p(id: "#{key}-description", class: "tmb-text", data_role: "muted") { plain n[:description] }
+          h2(id: part_id(key, "title"), class: "tmb-text", data_role: "heading") { plain n[:title] }
+          p(id: part_id(key, "description"), class: "tmb-text", data_role: "muted") { plain n[:description] }
         end
         div(class: "tmb-cluster", data_justify: "end", data_gap: "sm") do
           draw_button(label: n.fetch(:cancel, "Cancel"), commandfor: key, command: "close",
@@ -160,10 +160,10 @@ module Timbre
           glyph("search")
           input(type: "text", class: "tmb-command-input", role: "combobox", autocomplete: "off",
                 aria_autocomplete: "list", aria_label: n[:label], aria_expanded: "true",
-                aria_controls: "#{key}-list", placeholder: n.fetch(:placeholder, n[:label]))
+                aria_controls: part_id(key, "list"), placeholder: n.fetch(:placeholder, n[:label]))
           overlay_close(key)
         end
-        div(class: "tmb-command-list", role: "listbox", id: "#{key}-list", aria_label: n[:label]) do
+        div(class: "tmb-command-list", role: "listbox", id: part_id(key, "list"), aria_label: n[:label]) do
           overlay_items(n[:items], key, command: true)
         end
         div(class: "tmb-command-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No results") }

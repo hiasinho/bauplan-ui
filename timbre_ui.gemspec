@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name = "timbre_ui"
-  s.version = "1.2.0"
+  s.version = "1.2.1"
   s.homepage = "https://github.com/hiasinho/timbre-ui"
   s.summary = "Contract-driven interface components for Rails"
   s.authors = ["Timbre UI"]

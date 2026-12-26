@@ -354,7 +354,7 @@ module Timbre
           data_tmb_activation: n.fetch(:activation, "automatic")) do
         items.each_with_index do |item, i|
           on = item[:value] == value
-          action_tag(item, role: "tab", id: "#{keys[i]}-tab", class: "tmb-tab", aria_controls: keys[i], aria_selected: on.to_s,
+          action_tag(item, role: "tab", id: part_id(keys[i], "tab"), class: "tmb-tab", aria_controls: keys[i], aria_selected: on.to_s,
                  tabindex: on ? 0 : -1, data_tmb_value: item[:value], **nav_param(item, "value", item[:value])) do
             glyph(item[:icon]) if item[:icon]
             span { plain item[:label] }
@@ -363,7 +363,7 @@ module Timbre
         end
       end
       items.each_with_index do |item, i|
-        div(role: "tabpanel", id: keys[i], class: "tmb-tabs-panel", aria_labelledby: "#{keys[i]}-tab", tabindex: 0,
+        div(role: "tabpanel", id: keys[i], class: "tmb-tabs-panel", aria_labelledby: part_id(keys[i], "tab"), tabindex: 0,
             hidden: item[:value] != value) { nodes(item[:children]) }
       end
     end

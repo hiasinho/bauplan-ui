@@ -30,12 +30,12 @@ module Timbre
     end
 
     def forms_help(n, key)
-      span(id: "#{key}-hint", class: "tmb-form-help") { plain n[:hint] } if n[:hint]
-      span(id: "#{key}-error", class: "tmb-form-help", data_error: true) { plain n[:error] } if n[:error]
+      span(id: part_id(key, "hint"), class: "tmb-form-help") { plain n[:hint] } if n[:hint]
+      span(id: part_id(key, "error"), class: "tmb-form-help", data_error: true) { plain n[:error] } if n[:error]
     end
 
     def forms_described(n, key)
-      ids = [(n[:hint] && "#{key}-hint"), (n[:error] && "#{key}-error")].compact
+      ids = [(n[:hint] && part_id(key, "hint")), (n[:error] && part_id(key, "error"))].compact
       ids.empty? ? nil : ids.join(" ")
     end
 
@@ -115,9 +115,9 @@ module Timbre
         input(**forms_control(n, key), type: type, value: n[:value], placeholder: n[:placeholder],
               autocomplete: n[:autocomplete], inputmode: n[:inputmode], readonly: n[:readonly], min: n[:min], max: n[:max],
               step: n[:step], minlength: n[:minlength], maxlength: n[:maxlength], pattern: n[:pattern],
-              accept: n[:accept], multiple: n[:multiple], list: n[:suggestions] ? "#{key}-list" : nil)
+              accept: n[:accept], multiple: n[:multiple], list: n[:suggestions] ? part_id(key, "list") : nil)
         if n[:suggestions]
-          datalist(id: "#{key}-list") { n[:suggestions].each { |item| option(value: item) } }
+          datalist(id: part_id(key, "list")) { n[:suggestions].each { |item| option(value: item) } }
         end
       end
     end
@@ -133,7 +133,12 @@ module Timbre
     forms_field(n, key, count: n[:count] && n[:maxlength]) do
       textarea(**forms_control(n, key), class: "tmb-textarea", rows: n.fetch(:rows, 4), placeholder: n[:placeholder],
                readonly: n[:readonly], minlength: n[:minlength], maxlength: n[:maxlength], autocomplete: n[:autocomplete],
-               data_resize: n.fetch(:resize, "vertical")) { plain n[:value].to_s }
+               data_resize: n.fetch(:resize, "vertical")) {
+                 # The HTML parser strips a single initial line break from a textarea.
+                 value = n[:value].to_s
+                 plain "\n" if value.start_with?("\n", "\r")
+                 plain value
+               }
     end
   end
 
@@ -349,18 +354,18 @@ module Timbre
         div(class: "tmb-input") do
           input(**forms_control(n.except(:name), key), type: "text", role: "combobox", value: selected && selected[:label],
                 placeholder: n[:placeholder], autocomplete: "off", autocapitalize: "none", spellcheck: "false",
-                aria_expanded: "false", aria_controls: "#{key}-list", aria_autocomplete: "list", aria_haspopup: "listbox")
+                aria_expanded: "false", aria_controls: part_id(key, "list"), aria_autocomplete: "list", aria_haspopup: "listbox")
           button(type: "button", class: "tmb-combobox-toggle", tabindex: -1, aria_label: "Show #{n[:label]} options",
                  disabled: n[:disabled]) { glyph("chevrons-up-down") }
         end
         div(class: "tmb-combobox-pop", popover: "manual") do
-          div(id: "#{key}-list", role: "listbox", aria_label: n[:label]) do
+          div(id: part_id(key, "list"), role: "listbox", aria_label: n[:label]) do
             index = 0
             n[:options].chunk_while { |a, b| a[:group] == b[:group] }.each do |run|
               items = lambda do
                 run.each do |o|
                   index += 1
-                  div(id: "#{key}-option-#{index}", class: "tmb-combobox-option", role: "option", data_value: o[:value],
+                  div(id: part_id(key, "option-#{index}"), class: "tmb-combobox-option", role: "option", data_value: o[:value],
                       data_label: o[:label], aria_selected: (o[:value] == n[:value]).to_s, aria_disabled: o[:disabled] ? "true" : nil) do
                     img(src: o[:src], alt: "") if o[:src]
                     glyph(o[:icon]) if o[:icon] && !o[:src]
@@ -373,7 +378,7 @@ module Timbre
                 end
               end
               if run.first[:group]
-                heading = "#{key}-group-#{index}"
+                heading = part_id(key, "group-#{index}")
                 div(role: "group", aria_labelledby: heading) do
                   div(id: heading, class: "tmb-combobox-heading") { plain run.first[:group] }
                   items.call

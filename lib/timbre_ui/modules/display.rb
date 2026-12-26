@@ -170,11 +170,11 @@ module Timbre
     div(**attrs(n), class: "tmb-progress", data_tone: n.fetch(:tone, "accent"),
       data_size: n.fetch(:size, "md"), data_state: indeterminate ? "indeterminate" : "determinate") do
       div(class: "tmb-progress-head") do
-        label(class: "tmb-progress-label", for: "#{key}-bar") { plain n[:label] }
+        label(class: "tmb-progress-label", for: part_id(key, "bar")) { plain n[:label] }
         span(class: "tmb-progress-val") { plain display_val } if display_val
       end
       progress_attrs = {
-        id: "#{key}-bar",
+        id: part_id(key, "bar"),
         class: "tmb-progress-bar",
         max: max,
         aria_valuetext: n[:value_text] || (indeterminate ? "In progress" : "#{pct}%")
