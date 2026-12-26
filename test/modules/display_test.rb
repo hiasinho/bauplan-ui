@@ -10,6 +10,7 @@ class DisplayModuleTest < Minitest::Test
   NODES = %w[
     alert empty item kbd progress spinner skeleton separator typography
     code_block attachment marker bubble message message_scroller questionnaire trace
+    description_list timeline
   ].freeze
 
   def catalog
@@ -145,5 +146,213 @@ class DisplayModuleTest < Minitest::Test
     assert_equal "error", doc.at_css(".tmb-trace")["data-state"]
     assert_equal 1, doc.css("details.tmb-trace-step").size
     assert_equal "peak: +0.3 dB", doc.at_css(".tmb-trace-code code").text
+  end
+
+  def test_item_unified_interactions_and_coexistence
+    nav = fragment(ui: :item, id: "it-nav", title: "Release", href: "#preview", target: "_blank", frame: "detail")
+    root = nav.at_css("a.tmb-item#it-nav")
+    assert root
+    assert_equal "#preview", root["href"]
+    assert_equal "_blank", root["target"]
+    assert_includes root["rel"].split, "noopener"
+    assert_equal "detail", root["data-turbo-frame"]
+
+    act = fragment(ui: :item, id: "it-act", title: "Cue bus", action: "monitor#switch")
+    btn = act.at_css("button.tmb-item#it-act")
+    assert_equal "button", btn["type"]
+    assert_equal "click->monitor#switch", btn["data-action"]
+
+    mut = fragment(ui: :item, title: "Archive", href: "/tracks/1/archive", method: "post", confirm: "Archive track?")
+    mbtn = mut.at_css("button.tmb-item")
+    assert_equal "post", mbtn["data-tmb-method"]
+    assert_equal "/tracks/1/archive", mbtn["data-tmb-url"]
+    assert_equal "Archive track?", mbtn["data-tmb-question"]
+    assert_nil mut.at_css(".tmb-item-chevron")
+
+    with_trailing = fragment(ui: :item, id: "it-row", title: "Studio B", action: "studio#open", selected: true,
+      trailing: [{ui: :button, label: "Configure"}])
+    assert_equal "div", with_trailing.at_css(".tmb-item#it-row").name
+    assert_equal "", with_trailing.at_css(".tmb-item#it-row")["data-tmb-surface"]
+    primary = with_trailing.at_css("button.tmb-item-link[data-tmb-primary]")
+    assert_equal "click->studio#open", primary["data-action"]
+    assert_equal "true", primary["aria-current"]
+    assert_nil primary["id"], "id must not be duplicated on nested action"
+    assert_equal 1, with_trailing.css("#it-row").size
+    assert_empty with_trailing.css("a button, button a, button button, a a")
+
+    with_interactive_leading = fragment(ui: :item, title: "Track", href: "#preview",
+      leading: {ui: :artwork, src: "/art/sunset.webp", alt: "Cover", href: "#preview"})
+    assert_equal "div", with_interactive_leading.at_css(".tmb-item").name
+    assert with_interactive_leading.at_css("a.tmb-item-link[data-tmb-primary]")
+    assert with_interactive_leading.at_css("a.tmb-art")
+    assert_empty with_interactive_leading.css("a a, a button, button a, button button")
+
+    disabled_bound = fragment(ui: :item, id: "it-off", title: "Locked", href: "#preview", disabled: true)
+    assert_equal "div", disabled_bound.at_css(".tmb-item#it-off").name
+    assert_nil disabled_bound.at_css(".tmb-item#it-off")["data-tmb-surface"]
+    assert_nil disabled_bound.at_css("a")
+    off_btn = disabled_bound.at_css("button.tmb-item-link[disabled]")
+    assert off_btn
+    assert_nil off_btn["href"]
+    assert_nil off_btn["data-action"]
+    assert_nil off_btn["id"]
+
+    disabled_mut = fragment(ui: :item, title: "Delete", href: "/tracks/1", method: "delete", disabled: true)
+    off_mbtn = disabled_mut.at_css("button.tmb-item-link[disabled]")
+    assert off_mbtn
+    assert_nil off_mbtn["data-tmb-method"]
+
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :item, title: "Both", href: "#a", action: "a#b") }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :item, title: "Bad method", method: "post") }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :item, title: "Unsafe mut", href: "https://example.com/x", method: "post") }
+  end
+
+  def test_attachment_unified_interactions_and_download_conflicts
+    dl = fragment(ui: :attachment, id: "att-1", name: "master.wav", href: "#preview", download: true)
+    assert_equal "", dl.at_css(".tmb-attachment#att-1")["data-tmb-surface"]
+    assert dl.at_css("a.tmb-attachment-name[data-tmb-primary][href='#preview'][download]")
+    assert dl.at_css("a.tmb-btn[href='#preview'][download]")
+    assert_equal 1, dl.css("#att-1").size
+    assert_equal 1, dl.css("[data-tmb-primary]").size
+
+    act = fragment(ui: :attachment, name: "notes.pdf", action: "preview#open",
+      actions: [{ui: :button, label: "Remove"}])
+    assert_equal "", act.at_css(".tmb-attachment")["data-tmb-surface"]
+    assert_equal "click->preview#open", act.at_css("button.tmb-attachment-name[data-tmb-primary]")["data-action"]
+    assert_empty act.css("a button, button a, button button")
+
+    mut = fragment(ui: :attachment, name: "old.wav", href: "/files/1", method: "delete", confirm: "Delete file?")
+    mbtn = mut.at_css("button.tmb-attachment-name[data-tmb-primary]")
+    assert_equal "delete", mbtn["data-tmb-method"]
+    assert_equal "/files/1", mbtn["data-tmb-url"]
+    assert_equal "Delete file?", mbtn["data-tmb-question"]
+
+    off = fragment(ui: :attachment, name: "locked.wav", href: "#preview", download: true, disabled: true)
+    assert_equal "true", off.at_css(".tmb-attachment")["aria-disabled"]
+    assert_nil off.at_css(".tmb-attachment")["data-tmb-surface"]
+    assert_nil off.at_css("a")
+    assert off.at_css("button.tmb-attachment-name[disabled]")
+
+    # Download conflicts
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :attachment, name: "a.wav", download: true) }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :attachment, name: "a.wav", action: "f#dl", download: true) }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :attachment, name: "a.wav", href: "/f/1", method: "post", download: true) }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :attachment, name: "a.wav", href: "#preview", frame: "pane", download: true) }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :attachment, name: "a.wav", href: "#preview", action: "f#open") }
+  end
+
+  def test_media_row_and_artwork_unified_interactions
+    # media_row unbound preserves v1.0 button
+    plain_row = fragment(ui: :media_row, src: "/art/violet.webp", label: "Afterimage", detail: "Nova Lane", meta: "3:28")
+    assert_equal "button", plain_row.at_css(".tmb-media-row").name
+    assert_equal "button", plain_row.at_css(".tmb-media-row")["type"]
+
+    link_row = fragment(ui: :media_row, id: "mr-1", src: "/art/violet.webp", label: "Afterimage", href: "#preview", target: "_blank", frame: "player")
+    a_row = link_row.at_css("a.tmb-media-row#mr-1")
+    assert a_row
+    assert_equal "#preview", a_row["href"]
+    assert_equal "_blank", a_row["target"]
+    assert_includes a_row["rel"].split, "noopener"
+    assert_equal "player", a_row["data-turbo-frame"]
+
+    act_row = fragment(ui: :media_row, src: "/art/violet.webp", label: "Afterimage", action: "player#select")
+    assert_equal "click->player#select", act_row.at_css("button.tmb-media-row")["data-action"]
+
+    mut_row = fragment(ui: :media_row, src: "/art/violet.webp", label: "Afterimage", href: "/queue/1", method: "post", confirm: "Queue?")
+    m_row = mut_row.at_css("button.tmb-media-row")
+    assert_equal "post", m_row["data-tmb-method"]
+    assert_equal "/queue/1", m_row["data-tmb-url"]
+
+    off_row = fragment(ui: :media_row, src: "/art/violet.webp", label: "Afterimage", href: "#preview", disabled: true)
+    assert off_row.at_css("button.tmb-media-row[disabled]")
+    assert_nil off_row.at_css("a")
+
+    # artwork unbound preserves div (and empty alt is allowed when decorative/unbound)
+    plain_art = fragment(ui: :artwork, src: "/art/sunset.webp", alt: "")
+    assert_equal "div", plain_art.at_css(".tmb-art").name
+
+    link_art = fragment(ui: :artwork, id: "art-1", src: "/art/sunset.webp", alt: "Golden Hour cover", href: "#preview")
+    assert_equal "#preview", link_art.at_css("a.tmb-art#art-1")["href"]
+
+    act_art = fragment(ui: :artwork, src: "/art/sunset.webp", alt: "", label: "Play Golden Hour", action: "player#play")
+    assert_equal "click->player#play", act_art.at_css("button.tmb-art")["data-action"]
+
+    off_art = fragment(ui: :artwork, src: "/art/sunset.webp", alt: "Golden Hour cover", href: "#preview", disabled: true)
+    assert off_art.at_css("button.tmb-art[disabled]")
+    assert_nil off_art.at_css("a")
+
+    # Interactive artwork requires accessible name
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :artwork, src: "/art/sunset.webp", alt: "", href: "#preview") }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :artwork, src: "/art/sunset.webp", alt: "   ", action: "player#play") }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :artwork, src: "/art/sunset.webp", alt: "Cover", href: "#a", action: "a#b") }
+
+    # Interactive artwork inside interactive card has no nested interactive tags
+    card_art = fragment(ui: :card, title: "Golden Hour", href: "#preview",
+      media: {ui: :artwork, src: "/art/sunset.webp", alt: "Open cover", action: "lightbox#open"},
+      children: [{ui: :text, text: "3:44"}])
+    assert_empty card_art.css("a button, button a, a a, button button")
+    assert card_art.at_css("section[data-tmb-surface] a[data-tmb-primary]")
+    assert card_art.at_css("button.tmb-art[data-action='click->lightbox#open']")
+  end
+
+  def test_description_list_semantics_slots_and_validation
+    doc = fragment(ui: :description_list, variant: "panel", title: "Release",
+      actions: [{ui: :link, label: "Edit", href: "#preview"}],
+      items: [
+        {term: "ISRC", value: "US-TMB-26-00412", actions: [{ui: :button, label: "Copy", size: "sm"}]},
+        {term: "Engineer", content: {ui: :link, label: "Maya <script>x</script>", href: "#preview"}, detail: "Room B"}
+      ])
+    assert doc.at_css("section.tmb-panel.tmb-dl-section")
+    assert doc.at_css("dl.tmb-dl")
+    assert_equal 2, doc.css(".tmb-dl-item").size
+    assert_equal "ISRC", doc.css("dt.tmb-dl-term")[0].text
+    assert_equal "US-TMB-26-00412", doc.at_css(".tmb-dl-value").text
+    assert doc.at_css("dd.tmb-dl-def a.tmb-link[href='#preview']")
+    assert doc.at_css("dd.tmb-dl-def .tmb-dl-actions button")
+    refute_includes doc.to_html, "<script>"
+
+    grid = fragment(ui: :description_list, id: "dl-grid", layout: "grid", columns: "3",
+      items: [{term: "Rate", value: "96 kHz", span: "full"}])
+    assert_equal "dl", grid.at_css("#dl-grid").name
+    assert_equal "grid", grid.at_css("dl.tmb-dl")["data-tmb-layout"]
+    assert_equal "3", grid.at_css("dl.tmb-dl")["data-columns"]
+    assert_equal "full", grid.at_css(".tmb-dl-item")["data-tmb-span"]
+
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :description_list, items: [{term: "Empty"}]) }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :description_list, columns: "3", items: [{term: "A", value: "B"}]) }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :description_list, layout: "rows", columns: "2", items: [{term: "A", value: "B"}]) }
+  end
+
+  def test_timeline_semantics_slots_and_escaping
+    doc = fragment(ui: :timeline, variant: "panel", title: "History",
+      actions: [{ui: :link, label: "All", href: "#preview"}],
+      items: [
+        {
+          title: "Approved <img onerror=alert(1)>",
+          timestamp: "14:20",
+          meta: "Maya Lin",
+          tone: "positive",
+          icon: "circle-check",
+          badge: {ui: :badge, label: "v4", tone: "positive"},
+          description: "Passed loudness check.",
+          content: [{ui: :attachment, name: "master.wav", href: "#preview", download: true}],
+          actions: [{ui: :link, label: "Report", href: "#preview"}, {ui: :button, label: "Publish", size: "sm"}]
+        },
+        {title: "Opened", timestamp: "09:30"}
+      ])
+    assert doc.at_css("section.tmb-panel.tmb-timeline-section")
+    assert doc.at_css("ol.tmb-timeline")
+    assert_equal 2, doc.css("li.tmb-timeline-item").size
+    assert_equal "positive", doc.css("li.tmb-timeline-item")[0]["data-tone"]
+    assert_equal "14:20", doc.css("time.tmb-timeline-time")[0].text
+    assert doc.at_css(".tmb-timeline-content .tmb-attachment")
+    assert doc.at_css(".tmb-timeline-actions a.tmb-link[href='#preview']")
+    assert doc.at_css(".tmb-timeline-actions button.tmb-btn")
+    assert doc.at_css(".tmb-timeline-dot")
+    refute_includes doc.to_html, "<img onerror"
+
+    plain = fragment(ui: :timeline, id: "tl-sm", size: "sm", items: [{title: "Created"}])
+    assert_equal "ol", plain.at_css("#tl-sm").name
+    assert_equal "sm", plain.at_css("ol.tmb-timeline")["data-size"]
   end
 end

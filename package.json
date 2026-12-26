@@ -2,9 +2,12 @@
   "name": "timbre-ui-checks",
   "private": true,
   "scripts": {
+    "visual": "VISUAL=1 node test/site.cjs && ruby test/visual_report.rb",
     "test": "node test/theme.cjs && node test/browser.cjs && node test/site.cjs && for t in test/modules/*.cjs; do node \"$t\" || exit 1; done"
   },
   "devDependencies": {
+    "@hotwired/stimulus": "^3.2.2",
+    "@hotwired/turbo": "^8.0.23",
     "axe-core": "4.14.1",
     "playwright-core": "1.66.1"
   }

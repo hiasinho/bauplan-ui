@@ -1,6 +1,6 @@
-# Timbre UI · 1.0.0
+# Timbre UI · 1.1.0
 
-[Website](https://hiasinho.github.io/timbre-ui/) · [79 components](https://hiasinho.github.io/timbre-ui/components.html) · [Compositions](https://hiasinho.github.io/timbre-ui/compositions.html) · [Theme studio](https://hiasinho.github.io/timbre-ui/themes.html) · [Agent contract](https://hiasinho.github.io/timbre-ui/contract.json)
+[Website](https://hiasinho.github.io/timbre-ui/) · [86 components](https://hiasinho.github.io/timbre-ui/components.html) · [Actions](https://hiasinho.github.io/timbre-ui/actions.html) · [193 Lucide icons](https://hiasinho.github.io/timbre-ui/icons.html) · [Compositions](https://hiasinho.github.io/timbre-ui/compositions.html) · [Theme studio](https://hiasinho.github.io/timbre-ui/themes.html) · [Agent contract](https://hiasinho.github.io/timbre-ui/contract.json)
 
 <img src="site/instrument.webp" alt="Timbre studio sampler" width="425">
 
@@ -12,7 +12,7 @@ A Rails-ready UI kit for agent-authored applications. An agent picks a registere
 Add the tagged source to the host app's Gemfile:
 
 ```ruby
-gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.0.0"
+gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.1.0"
 ```
 
 Run `bundle install`, then `bundle exec timbre install` from the Rails root. This writes `public/timbre/timbre.css` and `timbre.js`; re-run after updates. Alternatively, feed `Timbre.asset('css')` and `Timbre.asset('js')` into your own asset pipeline. Serve Inter separately if required; otherwise system fonts fall back automatically.
@@ -31,7 +31,7 @@ end
 
 <!-- Views -->
 <main class="tmb" data-theme="light">
-  <%= timbre(ui: :button, label: "New track", icon: :plus, variant: :primary) %>
+  <%= timbre(ui: :button, label: "New track", icon: :plus, variant: :primary, href: new_track_path) %>
   <%= timbre_form({
     ui: :card, title: "Alerts",
     children: [{ui: :switch, name: "profile[alerts]", label: "New replies", checked: @profile.alerts}],
@@ -41,6 +41,28 @@ end
 ```
 
 Use standard Rails routes and strong params. `timbre_form` delegates routing, CSRF, method overrides and Turbo to Rails `form_with`. Inside an existing form use `timbre` instead. A named checkbox or switch posts 0 when off and 1 when on. Use `include_hidden: false` for repeated array fields (automatic for names ending in []). Include the JS bundle for enhanced controls and Turbo cleanup. Use a unique explicit scope for fragments reused in the same document. For native forms, placeholders and plain layout there is no hydration step.
+
+## Actions and links
+
+Use the same properties on buttons, links, cards, people, items, artwork, attachments, media rows and nested menu, sidebar and breadcrumb entries. In an ERB view:
+
+```erb
+<%= timbre(ui: :breadcrumb, items: [
+  {label: "Tracks", href: tracks_path}, {label: @track.title}
+]) %>
+<%= timbre(ui: :button, label: "Play", action: "player#play",
+           params: {"track-id" => @track.id.to_s}) %>
+<%= timbre(ui: :button, label: "Delete", href: track_path(@track),
+           method: :delete, confirm: "Delete this track?") %>
+```
+
+- **Navigate:** `href` renders an anchor. Use `frame` for Turbo Frame navigation and `target: "_blank"` for a new tab.
+- **Run a controller:** `action` renders a button with `data-action="click->player#play"`. Mount Stimulus on that element or an ancestor. Parameters become `event.params`. Use raw `data: {action: "..."}` instead for other event descriptors.
+- **Mutate:** use a local path, `post`, `patch`, `put` or `delete`, optional `confirm`, and Rails `csrf_meta_tags`. Timbre JS submits a separate POST form with the CSRF token and Rails method override. No JS means no mutation and no accidental GET. For a native Rails submit, use `timbre_form` plus `type: :submit`. File inputs automatically enable multipart.
+- **Compose:** tables and indexes also accept `{cells: [...], label: "Open track", href: track_path(track)}` instead of a bare cell array. Give interactive cards a title or label. The surface click uses timbre.js; primary keyboard targets and secondary controls are siblings, never nested.
+- **Choose a component:** use `link` for text and `button` for emphasis. Pagers accept GET links or page actions; disclosures, overlay openers and form widgets keep native behavior. Use the event manifest in the contract for those. `alert_dialog.confirm` is the label; bind its `accept` record for the action.
+
+See [the full action guide](https://hiasinho.github.io/timbre-ui/actions.html). Preserve old raw data hooks or migrate to the new props, never both for one binding. Run `bundle exec timbre install` again after updating the tag.
 
 ## Theme
 
@@ -76,8 +98,8 @@ The packaged gem includes the core library and example recipe. The full source a
 ## Build and verify
 
 - Ruby + Phlex 2.4. `bundle install`, then `bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'`. Tests exercise Rails ActionView, form behavior, validation and coverage. Run `bin/timbre verify` for the packaged contract and every catalog example.
-- `ruby bin/build` rebuilds the two contracts, examples, and offline `build/index.html`. This runs from disk without a server. Next, `ruby site/build.rb` generates the public static site under `build/site/`, with independent, deep-linkable HTML pages for all 79 nodes.
-- `npm install --ignore-scripts` then `CHROME=/path/to/chrome npm test` runs the browser tests against the build. Default Chrome: /usr/bin/google-chrome. Tests simulate Turbo fragment replacement and cache events, not an actual navigation through a live server.
+- `ruby bin/build` rebuilds the two contracts, examples, and offline `build/index.html`. This runs from disk without a server. Next, `ruby site/build.rb` generates the public static site under `build/site/`, with independent, deep-linkable HTML pages for all 86 nodes.
+- `npm install --ignore-scripts` then `CHROME=/path/to/chrome npm test` runs the browser tests against the build. Default Chrome: /usr/bin/google-chrome. The actions fixture runs real Turbo and Stimulus against intercepted HTTPS requests. Other module tests simulate Turbo lifecycle events. No full Rails server is started. Run `npm run visual` to capture desktop and phone component previews in `build/visual/` and an offline sheet at `build/visual.html`. CI also attaches the sheet as `component-previews`. Inspect the screenshots before release.
 - `ruby bin/release` packages the gem and a complete source ZIP and embeds the ZIP in the gallery. Requires the development gem rubyzip.
 - Replace `/art/` and `/people/` paths with your own media, or copy the example files in `studio/art` and `studio/people` to their corresponding public directories. To check the gallery use `bin/timbre -r studio/nodes.rb check examples/gallery.json`. Its sample inline_form only intercepts local demo submissions.
 - `test/sheet.rb` produces the primitive review sheet. `test/snap.cjs` captures the gallery or sheet in Chrome.
@@ -86,6 +108,6 @@ The packaged gem includes the core library and example recipe. The full source a
 
 [Design decisions](DESIGN.md) · [Coverage checklist](test/reference.json)
 
-This is an independent Rails implementation covering the 66 jobs in the referenced shadcn component index, not a React port or an API-compatible replacement. The 13 additional primitives and patterns support layout, media and full screens. Use server-side paging for large data sets. Calendar strings are English; a range can span blocked days. Automated browser coverage targets Chromium and does not replace full assistive-technology testing. The documentation site adds its own sample actions, not server-side persistence.
+This is an independent Rails implementation covering the 66 jobs in the referenced shadcn component index, not a React port or an API-compatible replacement. The 20 additional primitives and patterns support layout, media and full screens. Use server-side paging for large data sets. Calendar strings are English; a range can span blocked days. Automated browser coverage targets Chromium and does not replace full assistive-technology testing. The documentation site adds its own sample actions, not server-side persistence.
 
 Inter and Lucide licenses are in licenses/. Studio portraits: Unsplash photos 1494790108377-be9c29b29330, 1500648767791-00dcc994a43e, 1534528741775-53994a69daeb and 1506794778202-cad84cf45f1d. Demo identities are fictional. Original procedural artwork: studio/art/make_art.py.

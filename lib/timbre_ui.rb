@@ -6,13 +6,13 @@ require "phlex"
 require "did_you_mean"
 
 module Timbre
-  VERSION = "1.0.0"
+  VERSION = "1.1.0"
   ICONS = JSON.parse(File.read(File.join(__dir__, "timbre_ui/icons.json"))).freeze
   RESERVED = {data: %w[ui ratio variant size square full tone error kind role gap align justify columns density theme state tmb], aria: %w[busy invalid describedby label hidden pressed]}.freeze
   ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
     tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar
     combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
-    chart textarea input_group].freeze
+    chart textarea input_group multi_select file_upload].freeze
   ROOT = File.expand_path("..", __dir__)
   class Invalid < ArgumentError
     attr_reader :path, :detail
@@ -62,10 +62,11 @@ module Timbre
       selected = component ? {component => registry.fetch(component) { unknown("$.ui", component, registry.keys) }} : registry
       definitions = selected.to_h do |name, spec|
         metadata = catalog.fetch(name, {}).slice("description", "notes", "example", "defaults", "behavior")
-        [name, spec.merge(enhanced: ENHANCED.include?(name)).merge(metadata)]
+        [name, spec.merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec)).merge(metadata)]
       end
-      {version: VERSION, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
-       types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, #fragment or HTTPS URL",
+      {version: VERSION, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, discriminator: "ui", reserved: RESERVED, icons: ICONS.keys.sort, components: definitions,
+       types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
+               action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
                date: "valid ISO 8601 date (YYYY-MM-DD)", list: "array with elements matching list; minimum length 1 unless min: 0", record: "object with exactly the specified fields",
                number: "finite number", labels: "nonempty array of strings", text: "nonblank string", string: "string", bool: "true or false",
                id: "HTML id, no whitespace", icon: "one of icons", attrs: "map of lowercase dashed names to strings",
@@ -116,19 +117,20 @@ module Timbre
           end
         end
       end
+      validate_interaction(out, path) if props[:action] == :action
       spec[:rules].each do |rule|
         next if rule[:when] && !rule[:when].all? { |key, value| out[key] == value }
         Array(rule[:require]).each { |k| fail_at("#{path}.#{k}", "required when #{rule[:when]}") unless out.key?(k) }
         Array(rule[:exclude]).each { |k| fail_at("#{path}.#{k}", "incompatible with #{rule[:when]}") if out.key?(k) }
         if (key = rule[:opener]) && out.key?(key)
           trigger = out.fetch(key)
-          unless trigger[:ui] == "button" && trigger.fetch(:type, "button") == "button" && !trigger[:close]
+          unless trigger[:ui] == "button" && trigger.fetch(:type, "button") == "button" && !trigger[:close] && !bound?(trigger)
             fail_at("#{path}.#{key}", "expected a non-submitting button without close")
           end
         end
         if (key = rule[:columns])
           out.fetch(key, []).each_with_index do |row, i|
-            fail_at("#{path}.#{key}[#{i}]", "expected #{out[:headers].length} cells") unless row.length == out[:headers].length
+            fail_at("#{path}.#{key}[#{i}]", "expected #{out[:headers].length} cells") unless (row.is_a?(Hash) ? row[:cells] : row).length == out[:headers].length
           end
         end
         if (key = rule[:choice]) && out.key?(key) && !out[:options].key?(out[key])
@@ -167,6 +169,13 @@ module Timbre
         unknown(path, v, type) unless type.include?(v.to_s)
         return v.to_s
       end
+      if type.is_a?(Hash) && type[:row]
+        cells = {list: type[:row]}
+        return check(v, cells, path) if v.is_a?(Array)
+        row = check(v, {record: {label: :text, cells: cells}, optional: INTERACTION}, path)
+        fail_at(path, "row record requires href or action") unless bound?(row)
+        return row
+      end
       if type.is_a?(Hash) && type[:list]
         fail_at(path, "expected list") unless v.is_a?(Array)
         fail_at(path, "expected nonempty list") if v.empty? && type.fetch(:min, 1) > 0
@@ -178,10 +187,12 @@ module Timbre
         h = v.transform_keys(&:to_sym)
         fields = type[:record].merge(type.fetch(:optional, {}))
         (h.keys - fields.keys).each { |k| unknown("#{path}.#{k}", k, fields.keys) }
-        return fields.each_with_object({}) do |(k,t), result|
+        record = fields.each_with_object({}) do |(k,t), result|
           next if !h.key?(k) && !type[:record].key?(k)
           result[k] = check(h[k], t, "#{path}.#{k}")
         end
+        validate_interaction(record, path) if fields[:action] == :action
+        return record
       end
       if type.is_a?(Hash) && type[:node]
         return normalize(v, path, allowed: type[:node])
@@ -198,7 +209,8 @@ module Timbre
       when :integer then v.is_a?(Integer)
       when :date
         v.is_a?(String) && v.match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.valid_date?(*v.split("-").map(&:to_i))
-      when :href then v.is_a?(String) && v.match?(%r{\A(?:\#|/(?!/)|https://[^/\s\\]+)[^\s\\\x00-\x1f]*\z})
+      when :action then v.is_a?(String) && v.match?(/\A[a-zA-Z][\w-]*#[a-zA-Z_$][\w$]*\z/)
+      when :href then v.is_a?(String) && v.match?(%r{\A(?:[?#]|/(?!/)|https://[^/\s\\]+|(?:mailto|tel):[^\s\\])[^\s\\\x00-\x1f]*\z})
       when :number then (v.is_a?(Integer) || v.is_a?(Float)) && v.finite?
       when :labels then return check(v, {list: :text}, path)
       when :text then v.is_a?(String) && !v.strip.empty?
@@ -231,7 +243,11 @@ module Timbre
   module Helper
     # Let Rails produce the route, method override, Turbo options and authenticity field.
     def timbre_form(node, scope: nil, **form_options)
-      form_with(**form_options) { timbre(node, scope: scope) }
+      html = timbre(node, scope: scope)
+      if html.include?('type="file"') && !form_options.key?(:multipart)
+        form_options[:multipart] = true
+      end
+      form_with(**form_options) { html }
     end
 
     def timbre(node = nil, scope: nil, **props)
@@ -276,6 +292,7 @@ module Timbre
 end
 
 require_relative "timbre_ui/theme"
+require_relative "timbre_ui/actions"
 require_relative "timbre_ui/primitives"
 require_relative "timbre_ui/components"
 require_relative "timbre_ui/media"

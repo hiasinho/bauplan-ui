@@ -1,4 +1,13 @@
 {
+  "link": {
+    "description": "Navigate to another page, or offer a lightweight text action.",
+    "example": {"ui":"link","label":"Explore Timbre on GitHub","href":"https://github.com/hiasinho/timbre-ui","target":"_blank","trailing":"external-link"},
+    "notes": "Use href for an anchor and action for a Stimulus button. Use button with href instead for a prominent call to action. Frame targets a Turbo Frame; a new tab receives noopener.",
+    "variants": {
+      "In this page": {"ui":"link","label":"Back to preview","icon":"arrow-up","href":"#preview"},
+      "Stimulus action": {"ui":"link","label":"Preview track","icon":"play","action":"player#play","params":{"track-id":"42"}}
+    }
+  },
   "button": {
     "description": "Trigger an action, submit a form, or dismiss a dialog.",
     "example": {
@@ -7,8 +16,11 @@
       "variant": "primary",
       "icon": "upload"
     },
-    "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form.",
+    "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and timbre.js.",
     "variants": {
+      "Navigate": {"ui":"button","label":"Open project","href":"#preview","trailing":"arrow-right"},
+      "Stimulus": {"ui":"button","label":"Play","icon":"play","action":"player#play","params":{"track-id":"42"}},
+      "Confirm a Rails request": {"ui":"button","label":"Delete track","variant":"danger","icon":"trash","href":"/tracks/42","method":"delete","confirm":"Delete this track?"},
       "Hierarchy": {
         "ui": "cluster",
         "children": [
@@ -167,8 +179,9 @@
         }
       ]
     },
-    "notes": "Use children for the main content, actions beside the title, and footer for the next step.",
+    "notes": "Use children for the main content, actions beside the title, and footer for the next step. A card with href or action needs a title or label. Its primary action is separate from controls inside it.",
     "variants": {
+      "Primary and secondary actions": {"ui":"card","title":"Afterglow","href":"#preview","children":[{"ui":"text","text":"Studio session · 3:42"}],"actions":[{"ui":"button","label":"Play","icon":"play","action":"player#play"}]},
       "Cover": {
         "ui": "card",
         "title": "Golden Hour",
@@ -602,8 +615,9 @@
         ]
       ]
     },
-    "notes": "Rows must contain a node for every header. Use data table for client-side sorting.",
+    "notes": "Rows must contain a node for every header. Use data table for client-side sorting. For clickable rows pass a record with cells, label and either href or action.",
     "variants": {
+      "Row actions": {"ui":"index","title":"Tracks","headers":["Title","Actions"],"rows":[{"label":"Open Afterglow","href":"#preview","cells":[{"ui":"text","text":"Afterglow"},{"ui":"button","label":"Play","action":"player#play","variant":"outline"}]}]},
       "empty": {
         "ui": "index",
         "title": "Tracks",
@@ -770,7 +784,7 @@
       "detail": "Nova Lane",
       "meta": "3:28"
     },
-    "notes": "Bind playback or navigation in your app through data-action. This is a button, not an audio engine.",
+    "notes": "Use action for playback or href for navigation. This is a button, not an audio engine.",
     "variants": {},
     "defaults": {}
   }

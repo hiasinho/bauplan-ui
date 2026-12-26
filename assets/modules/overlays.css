@@ -12,7 +12,7 @@
   .tmb .tmb-modal:not([open]),.tmb-float:not(:popover-open),.tmb-toast:not(:popover-open),
   .tmb-menu-item[hidden],.tmb-command-empty[hidden] { display:none }
   .tmb .tmb-modal { width:min(420px,92vw); max-height:90dvh; padding:var(--pad) }
-  .tmb .tmb-modal::backdrop { background:color-mix(in srgb,var(--solid) 25%,transparent); backdrop-filter:blur(4px) }
+  .tmb .tmb-modal::backdrop { background:rgb(8 9 10 / .36); backdrop-filter:blur(4px) }
   .tmb-alert-dialog-icon {
     width:var(--control); height:var(--control); display:grid; place-items:center;
     color:var(--tone); background:color-mix(in srgb,var(--tone) 10%,var(--paper)); border-radius:50%; --icon:20px
@@ -94,6 +94,7 @@
   .tmb-toast > .tmb-stack { flex:1 }
   .tmb-toast > .tmb-btn { margin-block-start:-5px }
   .tmb-toast-title { font-size:14px; font-weight:620; letter-spacing:-.018em }
+  button.tmb-toast-link { padding:0; border:none; background:none; text-decoration:underline }
   .tmb-toast-link { width:fit-content; color:var(--ink); font-size:13px; text-underline-offset:3px; font-weight:550 }
 
   @media (pointer:coarse) {

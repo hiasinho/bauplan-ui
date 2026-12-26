@@ -357,7 +357,7 @@
       "hint": "Sent to maya@timbre.fm. Expires in 10 minutes.",
       "required": true
     },
-    "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling tmb:otp-complete event with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
+    "notes": "One real input with autocomplete one-time-code, so paste, SMS autofill, password managers and form submission stay native; timbre.js paints its value into the slots and removes characters the mode does not allow. Without script it remains an ordinary spaced input. Typing always continues at the end and Backspace removes the last character. When the last slot fills, the input dispatches a bubbling timbre:otp-complete event (also tmb:otp-complete for compatibility) with detail.value; autosubmit additionally calls requestSubmit on the surrounding form. group must divide length. Verification is the server's job: render error with the rejected value.",
     "variants": {
       "Rejected code": {
         "ui": "input_otp",

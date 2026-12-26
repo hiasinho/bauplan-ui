@@ -52,7 +52,7 @@ const js = read('assets/modules/forms.js');
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     await page.evaluate(() => {
       window.seen = [];
-      for (const type of ['change', 'tmb:otp-complete', 'submit']) {
+      for (const type of ['change', 'timbre:otp-complete', 'tmb:otp-complete', 'submit']) {
         document.addEventListener(type, event => {
           if (type === 'submit') event.preventDefault();
           window.seen.push(`${type}:${event.target.name || event.target.id}:${event.detail?.value ?? event.target.value ?? ''}`);
@@ -120,7 +120,7 @@ const js = read('assets/modules/forms.js');
     await page.keyboard.press('Backspace');
     await page.keyboard.type('3456');
     assert.deepEqual(await slots('code'), ['1', '2', '3', '4', '5', '6']);
-    assert.deepEqual((await seen()).filter(e => !e.startsWith('change')), ['tmb:otp-complete:code:123456', 'submit:kit:']);
+    assert.deepEqual((await seen()).filter(e => !e.startsWith('change')), ['timbre:otp-complete:code:123456', 'tmb:otp-complete:code:123456', 'submit:kit:']);
     await page.locator('#pair').focus();
     await page.keyboard.type('k7-q');
     assert.equal(await page.inputValue('#pair'), 'K7Q');

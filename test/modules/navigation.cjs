@@ -9,8 +9,8 @@ const rendered = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   cat = JSON.parse(File.read("catalog/navigation.json"))
   puts JSON.generate(cat.to_h { |name, e| [name, [e["example"], *e["variants"].values].each_with_index.map { |n, i| Timbre.render(n, scope: "#{name}-#{i}") }] })
 `], {cwd: root, encoding: 'utf8', maxBuffer: 1e8}));
-const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/navigation.css'].map(read).join('\n');
-const js = ['assets/timbre.js', 'assets/modules/navigation.js'].map(read).join('\n;');
+const css = ['assets/timbre.css', 'assets/patterns.css', 'assets/modules/actions.css', 'assets/modules/navigation.css'].map(read).join('\n');
+const js = ['assets/timbre.js', 'assets/modules/actions.js', 'assets/modules/navigation.js'].map(read).join('\n;');
 const page = names => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Navigation</title><meta name="viewport" content="width=device-width"><style>${css} body{margin:0;background:var(--canvas)} main{padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:36px;max-width:1040px;margin:auto}</style>
 <body class="tmb" data-theme="light"><main>${names.map(n => rendered[n].map((h, i) => `<div data-demo="${n}-${i}">${h}</div>`).join('')).join('')}</main></body></html>`;
 const SHOTS = process.env.SHOTS, SHARDS = 3;
@@ -74,6 +74,48 @@ async function session(browser, {shard, theme}) {
       await p.setViewportSize({width: 375, height: 800}); await frame();
       assert(!await nav.locator('ol').isVisible()); assert(await nav.getByText('Page 6 of 24').isVisible());
       await p.setViewportSize({width: 1100, height: 900});
+      // No control may overlap, wrap or leave its row at any width, density or direction.
+      const faults = await p.evaluate(async () => {
+        const out = [], hosts = [...document.querySelectorAll('[data-demo^=pagination]')];
+        for (const dir of ['ltr', 'rtl']) for (const density of ['compact', 'default', 'comfortable']) for (const width of [180, 240, 320, 339, 340, 375, 480, 559, 560, 640, 719, 720, 800, 919, 920, 1000]) {
+          document.body.dataset.density = density;
+          for (const host of hosts) {
+            host.dir = dir; host.style.width = `${width}px`;
+            const row = host.querySelector('.tmb-pages-row'), edge = row.getBoundingClientRect();
+            const seen = [...row.querySelectorAll('.tmb-page,.tmb-pages-compact,.tmb-pages-gap')].filter(e => e.offsetWidth).map(e => [e, e.getBoundingClientRect()]);
+            const at = `${host.dataset.demo} ${dir} ${density} ${width}`;
+            if (seen.some(([, r]) => r.left < edge.left - 1 || r.right > edge.right + 1)) out.push(`${at} leaves row`);
+            if (seen.some(([e]) => e.scrollWidth > e.clientWidth + 1)) out.push(`${at} clips text`);
+            const order = seen.map(([, r]) => r).sort((a, b) => a.left - b.left);
+            if (order.some((r, i) => i && r.left < order[i - 1].right - .5)) out.push(`${at} overlaps`);
+            if (new Set(seen.filter(([e]) => e.matches('.tmb-page')).map(([, r]) => Math.round(r.top))).size > 1) out.push(`${at} wraps`);
+          }
+        }
+        for (const host of hosts) { host.removeAttribute('dir'); host.style.width = ''; }
+        delete document.body.dataset.density;
+        return out;
+      });
+      assert.deepEqual(faults, []);
+      // Shrink-to-fit parents still get a usable compact pager.
+      assert(await nav.evaluate(e => { e.style.width = 'fit-content'; const w = e.offsetWidth; e.style.width = ''; return w; }) >= 176);
+      const acting = demo('pagination', 3);
+      await p.evaluate(() => document.addEventListener('click', e => { const b = e.target.closest('[data-action="click->takes#page"]'); if (b) (window.pages ||= []).push(b.dataset.takesPageParam); }));
+      await acting.getByRole('button', {name: 'Previous'}).focus(); await press('Enter', 'Tab', 'Tab', 'Tab', 'Space');
+      assert.deepEqual(await p.evaluate(() => window.pages), ['1', '3']);
+      assert.equal(await demo('pagination', 5).locator('button:not(:disabled)').count(), 0);
+    },
+    async actions() {
+      const menu = demo('navigation_menu', 2), tops = menu.locator('.tmb-navmenu-top'), panel = menu.locator('.tmb-navmenu-panel');
+      await tops.nth(0).focus(); await press('ArrowLeft'); assert.equal(await focused(), 'Shortcuts', 'arrows skip disabled items');
+      await tops.nth(0).focus(); await press('ArrowDown'); assert.match(await focused(), /^Bounce mix/);
+      await press('Enter'); assert(!await panel.isVisible(), 'actions close their panel');
+      const side = demo('sidebar', 2), link = side.locator('a.tmb-nav-link').first(), button = side.getByRole('button', {name: 'Search'});
+      const look = l => l.evaluate(e => { const s = getComputedStyle(e); return [s.fontSize, s.fontFamily, s.textAlign, s.borderTopWidth, s.paddingLeft, e.offsetHeight, e.offsetWidth]; });
+      assert.deepEqual(await look(button), await look(link), 'actions match links');
+      await p.setViewportSize({width: 375, height: 800}); await frame();
+      await side.locator('[data-tmb-toggle=drawer]').click(); await button.click();
+      assert(!await side.locator('.tmb-sidebar-panel').isVisible(), 'actions close the drawer');
+      await p.setViewportSize({width: 1100, height: 900});
     },
     async sidebar() {
       const root = demo('sidebar').locator('.tmb-sidebar'), panel = root.locator('.tmb-sidebar-panel'), rail = root.locator('[data-tmb-toggle=rail]');
@@ -97,6 +139,8 @@ async function session(browser, {shard, theme}) {
       const tabs = demo('tabs').getByRole('tab'), panel = () => demo('tabs').getByRole('tabpanel').innerText();
       await tabs.nth(0).focus(); await press('ArrowRight'); assert.match(await panel(), /Maya Chen/); assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
       await press('End'); assert.match(await focused(), /Session notes/); await press('ArrowRight'); assert.match(await focused(), /^Tracks/);
+      await p.evaluate(() => { document.querySelectorAll('[data-demo="tabs-0"] [role=tab]')[1].addEventListener('click', () => window.loaded = true); });
+      await press('ArrowRight'); assert(await p.evaluate(() => window.loaded), 'keyboard selection runs tab actions');
       const manual = demo('tabs', 2).getByRole('tab');
       await manual.nth(0).focus(); await press('ArrowDown'); assert.equal(await manual.nth(1).getAttribute('aria-selected'), 'false');
       await press('Enter'); assert.equal(await manual.nth(1).getAttribute('aria-selected'), 'true');

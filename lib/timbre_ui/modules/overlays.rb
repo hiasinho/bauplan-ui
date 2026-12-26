@@ -7,9 +7,7 @@ module Timbre
   OVERLAY_RULES = [{opener: :trigger}].freeze
   OVERLAY_BODY = {slot: %i[layout action control content group media], min: 1}.freeze
   OVERLAY_ITEMS = {
-    list: {record: {label: :text}, optional: {
-      icon: :icon, href: :href, value: :text, disabled: :bool, detail: :text
-    }}
+    list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, value: :text, detail: :text)}
   }.freeze
 
   class View
@@ -41,10 +39,7 @@ module Timbre
 
     def overlay_items(items, key, command: false)
       items.each_with_index do |item, index|
-        link = item[:href] && !item[:disabled]
-        element = link ? :a : command ? :div : :button
-        tag(element, class: "tmb-menu-item", id: "#{key}-item-#{index}", tabindex: -1,
-            href: link ? item[:href] : nil, type: element == :button ? "button" : nil,
+        action_tag(item, class: "tmb-menu-item", id: "#{key}-item-#{index}", tabindex: -1,
             role: command ? "option" : "menuitem", aria_selected: command ? "false" : nil,
             aria_disabled: item[:disabled] ? "true" : nil,
             data_tmb_value: item.fetch(:value, item[:label])) do
@@ -64,7 +59,9 @@ module Timbre
 
   register :alert_dialog, kind: :action,
     required: {trigger: OVERLAY_TRIGGER, title: :text, description: :text, confirm: :text},
-    optional: BASE.merge(cancel: :text, tone: %w[danger neutral]), rules: OVERLAY_RULES do |n|
+    optional: BASE.merge(cancel: :text, tone: %w[danger neutral],
+                         accept: {record: {}, optional: INTERACTION.except(:confirm)}), rules: OVERLAY_RULES do |n|
+    Timbre.fail_at("alert_dialog.accept", "requires href or action") if n[:accept] && !Timbre.bound?(n[:accept])
     overlay(n) do |key|
       danger = n[:tone] == "danger"
       dialog(id: key, class: "tmb-panel tmb-modal", role: "alertdialog",
@@ -79,8 +76,9 @@ module Timbre
         div(class: "tmb-cluster", data_justify: "end", data_gap: "sm") do
           draw_button(label: n.fetch(:cancel, "Cancel"), commandfor: key, command: "close",
                       data: {"tmb-overlay-dismiss" => "true"})
-          draw_button(label: n[:confirm], variant: danger ? "danger" : "primary",
-                      commandfor: key, command: "close", data: {"tmb-confirm" => "true"})
+          binding = n[:accept] || {commandfor: key, command: "close"}
+          draw_button(**binding, label: n[:confirm], variant: danger ? "danger" : "primary",
+                      data: {"tmb-confirm" => "true"})
         end
       end
     end
@@ -175,7 +173,8 @@ module Timbre
 
   register :toast, kind: :action, required: {title: :text},
     optional: BASE.merge(trigger: OVERLAY_TRIGGER, description: :text, tone: TONES,
-                         duration: {integer: [0, 60_000]}, link: {record: {href: :href, label: :text}}), rules: OVERLAY_RULES do |n|
+                         duration: {integer: [0, 60_000]}, link: {record: {label: :text}, optional: INTERACTION}), rules: OVERLAY_RULES do |n|
+    Timbre.fail_at("toast.link", "requires href or action") if n[:link] && !Timbre.bound?(n[:link])
     overlay(n) do |key|
       tone = n.fetch(:tone, "neutral")
       div(class: "tmb-sr tmb-toast-live", role: tone == "danger" ? "alert" : "status", aria_atomic: "true")
@@ -185,7 +184,7 @@ module Timbre
         div(class: "tmb-stack", data_gap: "xs") do
           strong(class: "tmb-toast-title") { plain n[:title] }
           draw_text(text: n[:description], role: "muted") if n[:description]
-          a(class: "tmb-toast-link", href: n[:link][:href]) { plain n[:link][:label] } if n[:link]
+          action_tag(n[:link], class: "tmb-toast-link") { plain n[:link][:label] } if n[:link]
         end
         overlay_close(label: "Dismiss")
       end

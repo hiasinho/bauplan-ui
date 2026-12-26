@@ -1,11 +1,12 @@
 #!/usr/bin/env ruby
 require "zip"
 Dir.chdir(File.expand_path("..", __dir__))
+require_relative "../lib/timbre_ui"
 system("ruby", "bin/build", exception: true)
 system("ruby", "bin/timbre", "verify", exception: true)
-system("gem", "build", "timbre_ui.gemspec", "--output", "build/timbre_ui-1.0.0.gem", exception: true)
-files = Dir["{lib,bin,assets,examples,licenses,test,studio,site,catalog}/**/*", "AGENT.md", "README.md", "DESIGN.md", "Gemfile", "*.gemspec", "contract.json", "package.json", "package-lock.json"].select { |p| File.file?(p) }
-archive = "build/timbre-ui-1.0.0.zip"
+system("gem", "build", "timbre_ui.gemspec", "--output", "build/timbre_ui-#{Timbre::VERSION}.gem", exception: true)
+files = Dir["{lib,bin,assets,examples,licenses,test,studio,site,catalog}/**/*", "AGENT.md", "AGENTS.md", "README.md", "DESIGN.md", "Gemfile", "Gemfile.lock", "*.gemspec", "contract.json", "package.json", "package-lock.json"].select { |p| File.file?(p) }
+archive = "build/timbre-ui-#{Timbre::VERSION}.zip"
 File.unlink(archive) if File.exist?(archive)
 Zip::File.open(archive,create:true) do |zip|
   files.sort.each { |p| zip.add("timbre_ui/#{p}",p) }

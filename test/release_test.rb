@@ -46,6 +46,19 @@ class ReleaseTest < Minitest::Test
     assert_raises(Timbre::Invalid) { Timbre.render(ui: :card,children:[bad]) }
   end
 
+  def test_shipped_accents_match_the_default_theme
+    values = ->(css) { css.scan(/--(?:signal|accent|on-accent):#[0-9a-f]{6}/) }
+    assert_equal values.call(Timbre.theme({})), values.call(File.read(File.join(Timbre::ROOT, 'assets/timbre.css')))
+  end
+
+  def test_rails_upload_encoding
+    view = ActionView::Base.with_empty_template_cache.empty.extend(Timbre::Helper)
+    html = view.timbre_form({ui: :fieldset, label: "Media", children: [
+      {ui: :file_upload, name: "track[files][]", multiple: true, label: "Tracks"}
+    ]}, url: "/tracks", local: true)
+    assert Nokogiri::HTML5.fragment(html).at_css('form[enctype="multipart/form-data"] fieldset input[type=file][multiple]')
+  end
+
   def test_rails_fragment_ids
     fragments = 2.times.map do
       view=ActionView::Base.with_empty_template_cache.empty.extend(Timbre::Helper)

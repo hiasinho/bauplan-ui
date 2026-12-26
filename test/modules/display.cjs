@@ -21,6 +21,41 @@ function buildFixture() {
       end
       sections << "</section>"
     end
+    extra = [
+      ["item-surface", {
+        ui: :item, variant: "outline", title: "Surface Row", description: "Row description",
+        action: "demo#open",
+        trailing: [{ui: :button, label: "Secondary", size: "sm", data: {secondary: "item"}}]
+      }],
+      ["item-disabled-bound", {
+        ui: :item, variant: "outline", title: "Disabled Bound Item", description: "Cannot activate",
+        href: "#preview", disabled: true
+      }],
+      ["attachment-surface", {
+        ui: :attachment, name: "Notes.pdf", meta: "PDF · 1.2 MB", action: "demo#preview",
+        actions: [{ui: :button, label: "Remove", size: "sm", data: {secondary: "attachment"}}]
+      }],
+      ["attachment-disabled", {
+        ui: :attachment, name: "Locked.wav", meta: "WAV · 12 MB", href: "#preview", download: true, disabled: true
+      }],
+      ["media-row-link", {
+        ui: :media_row, src: "/art/violet.webp", label: "Afterimage", detail: "Nova Lane", meta: "3:28", href: "#preview"
+      }],
+      ["media-row-disabled", {
+        ui: :media_row, src: "/art/violet.webp", label: "Unavailable Track", detail: "Nova Lane", meta: "3:28", href: "#preview", disabled: true
+      }],
+      ["artwork-in-card", {
+        ui: :card, title: "Golden Hour", href: "#preview",
+        media: {ui: :artwork, src: "/art/sunset.webp", alt: "Golden Hour cover", label: "Preview art", icon: "audio-lines", action: "demo#art"},
+        children: [{ui: :text, text: "Interactive artwork inside an interactive card."}]
+      }],
+      ["artwork-disabled", {
+        ui: :artwork, src: "/art/ocean.webp", alt: "Locked release cover", ratio: "landscape", href: "#preview", disabled: true
+      }]
+    ]
+    extra.each do |key, node|
+      sections << %(<div data-test-case="\#{key}">\#{Timbre.render(node, scope: key)}</div>)
+    end
     css = Timbre.asset("css")
     js = Timbre.asset("js")
     html = <<~HTML
@@ -188,8 +223,70 @@ function buildFixture() {
     await page.keyboard.press('Enter');
     assert.equal(await firstStep.evaluate(el => el.open), true);
 
+    // 8. Unified interactions: surface delegation vs secondary controls, disabled bound, artwork inside card
+    const surfaceResult = await page.evaluate(() => {
+      const log = [];
+      document.addEventListener('click', e => {
+        const el = e.target.closest('[data-action], [data-secondary]');
+        if (!el) return;
+        if (el.dataset.secondary) log.push('secondary:' + el.dataset.secondary);
+        else if (el.dataset.action) log.push('primary:' + el.dataset.action);
+      });
+      // Click item body (outside trailing button) -> triggers primary
+      document.querySelector('[data-test-case="item-surface"] .tmb-item-desc').click();
+      // Click item trailing button -> triggers ONLY secondary
+      document.querySelector('[data-test-case="item-surface"] [data-secondary="item"]').click();
+      // Click disabled bound item -> triggers nothing
+      document.querySelector('[data-test-case="item-disabled-bound"] .tmb-item-desc').click();
+      // Click attachment meta (outside secondary action) -> triggers primary
+      document.querySelector('[data-test-case="attachment-surface"] .tmb-attachment-meta').click();
+      // Click attachment secondary button -> triggers ONLY secondary
+      document.querySelector('[data-test-case="attachment-surface"] [data-secondary="attachment"]').click();
+      // Click artwork inside interactive card -> triggers artwork action, NOT card anchor
+      let cardPrimaryClicks = 0;
+      document.querySelector('[data-test-case="artwork-in-card"] [data-tmb-primary]').addEventListener('click', e => {
+        e.preventDefault();
+        cardPrimaryClicks++;
+      });
+      document.querySelector('[data-test-case="artwork-in-card"] .tmb-art img').click();
+      return { log, cardPrimaryClicks };
+    });
+    assert.deepEqual(surfaceResult.log, [
+      'primary:click->demo#open',
+      'secondary:item',
+      'primary:click->demo#preview',
+      'secondary:attachment',
+      'primary:click->demo#art'
+    ]);
+    assert.equal(surfaceResult.cardPrimaryClicks, 0);
+
+    // 9. Keyboard activation on description_list and timeline slotted links/buttons
+    const dlLink = page.locator('[data-test-case="description_list-example"] .tmb-dl a.tmb-link').first();
+    await dlLink.focus();
+    assert.equal(await dlLink.evaluate(el => el === document.activeElement), true);
+    const tlLink = page.locator('[data-test-case="timeline-example"] .tmb-timeline-actions a.tmb-link').first();
+    await tlLink.focus();
+    assert.equal(await tlLink.evaluate(el => el === document.activeElement), true);
+
+    // 10. Media row & artwork disabled state, full-bleed artwork in card, unique IDs
+    assert.equal(await page.locator('[data-test-case="media-row-disabled"] button.tmb-media-row').isDisabled(), true);
+    assert.equal(await page.locator('[data-test-case="artwork-disabled"] button.tmb-art').isDisabled(), true);
+    const layoutChecks = await page.evaluate(() => {
+      const card = document.querySelector('[data-test-case="artwork-in-card"] .tmb-panel');
+      const art = card.querySelector('.tmb-art');
+      const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
+      const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+      return {
+        artWidth: Math.round(art.getBoundingClientRect().width),
+        cardInnerWidth: card.clientWidth,
+        dupes
+      };
+    });
+    assert.equal(layoutChecks.artWidth, layoutChecks.cardInnerWidth, 'interactive artwork in card must bleed full width');
+    assert.deepEqual(layoutChecks.dupes, [], 'fixture must not contain duplicate IDs');
+
     assert.deepEqual(errors, []);
-    console.log('PASS: display module axe WCAG 2.1 AA (light/dark), responsive 320-1250px, alert, code_block, message_scroller, questionnaire, trace, Turbo lifecycle');
+    console.log('PASS: display module axe WCAG 2.1 AA (light/dark), responsive 320-1250px, alert, code_block, message_scroller, questionnaire, trace, description_list, timeline, unified interactions, Turbo lifecycle');
   } finally {
     await browser.close();
     if (fs.existsSync(FIXTURE_HTML)) fs.unlinkSync(FIXTURE_HTML);

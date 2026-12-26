@@ -38,6 +38,13 @@
       [heads.find(h => h.dataset.tmbCol === box.dataset.tmbColumn), ...rows.map(r => cellOf(r, box.dataset.tmbColumn))]
         .forEach(cell => cell && flag(cell, 'hidden', !box.checked));
     });
+    // Keep one keyboard action per row when its original column is hidden.
+    if (toggles.length) rows.forEach(row => {
+      if (!row.hasAttribute('data-tmb-surface')) return;
+      const primary = row.querySelector(':scope > td > [data-tmb-primary]');
+      const first = row.querySelector(':scope > td:not([hidden])');
+      if (primary && first && primary.parentElement !== first) first.prepend(primary);
+    });
 
     // Sort. Blank values stay last in either direction; ties keep the served order.
     const head = heads.find(h => h.hasAttribute('aria-sort'));

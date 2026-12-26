@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+require 'minitest/autorun'
+require 'nokogiri'
+require_relative '../../lib/timbre_ui'
+
+class ActionsTest < Minitest::Test
+  def fragment(node)
+    Nokogiri::HTML5.fragment(Timbre.render(JSON.parse(node.to_json)))
+  end
+
+  def test_contract_exposes_all_binding_paths
+    specs = Timbre.contract[:components]
+    assert_includes specs.fetch("data_table")[:interactions].fetch("$.rows[]"), :confirm
+    assert_includes specs.fetch("sidebar")[:interactions].fetch("$.groups[].links[].links[]"), :method
+    assert_equal %i[action disabled], specs.fetch("tabs")[:interactions].fetch("$.items[]")
+    assert_empty specs.fetch("accordion")[:interactions]
+    assert_includes specs.fetch("alert_dialog")[:interactions].fetch("$.accept"), :action
+  end
+
+  def test_click_targets_share_the_same_contract
+    btn = {ui: :button, label: 'Open'}
+    controls = [btn, {ui: :link, label: 'Open'}, {ui: :media_row, label: 'Open', src: '/cover.jpg'},
+      {ui: :card, title: 'Open', children: [btn]}, {ui: :person, label: 'Open', actions: [btn]}]
+    controls.each do |node|
+      web = fragment(node.merge(href: '/next', frame: 'results', target: '_blank', rel: 'external'))
+      assert web.at_css('a[href="/next"][data-turbo-frame=results][rel="external noopener"]'), node.to_s
+      assert_empty web.css('a button,button a,button button,a a')
+      client = fragment(node.merge(action: 'player#play', params: {'track-id'=>'42'}))
+      assert client.at_css('button[data-action="click->player#play"][data-player-track-id-param="42"]')
+      inactive = fragment(node.merge(action: 'player#play', disabled: true))
+      assert_empty inactive.css('[data-action],a[href]')
+      assert inactive.at_css('button[disabled]')
+      mutation = fragment(node.merge(href: '/tracks/42', method: :patch, confirm: 'Archive?'))
+      assert mutation.at_css('button[type=button][data-tmb-method=patch][data-tmb-question="Archive?"]')
+      assert_empty mutation.css('form,a')
+    end
+    assert_empty fragment(btn.merge(loading: true, href: '/tracks')).css('a')
+  end
+
+  def test_nested_actions_in_menus_and_toasts
+    trigger = {ui: :button, label: 'More'}
+    items = [{label:'Preview', action:'player#play'}, {label:'Learn more', href:'?more=1'},
+      {label:'Remove', href:'/tracks/4', method:'delete', confirm:'Remove?'}, {label:'Locked', action:'player#play', disabled:true}]
+    menus = %w[dropdown_menu context_menu].map { |ui| {ui:ui, trigger:trigger, items:items} }
+    menus << {ui:'menubar',label:'Browse',menus:[{label:'More', items:items}]}
+    menus << {ui:'command', label:'Search',trigger:trigger,items:items}
+    menus.each do |menu|
+      nodes = fragment(menu).css('.tmb-menu-item')
+      assert_equal 'click->player#play', nodes[0]['data-action']
+      assert_equal '?more=1', nodes[1]['href']
+      assert_equal 'delete', nodes[2]['data-tmb-method']
+      assert_nil nodes[3]['data-action']
+      assert_equal 'true', nodes[3]['aria-disabled']
+    end
+    dialog = fragment(ui: :alert_dialog, title: 'Remove?', description:'This will remove a track.',
+      confirm:'Remove', trigger:trigger, accept:{href:'/tracks/4', method:'delete'})
+    assert dialog.at_css('button[data-tmb-confirm][data-tmb-method=delete]')
+    assert fragment(ui: :toast, title: 'Added', link: items[0]).at_css('button.tmb-toast-link[data-action]')
+  end
+
+  def test_bad_combinations_have_precise_paths
+    btn = {ui: :button, label: 'Open'}
+    [{href:'/x',action:'a#b'}, {href:'/x',type: :submit}, {method:'post'}, {confirm:'Sure?'},
+     {action:'go()'}, {action:'a#b', data:{action:'c#d'}}, {href:'/x', data:{'turbo-method'=>'delete'}},
+     {href:'//host',method:'post'}, {href:'https://example.org',method:'delete'}, {href:'#preview',method:'delete'},
+     {href:'?q=1',method:'patch'}, {href:'/x',method:'delete',target:'_blank'}, {href:'/x',method:'get',confirm:'Really?'},
+     {href:'/x',method:'trace'}, {action:'a#b',close:true}, {params:{id:'17'}}, {action:'a#b',type: :reset}].each do |bad|
+      assert_raises(Timbre::Invalid, bad.inspect) { Timbre.validate(btn.merge(bad)) }
+    end
+    e = assert_raises(Timbre::Invalid) { Timbre.validate(ui: :breadcrumb,items:[{label:'Home',href:'/'},{label:'Oops',method:'post'}]) }
+    assert_equal '$.items[1].method', e.path
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :dialog,title:'Edit',trigger:btn.merge(action:'a#b'),children:[]) }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :card,children:[],href:'/x') }
+    assert_raises(Timbre::Invalid) { Timbre.validate(ui: :link,label:'Open') }
+  end
+end

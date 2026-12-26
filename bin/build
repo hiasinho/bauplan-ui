@@ -64,7 +64,7 @@ html=<<~HTML
 <!doctype html><html lang="en"><head><title>Timbre UI Gallery</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,#{Base64.strict_encode64(File.binread('studio/inter.woff2'))})}#{css}</style><style id="theme-css"></style></head>
 <body class="tmb" data-theme="light"><header class="bar"><div class="frame">
-<button class="brand" data-page="gallery" title="Home">#{logo}Timbre<small>v1.0.0</small></button>
+<button class="brand" data-page="gallery" title="Home">#{logo}Timbre<small>v#{Timbre::VERSION}</small></button>
 <nav class="nav" aria-label="Library">#{%w[Gallery Primitives Components Showcases].map { |s| %(<button data-page="#{s.downcase}"#{s=='Gallery' ? ' aria-current="page"' : ''}>#{s}</button>) }.join}</nav>
 <div class="tools"><button class="search-trigger" data-cmd="find" aria-label="Search library ⌘ K">#{icon('search')}<kbd>⌘ K</kbd></button>#{control('Dark mode','dark','moon',icon_only:true,variant:'ghost')}#{control('Agent kit','kit','code-xml',variant:'solid')}</div></div></header>
 <main class="frame"><div class="heading"><h1>Component gallery</h1><div class="theme-tools"><div class="swatches">#{swatches}</div>#{control('Customize','custom','sliders-horizontal')}</div></div>

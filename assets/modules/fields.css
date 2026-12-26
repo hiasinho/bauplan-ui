@@ -1,0 +1,106 @@
+@layer timbre.patterns {
+  /* fieldset */
+  .tmb-fieldset,.tmb-multi-select { border:0; padding:0; margin:0; min-width:0 }
+  .tmb-fieldset > legend,.tmb-multi-select > legend { padding:0; max-width:100%; overflow-wrap:anywhere; letter-spacing:-.012em; line-height:1.45 }
+  .tmb-fieldset > legend { margin-block-end:calc(var(--unit) * 3); font-size:14px; font-weight:620; letter-spacing:-.018em }
+  .tmb-fieldset > legend:has(+ .tmb-fieldset-description) { margin-block-end:2px }
+  .tmb-fieldset-description { margin:0 0 calc(var(--unit) * 3.5); font-size:13px; font-weight:420; line-height:1.48; color:var(--muted); overflow-wrap:anywhere }
+  .tmb-fieldset > .tmb-form-help { margin-block-start:calc(var(--unit) * 2.5) }
+  .tmb-fieldset[data-variant=outline] { padding:calc(var(--unit) * 3) calc(var(--unit) * 4) calc(var(--unit) * 4); border:1px solid var(--line); border-radius:calc(var(--corner) + 2px) }
+  .tmb-fieldset[data-variant=outline] > legend { margin-block-end:calc(var(--unit) * 2); margin-inline-start:-6px; padding-inline:6px }
+  .tmb-fieldset[data-variant=outline] > legend:has(+ .tmb-fieldset-description) { margin-block-end:0 }
+  .tmb-fieldset[data-variant=outline][aria-invalid=true] { border-color:color-mix(in srgb,var(--bad) 55%,var(--line)) }
+  .tmb-fieldset:disabled > legend,.tmb-multi-select:disabled > legend { color:var(--muted) }
+
+  /* error_summary */
+  .tmb-error-summary { display:flex; align-items:flex-start; gap:calc(var(--unit) * 3); min-width:0; padding:calc(var(--unit) * 3.5) calc(var(--unit) * 4); color:var(--ink); background:color-mix(in srgb,var(--bad) 6%,var(--paper)); border:1px solid color-mix(in srgb,var(--bad) 32%,var(--line)); border-radius:var(--corner) }
+  .tmb-error-summary:focus-visible { outline:2px solid var(--bad); outline-offset:2px }
+  .tmb-error-summary-icon { flex:none; margin-block-start:1px; color:var(--bad); --icon:18px }
+  .tmb-error-summary-body { flex:1; min-width:0; display:grid; gap:calc(var(--unit) * 1.25) }
+  .tmb-error-summary h2 { margin:0; font-size:13.5px; font-weight:620; line-height:1.38; letter-spacing:-.015em; overflow-wrap:anywhere }
+  .tmb-error-summary p { margin:0; font-size:13px; line-height:1.48; color:var(--muted); overflow-wrap:anywhere }
+  .tmb-error-summary ul { display:grid; gap:3px; margin:2px 0 0; padding:0; padding-inline-start:1.2em; font-size:13px; line-height:1.48; overflow-wrap:anywhere }
+  .tmb-error-summary li::marker { color:var(--bad) }
+  .tmb-error-summary a { color:var(--bad); font-weight:540; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2.5px; border-radius:3px }
+  .tmb-error-summary a:hover { text-decoration-thickness:2px }
+  .tmb-error-summary a:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+
+  /* multi_select: one frame for the popover and the inline list */
+  .tmb-multi-select { font-size:13px; font-weight:550; --tmb-control:var(--control); --tmb-type:13.5px }
+  .tmb-multi-select[data-size=sm] { --tmb-control:max(28px,calc(var(--control) - 6px)); --tmb-type:12.5px }
+  .tmb-multi-select[data-size=lg] { --tmb-control:calc(var(--control) + 8px); --tmb-type:15px }
+  .tmb-multi-select > legend { margin-block-end:6px }
+  .tmb-multi-select > .tmb-form-help { margin-block-start:6px }
+  .tmb-multi-select [hidden] { display:none }
+  .tmb-multi-select-trigger { display:flex; align-items:center; gap:8px; width:100%; min-width:0; min-height:var(--tmb-control); padding:0 10px 0 11px; text-align:start; color:var(--ink); background:var(--paper); border:1px solid var(--edge); border-radius:var(--corner); box-shadow:var(--lift); font-weight:510; font-size:var(--tmb-type); transition:border-color .15s,box-shadow .15s; --icon:15px }
+  .tmb-multi-select-trigger > .tmb-icon { color:var(--muted) }
+  .tmb-multi-select-trigger:not(:disabled):hover { border-color:var(--faint) }
+  .tmb-multi-select-trigger:focus-visible,.tmb-multi-select-trigger:has(+ :popover-open) { border-color:var(--focus); outline:0; box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 16%,transparent) }
+  .tmb-multi-select-trigger:disabled { background:var(--subtle); color:var(--muted); border-color:var(--line); box-shadow:none }
+  .tmb-multi-select[aria-invalid=true] :is(.tmb-multi-select-trigger,.tmb-multi-select-panel:not([popover])) { border-color:var(--bad) }
+  .tmb-multi-select-value { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .tmb-multi-select-value[data-tmb-empty] { color:var(--muted); font-weight:440 }
+  .tmb-multi-select-count { flex:none; display:grid; place-items:center; min-width:20px; height:20px; padding-inline:6px; border-radius:99px; background:color-mix(in srgb,var(--accent) 11%,var(--paper)); color:color-mix(in srgb,var(--accent),var(--ink) 22%); font-size:11.5px; font-weight:620; font-variant-numeric:tabular-nums }
+  .tmb-multi-select-trigger:disabled .tmb-multi-select-count { background:var(--hover); color:var(--muted) }
+
+  .tmb-multi-select-panel { display:flex; flex-direction:column; min-width:0; padding:0; overflow:hidden; color:var(--ink); background:var(--paper); border:1px solid var(--edge); border-radius:var(--corner); box-shadow:var(--lift); font-weight:440 }
+  /* Without the script the panel still opens natively, at its static position under the trigger. */
+  .tmb-multi-select-panel[popover] { position:fixed; inset:auto; inset-block-start:var(--tmb-y,auto); inset-block-end:var(--tmb-b,auto); left:var(--tmb-x,auto); width:var(--tmb-w,min(320px,calc(100vw - 16px))); max-height:min(340px,var(--tmb-max,60vh)); margin:0; border-color:var(--line); border-radius:calc(var(--corner) + 2px); box-shadow:var(--floating) }
+  .tmb-multi-select-panel[popover]:not(:popover-open) { display:none }
+  .tmb-multi-select-search { position:relative; flex:none; display:flex; align-items:center; border-block-end:1px solid var(--line) }
+  .tmb-multi-select:not([data-tmb-ready]) .tmb-multi-select-search { display:none }
+  .tmb-multi-select-search .tmb-icon { position:absolute; inset-inline-start:11px; color:var(--muted); --icon:15px }
+  .tmb-multi-select-search input { appearance:none; -webkit-appearance:none; width:100%; min-width:0; height:var(--control); padding:0; padding-inline:34px 11px; border:0; border-radius:0; background:transparent; font-size:13.5px; font-weight:440 }
+  .tmb-multi-select-search input::placeholder { color:var(--faint) }
+  .tmb-multi-select-search input:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; border-radius:calc(var(--corner) - 1px) calc(var(--corner) - 1px) 0 0 }
+  .tmb-multi-select-list { flex:1; min-height:0; display:grid; align-content:start; gap:1px; padding:4px; overflow:auto; overscroll-behavior:contain }
+  .tmb-multi-select[data-variant=inline] .tmb-multi-select-list { max-height:min(248px,50vh) }
+  .tmb-multi-select-list > [role=group] { display:grid; gap:1px }
+  .tmb-multi-select-heading { padding:8px 9px 4px; font-size:11.5px; font-weight:560; color:var(--muted) }
+  .tmb-multi-select-option { min-height:calc(var(--control) - 4px); padding:5px 9px; border-radius:calc(var(--corner) * .72); font-size:13.5px; font-weight:440; line-height:1.35; scroll-margin:4px; --icon:16px }
+  .tmb-multi-select-option > span:last-child { flex:1; min-width:0 }
+  .tmb-multi-select-option > .tmb-icon { color:var(--muted) }
+  .tmb-multi-select-option img { flex:none; width:22px; height:22px; border-radius:50%; object-fit:cover; background:var(--subtle) }
+  .tmb-multi-select-option:has(:checked) { font-weight:540 }
+  .tmb-multi-select-option:not(:has(:disabled)):hover,.tmb-multi-select-option:has(:focus-visible) { background:var(--hover) }
+  .tmb-multi-select-empty { padding:14px 9px; text-align:center; font-size:13px; color:var(--muted) }
+  .tmb-multi-select-foot { flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px; padding-inline-start:13px; border-block-start:1px solid var(--line); font-size:12px; font-weight:480; color:var(--muted); font-variant-numeric:tabular-nums }
+  .tmb-multi-select:disabled .tmb-multi-select-panel:not([popover]) { background:var(--subtle); border-color:var(--line); box-shadow:none }
+
+  /* file_upload: the native input shows until the script stretches it over the drop zone */
+  .tmb-file-upload { display:grid; gap:6px; min-width:0 }
+  .tmb-file-drop { position:relative; display:grid; justify-items:center; gap:3px; min-width:0; padding:calc(var(--unit) * 5) calc(var(--unit) * 4); text-align:center; color:var(--muted); background:var(--paper); border:1px dashed var(--edge); border-radius:var(--corner); transition:border-color .15s,background .15s,box-shadow .15s; --icon:20px }
+  .tmb-file-drop > .tmb-icon { margin-block-end:5px }
+  .tmb-file-prompt { display:none; min-height:26px; align-items:center; font-size:13.5px; font-weight:560; letter-spacing:-.014em; color:var(--ink); overflow-wrap:anywhere }
+  .tmb-file-drop small { font-size:12px; font-weight:420; line-height:1.45; overflow-wrap:anywhere }
+  .tmb-file-drop input { max-width:100%; min-height:26px; font-size:13px; font-weight:440; color:var(--muted); cursor:pointer }
+  .tmb-file-drop input::file-selector-button { font:inherit; font-weight:560; color:var(--ink); height:26px; margin:0; margin-inline-end:10px; padding:0 11px; background:var(--paper); border:1px solid var(--edge); border-radius:calc(var(--corner) * .78); cursor:pointer }
+  .tmb-file-drop input:disabled,.tmb-file-drop input:disabled::file-selector-button { cursor:not-allowed }
+  .tmb-file-upload[data-tmb-ready] .tmb-file-prompt { display:flex }
+  .tmb-file-upload[data-tmb-ready] .tmb-file-drop input { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
+  .tmb-file-upload[data-tmb-ready] .tmb-file-drop:has(input:not(:disabled)):hover { border-color:var(--faint); background:var(--subtle) }
+  .tmb-file-drop:has(input:focus-visible) { border-color:var(--focus); border-style:solid; box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 16%,transparent) }
+  .tmb-file-drop input:focus-visible { outline:0 }
+  .tmb-file-drop:has([aria-invalid=true]) { border-color:var(--bad) }
+  .tmb-file-drop[data-tmb-drag] { border-color:var(--accent); border-style:solid; background:color-mix(in srgb,var(--accent) 6%,var(--paper)); color:color-mix(in srgb,var(--accent),var(--ink) 22%) }
+  .tmb-file-drop:has(input:disabled) { background:var(--subtle); border-color:var(--line) }
+  .tmb-file-drop:has(input:disabled) .tmb-file-prompt { color:var(--muted) }
+  .tmb-file-list { display:grid; gap:4px; margin:0; padding:0; list-style:none; min-width:0 }
+  .tmb-file-list:empty { display:none }
+  .tmb-file-item { display:flex; align-items:center; gap:9px; min-width:0; padding:4px; padding-inline-start:11px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--corner); font-size:13px; --icon:16px }
+  .tmb-file-item > .tmb-icon { color:var(--muted) }
+  .tmb-file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:520 }
+  .tmb-file-size { flex:none; color:var(--muted); font-size:12px; font-weight:420; font-variant-numeric:tabular-nums }
+  .tmb-file-item .tmb-btn { color:var(--muted) }
+
+  @media (pointer:coarse) {
+    .tmb-multi-select-search input { font-size:16px }
+    .tmb-multi-select-option { min-height:44px }
+    .tmb-file-item .tmb-btn { --h:36px }
+  }
+  @media (forced-colors:active) {
+    .tmb-multi-select-trigger:focus-visible,.tmb-file-drop:has(input:focus-visible) { outline:2px solid Highlight; outline-offset:2px }
+    .tmb-multi-select-option:has(:focus-visible) { outline:2px solid Highlight; outline-offset:-2px }
+    .tmb-file-drop[data-tmb-drag] { border-color:Highlight }
+  }
+}

@@ -140,7 +140,11 @@
       const input = cleanOtp(otp);
       paintOtp(otp);
       if (input.value.length === input.maxLength) {
-        input.dispatchEvent(new CustomEvent('tmb:otp-complete', { bubbles: true, detail: { value: input.value } }));
+        // Keep the 1.0 spelling as an alias; new listeners use the shared prefix.
+        const value = input.value;
+        for (const name of ['timbre:otp-complete','tmb:otp-complete']) {
+          input.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { value } }));
+        }
         if (otp.dataset.tmbOtp === 'submit' && input.form) input.form.requestSubmit();
       }
     }

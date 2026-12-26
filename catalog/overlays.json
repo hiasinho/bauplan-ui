@@ -10,8 +10,13 @@
       "confirm": "Remove take",
       "tone": "danger"
     },
-    "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Listen for timbre:confirm on the root to perform the action. Prevent the event to keep the dialog open.",
+    "notes": "Cancel receives focus first. Escape cancels and the backdrop ignores clicks. Use accept to bind the confirm button, or listen for timbre:confirm on the root. Prevent the event to cancel activation and keep the dialog open.",
     "variants": {
+      "Confirm a Rails action": {
+        "ui":"alert_dialog", "trigger":{"ui":"button","label":"Archive track"},
+        "title":"Archive this track?", "description":"You can restore this track from the archive.",
+        "confirm":"Archive", "accept":{"href":"/tracks/42/archive","method":"post"}
+      },
       "Neutral decision": {
         "ui": "alert_dialog", "trigger": {"ui": "button", "label": "Leave session", "icon": "log-out"},
         "title": "Leave the listening room?", "description": "You can rejoin with the same invite link.",

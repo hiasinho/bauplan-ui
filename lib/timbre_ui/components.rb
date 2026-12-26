@@ -19,10 +19,12 @@ module Timbre
     end
   end
 
-  register :card, kind: :group, required: {children: BODY}, optional: BASE.merge(
+  register :card, kind: :group, required: {children: BODY}, optional: BASE.merge(INTERACTION).merge(label: :text,
     title: :text, description: :text, actions: ACTIONS, footer: ACTIONS, footer_align: %w[start center end between],
     media: {node: [:media]}) do |n|
-    section(**attrs(n), class: "tmb-panel") do
+    Timbre.fail_at("card.label", "provide title or label for an interactive card") if Timbre.bound?(n) && !n[:title] && !n[:label]
+    section(**attrs(n.except(:disabled)), class: "tmb-panel", data_tmb_surface: Timbre.bound?(n)) do
+      surface_action(n, n[:label] || n[:title])
       draw(n[:media]) if n[:media]
       panel_head(n)
       nodes(n[:children])
@@ -34,9 +36,10 @@ module Timbre
     div(**attrs(n), class: "tmb-toolbar") { panel_head(n) }
   end
 
-  register :person, kind: :content, required: {label: :text}, optional: BASE.merge(
+  register :person, kind: :content, required: {label: :text}, optional: BASE.merge(INTERACTION).merge(
     src: :src, detail: :text, actions: ACTIONS, tone: TONES) do |n|
-    div(**attrs(n), class: "tmb-person") do
+    div(**attrs(n.except(:disabled)), class: "tmb-person", data_tmb_surface: Timbre.bound?(n)) do
+      surface_action(n, n[:label])
       draw_avatar(n.slice(:src, :label, :tone))
       div do
         strong { plain n[:label] }
@@ -57,7 +60,7 @@ module Timbre
   register :index, kind: :screen, required: {title: :text, headers: :labels},
     optional: BASE.merge(description: :text, actions: ACTIONS, footer: ACTIONS,
       state: %w[ready loading empty error], message: :text,
-      rows: {list: {list: {node: %i[content action layout control]}}}),
+      rows: {list: {row: {node: %i[content action layout control]}}}),
     rules: [{columns: :rows}, {when: {state: "ready"}, require: :rows}, {when: {state: "error"}, require: :message}] do |n|
     state = n.fetch(:state, n[:rows] ? "ready" : "empty")
     section(**attrs(n), class: "tmb-panel tmb-index", data_state: state) do
@@ -66,12 +69,23 @@ module Timbre
         div(class: "tmb-scroll", role: "region", tabindex: 0, aria_label: n[:title]) do
           table do
             thead { tr { n[:headers].each { |name| th(scope: "col") { plain name } } } }
-            tbody { n[:rows].each { |row| tr { row.each { |item| td { draw(item) } } } } }
+            tbody do
+              n[:rows].each do |row|
+                table_row(row) do |cells, action|
+                  cells.each_with_index do |item, i|
+                    td do
+                      surface_action(action, action[:label]) if action && i.zero?
+                      draw(item)
+                    end
+                  end
+                end
+              end
+            end
           end
         end
       else
         div(class: "tmb-state", role: state == "error" ? "alert" : "status") do
-          glyph(state == "error" ? "circle-x" : state == "loading" ? "clock" : "folder")
+          state == "loading" ? span(class: "tmb-spinner", aria_hidden: "true") : glyph(state == "error" ? "circle-x" : "folder")
           plain n.fetch(:message, state == "loading" ? "Loading…" : "No records yet")
         end
       end

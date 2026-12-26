@@ -6,14 +6,14 @@ module Timbre
   GAP = %w[none xs sm md lg xl].freeze
 
   register :button, kind: :action, required: {label: :text},
-    optional: CONTROL.merge(variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
+    optional: CONTROL.merge(INTERACTION).merge(variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
       icon: :icon, icon_only: :bool, trailing: :icon, loading: :bool, type: %w[button submit reset],
       value: :string, form: :id, full: :bool, close: :bool, pressed: :bool),
     rules: [{when: {icon_only: true}, require: :icon, exclude: :trailing},
             {when: {close: true, type: "submit"}, exclude: :close}, {when: {close: true, type: "reset"}, exclude: :close}] do |n|
-    button(**attrs(n), commandfor: n[:commandfor], command: n[:command], type: n.fetch(:type, "button"), value: n[:value], form: n[:form],
+    action_tag(n, **attrs(n), commandfor: n[:commandfor], command: n[:command], value: n[:value], form: n[:form],
       class: "tmb-btn", data_variant: n.fetch(:variant, "outline"), data_size: n.fetch(:size, "md"),
-      data_square: n[:icon_only], data_full: n[:full], disabled: n[:disabled] || n[:loading],
+      data_square: n[:icon_only], data_full: n[:full],
       data_tmb_close: n[:close], aria_pressed: n[:pressed]&.to_s,
       aria_busy: n[:loading] ? "true" : nil, title: n[:icon_only] ? n[:label] : nil) do
       span(class: "tmb-btn-body") do
@@ -22,6 +22,16 @@ module Timbre
         glyph(n[:trailing]) if n[:trailing]
       end
       span(class: "tmb-spinner") if n[:loading]
+    end
+  end
+
+  register :link, kind: :action, required: {label: :text},
+    optional: BASE.merge(INTERACTION).merge(icon: :icon, trailing: :icon, current: :bool) do |n|
+    Timbre.fail_at("link.href", "provide href or action") unless Timbre.bound?(n)
+    action_tag(n, **attrs(n), class: "tmb-link", aria_current: n[:current] ? "page" : nil) do
+      glyph(n[:icon]) if n[:icon]
+      plain n[:label]
+      glyph(n[:trailing]) if n[:trailing]
     end
   end
 

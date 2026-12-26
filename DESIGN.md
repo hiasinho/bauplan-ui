@@ -18,6 +18,14 @@ Timbre is an independently implemented Rails library. The design review used the
 - **Opus 5.6:** Keep the CLI and the demos on the real renderer. A bad chart series or malformed data cell is a validation failure, not a partially working page. A failed check includes a path. Check one example or verify the entire contract.
 - **Google Neon:** Keep the public vocabulary broad but constrained. The theme compiler is available in Ruby and JavaScript. Tests compare their output and check the cascade against local density choices.
 
+## v1.1: interaction and component councils
+
+- **Intent over appearance.** Agents can ask for a button with href, but the result is an anchor. A short action is explicitly a Stimulus click, including inside nested records. Conflicting raw bindings are errors instead of concatenating handlers. Native widget behaviors such as tabs and menu opening are not replaced with links.
+- **No method links.** All four reviewers objected to mutations that degrade to a GET. A mutation renders a non-submitting button. Timbre JS creates a separate Rails-compatible form on activation; this works inside a menu or another form. Use timbre_form for a no-script workflow. The integration fixture uses real Turbo and Stimulus, including cancellation, parameter decoding, a frame response and a second activation while a request is pending.
+- **No clickable wrapper elements.** Primary actions and secondary controls are siblings. A row is still a row, not a button. Disablement and keyboard behavior must survive compositions; even a slot that looks decorative can contain an interactive extension.
+- **Add semantics, compose presentation.** Link, fieldset, error summary, multi-select, file upload, description list and timeline fill native navigation, form and detail-page gaps. A split button, banner, bulk toolbar and filter bar are compositions of existing nodes. A tree view and a generic server-query protocol were deferred: the host owns query policy, paging and authorization.
+- **Visual review is a separate check.** The original pagination sample fit inside the viewport but its own contents overlapped. Desktop and mobile screenshots, bounds assertions on individual controls, and exercising the live page are all release checks.
+
 ## Boundaries
 
 The host application owns persistence, authorization, error recovery, translation and expensive queries. The kit supplies HTML, interaction behavior and CSS. Examples use sample data. The browser test suite exercises Chrome, simulated Turbo lifecycle events and automated accessibility rules, not every assistive technology or browser. A passing schema cannot decide if a screen solves the right problem.

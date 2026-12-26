@@ -172,6 +172,18 @@
     if (toast) queueMicrotask(() => timeNotice(toast));
   });
 
+  // Cancellation has to precede a Stimulus listener on the target itself.
+  on('click', e => {
+    const item = e.target.closest('.tmb .tmb-menu-item, .tmb [data-tmb-confirm]');
+    if (!item || e.defaultPrevented) return;
+    const root = owner(item);
+    const allowed = root && !item.hasAttribute('aria-disabled') &&
+      (item.hasAttribute('data-tmb-confirm') ? emit(root, 'confirm') : emit(root, 'select', {value: item.dataset.tmbValue}));
+    if (!allowed) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
   on('click', e => {
     const button = e.target.closest(opener);
     const root = e.target.closest('.tmb .tmb-overlay');
@@ -188,17 +200,15 @@
       e.preventDefault();
       return kind(root) === 'toast' ? dismiss(box) : box.close();
     }
-    if (e.target.closest('[data-tmb-confirm]')) {
-      e.preventDefault();
-      if (emit(root, 'confirm')) box.close('confirm');
+    const accept = e.target.closest('[data-tmb-confirm]');
+    if (accept) {
+      if (accept.hasAttribute('commandfor')) e.preventDefault();
+      box.close('confirm');
       return;
     }
     if (e.target.closest('.tmb-toast-link')) return dismiss(box);
     const item = e.target.closest('.tmb-menu-item');
     if (item) {
-      if (item.hasAttribute('aria-disabled') || !emit(root, 'select', {value: item.dataset.tmbValue})) {
-        return e.preventDefault();
-      }
       return box.matches('.tmb-modal') ? box.close() : hide(root, true);
     }
     if (e.target === box && box.matches('.tmb-modal:not([role=alertdialog])')) {

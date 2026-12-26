@@ -14,6 +14,14 @@ module Timbre
     presets: {list: {record: {label: :text, value: :date}, optional: {end: :date}}}}.freeze
 
   class View
+    # Table, data_table and index accept plain cell arrays and labeled row actions.
+    def row_cells(row) = row.is_a?(Hash) ? row[:cells] : row
+
+    def table_row(row, **options)
+      action = row if row.is_a?(Hash) && Timbre.bound?(row)
+      tr(data_tmb_surface: !!action, **options) { yield row_cells(row), action }
+    end
+
     # -- dates ---------------------------------------------------------------
     def date_rules!(n)
       ui = n[:ui]
@@ -146,7 +154,7 @@ module Timbre
     end
 
     def chart_value(n, value, compact: false)
-      text = if compact && value.abs >= 10_000
+      text = if compact && value.abs >= 1_000
         size, letter = value.abs >= 1_000_000_000 ? [1e9, "B"] : value.abs >= 1_000_000 ? [1e6, "M"] : [1e3, "K"]
         "#{data_number((value / size).round(1))}#{letter}"
       else
@@ -311,16 +319,17 @@ module Timbre
   # Composed cells, native semantics. For sorting and filtering use data_table.
   register :table, kind: :group,
     required: {label: :text, headers: {list: {record: {label: :text}, optional: {align: DATA_ALIGN, hidden_label: :bool}}}},
-    optional: BASE.merge(rows: {min: 0, list: {list: DATA_CELL}}, summary: {list: {list: DATA_CELL}}, hidden_label: :bool, note: :text,
+    optional: BASE.merge(rows: {min: 0, list: {row: DATA_CELL}}, summary: {list: {list: DATA_CELL}}, hidden_label: :bool, note: :text,
       message: :text, striped: :bool, height: %w[sm md lg], row_headers: :bool),
     rules: [{columns: :rows}, {columns: :summary}] do |n|
-    cells = lambda do |row, heading|
-      row.each_with_index do |cell, i|
-        align = n[:headers][i][:align]
-        if heading && i.zero? && n[:row_headers] != false
-          th(scope: "row", data_align: align) { draw(cell) }
-        else
-          td(data_align: align) { draw(cell) }
+    render_row = lambda do |row|
+      table_row(row) do |cells, action|
+        cells.each_with_index do |cell, i|
+          heading = i.zero? && n[:row_headers] != false
+          tag(heading ? :th : :td, scope: heading ? "row" : nil, data_align: n[:headers][i][:align]) do
+            surface_action(action, action[:label]) if action && i.zero?
+            draw(cell)
+          end
         end
       end
     end
@@ -334,12 +343,12 @@ module Timbre
             end
           end
           tbody do
-            n.fetch(:rows, []).each { |row| tr { cells.call(row, true) } }
+            n.fetch(:rows, []).each(&render_row)
             if n[:rows].to_a.empty?
               tr { td(colspan: n[:headers].size) { div(class: "tmb-state") { glyph("folder"); plain n.fetch(:message, "Nothing here yet") } } }
             end
           end
-          tfoot { n[:summary].each { |row| tr { cells.call(row, true) } } } if n[:summary]
+          tfoot { n[:summary].each(&render_row) } if n[:summary]
         end
       end
       p(class: "tmb-table-note") { plain n[:note] } if n[:note]
@@ -350,7 +359,7 @@ module Timbre
     required: {label: :text,
       columns: {list: {record: {key: :text, label: :text}, optional: {type: %w[text number date], align: DATA_ALIGN,
         sortable: :bool, filter: :bool, hidden: :bool, hidden_label: :bool}}},
-      rows: {min: 0, list: {list: {record: {value: :string}, optional: {content: DATA_CELL}}}}},
+      rows: {min: 0, list: {row: {record: {value: :string}, optional: {content: DATA_CELL}}}}},
     optional: BASE.merge(page_size: {integer: [1, 200]}, page_sizes: {list: {integer: [1, 200]}}, search: :bool, placeholder: :text,
       sort: :text, direction: %w[asc desc], column_menu: :bool, select_name: :text, row_key: :text,
       actions: ACTIONS, bulk_actions: ACTIONS, message: :text),
@@ -364,15 +373,18 @@ module Timbre
     Timbre.fail_at("data_table.row_key", "required with select_name") if n[:select_name] && !n[:row_key]
     Timbre.fail_at("data_table.select_name", "required with bulk_actions") if n[:bulk_actions] && !n[:select_name]
     n[:rows].each_with_index do |row, i|
-      Timbre.fail_at("data_table.rows[#{i}]", "expected #{columns.size} cells") unless row.size == columns.size
-      row.each_with_index do |cell, j|
+      path = "data_table.rows[#{i}]"
+      path += ".cells" if row.is_a?(Hash)
+      cells = row_cells(row)
+      Timbre.fail_at(path, "expected #{columns.size} cells") unless cells.size == columns.size
+      cells.each_with_index do |cell, j|
         next if cell[:value].empty?
         good = case columns[j][:type]
         when "number" then cell[:value].match?(/\A-?\d+(\.\d+)?\z/)
         when "date" then cell[:value].match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.valid_date?(*cell[:value].split("-").map(&:to_i))
         else true
         end
-        Timbre.fail_at("data_table.rows[#{i}][#{j}].value", "expected a plain #{columns[j][:type]}, got #{cell[:value].inspect}") unless good
+        Timbre.fail_at("#{path}[#{j}].value", "expected a plain #{columns[j][:type]}, got #{cell[:value].inspect}") unless good
       end
     end
     size = n.fetch(:page_size, 10)
@@ -394,7 +406,7 @@ module Timbre
         end
         columns.each_with_index do |c, i|
           next unless c[:filter]
-          values = n[:rows].map { |r| r[i][:value] }.reject(&:empty?).uniq.sort
+          values = n[:rows].map { |r| row_cells(r)[i][:value] }.reject(&:empty?).uniq.sort
           draw_select(label: "Filter by #{c[:label]}", hidden_label: true, id: "#{base}-filter-#{i}", data: {"tmb-filter" => i.to_s},
             options: {"" => "#{c[:label]}: Any"}.merge(values.to_h { |v| [v, v] }))
         end
@@ -445,15 +457,20 @@ module Timbre
             end
           end
           tbody(data_tmb_rows: true) do
+            first_column = columns.index { |c| !c[:hidden] } unless n[:select_name]
             n[:rows].each_with_index do |row, index|
-              tr(data_tmb_index: index) do
+              table_row(row, data_tmb_index: index) do |cells, action|
                 if n[:select_name]
-                  value = row[keys.index(n[:row_key])][:value]
-                  td(class: "tmb-data-pick") { pick.call("Select #{value}", name: n[:select_name], value: value, data_tmb_pick: true) }
+                  value = cells[keys.index(n[:row_key])][:value]
+                  td(class: "tmb-data-pick") do
+                    surface_action(action, action[:label]) if action
+                    pick.call("Select #{value}", name: n[:select_name], value: value, data_tmb_pick: true)
+                  end
                 end
-                row.each_with_index do |cell, i|
+                cells.each_with_index do |cell, i|
                   c = columns[i]
                   td(data_align: align[c], data_tmb_col: i, data_tmb_value: cell[:value], hidden: c[:hidden]) do
+                    surface_action(action, action[:label]) if action && i == first_column
                     if cell[:content]
                       draw(cell[:content])
                     elsif cell[:value].empty?
@@ -479,8 +496,10 @@ module Timbre
           draw_select(label: "Rows per page", hidden_label: true, id: "#{base}-size", value: size.to_s, data: {"tmb-size" => ""},
             options: sizes.to_h { |s| [s.to_s, "#{s} per page"] })
           span(data_tmb_pages: true, class: "tmb-data-pages")
-          draw_button(label: "Previous page", icon: "chevron-left", icon_only: true, size: "sm", data: {"tmb-page" => "-1"})
-          draw_button(label: "Next page", icon: "chevron-right", icon_only: true, size: "sm", data: {"tmb-page" => "1"})
+          div(class: "tmb-data-steps") do
+            draw_button(label: "Previous page", icon: "chevron-left", icon_only: true, size: "sm", data: {"tmb-page" => "-1"})
+            draw_button(label: "Next page", icon: "chevron-right", icon_only: true, size: "sm", data: {"tmb-page" => "1"})
+          end
         end
       end
     end

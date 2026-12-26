@@ -79,7 +79,7 @@
       "badge": { "ui": "badge", "label": "Approved", "tone": "positive", "dot": true },
       "href": "#preview"
     },
-    "notes": "Renders as a native anchor when href is set without trailing actions, or scopes the anchor to the title when trailing actions exist so interactive controls never nest. Selected and disabled states are server-owned.",
+    "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel). Renders as a native anchor or button when bound without inner controls, or delegates surface clicks to the primary title control when trailing actions or interactive leading media coexist. Disabled bound items render a disabled button with no active link or bindings.",
     "variants": {
       "Selected with action": {
         "ui": "item",
@@ -93,6 +93,15 @@
         "trailing": [
           { "ui": "button", "label": "Configure", "icon": "sliders-horizontal", "size": "sm", "variant": "ghost" }
         ]
+      },
+      "Stimulus action": {
+        "ui": "item",
+        "variant": "outline",
+        "icon": "play",
+        "title": "Cue monitor bus A",
+        "description": "Switch studio monitors to reference chain",
+        "meta": "Room B",
+        "action": "monitor#switch"
       },
       "Disabled": {
         "ui": "item",
@@ -292,7 +301,7 @@
       "href": "#preview",
       "download": true
     },
-    "notes": "Server owns attachment status (ready, uploading, error). Uploading renders a native progress element; error requires an error message announced with role=alert and disables the download anchor.",
+    "notes": "Supports unified interactions (href, action, method, confirm, frame, target, rel) with surface-click delegation that never interferes with secondary actions. download requires a GET href and cannot be combined with non-GET methods or frame. Error status announces with role=alert and disables activation.",
     "variants": {
       "Uploading": {
         "ui": "attachment",
@@ -313,6 +322,16 @@
         "error": "Minimum cover resolution is 3000 × 3000 px.",
         "actions": [
           { "ui": "button", "label": "Replace", "size": "sm" }
+        ]
+      },
+      "Preview action": {
+        "ui": "attachment",
+        "name": "Golden_Hour_MixNotes.pdf",
+        "meta": "PDF · 1.8 MB · Updated today",
+        "file_type": "document",
+        "action": "preview#open",
+        "actions": [
+          { "ui": "button", "label": "Remove", "icon": "trash", "icon_only": true, "size": "sm", "variant": "ghost" }
         ]
       }
     }
@@ -628,6 +647,153 @@
             "duration": "0.3s",
             "open": true,
             "detail": "Found 1600 × 1600 px; minimum store requirement is 3000 × 3000 px."
+          }
+        ]
+      }
+    }
+  },
+  "description_list": {
+    "description": "Presents structured key-value metadata for show pages and record summaries with semantic definition list markup and link/action slots.",
+    "example": {
+      "ui": "description_list",
+      "variant": "panel",
+      "title": "Release metadata",
+      "description": "Verified distribution details for Golden Hour (EP).",
+      "actions": [
+        { "ui": "button", "label": "Edit", "icon": "pencil", "size": "sm", "variant": "outline", "href": "#preview" }
+      ],
+      "items": [
+        {
+          "term": "Status",
+          "icon": "circle-check",
+          "content": { "ui": "badge", "label": "Master approved", "tone": "positive", "dot": true }
+        },
+        {
+          "term": "ISRC",
+          "value": "US-TMB-26-00412",
+          "detail": "Assigned to 24-bit / 96 kHz stereo master",
+          "actions": [
+            { "ui": "button", "label": "Copy ISRC", "icon": "copy", "size": "sm", "variant": "ghost" }
+          ]
+        },
+        {
+          "term": "Mastering engineer",
+          "icon": "user",
+          "content": { "ui": "link", "label": "Maya Lin", "href": "#preview" },
+          "detail": "Room B · Analog chain"
+        },
+        {
+          "term": "Loudness",
+          "value": "-13.8 LUFS · -1.1 dBTP",
+          "detail": "Meets streaming and Apple Digital Masters targets"
+        }
+      ]
+    },
+    "notes": "Uses native dl, dt, and dd markup so assistive technologies announce term-value pairs accurately. Each item requires value, content, or both; pass links and buttons through content or actions slots. Supports horizontal rows or intrinsic 2- and 3-column grid layouts with zero JS.",
+    "variants": {
+      "Grid summary": {
+        "ui": "description_list",
+        "layout": "grid",
+        "columns": "3",
+        "dividers": true,
+        "items": [
+          { "term": "Sample rate", "value": "96 kHz" },
+          { "term": "Bit depth", "value": "24-bit WAV" },
+          { "term": "Duration", "value": "3:44" },
+          {
+            "term": "Distribution channels",
+            "span": "full",
+            "content": {
+              "ui": "cluster",
+              "gap": "sm",
+              "children": [
+                { "ui": "link", "label": "Streaming feed", "href": "#preview", "trailing": "arrow-up-right" },
+                { "ui": "link", "label": "Vinyl pre-master", "href": "#preview", "trailing": "arrow-up-right" }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "timeline": {
+    "description": "Displays chronological history, release milestones, or audit events with toned rail markers, timestamps, nested content, and action slots.",
+    "example": {
+      "ui": "timeline",
+      "variant": "panel",
+      "title": "Mastering history",
+      "description": "Audit log for Golden Hour v4.",
+      "actions": [
+        { "ui": "link", "label": "Full log", "href": "#preview", "trailing": "arrow-right" }
+      ],
+      "items": [
+        {
+          "title": "Final master approved",
+          "timestamp": "Today · 14:20",
+          "meta": "Maya Lin · Room B",
+          "tone": "positive",
+          "icon": "circle-check",
+          "badge": { "ui": "badge", "label": "v4", "tone": "positive" },
+          "description": "Passed loudness and true-peak checks across all streaming references.",
+          "content": [
+            {
+              "ui": "attachment",
+              "name": "Golden_Hour_Master_v4.wav",
+              "meta": "WAV · 64.2 MB · 24-bit / 96 kHz",
+              "file_type": "audio",
+              "href": "#preview",
+              "download": true
+            }
+          ],
+          "actions": [
+            { "ui": "link", "label": "View loudness report", "href": "#preview" },
+            { "ui": "button", "label": "Publish", "size": "sm", "variant": "solid", "href": "#preview" }
+          ]
+        },
+        {
+          "title": "Chorus vocal ride updated",
+          "timestamp": "Yesterday · 18:05",
+          "meta": "Leo Kim · Studio A",
+          "tone": "accent",
+          "icon": "sliders-horizontal",
+          "description": "Raised lead vocal bus 0.8 dB on the final chorus and tightened the 240 Hz shelf.",
+          "actions": [
+            { "ui": "link", "label": "Compare with v3", "href": "#preview" }
+          ]
+        },
+        {
+          "title": "Session opened",
+          "timestamp": "Dec 22 · 09:30",
+          "meta": "June Park",
+          "description": "Imported nine 24-bit stems from the autumn tracking session."
+        }
+      ]
+    },
+    "notes": "Uses a semantic ordered list (ol) with native time elements and decorative rail markers hidden from assistive technology. Pass links, buttons, badges, or attachments through badge, content, and actions slots. Pure HTML/CSS with no JS and full Turbo compatibility.",
+    "variants": {
+      "Compact feed": {
+        "ui": "timeline",
+        "size": "sm",
+        "items": [
+          {
+            "title": "ISRC verified",
+            "timestamp": "12:14",
+            "tone": "positive",
+            "description": "Registry accepted US-TMB-26-00412."
+          },
+          {
+            "title": "Cover artwork flagged",
+            "timestamp": "11:40",
+            "tone": "warning",
+            "description": "Uploaded draft was 1600 px; replaced with 3000 px master.",
+            "actions": [
+              { "ui": "link", "label": "Inspect file", "href": "#preview" }
+            ]
+          },
+          {
+            "title": "Draft uploaded",
+            "timestamp": "10:05",
+            "meta": "Maya Lin"
           }
         ]
       }

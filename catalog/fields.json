@@ -1,0 +1,482 @@
+{
+  "fieldset": {
+    "description": "Group related controls under one legend, such as the parts of an address, a date range or a block of delivery options.",
+    "defaults": {
+      "variant": "plain",
+      "gap": "md"
+    },
+    "example": {
+      "ui": "fieldset",
+      "label": "Release window",
+      "description": "Stores publish the release at midnight in each listener's time zone.",
+      "children": [
+        {
+          "ui": "grid",
+          "children": [
+            {
+              "ui": "input",
+              "label": "Pre-save opens",
+              "name": "release[presave_on]",
+              "type": "date",
+              "value": "2027-02-12"
+            },
+            {
+              "ui": "input",
+              "label": "Release date",
+              "name": "release[released_on]",
+              "type": "date",
+              "value": "2027-03-05",
+              "required": true
+            }
+          ]
+        },
+        {
+          "ui": "checkbox",
+          "label": "Announce to followers on release day",
+          "name": "release[announce]",
+          "checked": true
+        }
+      ]
+    },
+    "notes": "A native fieldset and legend, so assistive technology announces the group name before each control inside it. description, hint and error are linked to the group through aria-describedby; error also sets aria-invalid and is the place for a message about the group as a whole, such as an end date before a start date. disabled uses the native attribute: every control inside is disabled and left out of the submission. required only adds the marker to the legend; set required on the controls that need it. Children stack with gap; put a grid or cluster inside for columns. id lands on the fieldset, so an error_summary can link to the group. Use card for a visual panel that is not a form group, and radio_group or multi_select when the group is a single choice.",
+    "variants": {
+      "Outline": {
+        "ui": "fieldset",
+        "label": "Master delivery",
+        "variant": "outline",
+        "hint": "Applied to every track on the release.",
+        "children": [
+          {
+            "ui": "native_select",
+            "label": "Sample rate",
+            "name": "delivery[sample_rate]",
+            "value": "48",
+            "options": [
+              {
+                "value": "44",
+                "label": "44.1 kHz"
+              },
+              {
+                "value": "48",
+                "label": "48 kHz"
+              },
+              {
+                "value": "96",
+                "label": "96 kHz"
+              }
+            ]
+          },
+          {
+            "ui": "switch",
+            "label": "Apply dither",
+            "name": "delivery[dither]",
+            "checked": true
+          }
+        ]
+      },
+      "Group error": {
+        "ui": "fieldset",
+        "label": "Studio booking",
+        "required": true,
+        "error": "The session ends before it starts. Choose a later end time.",
+        "children": [
+          {
+            "ui": "grid",
+            "children": [
+              {
+                "ui": "input",
+                "label": "Starts",
+                "name": "booking[starts_at]",
+                "type": "time",
+                "value": "18:00",
+                "required": true
+              },
+              {
+                "ui": "input",
+                "label": "Ends",
+                "name": "booking[ends_at]",
+                "type": "time",
+                "value": "16:30",
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      "Disabled": {
+        "ui": "fieldset",
+        "label": "Distribution",
+        "description": "Locked while the release is in review.",
+        "variant": "outline",
+        "disabled": true,
+        "children": [
+          {
+            "ui": "input",
+            "label": "Label name",
+            "name": "release[label]",
+            "value": "Halcyon Records"
+          },
+          {
+            "ui": "checkbox",
+            "label": "Deliver to all stores",
+            "name": "release[all_stores]",
+            "checked": true
+          }
+        ]
+      }
+    }
+  },
+  "error_summary": {
+    "description": "List everything wrong with a submitted form at the top of the page, with each message linking to the field that needs fixing.",
+    "example": {
+      "ui": "error_summary",
+      "title": "3 problems are stopping this release",
+      "description": "Fix them and submit again. Nothing has been sent to stores.",
+      "errors": [
+        {
+          "message": "Enter a release title",
+          "field": "release_title"
+        },
+        {
+          "message": "Choose at least one genre",
+          "field": "release_genre_ids"
+        },
+        {
+          "message": "Upload cover art that is at least 3000 pixels wide",
+          "field": "release_cover"
+        }
+      ]
+    },
+    "notes": "Render it above the form when the server rejects a submission, and give each control the same id you pass as field: the id Rails generates (form.field_id(:title) gives release_title) or one you choose. Every Timbre control puts id on its focusable element, and radio_group, toggle_group, multi_select and fieldset put it on the group. Each message with a field is a link to #field, which works without JavaScript; with timbre.js the link also moves focus into the field, choosing the checked radio or the first usable control when the target is a group. Leave field out for a problem that belongs to no single control. The container has role alert, so a summary inserted by a Turbo Stream is announced, and tabindex -1, so it can take focus without becoming a tab stop. focus adds autofocus, which the browser honours on load and Turbo honours after each render; set it on one summary per page and on no other control. Keep the per-field error on each control as well: the summary tells people what is wrong, the field tells them where.",
+    "variants": {
+      "Linked to its fields": {
+        "ui": "stack",
+        "gap": "lg",
+        "children": [
+          {
+            "ui": "error_summary",
+            "title": "3 problems are stopping this release",
+            "errors": [
+              {
+                "message": "Enter a release title",
+                "field": "release_title"
+              },
+              {
+                "message": "Choose at least one genre",
+                "field": "release_genre_ids"
+              },
+              {
+                "message": "Upload cover art that is at least 3000 pixels wide",
+                "field": "release_cover"
+              }
+            ]
+          },
+          {
+            "ui": "input",
+            "id": "release_title",
+            "label": "Release title",
+            "name": "release[title]",
+            "required": true,
+            "error": "Enter a release title"
+          },
+          {
+            "ui": "multi_select",
+            "id": "release_genre_ids",
+            "label": "Genres",
+            "name": "release[genre_ids][]",
+            "placeholder": "Choose genres",
+            "required": true,
+            "error": "Choose at least one genre",
+            "options": [
+              {
+                "value": "ambient",
+                "label": "Ambient"
+              },
+              {
+                "value": "house",
+                "label": "House"
+              },
+              {
+                "value": "jazz",
+                "label": "Jazz"
+              }
+            ]
+          },
+          {
+            "ui": "file_upload",
+            "id": "release_cover",
+            "label": "Cover art",
+            "name": "release[cover]",
+            "accept": "image/png,image/jpeg",
+            "icon": "image",
+            "description": "PNG or JPEG, square, at least 3000 pixels wide",
+            "error": "Upload cover art that is at least 3000 pixels wide"
+          }
+        ]
+      },
+      "One problem, no field": {
+        "ui": "error_summary",
+        "title": "This release could not be saved",
+        "errors": [
+          {
+            "message": "Someone else changed the track order while you were editing. Reload to see their changes."
+          }
+        ]
+      },
+      "With a description": {
+        "ui": "error_summary",
+        "title": "The session could not be booked",
+        "description": "Studio B is free on Thursday and Friday that week.",
+        "errors": [
+          {
+            "message": "Studio B is already booked on 14 March"
+          },
+          {
+            "message": "Add an engineer or mark the session as self-run"
+          }
+        ]
+      }
+    }
+  },
+  "multi_select": {
+    "description": "Choose any number of options from a searchable list, such as genres, collaborators or the stores a release goes to.",
+    "defaults": {
+      "variant": "popover",
+      "size": "md",
+      "searchable": true,
+      "include_hidden": true,
+      "placeholder": "Select…",
+      "empty": "No matches"
+    },
+    "example": {
+      "ui": "multi_select",
+      "label": "Genres",
+      "name": "track[genre_ids][]",
+      "values": [
+        "house",
+        "downtempo"
+      ],
+      "placeholder": "Choose genres",
+      "hint": "Up to three work best for store placement.",
+      "options": [
+        {
+          "value": "ambient",
+          "label": "Ambient",
+          "group": "Electronic"
+        },
+        {
+          "value": "downtempo",
+          "label": "Downtempo",
+          "group": "Electronic"
+        },
+        {
+          "value": "house",
+          "label": "House",
+          "hint": "Deep, tech and progressive",
+          "group": "Electronic"
+        },
+        {
+          "value": "techno",
+          "label": "Techno",
+          "group": "Electronic"
+        },
+        {
+          "value": "jazz",
+          "label": "Jazz",
+          "group": "Acoustic"
+        },
+        {
+          "value": "folk",
+          "label": "Folk",
+          "group": "Acoustic"
+        },
+        {
+          "value": "classical",
+          "label": "Classical",
+          "hint": "Needs composer credits",
+          "group": "Acoustic",
+          "disabled": true
+        }
+      ]
+    },
+    "notes": "Requires timbre.js and the Popover API for search, the summary and placement. Every option is a real checkbox sharing name, which must end in [] so Rails receives an array; values is the initial selection and is checked against the options. include_hidden adds an empty member first, the Rails convention that keeps the key in params when nothing is checked, so reject blank values on the server or turn it off. The popover variant shows the chosen labels and a count on a button and opens the list in the top layer, where cards and scroll areas never clip it; the inline variant keeps the list on the page. Typing in the search box filters on label and hint, ignoring case and accents, and never changes what is submitted: hidden options stay checked. Arrow keys move between the search box and the options, Home and End jump, Space toggles, Enter toggles inside the popover instead of submitting the form, Escape closes it and returns focus to the button, and Tab moves on and closes it. Clear unchecks every enabled option. Each checkbox fires its own bubbling input and change events. required asks for at least one checked option: timbre.js reports it through native validation and opens the popover to show the message, so validate on the server too. disabled disables the whole group and leaves it out of the submission; a disabled option that is checked is not submitted either. All options are rendered up front, so keep lists to a few hundred items. Use combobox to choose one, toggle_group for a handful of compact choices.",
+    "variants": {
+      "Inline list": {
+        "ui": "multi_select",
+        "label": "Deliver to",
+        "name": "release[store_ids][]",
+        "variant": "inline",
+        "values": [
+          "streaming",
+          "download"
+        ],
+        "options": [
+          {
+            "value": "streaming",
+            "label": "Streaming services",
+            "hint": "Spotify, Apple Music, Tidal and 40 more",
+            "icon": "radio"
+          },
+          {
+            "value": "download",
+            "label": "Download stores",
+            "hint": "Bandcamp, Beatport, Qobuz",
+            "icon": "cloud-download"
+          },
+          {
+            "value": "social",
+            "label": "Social video",
+            "hint": "TikTok, Instagram and YouTube Shorts",
+            "icon": "smartphone"
+          },
+          {
+            "value": "radio",
+            "label": "Radio promotion",
+            "hint": "Sent to 600 stations on release day",
+            "icon": "audio-lines"
+          },
+          {
+            "value": "vinyl",
+            "label": "Vinyl pressing",
+            "hint": "Not available for singles",
+            "icon": "disc-3",
+            "disabled": true
+          }
+        ]
+      },
+      "Required, nothing chosen": {
+        "ui": "multi_select",
+        "label": "Collaborators",
+        "name": "session[collaborator_ids][]",
+        "placeholder": "Add people",
+        "required": true,
+        "empty": "No one by that name",
+        "options": [
+          {
+            "value": "maya",
+            "label": "Maya Okafor",
+            "hint": "Mixing, mastering",
+            "icon": "user"
+          },
+          {
+            "value": "leo",
+            "label": "Leo Brandt",
+            "hint": "Tracking",
+            "icon": "user"
+          },
+          {
+            "value": "june",
+            "label": "June Park",
+            "hint": "Mixing",
+            "icon": "user"
+          },
+          {
+            "value": "felix",
+            "label": "Felix Amara",
+            "hint": "Session guitar",
+            "icon": "user"
+          }
+        ]
+      },
+      "Server error": {
+        "ui": "multi_select",
+        "label": "Stems to export",
+        "name": "export[stems][]",
+        "values": [
+          "drums"
+        ],
+        "size": "sm",
+        "searchable": false,
+        "error": "Choose at least two stems for a stem export.",
+        "options": [
+          {
+            "value": "drums",
+            "label": "Drums"
+          },
+          {
+            "value": "bass",
+            "label": "Bass"
+          },
+          {
+            "value": "keys",
+            "label": "Keys"
+          },
+          {
+            "value": "vocals",
+            "label": "Vocals"
+          }
+        ]
+      },
+      "Disabled": {
+        "ui": "multi_select",
+        "label": "Territories",
+        "name": "release[territories][]",
+        "values": [
+          "eu",
+          "na"
+        ],
+        "disabled": true,
+        "hint": "Set by your distribution contract.",
+        "options": [
+          {
+            "value": "eu",
+            "label": "Europe"
+          },
+          {
+            "value": "na",
+            "label": "North America"
+          },
+          {
+            "value": "apac",
+            "label": "Asia Pacific"
+          }
+        ]
+      }
+    }
+  },
+  "file_upload": {
+    "description": "Pick or drop one or more files and see exactly what will be sent before submitting.",
+    "defaults": {
+      "icon": "upload"
+    },
+    "example": {
+      "ui": "file_upload",
+      "label": "Stems",
+      "name": "session[stems][]",
+      "multiple": true,
+      "accept": "audio/wav,audio/flac,.aiff",
+      "description": "WAV, FLAC or AIFF, up to 2 GB each",
+      "hint": "Files upload when you save the session."
+    },
+    "notes": "Requires timbre.js for the drop zone and the file list; without it the native file input shows in the same frame and reports the selection itself. One native file input holds the selection: it submits under name with the form, which must be multipart (timbre_form sets this when the tree contains a file input), and fires bubbling input and change events. With multiple, name must end in [] so Rails receives an array. timbre.js stretches the input across the zone, so a click, Space or Enter anywhere opens the picker, lists each selected file with its size and adds a Remove button per file that takes it out of the selection; removing the last one clears the field. Dropping files on the zone selects them, replacing the previous selection as the picker does, and a single-file field keeps the first. accept filters the picker only, not dropped files, and there is no size limit in the browser: check type and size on the server and return the message through error. prompt replaces the default call to action and description states the constraints inside the zone; both are linked to the input along with hint and error. data attributes land on the input, so Active Storage direct uploads work by passing direct-upload-url. Use input with type file for a compact single-line picker.",
+    "variants": {
+      "Single file": {
+        "ui": "file_upload",
+        "label": "Cover art",
+        "name": "release[cover]",
+        "accept": "image/png,image/jpeg",
+        "icon": "image",
+        "prompt": "Choose an image or drop it here",
+        "description": "PNG or JPEG, square, at least 3000 pixels wide",
+        "required": true
+      },
+      "Server error": {
+        "ui": "file_upload",
+        "label": "Lyric sheet",
+        "name": "track[lyrics]",
+        "accept": ".pdf,.txt",
+        "icon": "file-text",
+        "description": "PDF or plain text, up to 5 MB",
+        "error": "lyrics-final-v3.pages is not a PDF or text file."
+      },
+      "Disabled": {
+        "ui": "file_upload",
+        "label": "Master recording",
+        "name": "release[master]",
+        "disabled": true,
+        "description": "WAV, 24-bit",
+        "hint": "The master is locked once a release is in review."
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "table": {
-    "description": "Use table for a short, readable set of records whose cells may hold any Timbre node.",
+    "description": "Use table for a short set of records with formatted cells and optional row actions.",
     "example": {
       "ui": "table",
       "label": "Studio sessions",
@@ -104,7 +104,7 @@
         ]
       ]
     },
-    "notes": "Native table with caption, scoped headers and a row header in the first column (row_headers:false opts out). Every row and summary row must match headers. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view. Omit rows for the empty state. It sits directly in a card, stack or grid. For sorting and filtering use data_table.",
+    "notes": "Each row is an array of cells. To make the row interactive, use an object with cells, a descriptive label and either href or action. Controls inside cells work independently. Summary rows always use arrays. Every row must match the headers. The first column is a row header unless row_headers is false. The scroll region takes keyboard focus, and height sm, md or lg keeps headers and summary in view. Omit rows for the empty state. For sorting and filtering use data_table.",
     "variants": {
       "Scrolling with sticky headers": {
         "ui": "table",
@@ -365,11 +365,64 @@
           }
         ],
         "message": "No guests invited yet"
+      },
+      "Row actions": {
+        "ui": "table",
+        "label": "Mix review",
+        "headers": [
+          {
+            "label": "Track"
+          },
+          {
+            "label": "Preview",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Open Afterglow",
+            "href": "#preview",
+            "cells": [
+              {
+                "ui": "text",
+                "text": "Afterglow"
+              },
+              {
+                "ui": "button",
+                "label": "Play Afterglow",
+                "icon": "play",
+                "icon_only": true,
+                "size": "sm",
+                "variant": "outline",
+                "action": "player#play"
+              }
+            ]
+          },
+          {
+            "label": "Open Low Tide",
+            "href": "#preview",
+            "cells": [
+              {
+                "ui": "text",
+                "text": "Low Tide"
+              },
+              {
+                "ui": "button",
+                "label": "Play Low Tide",
+                "icon": "play",
+                "icon_only": true,
+                "size": "sm",
+                "variant": "outline",
+                "action": "player#play"
+              }
+            ]
+          }
+        ]
       }
     }
   },
   "data_table": {
-    "description": "Use data_table when people need to search, filter, sort, select and page through records in the browser.",
+    "description": "Use data_table to search, filter, sort, select and open records in the browser.",
     "example": {
       "ui": "data_table",
       "label": "Tracks",
@@ -693,7 +746,7 @@
         }
       ]
     },
-    "notes": "Rows are arrays of {value, content?} cells. value is the plain key used to search, sort, filter and select; content optionally draws any node. Number and date columns validate and format value. Sorting cycles ascending, descending, served order, with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically; filter choices are fixed at render.",
+    "notes": "Each row is an array of {value, content?} cells or an object with cells, a descriptive label and either href or action. The row action follows the first visible cell as columns change. Checkboxes and controls inside cells work independently. The plain value drives sorting, filtering and selection. Search also includes rendered text. Number and date columns validate and format value. Sorting cycles through ascending, descending and served order with blanks last. Selection survives paging and submits as ordinary checkboxes. A bubbling timbre:change event carries page, sort, search and selected. All rows ship in the page and stay readable without JavaScript, so use table with Turbo and server queries beyond a few hundred rows. Turbo Stream row changes are picked up automatically. Filter choices are fixed at render.",
     "variants": {
       "Simple search": {
         "ui": "data_table",
@@ -760,6 +813,75 @@
               "value": "2026-10-08"
             }
           ]
+        ]
+      },
+      "Row actions": {
+        "ui": "data_table",
+        "label": "Listening queue",
+        "column_menu": true,
+        "columns": [
+          {
+            "key": "mix",
+            "label": "Mix",
+            "hidden": true
+          },
+          {
+            "key": "title",
+            "label": "Track"
+          },
+          {
+            "key": "plays",
+            "label": "Plays",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Play Copper Rain",
+            "action": "player#play",
+            "cells": [
+              {
+                "value": "Radio edit"
+              },
+              {
+                "value": "Copper Rain"
+              },
+              {
+                "value": "812"
+              }
+            ]
+          },
+          {
+            "label": "Play Night Swim",
+            "action": "player#play",
+            "cells": [
+              {
+                "value": "Album mix"
+              },
+              {
+                "value": "Night Swim"
+              },
+              {
+                "value": "1200"
+              }
+            ]
+          },
+          {
+            "label": "Play Glass Hours",
+            "action": "player#play",
+            "disabled": true,
+            "cells": [
+              {
+                "value": "Instrumental"
+              },
+              {
+                "value": "Glass Hours"
+              },
+              {
+                "value": "94"
+              }
+            ]
+          }
         ]
       }
     }

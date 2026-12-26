@@ -4,26 +4,66 @@
 # items are records, bodies are slots, and ids/ARIA relationships are generated.
 module Timbre
   NAV_BODY = {slot: %i[layout action control content group media], min: 1}.freeze
-  NAV_LINK = {label: :text, href: :href}.freeze
+  NAV_LINK = {label: :text}.freeze
+  # A pager owns its method and rel; the rest of the shared interaction applies.
+  PAGER_INTERACTION = INTERACTION.slice(:href, :action, :frame, :target, :disabled).freeze
 
   class View
     # Cross-field rules the declarative contract cannot express yet.
     def nav_fail(path, message) = raise(Invalid.new(path, message))
 
+    # Destinations need a binding; a disabled one may be announced before it exists.
+    def nav_bound(item, path)
+      nav_fail(path, "expected href or action") unless Timbre.bound?(item) || item[:disabled]
+    end
+
+    # Entries either activate or disclose links, never both.
+    def nav_entry(item, path)
+      if item.key?(:links)
+        extra = item.keys & INTERACTION.keys
+        nav_fail(path, "expected exactly one of href, action or links") if extra.intersect?(%i[href action])
+        nav_fail("#{path}.#{extra.first}", "requires href or action, not links") if extra.any?
+        item[:links].each_with_index { |link, i| nav_bound(link, "#{path}.links[#{i}]") }
+      elsif !Timbre.bound?(item) && !item[:disabled]
+        nav_fail(path, "expected exactly one of href, action or links")
+      end
+    end
+
     def nav_link(item, css, **own)
-      a(href: item[:href], class: css, aria_current: item[:current] ? "page" : nil, **own) do
+      action_tag(item, class: css, aria_current: item[:current] ? "page" : nil, **own) do
         glyph(item[:icon]) if item[:icon]
         span(class: "tmb-nav-label") { plain item[:label] }
         span(class: "tmb-nav-badge") { plain item[:badge] } if item[:badge]
       end
     end
 
-    def nav_step(label, icon, href, rel)
-      own = href ? {href: href, rel: rel} : {role: "link", aria_disabled: "true"}
-      a(**own, class: "tmb-page", data_tmb_step: rel) do
+    # Actions receive their record as a Stimulus param, for example event.params.page.
+    def nav_param(item, name, value)
+      item[:action] ? {"data-#{item[:action].split('#').first}-#{name}-param": value} : {}
+    end
+
+    def nav_page(n, page, href, rel: nil, **own, &body)
+      item = n.slice(:action, :frame, :target, :disabled)
+      if n[:action]
+        own = own.merge(nav_param(n, "page", page), data_page: page)
+      else
+        item = item.merge(href: href, rel: rel)
+      end
+      action_tag(item, class: "tmb-page", **own, &body)
+    end
+
+    def nav_step(n, label, icon, page, href, rel)
+      face = proc do
         glyph(icon) if rel == "prev"
-        span { plain label }
+        span(class: "tmb-page-word") { plain label }
         glyph(icon) if rel == "next"
+      end
+      if page || href
+        nav_page(n, page, href, rel: rel, data_tmb_step: rel, &face)
+      elsif n[:action] || n[:disabled]
+        action_tag({disabled: true}, class: "tmb-page", data_tmb_step: rel, &face)
+      else
+        a(role: "link", aria_disabled: "true", class: "tmb-page", data_tmb_step: rel, &face)
       end
     end
   end
@@ -94,13 +134,13 @@ module Timbre
   end
 
   register :breadcrumb, kind: :content,
-    required: {items: {list: {record: {label: :text}, optional: {href: :href, icon: :icon}}}},
+    required: {items: {list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon)}}},
     optional: BASE.merge(label: :text, max: {integer: [2, 12]}) do |n|
     items = n[:items]
     limit = n.fetch(:max, 4)
     middle = items.length > limit ? items[1...(items.length - limit + 1)] : []
     crumb = lambda do |item, css|
-      if item[:href]
+      if Timbre.bound?(item)
         nav_link(item, css)
       else
         span(class: css) { glyph(item[:icon]) if item[:icon]; span { plain item[:label] } }
@@ -122,7 +162,7 @@ module Timbre
           next if i.positive? && i <= middle.length
           last = i == items.length - 1
           li do
-            if last && !item[:href]
+            if last && !Timbre.bound?(item)
               span(class: "tmb-crumb", aria_current: "page") { glyph(item[:icon]) if item[:icon]; span { plain item[:label] } }
             else
               crumb.call(last ? item.merge(current: true) : item, "tmb-crumb")
@@ -135,19 +175,19 @@ module Timbre
   end
 
   register :navigation_menu, kind: :group, required: {label: :text, items: {list: {
-    record: {label: :text}, optional: {href: :href, icon: :icon, current: :bool, intro: :text,
-      links: {list: {record: NAV_LINK, optional: {detail: :text, icon: :icon, current: :bool}}},
-      feature: {record: {title: :text, href: :href, src: :src}, optional: {detail: :text}}}}}},
+    record: {label: :text}, optional: INTERACTION.merge(icon: :icon, current: :bool, intro: :text,
+      links: {list: {record: NAV_LINK, optional: INTERACTION.merge(detail: :text, icon: :icon, current: :bool)}},
+      feature: {record: {title: :text, src: :src}, optional: INTERACTION.merge(detail: :text)})}}},
     optional: BASE do |n|
     nav(**attrs(n), class: "tmb-navmenu", aria_label: n[:label]) do
       ul(class: "tmb-navmenu-list") do
         n[:items].each_with_index do |item, i|
-          if item.key?(:href) == item.key?(:links)
-            nav_fail("navigation_menu.items[#{i}]", "expected exactly one of href or links")
-          end
-          nav_fail("navigation_menu.items[#{i}]", "intro and feature require links") if item[:href] && (item[:intro] || item[:feature])
+          path = "navigation_menu.items[#{i}]"
+          nav_entry(item, path)
+          nav_fail(path, "intro and feature require links") if !item[:links] && (item[:intro] || item[:feature])
+          nav_bound(item[:feature], "#{path}.feature") if item[:feature]
           li do
-            if item[:href]
+            if !item[:links]
               nav_link(item, "tmb-navmenu-top")
             else
               key = next_id
@@ -160,7 +200,7 @@ module Timbre
               end
               div(id: key, class: "tmb-flyout tmb-navmenu-panel", popover: "auto", data_tmb_flyout: true, data_tmb_feature: !!item[:feature]) do
                 if (feature = item[:feature])
-                  a(href: feature[:href], class: "tmb-navmenu-feature") do
+                  action_tag(feature, class: "tmb-navmenu-feature") do
                     img(src: feature[:src], alt: "", loading: "lazy")
                     span { strong { plain feature[:title] }; small { plain feature[:detail] } if feature[:detail] }
                   end
@@ -170,7 +210,7 @@ module Timbre
                   ul do
                     item[:links].each do |link|
                       li do
-                        a(href: link[:href], class: "tmb-navmenu-link", aria_current: link[:current] ? "page" : nil) do
+                        action_tag(link, class: "tmb-navmenu-link", aria_current: link[:current] ? "page" : nil) do
                           span(class: "tmb-navmenu-icon") { glyph(link[:icon]) } if link[:icon]
                           span { strong { plain link[:label] }; small { plain link[:detail] } if link[:detail] }
                         end
@@ -187,49 +227,58 @@ module Timbre
   end
 
   register :pagination, kind: :control, required: {mode: %w[pages cursor]},
-    optional: BASE.merge(label: :text, page: {integer: [1, 1_000_000]}, pages: {integer: [1, 1_000_000]}, href: :href,
+    optional: BASE.merge(PAGER_INTERACTION).merge(label: :text, page: {integer: [1, 1_000_000]}, pages: {integer: [1, 1_000_000]},
       previous: :href, next: :href, siblings: {integer: [0, 2]}, summary: :text),
-    rules: [{when: {mode: "pages"}, require: %i[page pages href], exclude: %i[previous next]},
-            {when: {mode: "cursor"}, exclude: %i[page pages href siblings]}] do |n|
+    rules: [{when: {mode: "pages"}, require: %i[page pages], exclude: %i[previous next]},
+            {when: {mode: "cursor"}, exclude: %i[page pages href action siblings]}] do |n|
     numbered = n[:mode] == "pages"
+    # Rails URL helpers escape the braces, so both spellings are placeholders.
+    slot = /\{page\}|%7Bpage%7D/i
     if numbered
       nav_fail("pagination.page", "expected 1 to #{n[:pages]}, got #{n[:page]}") if n[:page] > n[:pages]
-      nav_fail("pagination.href", "expected a {page} placeholder, for example /tracks?page={page}") unless n[:href].include?("{page}")
+      nav_fail("pagination.href", "required in pages mode unless action is set") unless Timbre.bound?(n)
+      nav_fail("pagination.href", "expected a {page} placeholder, for example ?page={page}") if n[:href] && !n[:href].match?(slot)
     end
-    link = ->(page) { n[:href].gsub("{page}", page.to_s) }
-    back = numbered ? (link.(n[:page] - 1) if n[:page] > 1) : n[:previous]
-    ahead = numbered ? (link.(n[:page] + 1) if n[:page] < n[:pages]) : n[:next]
-    nav(**attrs(n), class: "tmb-pages", aria_label: n.fetch(:label, "Pagination")) do
+    link = ->(page) { n[:href]&.gsub(slot, page.to_s) }
+    back = n[:page] - 1 if numbered && n[:page] > 1
+    ahead = n[:page] + 1 if numbered && n[:page] < n[:pages]
+    shown = []
+    if numbered
+      reach = n.fetch(:siblings, 1)
+      around = ((n[:page] - reach)..(n[:page] + reach)).to_a
+      # Keep the control a constant width near either edge.
+      around |= (1..(3 + 2 * reach)).to_a if n[:page] <= 2 + reach
+      around |= ((n[:pages] - 2 - 2 * reach)..n[:pages]).to_a if n[:page] >= n[:pages] - 1 - reach
+      shown = ([1, n[:pages]] | around).select { |i| i.between?(1, n[:pages]) }.sort
+      shown = shown.flat_map { |i| shown.include?(i - 2) && !shown.include?(i - 1) ? [i - 1, i] : [i] }
+    end
+    # Numbers appear only where their widest digits fit; CSS maps the bucket to a container width.
+    room = 250 + shown.sum { |i| [42, 20 + 9 * i.to_s.length].max }
+    size = room <= 560 ? "sm" : room <= 720 ? "md" : "lg"
+    nav(**attrs(n.except(:disabled)), class: "tmb-pages", aria_label: n.fetch(:label, "Pagination"), data_tmb_room: numbered ? size : nil) do
       p { plain n[:summary] } if n[:summary]
       div(class: "tmb-pages-row") do
-        nav_step("Previous", "chevron-left", back, "prev")
+        nav_step(n, "Previous", "chevron-left", back, back ? link.(back) : n[:previous], "prev")
         if numbered
-          reach = n.fetch(:siblings, 1)
-          around = ((n[:page] - reach)..(n[:page] + reach)).to_a
-          # Keep the control a constant width near either edge.
-          around |= (1..(3 + 2 * reach)).to_a if n[:page] <= 2 + reach
-          around |= ((n[:pages] - 2 - 2 * reach)..n[:pages]).to_a if n[:page] >= n[:pages] - 1 - reach
-          shown = ([1, n[:pages]] | around).select { |i| i.between?(1, n[:pages]) }.sort
-          shown = shown.flat_map { |i| shown.include?(i - 2) && !shown.include?(i - 1) ? [i - 1, i] : [i] }
           ol(class: "tmb-pages-list") do
             shown.each_with_index do |i, at|
               li(class: "tmb-pages-gap") { glyph("ellipsis"); span(class: "tmb-sr") { plain "Skipped pages" } } if at.positive? && i > shown[at - 1] + 1
               li do
-                a(href: link.(i), class: "tmb-page", aria_label: "Page #{i}", aria_current: i == n[:page] ? "page" : nil) { plain i.to_s }
+                nav_page(n, i, link.(i), aria_label: "Page #{i}", aria_current: i == n[:page] ? "page" : nil) { plain i.to_s }
               end
             end
           end
           span(class: "tmb-pages-compact") { plain "Page #{n[:page]} of #{n[:pages]}" }
         end
-        nav_step("Next", "chevron-right", ahead, "next")
+        nav_step(n, "Next", "chevron-right", ahead, ahead ? link.(ahead) : n[:next], "next")
       end
     end
   end
 
   register :sidebar, kind: :screen,
-    required: {label: :text, brand: {record: {title: :text}, optional: {detail: :text, href: :href, icon: :icon, src: :src}},
-      groups: {list: {record: {links: {list: {record: {label: :text}, optional: {href: :href, icon: :icon, badge: :text, current: :bool, open: :bool,
-        links: {list: {record: NAV_LINK, optional: {badge: :text, current: :bool}}}}}}}, optional: {label: :text}}},
+    required: {label: :text, brand: {record: {title: :text}, optional: INTERACTION.merge(detail: :text, icon: :icon, src: :src)},
+      groups: {list: {record: {links: {list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, badge: :text, current: :bool, open: :bool,
+        links: {list: {record: NAV_LINK, optional: INTERACTION.merge(badge: :text, current: :bool)}})}}}, optional: {label: :text}}},
       children: {slot: %i[layout action control content group media screen], min: 1}},
     optional: BASE.merge(mode: %w[page embedded], collapsed: :bool, header: {slot: %i[layout action control content group]},
       footer: {slot: %i[layout action control content group]}) do |n|
@@ -242,21 +291,20 @@ module Timbre
         # One element, two presentations: inline when wide, native popover drawer when narrow.
         div(id: panel, class: "tmb-sidebar-panel", popover: "auto") do
           brand = n[:brand]
-          tag(brand[:href] ? :a : :div, class: "tmb-sidebar-brand", href: brand[:href]) do
+          mark = proc do
             span(class: "tmb-sidebar-mark") { brand[:src] ? img(src: brand[:src], alt: "") : glyph(brand.fetch(:icon, "audio-lines")) }
             span(class: "tmb-nav-label") { strong { plain brand[:title] }; small { plain brand[:detail] } if brand[:detail] }
           end
+          Timbre.bound?(brand) ? action_tag(brand, class: "tmb-sidebar-brand", &mark) : div(class: "tmb-sidebar-brand", &mark)
           nav(aria_label: n[:label]) do
             n[:groups].each_with_index do |group, g|
               heading = next_id if group[:label]
               p(id: heading, class: "tmb-sidebar-heading") { plain group[:label] } if heading
               ul(aria_labelledby: heading) do
                 group[:links].each_with_index do |item, i|
-                  if item.key?(:href) == item.key?(:links)
-                    nav_fail("sidebar.groups[#{g}].links[#{i}]", "expected exactly one of href or links")
-                  end
+                  nav_entry(item, "sidebar.groups[#{g}].links[#{i}]")
                   li do
-                    if item[:href]
+                    if !item[:links]
                       nav_link(item, "tmb-nav-link", title: collapsed ? item[:label] : nil)
                     else
                       details(open: item[:open] || item[:links].any? { |link| link[:current] }) do
@@ -290,7 +338,7 @@ module Timbre
   end
 
   register :tabs, kind: :group, required: {label: :text, items: {list: {
-    record: {value: :text, label: :text, children: NAV_BODY}, optional: {icon: :icon, badge: :text, disabled: :bool}}}},
+    record: {value: :text, label: :text, children: NAV_BODY}, optional: {icon: :icon, badge: :text, action: :action, disabled: :bool}}}},
     optional: BASE.merge(value: :text, variant: %w[line pill], orientation: %w[horizontal vertical], activation: %w[automatic manual]) do |n|
     items = n[:items]
     values = items.map { |item| item[:value] }
@@ -306,8 +354,8 @@ module Timbre
           data_tmb_activation: n.fetch(:activation, "automatic")) do
         items.each_with_index do |item, i|
           on = item[:value] == value
-          button(type: "button", role: "tab", id: "#{keys[i]}-tab", class: "tmb-tab", aria_controls: keys[i], aria_selected: on.to_s,
-                 tabindex: on ? 0 : -1, disabled: item[:disabled], data_tmb_value: item[:value]) do
+          action_tag(item, role: "tab", id: "#{keys[i]}-tab", class: "tmb-tab", aria_controls: keys[i], aria_selected: on.to_s,
+                 tabindex: on ? 0 : -1, data_tmb_value: item[:value], **nav_param(item, "value", item[:value])) do
             glyph(item[:icon]) if item[:icon]
             span { plain item[:label] }
             span(class: "tmb-nav-badge") { plain item[:badge] } if item[:badge]

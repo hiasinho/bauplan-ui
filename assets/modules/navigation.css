@@ -1,6 +1,8 @@
 @layer timbre.patterns {
   /* Shared link, badge and flyout vocabulary */
   .tmb :where(.tmb-nav-link,.tmb-crumb,.tmb-page,.tmb-navmenu a,.tmb-sidebar-brand) { color:inherit; text-decoration:none }
+  :where(button):where(.tmb-nav-link,.tmb-page,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand) { border:0; background:none; text-align:start }
+  :where(button):where(.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand) { width:100%; padding:0 }
   .tmb-nav-link { display:flex; align-items:center; gap:10px; width:100%; min-height:max(28px,calc(var(--control) - 4px)); padding:5px 10px; border-radius:calc(var(--corner)*.85); font-size:13.5px; font-weight:510; letter-spacing:-.014em; line-height:1.4; color:var(--muted); --icon:17px; transition:background .14s,color .14s }
   .tmb-nav-link:hover { background:var(--hover); color:var(--ink) }
   .tmb-nav-link[aria-current=page] { background:var(--paper); color:var(--ink); font-weight:600; box-shadow:0 0 0 1px var(--line),var(--lift) }
@@ -54,6 +56,7 @@
   .tmb-crumb { display:inline-flex; align-items:center; gap:6px; min-height:28px; min-width:24px; justify-content:center; padding:2px 7px; border:0; border-radius:calc(var(--corner)*.7); background:none; color:var(--muted); font-weight:500; overflow-wrap:anywhere; --icon:15px }
   .tmb-crumb:is(a,button):hover { background:var(--hover); color:var(--ink) }
   .tmb-crumb[aria-current=page] { color:var(--ink); font-weight:600 }
+  .tmb :is(.tmb-nav-link,.tmb-crumb,.tmb-navmenu-top,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand):disabled { background:none; color:var(--faint); box-shadow:none; opacity:.72 }
   .tmb-crumb-menu { min-width:170px; border-radius:calc(var(--corner)*1.3) }
 
   /* Navigation menu */
@@ -85,19 +88,27 @@
     .tmb-navmenu-feature img { aspect-ratio:2.4; min-height:0 }
   }
 
-  /* Pagination */
-  .tmb-pages { container:tmb-pages / inline-size; width:100%; font-size:13px; letter-spacing:-.014em; font-variant-numeric:tabular-nums }
-  .tmb-pages p { margin:0 0 8px; color:var(--muted) }
+  /* Pagination: icon steps and a count at any width, words from 340px, numbers once they fit.
+     The intrinsic size keeps shrink-to-fit parents from collapsing the container to zero. */
+  .tmb-pages { container:tmb-pages / inline-size; contain-intrinsic-inline-size:176px; width:100%; min-width:0; font-size:13px; letter-spacing:-.014em; font-variant-numeric:tabular-nums }
+  .tmb-pages p { margin:0 0 8px; color:var(--muted); overflow-wrap:anywhere }
   .tmb-pages-row { display:flex; align-items:center; justify-content:space-between; gap:8px }
-  .tmb-pages-list { display:none; list-style:none; margin:0; padding:0; gap:2px; align-items:center }
-  .tmb-page { display:flex; align-items:center; justify-content:center; gap:6px; min-width:max(28px,calc(var(--control) - 4px)); min-height:max(28px,calc(var(--control) - 4px)); padding:4px 8px; border:1px solid transparent; border-radius:var(--corner); font-weight:540; --icon:15px }
-  .tmb-page[data-tmb-step] { padding-inline:12px; background:var(--paper); border-color:var(--edge); box-shadow:var(--lift) }
-  .tmb-page:is([href]):hover { background:var(--hover) }
+  .tmb-pages-list { display:none; flex:0 1 auto; flex-wrap:wrap; justify-content:center; min-width:0; list-style:none; margin:0; padding:0; gap:2px; align-items:center }
+  .tmb-page { position:relative; display:flex; align-items:center; justify-content:center; gap:6px; min-width:max(28px,calc(var(--control) - 4px)); min-height:max(28px,calc(var(--control) - 4px)); padding:4px 8px; border:1px solid transparent; border-radius:var(--corner); font-weight:540; white-space:nowrap; --icon:15px }
+  .tmb-page[data-tmb-step] { flex:none; padding-inline:0; background:var(--paper); border-color:var(--edge); box-shadow:var(--lift) }
+  .tmb-page:is([href],button):hover { background:var(--hover) }
   .tmb-page[aria-current=page] { background:var(--solid); color:var(--on-solid) }
-  .tmb-page[aria-disabled] { color:var(--faint); background:var(--subtle); border-color:var(--line); box-shadow:none; cursor:not-allowed }
+  .tmb-page:is([aria-disabled],:disabled) { color:var(--faint); cursor:not-allowed }
+  .tmb-page:disabled:not([aria-current]) { background:none }
+  .tmb-page[aria-current]:disabled { background:var(--subtle); border-color:var(--line) }
+  .tmb-page[data-tmb-step]:is([aria-disabled],:disabled) { background:var(--subtle); border-color:var(--line); box-shadow:none }
   .tmb-pages-gap { width:26px; display:grid; place-items:center; color:var(--faint); --icon:15px }
-  .tmb-pages-compact { color:var(--muted) }
-  @container tmb-pages (min-width:560px) { .tmb-pages-list { display:flex } .tmb-pages-compact { display:none } }
+  .tmb-pages-compact { flex:1 1 0; min-width:0; text-align:center; overflow-wrap:anywhere; color:var(--muted) }
+  @container tmb-pages (max-width:339.98px) { .tmb-page-word { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } }
+  @container tmb-pages (min-width:340px) { .tmb-page[data-tmb-step] { padding-inline:12px } }
+  @container tmb-pages (min-width:560px) { .tmb-pages[data-tmb-room=sm] .tmb-pages-list { display:flex } .tmb-pages[data-tmb-room=sm] .tmb-pages-compact { display:none } }
+  @container tmb-pages (min-width:720px) { .tmb-pages[data-tmb-room=md] .tmb-pages-list { display:flex } .tmb-pages[data-tmb-room=md] .tmb-pages-compact { display:none } }
+  @container tmb-pages (min-width:920px) { .tmb-pages[data-tmb-room=lg] .tmb-pages-list { display:flex } .tmb-pages[data-tmb-room=lg] .tmb-pages-compact { display:none } }
 
   /* Sidebar: inline column when its container is wide, popover drawer when narrow */
   .tmb-sidebar { container:tmb-sidebar / inline-size; position:relative; width:100%; min-width:0; background:var(--canvas) }
@@ -250,6 +261,7 @@
 
   @media (forced-colors:active) {
     .tmb-tab[aria-selected=true],.tmb-page[aria-current=page],.tmb-nav-link[aria-current=page] { outline:2px solid Highlight; outline-offset:-2px }
+    .tmb :is(.tmb-nav-link,.tmb-crumb,.tmb-page,.tmb-navmenu-top,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand):is(:disabled,[aria-disabled]) { color:GrayText; opacity:1 }
     .tmb-resizable-handle { background:CanvasText }
   }
 }

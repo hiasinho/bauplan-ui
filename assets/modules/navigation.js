@@ -6,6 +6,7 @@
   document[key] = true;
 
   const WATCH = '.tmb-carousel-track,.tmb-resizable-pane,.tmb-sidebar,.tmb-tabs-list';
+  const ACTIVE = 'button:is(.tmb-nav-link,.tmb-navmenu-link,.tmb-navmenu-feature,.tmb-sidebar-brand)';
   const WIDE = 720;
   const rtl = el => getComputedStyle(el).direction === 'rtl';
   const emit = (el, detail) => el.dispatchEvent(new CustomEvent('timbre:change', {bubbles: true, detail}));
@@ -173,7 +174,7 @@
       summary.parentElement.open = true;
       return rail(root, false);
     }
-    if (within(event, 'a[href]')) event.target.closest(':is(.tmb-flyout,.tmb-sidebar-panel):popover-open')?.hidePopover();
+    if (within(event, `a[href],${ACTIVE}`)) event.target.closest(':is(.tmb-flyout,.tmb-sidebar-panel):popover-open')?.hidePopover();
   });
 
   document.addEventListener('keydown', event => {
@@ -191,16 +192,17 @@
       if (!next) return;
       event.preventDefault();
       next.focus();
-      if (list.dataset.tmbActivation === 'automatic') select(next); else reveal(list, next);
+      if (list.dataset.tmbActivation === 'automatic' && next.getAttribute('aria-selected') !== 'true') next.click(); // A real click also runs the tab's action.
+      else reveal(list, next);
     } else if (el.matches('.tmb-navmenu-top')) {
-      const tops = [...el.closest('.tmb-navmenu-list').querySelectorAll('.tmb-navmenu-top')];
+      const tops = [...el.closest('.tmb-navmenu-list').querySelectorAll('.tmb-navmenu-top:not(:disabled)')];
       const step = ({ArrowRight: 1, ArrowLeft: -1}[event.key] || 0) * flip();
       if (step) { event.preventDefault(); tops.at((tops.indexOf(el) + step) % tops.length).focus(); }
       else if (event.key === 'ArrowDown' && el.hasAttribute('popovertarget')) {
         event.preventDefault();
         const panel = document.getElementById(el.getAttribute('popovertarget'));
         if (!panel.matches(':popover-open')) el.click();
-        panel.querySelector('a[href]')?.focus({preventScroll: true});
+        panel.querySelector('a[href],button:not(:disabled)')?.focus({preventScroll: true});
       }
     } else if (el.matches('.tmb-carousel-track')) {
       const at = position(el).index;

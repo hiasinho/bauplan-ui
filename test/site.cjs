@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const base=path.resolve('build/site');
 const urls=Object.keys(require('../contract.json').components).map(id=>'components/'+id.replaceAll('_','-')+'.html');
-urls.push('docs.html','themes.html','index.html','components.html','compositions.html');
+urls.push('icons.html','actions.html','docs.html','themes.html','index.html','components.html','compositions.html');
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const origin='https://timbre.test/';
@@ -46,13 +46,66 @@ urls.push('docs.html','themes.html','index.html','components.html','compositions
           await p.setViewportSize({width,height:800});
           const delta=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
           if(delta>1)report('overflow '+width+': '+delta+'px');
+          if(process.env.VISUAL && name.startsWith('components/') && [390,1440].includes(width)){
+            const theme=width===390?'dark':'light';
+            await p.evaluate(theme=>{document.body.dataset.theme=theme},theme);
+            await p.locator('#preview .preview').screenshot({
+              path:path.join('build','visual',theme,path.basename(name,'.html')+'.png'),animations:'disabled'
+            });
+          }
         }
       }
       await p.close();
     }));
     if(failures.length){console.error(JSON.stringify(failures,null,2));throw Error(failures.length+' docs issues')}
     const p=await b.newPage();p.setDefaultTimeout(3000);
-    await local(p);await p.goto(origin+'index.html');
+    await local(p);
+    await p.goto(origin+'components/pagination.html');
+    const pager=p.locator('#preview .tmb-pages');
+    for(const width of [1280,390,320]){
+      await p.setViewportSize({width,height:800});
+      assert.equal(await pager.locator('.tmb-pages-list').isVisible(),width>800);
+      assert(await pager.evaluate(n=>n.offsetWidth>200 && n.scrollWidth<=n.clientWidth+1));
+      await pager.locator('[data-tmb-step=next]').click();
+      assert.equal(await pager.locator('[aria-current=page]').innerText(),'7');
+      assert.match(await pager.innerText(),/151–175/);
+      await pager.locator('[data-tmb-step=prev]').click();
+    }
+    await p.setViewportSize({width:1280,height:800});
+    const million=p.locator('nav[aria-label="Event pages"]');
+    await million.locator('[data-tmb-step=next]').click();
+    assert.equal(await million.locator('[aria-current=page]').innerText(),'499999');
+    const takes=p.locator('nav[aria-label="Take pages"]');
+    await takes.locator('[data-tmb-step=next]').click();
+    assert.match(await takes.innerText(),/21–30/);
+    for (const [component,selector] of [['separator','hr.tmb-separator'],['marker','.tmb-marker'],['grid','.tmb-grid']]){
+      await p.goto(origin+'components/'+component+'.html');
+      assert(await p.locator(selector).first().evaluate(n=>n.offsetWidth>260),component+' collapsed');
+    }
+    await p.goto(origin+'components/button-group.html');
+    assert(await p.locator('[data-orientation=vertical] [data-square]').first().evaluate(n=>n.offsetWidth===n.offsetHeight));
+    assert(await p.locator('.tmb-button-group[data-full]').first().evaluate(n=>[...n.querySelectorAll('.tmb-btn-body')].every(b=>b.offsetHeight<26)));
+    await p.goto(origin+'components/grid.html');
+    assert(await p.locator('.tmb-grid > .tmb-panel').first().evaluate(n=>n.offsetTop===n.nextElementSibling.offsetTop && n.querySelector('.tmb-badge').offsetWidth<n.offsetWidth*0.7));
+    await p.goto(origin+'components/alert-dialog.html');
+    await p.evaluate(()=>document.body.dataset.theme='dark');
+    await p.locator('#preview [data-tmb-opener]').click();
+    assert(await p.locator('dialog[open]').evaluate(n=>parseFloat(getComputedStyle(n,'::backdrop').backgroundColor.match(/[\d.]+/)[0])<64));
+    await p.keyboard.press('Escape');
+    await p.setViewportSize({width:390,height:844});
+    await p.goto(origin+'components/questionnaire.html');
+    assert(await p.locator('.tmb-q-prompt + .tmb-q-options:visible').first().evaluate(n=>n.getBoundingClientRect().top-n.previousElementSibling.getBoundingClientRect().bottom>=5));
+    await p.goto(origin+'components/message-scroller.html');
+    assert(await p.locator('#preview .tmb-scroller-jump').evaluate(n=>n.getBoundingClientRect().top>=n.previousElementSibling.getBoundingClientRect().bottom));
+    await p.goto(origin+'components/data-table.html');
+    assert(await p.locator('#preview .tmb-data-steps').evaluate(n=>n.firstElementChild.offsetTop===n.lastElementChild.offsetTop&&n.offsetWidth<100));
+    await p.setViewportSize({width:1280,height:800});
+    await p.goto(origin+'actions.html');
+    assert(await p.locator('.sample > .snippet').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>getComputedStyle(n).margin==='0px')));
+    await p.goto(origin+'icons.html');await p.fill('#icon-search','chevron left');
+    assert(await p.locator('[data-glyph=chevron-left]').isVisible());
+    assert(!await p.locator('[data-glyph=trash]').isVisible());
+    await p.goto(origin+'index.html');
     await p.click('[data-site=start]');await p.waitForSelector('[data-site=start].is-on');await p.click('[data-site=pause]');
     await p.click('[data-site=invite]');await p.fill('#invite input','new@example.org');await p.click('#invite [type=submit]');assert.equal(await p.locator('[data-sample=team] .tmb-person').count(),4);
     await p.click('[data-sample-tab="2"]');assert(await p.locator('[data-sample-view="2"]').isVisible());

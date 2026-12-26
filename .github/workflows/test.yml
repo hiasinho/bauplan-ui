@@ -21,4 +21,13 @@ jobs:
       - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
       - run: git diff --exit-code -- contract.json examples
       - run: npm test
+        env:
+          VISUAL: '1'
+      - run: ruby test/visual_report.rb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: component-previews
+          path: build/visual.html
+          retention-days: 7
       - run: gem build timbre_ui.gemspec

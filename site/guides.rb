@@ -3,20 +3,20 @@ module Site
   def guides
     page('docs.html','Getting started','Docs') do
       <<~HTML
-      <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v1.0</div><h1>Getting started</h1><p>Timbre turns small Ruby hashes or JSON objects into server-rendered Rails interfaces. There’s no JavaScript build step.</p></div>
-      <nav class="guide-nav"><a href="#install">Install</a><a href="#render">Render</a><a href="#forms">Forms</a><a href="#agents">Agent setup</a><a href="#extend">Extend</a></nav>
+      <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v1.1</div><h1>Getting started</h1><p>Timbre turns small Ruby hashes or JSON objects into server-rendered Rails interfaces. There’s no JavaScript build step.</p></div>
+      <nav class="guide-nav"><a href="#install">Install</a><a href="#render">Render</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="#forms">Forms</a><a href="#agents">Agent setup</a><a href="#extend">Extend</a></nav>
       <h2 id="install">1. Install in Rails</h2><p>Pin the tagged source in your Gemfile. Timbre uses Phlex for rendering and integrates with ordinary ERB views.</p>
-      #{code('gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.0.0"','Gemfile')}
+      #{code('gem "timbre_ui", github: "hiasinho/timbre-ui", tag: "v1.1.0"','Gemfile')}
       #{code("bundle install\nbundle exec timbre install",'Terminal')}
       <p>The installer writes two static files under public/timbre. Re-run it when upgrading. Include them once in the application layout, then mix in the helper.</p>
       #{code(%(<link rel="stylesheet" href="/timbre/timbre.css">\n<script defer src="/timbre/timbre.js"></script>),'Layout head')}
       #{code("module ApplicationHelper\n  include Timbre::Helper\nend",'app/helpers/application_helper.rb')}
       <h2 id="render">2. Render a component</h2><p>Use a single .tmb wrapper to scope tokens. The same tree can come from an agent or your own view. Values are escaped by Phlex. Replace /art/ and /people/ sample paths with your own media, or copy the example files from studio/art and studio/people into public/art and public/people. The installer only copies CSS and JavaScript.</p>
-      #{code(%(<main class="tmb" data-theme="light">\n  <%= timbre(ui: :button, label: "New track", icon: :plus,\n             variant: :primary) %>\n</main>),'ERB')}
+      #{code(%(<main class="tmb" data-theme="light">\n  <%= timbre(ui: :button, label: "New track", icon: :plus,\n             variant: :primary, href: new_track_path) %>\n</main>),'ERB')}
       <p>Try the <a href="components.html">component catalog</a>. Every page includes the rendered result, both input formats and its contract. The <a href="themes.html">theme editor</a> exports CSS you can link after the core stylesheet.</p>
       <h2 id="forms">3. Connect a Rails form</h2><p>Pass the tree as the first argument. The helper delegates routes, CSRF, HTTP verbs and Turbo options to form_with. No form belongs inside another form.</p>
       #{code(%(<%= timbre_form({\n  ui: :card, title: "Playback",\n  children: [{ ui: :switch, label: "Autoplay",\n               name: "user[autoplay]", checked: @user.autoplay }],\n  footer: [{ ui: :button, label: "Save", type: :submit }]\n}, url: user_path(@user), method: :patch) %>),'ERB')}
-      <p>Explicitly use type: :submit. The default is a non-submitting button. Use a unique, stable scope such as scope: dom_id(@user) for Turbo morphs and cached fragments. The default Rails scope separates independently rendered responses.</p>
+      <p>The helper enables multipart encoding for file inputs. Use an error summary with stable field IDs to lead people to invalid fields.</p><p>Explicitly use type: :submit. The default is a non-submitting button. Use a unique, stable scope such as scope: dom_id(@user) for Turbo morphs and cached fragments. The default Rails scope separates independently rendered responses.</p>
       <h2 id="agents">4. Set up your agent</h2><p>Point your agent to <a href="llms.txt">llms.txt</a> and the <a href="contract.json">versioned contract</a>. Or hand it one component at a time:</p>
       #{code("bundle exec timbre list\nbundle exec timbre contract dialog\nbundle exec timbre example dialog > dialog.json\nbundle exec timbre check dialog.json\nbundle exec timbre render dialog.json",'Terminal')}
       <p>Validate before rendering. Errors include the failing path so an agent can fix one slot without rewriting the surrounding screen. Treat authored trees as trusted app configuration, not as arbitrary user submissions. Keep persistence and business rules in Rails.</p>

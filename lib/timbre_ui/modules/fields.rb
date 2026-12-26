@@ -1,0 +1,188 @@
+# frozen_string_literal: true
+# Field structure and the two list-shaped controls. Everything submits natively: multi_select is a
+# set of real checkboxes sharing a Rails array name, file_upload is one real file input, fieldset is
+# a real fieldset and error_summary links to field ids. fields.js adds search, the selection summary,
+# the selected-file list and focus handling on top of markup that already works.
+require_relative "forms"
+
+module Timbre
+  FIELD_ERROR = {record: {message: :text}, optional: {field: :id}}.freeze
+  FIELD_BODY = {slot: %i[layout action control content group], min: 1}.freeze
+
+  class View
+    def fields_described(*ids) = ids.compact.then { |list| list.empty? ? nil : list.join(" ") }
+
+    def fields_option(n, o, chosen)
+      label(class: "tmb-choice tmb-multi-select-option", data_kind: "checkbox") do
+        input(type: "checkbox", name: n[:name], value: o[:value], checked: chosen.include?(o[:value]),
+              disabled: o[:disabled], data_tmb_label: o[:label])
+        span(class: "tmb-indicator") { glyph("check") }
+        img(src: o[:src], alt: "") if o[:src]
+        glyph(o[:icon]) if o[:icon] && !o[:src]
+        span do
+          plain o[:label]
+          small { plain o[:hint] } if o[:hint]
+        end
+      end
+    end
+  end
+
+  register :fieldset, kind: :group, required: {label: :text, children: FIELD_BODY},
+    optional: BASE.merge(description: :text, hint: :text, error: :text, disabled: :bool, required: :bool,
+      hidden_label: :bool, variant: %w[plain outline], gap: GAP) do |n|
+    key = n.fetch(:id) { next_id }
+    fieldset(**attrs(n), id: key, class: "tmb-fieldset", data_variant: n.fetch(:variant, "plain"),
+             aria_describedby: fields_described(n[:description] && "#{key}-description", forms_described(n, key)),
+             aria_invalid: n[:error] ? "true" : nil) do
+      forms_legend(n)
+      p(id: "#{key}-description", class: "tmb-fieldset-description") { plain n[:description] } if n[:description]
+      div(class: "tmb-stack tmb-fieldset-body", data_gap: n.fetch(:gap, "md")) { nodes(n[:children]) }
+      forms_help(n, key)
+    end
+  end
+
+  register :error_summary, kind: :content, required: {title: :text, errors: {list: FIELD_ERROR}},
+    optional: BASE.merge(description: :text, focus: :bool) do |n|
+    key = n.fetch(:id) { next_id }
+    # tabindex -1 lets the page, Turbo or the app move focus here after a failed submit without adding a tab stop.
+    div(**attrs(n), id: key, class: "tmb-error-summary", role: "alert", tabindex: -1, autofocus: n[:focus],
+        aria_labelledby: "#{key}-title") do
+      span(class: "tmb-error-summary-icon") { glyph("circle-exclamation-point") }
+      div(class: "tmb-error-summary-body") do
+        h2(id: "#{key}-title") { plain n[:title] }
+        p { plain n[:description] } if n[:description]
+        ul do
+          n[:errors].each do |error|
+            li do
+              if error[:field]
+                a(href: "##{error[:field]}") { plain error[:message] }
+              else
+                plain error[:message]
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  register :multi_select, kind: :control, required: {label: :text, name: :text, options: {list: FORM_COMBO_OPTION}},
+    optional: BASE.merge(values: {list: :text, min: 0}, placeholder: :text, empty: :text, variant: %w[popover inline],
+      size: FORM_SIZES, searchable: :bool, include_hidden: :bool, hint: :text, error: :text, required: :bool,
+      disabled: :bool, hidden_label: :bool) do |n|
+    forms_fail(n, :name, "must end with [] so the checked values arrive as an array") unless n[:name].end_with?("[]")
+    forms_unique(n, n[:options])
+    chosen = n.fetch(:values, [])
+    forms_fail(n, :values, "values must be unique") unless chosen.uniq.length == chosen.length
+    chosen.each { |value| forms_member(n, n[:options], value, :values) }
+    key = n.fetch(:id) { next_id }
+    inline = n[:variant] == "inline"
+    picked = n[:options].select { |o| chosen.include?(o[:value]) }
+    placeholder = n.fetch(:placeholder, "Select…")
+    described = forms_described(n, key)
+    fieldset(**attrs(n.except(:name)), id: key, class: "tmb-multi-select", data_tmb_multi_select: true,
+             data_variant: inline ? "inline" : "popover", data_size: n[:size], data_tmb_required: n[:required],
+             aria_describedby: described, aria_invalid: n[:error] ? "true" : nil) do
+      legend(id: "#{key}-label", class: n[:hidden_label] ? "tmb-sr" : nil) do
+        plain n[:label]
+        forms_required_mark if n[:required]
+      end
+      # Rails convention: an empty member keeps the key in params when every box is unchecked.
+      input(type: "hidden", name: n[:name], value: "", autocomplete: "off") if n.fetch(:include_hidden, true)
+      unless inline
+        button(type: "button", id: "#{key}-trigger", class: "tmb-multi-select-trigger", popovertarget: "#{key}-panel",
+               aria_labelledby: "#{key}-label #{key}-value #{key}-count", aria_describedby: described) do
+          # Everything visible on the button is part of its name (WCAG 2.5.3), joined the way it reads.
+          span(id: "#{key}-value", class: "tmb-multi-select-value", data_tmb_placeholder: placeholder, data_tmb_empty: picked.empty?) do
+            plain picked.empty? ? placeholder : picked.map { |o| o[:label] }.join(", ")
+          end
+          whitespace
+          span(id: "#{key}-count", class: "tmb-multi-select-count", hidden: picked.empty?) do
+            span(data_tmb_selected: true) { plain picked.length.to_s }
+            span(class: "tmb-sr") { plain " selected" }
+          end
+          glyph("chevrons-up-down")
+        end
+      end
+      div(id: "#{key}-panel", class: "tmb-multi-select-panel", popover: inline ? nil : "auto") do
+        if n.fetch(:searchable, true)
+          div(class: "tmb-multi-select-search") do
+            glyph("search")
+            input(type: "search", aria_label: "Search #{n[:label]}", aria_controls: "#{key}-list", placeholder: "Search",
+                  autocomplete: "off", autocapitalize: "none", spellcheck: "false", enterkeyhint: "search")
+          end
+        end
+        div(id: "#{key}-list", class: "tmb-multi-select-list") do
+          index = 0
+          n[:options].chunk_while { |a, b| a[:group] == b[:group] }.each do |run|
+            index += 1
+            if run.first[:group]
+              heading = "#{key}-group-#{index}"
+              div(role: "group", aria_labelledby: heading) do
+                div(id: heading, class: "tmb-multi-select-heading") { plain run.first[:group] }
+                run.each { |o| fields_option(n, o, chosen) }
+              end
+            else
+              run.each { |o| fields_option(n, o, chosen) }
+            end
+          end
+        end
+        div(class: "tmb-multi-select-empty", role: "status", hidden: true) { plain n.fetch(:empty, "No matches") }
+        div(class: "tmb-multi-select-foot") do
+          span do
+            span(data_tmb_selected: true) { plain picked.length.to_s }
+            plain " selected"
+          end
+          button(type: "button", class: "tmb-btn", data_variant: "ghost", data_size: "sm", data_tmb_clear: true,
+                 disabled: picked.none? { |o| !o[:disabled] }) do
+            span(class: "tmb-btn-body") do
+              span do
+                plain "Clear"
+                span(class: "tmb-sr") { plain " #{n[:label]}" }
+              end
+            end
+          end
+        end
+      end
+      forms_help(n, key)
+    end
+  end
+
+  register :file_upload, kind: :control, required: {label: :text},
+    optional: FORM_FIELD.merge(accept: :text, multiple: :bool, prompt: :text, description: :text, icon: :icon) do |n|
+    if n[:multiple] && n[:name] && !n[:name].end_with?("[]")
+      forms_fail(n, :name, "must end with [] when multiple so the files arrive as an array")
+    end
+    key = n.fetch(:id) { next_id }
+    control = forms_control(n, key)
+    control[:aria_describedby] = fields_described(n[:description] && "#{key}-description", control[:aria_describedby])
+    forms_field(n, key) do
+      div(class: "tmb-file-upload", data_tmb_upload: true) do
+        div(class: "tmb-file-drop") do
+          glyph(n.fetch(:icon, "upload"))
+          # The prompt replaces the native button text once fields.js stretches the input over the zone.
+          span(class: "tmb-file-prompt", aria_hidden: "true") do
+            plain n.fetch(:prompt) { n[:multiple] ? "Choose files or drop them here" : "Choose a file or drop it here" }
+          end
+          input(**control, type: "file", accept: n[:accept], multiple: n[:multiple])
+          small(id: "#{key}-description") { plain n[:description] } if n[:description]
+        end
+        ul(class: "tmb-file-list", aria_label: "Selected for #{n[:label]}", aria_live: "polite")
+        template do
+          li(class: "tmb-file-item") do
+            glyph("file")
+            span(class: "tmb-file-name")
+            span(class: "tmb-file-size")
+            button(type: "button", class: "tmb-btn", data_variant: "ghost", data_size: "sm", data_square: true,
+                   data_tmb_file_remove: true, title: "Remove") do
+              span(class: "tmb-btn-body") do
+                glyph("x")
+                span(class: "tmb-sr") { plain "Remove" }
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end

@@ -32,6 +32,7 @@
   .tmb-data-foot { border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; justify-content:space-between }
   .tmb-data-end { margin-inline-start:auto }
   .tmb-data-foot .tmb-input select { height:max(28px,calc(var(--control) - 6px)); font-size:12.5px; box-shadow:none }
+  .tmb-data-steps { display:inline-flex; gap:calc(var(--unit)*2); flex:none }
   .tmb-data-pages { white-space:nowrap; padding-inline:calc(var(--unit)*1.5) }
   .tmb-data-blank { color:var(--faint) }
   .tmb-data-sort { display:inline-flex; align-items:center; gap:5px; border:0; background:transparent; color:inherit; font:inherit; padding:5px 7px; margin-inline:-7px; border-radius:calc(var(--corner)*.7); --icon:13px }
@@ -51,8 +52,10 @@
   .tmb-data tbody tr[data-tmb-picked] { background:color-mix(in srgb,var(--accent) 6%,var(--paper)) }
   @container (max-width:480px) {
     .tmb-data-bar > .tmb-field:first-child { flex-basis:100%; max-width:none }
-    .tmb-data-bar > .tmb-field:not(:first-child) { flex:1 1 96px }
+    .tmb-data-bar > .tmb-field:not(:first-child) { flex:1 1 136px }
+    .tmb-data-foot { display:grid; grid-template-columns: minmax(0,1fr) auto; align-items:center }
     .tmb-data-foot > .tmb-data-end { display:contents }
+    .tmb-data-steps { justify-self:end }
     .tmb-data-pages { margin-inline-end:auto; padding-inline:0 }
   }
 

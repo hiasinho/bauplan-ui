@@ -127,7 +127,7 @@
   /* button_group */
   .tmb-button-group { display:inline-flex; max-width:100%; vertical-align:middle }
   .tmb-button-group[data-full] { display:flex; width:100% }
-  .tmb-button-group[data-full] > * { flex:1 }
+  .tmb-button-group[data-full] > * { flex:1 1 auto }
   .tmb-button-group > * { position:relative; min-width:0 }
   .tmb-button-group > :is(:hover,:focus-within) { z-index:1 }
   .tmb-button-group:not([data-orientation=vertical]) > :not(:first-child) { margin-inline-start:-1px }
@@ -138,7 +138,8 @@
   .tmb-button-group[data-orientation=vertical] > :not(:first-child):is(.tmb-btn),.tmb-button-group[data-orientation=vertical] > :not(:first-child) > .tmb-btn { border-start-start-radius:0; border-start-end-radius:0 }
   .tmb-button-group[data-orientation=vertical] > :not(:last-child):is(.tmb-btn),.tmb-button-group[data-orientation=vertical] > :not(:last-child) > .tmb-btn { border-end-start-radius:0; border-end-end-radius:0 }
   .tmb-button-group > :is(.tmb-btn[data-variant=primary],.tmb-btn[data-variant=solid],.tmb-btn[data-variant=danger]):not(:first-child) { border-inline-start-color:color-mix(in srgb,var(--label) 28%,var(--fill)) }
-  .tmb-button-group[data-orientation=vertical] > .tmb-btn { width:100% }
+  .tmb-button-group[data-orientation=vertical] > .tmb-btn:not([data-square]) { width:100% }
+  .tmb-button-group[data-orientation=vertical] > .tmb-btn[data-square] { min-width:var(--h) }
 
   /* combobox */
   .tmb-combobox { position:relative; min-width:0 }

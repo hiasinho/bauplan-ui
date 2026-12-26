@@ -83,23 +83,29 @@ module Timbre
   end
 
   register :item, kind: :content, required: {title: :text},
-    optional: BASE.merge(description: :text, meta: :text, icon: :icon, src: :src,
+    optional: BASE.merge(INTERACTION).merge(description: :text, meta: :text, icon: :icon, src: :src,
       badge: {node: [:content]}, leading: {node: %i[content media]}, trailing: ACTIONS,
-      href: :href, tone: TONES, variant: %w[default outline subtle], size: %w[sm md],
-      selected: :bool, disabled: :bool) do |n|
+      tone: TONES, variant: %w[default outline subtle], size: %w[sm md],
+      selected: :bool) do |n|
     tone = n.fetch(:tone, "neutral")
+    bound = Timbre.bound?(n)
     disabled = !!n[:disabled]
     has_trailing = n[:trailing]&.any?
-    link_root = n[:href] && !disabled && !has_trailing
+    # Slots may contain interactive extensions, even inside several layout layers.
+    has_inner = !!(has_trailing || n[:leading] || n[:badge])
+    root_action = bound && !disabled && !has_inner
+    surface = bound && !disabled && has_inner
+    nav_href = n[:href] && !Timbre.mutation?(n)
     state = disabled ? "disabled" : (n[:selected] ? "selected" : nil)
-    root_attrs = attrs(n).merge(
+    root_attrs = attrs(n.except(:disabled)).merge(
       class: "tmb-item",
       data_tone: tone,
       data_variant: n.fetch(:variant, "default"),
       data_size: n.fetch(:size, "md"),
       data_state: state,
       aria_disabled: disabled ? "true" : nil,
-      aria_current: (link_root && n[:selected]) ? "true" : nil
+      aria_current: (root_action && n[:selected]) ? "true" : nil,
+      data_tmb_surface: surface ? true : nil
     )
 
     body = proc do
@@ -112,8 +118,10 @@ module Timbre
       end
       div(class: "tmb-item-body") do
         div(class: "tmb-item-head") do
-          if n[:href] && !disabled && has_trailing
-            a(class: "tmb-item-link", href: n[:href], aria_current: n[:selected] ? "true" : nil) { plain n[:title] }
+          if bound && !root_action
+            action_tag(n, class: "tmb-item-link",
+              data_tmb_primary: surface ? true : nil,
+              aria_current: (!disabled && n[:selected]) ? "true" : nil) { plain n[:title] }
           else
             strong(class: "tmb-item-title") { plain n[:title] }
           end
@@ -124,13 +132,13 @@ module Timbre
       span(class: "tmb-item-meta") { plain n[:meta] } if n[:meta]
       if has_trailing
         div(class: "tmb-cluster tmb-item-trailing", data_gap: "xs") { nodes(n[:trailing]) }
-      elsif link_root
+      elsif nav_href && !disabled
         span(class: "tmb-item-chevron") { glyph("chevron-right") }
       end
     end
 
-    if link_root
-      a(**root_attrs, href: n[:href], &body)
+    if root_action
+      action_tag(n, **root_attrs, &body)
     else
       div(**root_attrs, &body)
     end
@@ -343,21 +351,33 @@ module Timbre
   end
 
   register :attachment, kind: :content, required: {name: :text},
-    optional: BASE.merge(meta: :text, file_type: %w[file audio image archive code document],
-      src: :src, href: :href, download: :bool, status: %w[ready uploading error],
+    optional: BASE.merge(INTERACTION).merge(meta: :text, file_type: %w[file audio image archive code document],
+      src: :src, download: :bool, status: %w[ready uploading error],
       progress: {number: [0, 100]}, error: :text, actions: ACTIONS),
     rules: [{when: {status: "error"}, require: :error}] do |n|
+    if n[:download]
+      Timbre.fail_at("attachment.download", "requires href") unless n[:href]
+      Timbre.fail_at("attachment.download", "only applies to GET navigation") if Timbre.mutation?(n)
+      Timbre.fail_at("attachment.download", "cannot be combined with frame") if n[:frame]
+    end
     status = n.fetch(:status, "ready")
     file_type = n.fetch(:file_type, n[:src] ? "image" : "file")
-    div(**attrs(n), class: "tmb-attachment", data_state: status) do
+    bound = Timbre.bound?(n)
+    disabled = !!n[:disabled]
+    nav_href = n[:href] && !Timbre.mutation?(n)
+    surface = bound && !disabled && status != "error"
+    div(**attrs(n.except(:disabled)), class: "tmb-attachment", data_state: status,
+      aria_disabled: disabled ? "true" : nil, data_tmb_surface: surface ? true : nil) do
       if n[:src]
         img(class: "tmb-attachment-thumb", src: n[:src], alt: "")
       else
         span(class: "tmb-attachment-icon") { glyph(display_file_icon(file_type)) }
       end
       div(class: "tmb-attachment-info") do
-        if n[:href] && status != "error"
-          a(class: "tmb-attachment-name", href: n[:href], download: n[:download] ? true : nil) { plain n[:name] }
+        if bound && status != "error"
+          action_tag(n, class: "tmb-attachment-name",
+            data_tmb_primary: surface ? true : nil,
+            download: (nav_href && n[:download] && !disabled) ? true : nil) { plain n[:name] }
         else
           span(class: "tmb-attachment-name") { plain n[:name] }
         end
@@ -374,9 +394,9 @@ module Timbre
       end
       if n[:actions]&.any?
         div(class: "tmb-cluster tmb-attachment-actions", data_gap: "xs") { nodes(n[:actions]) }
-      elsif n[:href] && n[:download] && status == "ready"
-        a(class: "tmb-btn", data_variant: "ghost", data_size: "sm", data_square: true,
-          href: n[:href], download: true, aria_label: "Download #{n[:name]}", title: "Download") do
+      elsif nav_href && n[:download] && status == "ready" && !disabled
+        action_tag(n, class: "tmb-btn", data_variant: "ghost", data_size: "sm", data_square: true,
+          download: true, aria_label: "Download #{n[:name]}", title: "Download") do
           span(class: "tmb-btn-body") { glyph("download") }
         end
       end
@@ -712,6 +732,138 @@ module Timbre
         end
         render_list.call
       end
+    end
+  end
+
+  DESCRIPTION_ITEM_RECORD = {
+    record: {term: :text},
+    optional: {
+      value: :text,
+      detail: :text,
+      content: {node: %i[content action control layout]},
+      actions: ACTIONS,
+      icon: :icon,
+      span: %w[default full]
+    }
+  }.freeze
+
+  register :description_list, kind: :group,
+    required: {items: {list: DESCRIPTION_ITEM_RECORD}},
+    optional: BASE.merge(title: :text, description: :text, actions: ACTIONS,
+      layout: %w[rows grid], columns: %w[2 3], variant: %w[plain panel], dividers: :bool) do |n|
+    layout = n.fetch(:layout, "rows")
+    Timbre.fail_at("description_list.columns", "requires layout grid") if n[:columns] && layout != "grid"
+    n[:items].each_with_index do |item, i|
+      unless item[:value] || item[:content]
+        Timbre.fail_at("description_list.items[#{i}]", "provide value or content")
+      end
+    end
+    variant = n.fetch(:variant, "plain")
+    dividers = n.fetch(:dividers, layout == "rows")
+    wrapped = variant == "panel" || n[:title] || n[:description] || n[:actions]&.any?
+
+    render_dl = proc do |root_opts = {}|
+      dl(**root_opts, class: "tmb-dl", data_tmb_layout: layout,
+        data_columns: layout == "grid" ? n.fetch(:columns, "2") : nil,
+        data_tmb_dividers: dividers ? "true" : "false") do
+        n[:items].each do |item|
+          div(class: "tmb-dl-item", data_tmb_span: item[:span] == "full" ? "full" : nil) do
+            dt(class: "tmb-dl-term") do
+              glyph(item[:icon]) if item[:icon]
+              span { plain item[:term] }
+            end
+            dd(class: "tmb-dl-def") do
+              div(class: "tmb-dl-main") do
+                span(class: "tmb-dl-value") { plain item[:value] } if item[:value]
+                div(class: "tmb-dl-slot") { draw(item[:content]) } if item[:content]
+                small(class: "tmb-dl-detail") { plain item[:detail] } if item[:detail]
+              end
+              if item[:actions]&.any?
+                div(class: "tmb-cluster tmb-dl-actions", data_gap: "xs") { nodes(item[:actions]) }
+              end
+            end
+          end
+        end
+      end
+    end
+
+    if wrapped
+      section(**attrs(n), class: variant == "panel" ? "tmb-panel tmb-dl-section" : "tmb-dl-section",
+        data_variant: variant) do
+        panel_head(n)
+        render_dl.call
+      end
+    else
+      render_dl.call(attrs(n))
+    end
+  end
+
+  TIMELINE_ITEM_RECORD = {
+    record: {title: :text},
+    optional: {
+      description: :text,
+      timestamp: :text,
+      meta: :text,
+      icon: :icon,
+      tone: TONES,
+      badge: {node: [:content]},
+      content: DISPLAY_BODY,
+      actions: ACTIONS
+    }
+  }.freeze
+
+  register :timeline, kind: :group,
+    required: {items: {list: TIMELINE_ITEM_RECORD}},
+    optional: BASE.merge(title: :text, description: :text, actions: ACTIONS,
+      variant: %w[plain panel], size: %w[sm md]) do |n|
+    variant = n.fetch(:variant, "plain")
+    size = n.fetch(:size, "md")
+    wrapped = variant == "panel" || n[:title] || n[:description] || n[:actions]&.any?
+
+    render_ol = proc do |root_opts = {}|
+      ol(**root_opts, class: "tmb-timeline", data_size: size) do
+        n[:items].each do |item|
+          tone = item.fetch(:tone, "neutral")
+          li(class: "tmb-timeline-item", data_tone: tone) do
+            div(class: "tmb-timeline-rail", aria_hidden: "true") do
+              span(class: "tmb-timeline-marker") do
+                if item[:icon]
+                  glyph(item[:icon])
+                else
+                  span(class: "tmb-timeline-dot")
+                end
+              end
+            end
+            div(class: "tmb-timeline-body") do
+              div(class: "tmb-timeline-head") do
+                div(class: "tmb-timeline-title-row") do
+                  strong(class: "tmb-timeline-title") { plain item[:title] }
+                  draw(item[:badge]) if item[:badge]
+                end
+                time(class: "tmb-timeline-time") { plain item[:timestamp] } if item[:timestamp]
+              end
+              div(class: "tmb-timeline-meta") { plain item[:meta] } if item[:meta]
+              p(class: "tmb-timeline-desc") { plain item[:description] } if item[:description]
+              if item[:content]&.any?
+                div(class: "tmb-timeline-content") { nodes(item[:content]) }
+              end
+              if item[:actions]&.any?
+                div(class: "tmb-cluster tmb-timeline-actions", data_gap: "sm") { nodes(item[:actions]) }
+              end
+            end
+          end
+        end
+      end
+    end
+
+    if wrapped
+      section(**attrs(n), class: variant == "panel" ? "tmb-panel tmb-timeline-section" : "tmb-timeline-section",
+        data_variant: variant) do
+        panel_head(n)
+        render_ol.call
+      end
+    else
+      render_ol.call(attrs(n))
     end
   end
 end

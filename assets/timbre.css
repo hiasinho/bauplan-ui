@@ -3,7 +3,7 @@
   .tmb {
     color-scheme:light; --canvas:#f7f7f5; --paper:#fff; --subtle:#f3f3f1; --hover:#ebebe8;
     --ink:#191a18; --muted:#696b66; --faint:#767771; --line:#e4e4e0; --edge:#d5d6d1;
-    --signal:#ff5526; --accent:#ce370e; --on-accent:white; --focus:var(--accent);
+    --signal:#ff5526; --accent:#c2411d; --on-accent:#ffffff; --focus:var(--accent);
     --good:#137052; --warn:#925400; --bad:#bc2d3f; --on-bad:white; --solid:#212220; --on-solid:#fff;
     --panel-shadow:0 2px 4px #17170904,0 1px 2px #17170906; --lift:0 1px 2px #1717090c; --floating:0 12px 50px #16130e20,0 2px 6px #16130e0a;
     --unit:4px; --control:38px; --pad:22px; --radius:16px; --corner:calc(var(--radius) * .5625);
@@ -12,7 +12,7 @@
   .tmb[data-theme=dark],.tmb [data-theme=dark] {
     color-scheme:dark; --canvas:#141513; --paper:#1e1f1d; --subtle:#272825; --hover:#31322f;
     --ink:#f6f6f2; --muted:#b0b1aa; --faint:#a4a59e; --line:#363733; --edge:#50514b;
-    --signal:#ff7045; --accent:#ff805a; --on-accent:#161616; --focus:var(--accent);
+    --signal:#ff5526; --accent:#ff5526; --on-accent:#161616; --focus:var(--accent);
     --good:#62d8a3; --warn:#ffbf62; --bad:#ff8490; --on-bad:#191a18; --solid:#efefe9; --on-solid:#191a18;
     --lift:0 1px 2px #0002; --floating:0 12px 50px #0005;
   }

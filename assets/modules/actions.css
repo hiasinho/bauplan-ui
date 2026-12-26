@@ -1,0 +1,9 @@
+@layer timbre.components {
+  .tmb a:is(.tmb-btn,.tmb-media-row) { text-decoration:none }
+  .tmb .tmb-link { display:inline-flex; align-items:center; gap:5px; max-width:100%; overflow-wrap:anywhere; color:var(--ink); text-decoration:underline; text-decoration-color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1.5px; font-weight:550; --icon:15px }
+  .tmb button.tmb-link { border:none; background:none; padding:0 }
+  .tmb .tmb-link:hover { text-decoration-color:currentColor }
+  .tmb [data-tmb-surface]:has([data-tmb-primary]:enabled, a[data-tmb-primary]) { cursor:pointer }
+  .tmb [data-tmb-surface]:has(> [data-tmb-primary]:focus-visible, > td > [data-tmb-primary]:focus-visible, > th > [data-tmb-primary]:focus-visible) { outline:2px solid var(--ink); outline-offset:-2px; border-radius:var(--corner) }
+  .tmb [data-tmb-surface]:has(> [data-tmb-primary]:disabled) { cursor:default }
+}
