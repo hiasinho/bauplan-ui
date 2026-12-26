@@ -1,0 +1,23 @@
+<%
+  # Show rejected edits in the page, never behind a closed popover.
+  popup = params[:editor] == "popover" && drawing.errors.empty?
+  hint = popup ? ["Close to save. Use ", {strong: "at least five"}, " characters."] :
+    "Leave the field to save. Use at least five characters."
+  controls = [
+    {ui: :input, attribute: :title, hint: hint},
+    {ui: :button, label: "Save title", type: :submit, variant: :primary}
+  ]
+  if popup
+    controls = [{ui: :popover, id: "title-review", title: "Drawing title",
+      trigger: {ui: :drawing_reference, label: "Edit title"}, children: controls}]
+  end
+%>
+<%= bauplan_ui_form({
+  ui: :stack, width: :form, padding: :lg, children: [
+    {ui: :hidden_field, attribute: :lock_version},
+    ({ui: :hidden_field, name: "correcting", value: "1"} if drawing.errors.any?),
+    {ui: :text, id: "save-status", text: "", hidden: true, aria: {live: "polite"}},
+    *controls
+  ].compact
+}, model: drawing, scope: drawing, id: "editor", url: root_path(theme: params[:theme], editor: params[:editor]),
+   data: {preserve_draft: true}) %>

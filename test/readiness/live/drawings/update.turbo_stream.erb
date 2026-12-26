@@ -1,0 +1,10 @@
+<%= turbo_stream.replace "saved", partial: "saved", locals: {drawing: @drawing} %>
+<% if params[:correcting] %>
+  <%= turbo_stream.replace "editor", partial: "editor", locals: {drawing: @drawing} %>
+<% else %>
+  <%# A successful in-flight save must not replace the field being edited. %>
+  <%= turbo_stream.replace "drawing_lock_version" do %>
+    <%= bauplan_ui ui: :hidden_field, id: "drawing_lock_version",
+      name: "drawing[lock_version]", value: @drawing.lock_version.to_s %>
+  <% end %>
+<% end %>

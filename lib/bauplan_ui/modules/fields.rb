@@ -77,7 +77,7 @@ module BauplanUI
   end
 
   register :fieldset, kind: :group, required: {label: :text, children: FIELD_BODY},
-    optional: BASE.merge(description: :text, hint: :text, error: :text, disabled: :bool, required: :bool,
+    optional: BASE.merge(description: :text, hint: :inline, error: :text, disabled: :bool, required: :bool,
       hidden_label: :bool, variant: %w[plain outline], gap: GAP) do |n|
     key = n.fetch(:id) { next_id }
     fieldset(**attrs(n), id: key, class: "bpu-fieldset", data_variant: n.fetch(:variant, "plain"),
@@ -117,7 +117,7 @@ module BauplanUI
 
   register :multi_select, kind: :control, required: {label: :text, name: :text, options: {list: FORM_COMBO_OPTION, min: 0}},
     optional: BASE.merge(values: {list: :text, min: 0}, placeholder: :text, empty: :text, variant: %w[popover inline],
-      size: FORM_SIZES, searchable: :bool, include_hidden: :bool, hint: :text, error: :text, required: :bool,
+      size: FORM_SIZES, searchable: :bool, include_hidden: :bool, hint: :inline, error: :text, required: :bool,
       disabled: :bool, hidden_label: :bool) do |n|
     forms_fail(n, :name, "must end with [] so the checked values arrive as an array") unless n[:name].end_with?("[]")
     forms_unique(n, n[:options])

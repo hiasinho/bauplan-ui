@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.4.0"
+  VERSION = "2.5.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -132,7 +132,8 @@ module BauplanUI
                action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
                date: "valid ISO 8601 date (YYYY-MM-DD)", list: "array with elements matching list; minimum length 1 unless min: 0", record: "object with exactly the specified fields",
                number: "finite number", labels: "nonempty array of strings", text: "nonblank string", string: "string", bool: "true or false",
-               inline: "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: text, href: href} runs with visible content",
+               inline: "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+               inline_label: "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
                id: "HTML id, no whitespace", icon: "one of icons", attrs: "map of lowercase dashed names to strings",
                choices: "nonempty map of value => visible label", children: "array of UI nodes",
                ruby: "Ruby renderer only: an instance of the named class, never JSON", fits: "additional supported slot kind",
@@ -257,6 +258,7 @@ module BauplanUI
 
     def check(v, type, path, form: nil)
       return check_inline(v, path) if type == :inline
+      return check_inline(v, path, links: false) if type == :inline_label
       if type.is_a?(Hash) && type[:ruby]
         return v if type[:ruby] === v
         message = "expected a Ruby instance of #{type[:ruby].name}"
@@ -489,6 +491,7 @@ require_relative "bauplan_ui/component_tokens"
 require_relative "bauplan_ui/previews"
 require_relative "bauplan_ui/actions"
 require_relative "bauplan_ui/inline"
+require_relative "bauplan_ui/phlex_integration"
 require_relative "bauplan_ui/primitives"
 require_relative "bauplan_ui/components"
 require_relative "bauplan_ui/media"

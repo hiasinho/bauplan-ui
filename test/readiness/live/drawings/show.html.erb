@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glass pavilion · Drawing register</title>
+  <%= csrf_meta_tags %>
+  <%= turbo_refresh_method_tag :morph %>
+  <%= turbo_refresh_scroll_tag :preserve %>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/bauplan-ui.css">
+  <script type="module" src="/turbo.min.js"></script>
+  <script defer src="/bauplan-ui.js"></script>
+  <script>
+    const edited = new WeakSet(), pending = new WeakSet()
+    function status(form, message) {
+      const note = form.querySelector("#save-status")
+      note.textContent = message
+      note.hidden = !message
+    }
+    document.addEventListener("input", ({target}) => {
+      if (target.form?.id === "editor") edited.add(target)
+    })
+    document.addEventListener("blur", ({target}) => {
+      if (target.closest?.("[popover]")) return
+      if (edited.has(target)) target.form.requestSubmit()
+    }, true)
+    // The application, not the library, chooses when to save.
+    document.addEventListener("toggle", ({target, newState}) => {
+      if (newState !== "closed" || !target.matches("#title-review [popover]")) return
+      const input = target.querySelector("input[name='drawing[title]']")
+      if (edited.has(input)) input.form.requestSubmit()
+    }, true)
+    document.addEventListener("submit", event => {
+      const form = event.target
+      if (form.id !== "editor") return
+      const input = form.elements["drawing[title]"]
+      // Clicking Save can fire blur and then submit the very same edit.
+      if (pending.has(form) || (!edited.has(input) && !form.elements.correcting)) {
+        event.preventDefault()
+        if (edited.has(input)) status(form, "Newer changes not saved. Review and save again.")
+        return
+      }
+      pending.add(form)
+      edited.delete(input)
+      status(form, "")
+      // A correction replaces the editor; do not allow typing into that old copy.
+      if (form.elements.correcting) input.readOnly = true
+    })
+    document.addEventListener("turbo:submit-end", ({target: form, detail}) => {
+      if (!pending.has(form) || detail.success || detail.fetchResponse?.statusCode === 422) return
+      pending.delete(form)
+      const input = form.elements["drawing[title]"]
+      input.readOnly = false
+      edited.add(input)
+      status(form, "Save interrupted. Compare the saved title, then try again.")
+    })
+    // Don't accept another submit before the new lock version is installed.
+    document.addEventListener("turbo:before-stream-render", ({detail}) => {
+      if (detail.newStream.target !== "drawing_lock_version") return
+      const render = detail.render
+      detail.render = async stream => {
+        await render(stream)
+        pending.delete(document.getElementById("editor"))
+      }
+    })
+    document.addEventListener("turbo:before-render", ({detail}) => {
+      const input = document.getElementById("drawing_title")
+      const rejected = detail.newBody.querySelector("#drawing_title[aria-invalid=true]")
+      if (!rejected) return
+      pending.delete(input.form)
+      if (edited.has(input)) {
+        const previous = rejected.value
+        rejected.defaultValue = rejected.value = input.value
+        edited.add(rejected)
+        status(rejected.form, `The error is for “${previous}”. Your newer edit has not been saved.`)
+      }
+    })
+  </script>
+</head>
+<body class="bpu" data-theme="<%= params[:theme] %>">
+  <%= turbo_stream_from @drawing, id: "studio", data: {turbo_permanent: true} %>
+  <main>
+    <%= bauplan_ui ui: :stack, width: :form, padding: :lg, children: [
+      {ui: :page_header, title: "Glass pavilion", description: "Drawing register · A–17"}
+    ] %>
+    <%= render "saved", drawing: @saved %>
+    <%= render "editor", drawing: @drawing %>
+  </main>
+</body>
+</html>

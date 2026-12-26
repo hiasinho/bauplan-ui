@@ -101,8 +101,8 @@ module RuboCop
           case type
           when Array, :bool
             check_value(value, type, path)
-          when :inline
-            visit_inline(value, path)
+          when :inline, :inline_label
+            visit_inline(value, path, links: type == :inline)
           when :children
             visit_list(value, {node: true}, path)
           when Hash
@@ -121,10 +121,10 @@ module RuboCop
         end
 
         # A run's keys select its shape, as check_inline does at runtime.
-        def visit_inline(value, path)
+        def visit_inline(value, path, links: true)
           return unless value.array_type?
 
-          shapes = ::BauplanUI::INLINE_RUNS.values
+          shapes = (links ? ::BauplanUI::INLINE_RUNS : ::BauplanUI::INLINE_LABEL_RUNS).values
           value.each_child_node do |run|
             next unless (pairs = literal_pairs(run))
 

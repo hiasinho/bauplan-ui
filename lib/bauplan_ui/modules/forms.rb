@@ -4,7 +4,7 @@
 # forms.js only adds what the platform lacks (combobox list, OTP slots, slider fill).
 module BauplanUI
   FORM_SIZES = %w[sm md lg].freeze
-  FORM_FIELD = CONTROL.merge(hint: :text, error: :text, required: :bool, hidden_label: :bool).freeze
+  FORM_FIELD = CONTROL.merge(hint: :inline, error: :text, required: :bool, hidden_label: :bool).freeze
   FORM_OPTION = {record: {value: :text, label: :text}, optional: {hint: :text, icon: :icon, disabled: :bool}}.freeze
   FORM_SELECT_OPTION = {record: {value: :string, label: :text}, optional: {group: :text, disabled: :bool}}.freeze
   FORM_COMBO_OPTION = {record: {value: :text, label: :text},
@@ -32,7 +32,7 @@ module BauplanUI
     end
 
     def forms_help(n, key)
-      span(id: part_id(key, "hint"), class: "bpu-form-help") { plain n[:hint] } if n[:hint]
+      span(id: part_id(key, "hint"), class: "bpu-form-help") { inline_text(n[:hint]) } if n[:hint]
       span(id: part_id(key, "error"), class: "bpu-form-help", data_error: true) { plain n[:error] } if n[:error]
     end
 
@@ -262,7 +262,7 @@ module BauplanUI
   end
 
   register :radio_group, kind: :control, required: {label: :text, name: :text, options: {list: FORM_OPTION}},
-    optional: BASE.merge(value: :text, orientation: %w[vertical horizontal], variant: %w[plain card], hint: :text,
+    optional: BASE.merge(value: :text, orientation: %w[vertical horizontal], variant: %w[plain card], hint: :inline,
       error: :text, required: :bool, disabled: :bool, hidden_label: :bool) do |n|
     forms_unique(n, n[:options])
     forms_member(n, n[:options], n[:value])
@@ -291,7 +291,7 @@ module BauplanUI
 
   register :slider, kind: :control, required: {label: :text},
     optional: CONTROL.merge(min: :number, max: :number, step: :number, value: :number, unit: :text, marks: :labels,
-      hint: :text, hidden_label: :bool, hide_value: :bool) do |n|
+      hint: :inline, hidden_label: :bool, hide_value: :bool) do |n|
     min, max, step = n.fetch(:min, 0), n.fetch(:max, 100), n.fetch(:step, 1)
     value = n.fetch(:value) { min }
     forms_fail(n, :max, "must be greater than min #{min}") unless max > min

@@ -32,7 +32,13 @@ class FalsePositivesTest < PluginTest
       attribute_maps: '{ui: :button, label: "x", action: "a#b", params: {ui: "nope", variant: "loud"}, ' \
         'data: {colour: "red", loading: "true"}, aria: {expanded: "false"}}',
       hidden_placeholder: '{ui: :text, text: "", hidden: true}',
-      inline_runs: '{ui: :text, text: ["Hello ", {strong: "you"}, {label: "here", href: "/x"}]}'
+      inline_runs: '{ui: :text, text: ["Hello ", {strong: "you"}, {label: "here", href: "/x"}]}',
+      inline_link_formatted_label: '{ui: :text, text: ["Read ", {label: ["the ", {strong: "safety"}, " ", {em: "guide"}], href: "/docs"}]}',
+      inline_hint_control: '{ui: :input, label: "Email", hint: ["See ", {strong: "team"}, " ", {label: ["policy ", {em: "v2"}], href: "/policy"}]}',
+      inline_hint_checkbox: '{ui: :checkbox, label: "Accept", hint: ["Agree to ", {label: [{strong: "terms"}], href: "/terms"}]}',
+      inline_hint_fieldset: '{ui: :fieldset, label: "Access", hint: ["Applies to ", {em: "all"}, " ", {label: [{strong: "rooms"}], href: "/rooms"}], children: [{ui: :input, label: "Code"}]}',
+      inline_hint_progress: '{ui: :progress, label: "Upload", value: 40, hint: [{strong: "2 of 5"}, " files · ", {label: ["view ", {em: "log"}], href: "/logs/1"}]}',
+      inline_option_hint_plain: '{ui: :radio_group, label: "State", name: "state", hint: ["Pick ", {strong: "one"}], options: [{value: "draft", label: "Draft", hint: "Plain option hint"}]}'
     }
     # The icon is registered by the application at boot, which the linter must not run.
     valid.except(:project_icon_is_not_an_enum).each_value { |source| runtime_valid!(source) }
@@ -56,7 +62,7 @@ class FalsePositivesTest < PluginTest
       nil_upload: 'f.bauplan_ui(ui: :file_upload, attribute: :file, direct_upload: nil)',
       controls: <<~RUBY,
         bauplan_ui_form({ui: :stack, children: [
-          {ui: :input, attribute: :email, type: :email},
+          {ui: :input, attribute: :email, type: :email, hint: ["See ", {label: ["our ", {strong: "guide"}], href: "/docs"}]},
           {ui: :field, attribute: :name},
           {ui: :textarea, attribute: :notes},
           {ui: :select, attribute: :role, options: @roles},
@@ -64,7 +70,7 @@ class FalsePositivesTest < PluginTest
           {ui: :combobox, attribute: :kind, options: [["Studio", "studio"], ["Lab", "lab"]]},
           {ui: :radio_group, attribute: :state, options: {"draft" => "Draft", "open" => "Open"}},
           {ui: :multi_select, attribute: :tag_ids, options: Tag.all, value_method: :id},
-          {ui: :checkbox, attribute: :active},
+          {ui: :checkbox, attribute: :active, hint: ["Read ", {label: [{em: "terms"}], href: "/terms"}]},
           {ui: :switch, attribute: :public},
           {ui: :date_picker, attribute: :starts_on, attribute_end: :ends_on, mode: :range},
           {ui: :file_upload, attribute: :plans, direct_upload: true},
@@ -126,6 +132,13 @@ class FalsePositivesTest < PluginTest
       mapped_children: 'bauplan_ui(ui: :stack, children: @rooms.map { |room| room_node(room) })',
       splatted_children: 'bauplan_ui(ui: :stack, children: [*rows])',
       dynamic_records: 'bauplan_ui(ui: :table, label: "x", headers: headers, rows: rows.map { |r| [r] })',
+      dynamic_inline_label: 'bauplan_ui(ui: :text, text: [{label: label_runs, href: "/docs"}])',
+      dynamic_inline_label_parts: 'bauplan_ui(ui: :text, text: [{label: [prefix, {strong: title}, *more], href: path}])',
+      splatted_inline_label_run: 'bauplan_ui(ui: :text, text: [{label: [{label: "inner", href: "/b", **extra}], href: "/a"}])',
+      merged_inline_label_run: 'bauplan_ui(ui: :text, text: [{label: [{stong: "x"}.merge(extra)], href: "/a"}])',
+      dynamic_key_inline_label_run: 'bauplan_ui(ui: :text, text: [{label: [{key => "x"}], href: "/a"}])',
+      inline_helper_in_hint: 'bauplan_ui(ui: :input, label: "Email", hint: BauplanUI.inline(t(".hint"), guide: {label: ["the ", {strong: "guide"}], href: "/docs"}))',
+      inline_helper_in_label: 'bauplan_ui(ui: :text, text: [{label: BauplanUI.inline(t(".link"), term: {strong: "v2"}), href: "/docs"}])',
       block_pass: 'bauplan_ui(node, &block)'
     })
   end

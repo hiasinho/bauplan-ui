@@ -19,10 +19,11 @@ module BauplanUIProperties
     html.scan(%r{<(/?)form\b}).map { |close,| depth += close.empty? ? 1 : -1 }.max.to_i
   end
 
-  # An inline link or a slot must never put a control inside another one.
+  # Check the source before HTML parsing can repair nested anchors. A label may
+  # wrap its input, but must not capture an inline hint's link.
   def self.control_depth(html)
     depth = 0
-    html.scan(%r{<(/?)(?:a|button)\b}).map { |close,| depth += close.empty? ? 1 : -1 }.max.to_i
+    html.scan(%r{<(/?)(?:a|button|label)\b}).map { |close,| depth += close.empty? ? 1 : -1 }.max.to_i
   end
 
   # Ids are unique in a fragment and every reference BauplanUI wrote lands on one of them. A
@@ -75,7 +76,7 @@ module BauplanUIProperties
 
       ids = check_ids(html, tree)
       ensure!(form_depth(html) <= 1, "rendered markup nests one form in another")
-      ensure!(control_depth(html) <= 1, "rendered markup nests one link or button in another")
+      ensure!(control_depth(html) <= 1, "rendered markup nests links, buttons or labels")
 
       # The scope names generated ids and changes nothing else.
       other = BauplanUI.render(Schema.copy(tree), scope: "zzalt")

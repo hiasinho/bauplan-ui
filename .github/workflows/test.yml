@@ -39,6 +39,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: bundle exec ruby bin/bauplan-ui verify
       - run: bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'
+      - name: Render with the optional Phlex Rails adapter
+        run: BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/phlex_integration_test.rb
       - name: Check optional RuboCop plugin
         run: |
           bundle exec ruby -e 'Dir["rubocop/test/**/*_test.rb"].sort.each { |f| require_relative f }; abort "Plugin tests missing" unless defined?(Minitest)'
@@ -86,6 +88,8 @@ jobs:
             build/workspace
             build/14-rails
             build/readiness
+            build/25-live
+            build/25-inline-browser
             build/14-actions/shots
             build/14-navigation/shots
             build/14-touch/gate
@@ -116,12 +120,17 @@ jobs:
       - run: npx playwright-core install --with-deps chromium firefox webkit
       - run: bundle exec ruby bin/build && bundle exec ruby site/build.rb
       - run: npm run engines
-      - name: Exercise draft streams and localized decisions
+      - name: Exercise hints, openers, draft streams, live collaboration and localized decisions
+        env:
+          SHOTS: '1'
         run: |
           for engine in firefox webkit; do
+            HINT_ENGINE="$engine" node test/modules/inline_hints.cjs
+            OPENER_ENGINE="$engine" node test/modules/project_opener.cjs
             OVERLAY_ENGINE="$engine" node test/modules/overlays.cjs
             READINESS_ENGINE="$engine" node test/modules/stream_drafts.cjs
             READINESS_ENGINE="$engine" node test/readiness/drawings.cjs
+            READINESS_ENGINE="$engine" node test/readiness/live/check.cjs
           done
       - run: npm run adaptive
         env:
@@ -133,6 +142,9 @@ jobs:
           name: browser-matrix
           path: |
             build/engines
+            build/25-inline-browser
+            build/readiness
+            build/25-live
             build/adaptive
           retention-days: 7
   exploration:

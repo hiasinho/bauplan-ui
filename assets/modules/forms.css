@@ -2,7 +2,7 @@
   /* Shared field frame */
   .bpu-form-head { display:flex; align-items:baseline; justify-content:space-between; gap:calc(var(--unit) * 3); min-width:0 }
   .bpu-form-head:has(> .bpu-sr:only-child) { display:contents }
-  .bpu-form-head label { overflow-wrap:anywhere }
+  .bpu-form-head label,.bpu-field > span { overflow-wrap:anywhere }
   .bpu-form-req { color:var(--bad); margin-inline-start:3px; font-weight:600 }
   .bpu-form-count { color:var(--muted); font-size:12px; font-weight:420; font-variant-numeric:tabular-nums; flex:none }
   .bpu-form-help { display:block; font-size:12px; font-weight:420; line-height:1.45; color:var(--muted); overflow-wrap:anywhere }
@@ -150,6 +150,15 @@
   .bpu-button-group > :is(.bpu-btn[data-variant=primary],.bpu-btn[data-variant=solid],.bpu-btn[data-variant=danger]):not(:first-child) { border-inline-start-color:color-mix(in srgb,var(--label) 28%,var(--fill)) }
   .bpu-button-group[data-orientation=vertical] > .bpu-btn:not([data-square]) { width:100% }
   .bpu-button-group[data-orientation=vertical] > .bpu-btn[data-square] { min-width:var(--h) }
+
+  /* A marker has no adjoining border. Separate the group rather than
+     flattening the corners of the controls next to it. */
+  .bpu-button-group:has(> .bpu-opener, > * > .bpu-opener) {
+    gap:calc(var(--unit) * 2);
+    &:not([data-orientation=vertical]) { align-items:center }
+    & > :not(:first-child) { margin:0 }
+    & > .bpu-btn:not(:only-child), & > :not(:only-child) > .bpu-btn { border-radius:revert-layer }
+  }
 
   /* combobox */
   .bpu-combobox { position:relative; min-width:0 }

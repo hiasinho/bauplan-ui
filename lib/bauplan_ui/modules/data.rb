@@ -624,7 +624,7 @@ module BauplanUI
   end
 
   register :date_picker, kind: :control, required: {label: :text},
-    optional: BASE.merge(DATE_RULES).merge(hint: :text, error: :text, required: :bool, hidden_label: :bool) do |n|
+    optional: BASE.merge(DATE_RULES).merge(hint: :inline, error: :text, required: :bool, hidden_label: :bool) do |n|
     date_rules!(n)
     key = n.fetch(:id) { next_id }
     range = n[:mode] == "range"
@@ -643,7 +643,7 @@ module BauplanUI
         button(type: "button", class: "bpu-picker-open", popovertarget: part_id(key, "calendar"), disabled: n[:disabled],
           aria_label: ui_t("date_picker.choose_from_calendar", label: n[:label]), title: ui_t("date_picker.open_calendar")) { glyph("calendar") }
       end
-      span(id: part_id(key, "help"), data_error: !!n[:error]) { plain help } if help
+      span(id: part_id(key, "help"), data_error: !!n[:error]) { inline_text(help) } if help
       div(id: part_id(key, "calendar"), popover: "auto", class: "bpu-pop", role: "dialog", aria_label: ui_t("date_picker.choose", label: n[:label]), data_bpu_pop: "start") { calendar_view(n) }
     end
   end

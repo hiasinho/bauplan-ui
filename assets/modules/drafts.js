@@ -16,19 +16,28 @@
   // Only requests built from the current edit can settle it. A new edit invalidates
   // the whole group, including requests paused before turbo:submit-start.
   const requests = new WeakMap(), resets = new WeakMap(), lastInput = new WeakMap();
+  // Input and change may report the same edit, either immediately (choices)
+  // or on blur (text). A choice's value alone need not identify the edit.
+  const snapshot = field => {
+    if (field instanceof HTMLSelectElement) {
+      return JSON.stringify([...field.selectedOptions].map(option => [option.index, option.value]));
+    }
+    if (field instanceof HTMLTextAreaElement) return field.value;
+    if (!(field instanceof HTMLInputElement) || field.type === 'file') return;
+    if (field.type === 'checkbox' || field.type === 'radio') return JSON.stringify([field.checked, field.value]);
+    return field.value;
+  };
   const touched = event => {
     const form = event.target.form || event.target.closest?.('form');
     if (marked(form)) {
       const field = event.target;
-      // Blurring a text field fires change for the same value after an input
-      // autosave. Do not turn that already submitted edit into a new draft.
-      if (field instanceof HTMLTextAreaElement || (field instanceof HTMLInputElement &&
-          !['checkbox', 'radio', 'file'].includes(field.type))) {
+      const value = snapshot(field);
+      if (value !== undefined) {
         const previous = lastInput.get(field);
-        if (event.type === 'input') lastInput.set(field, field.value);
+        if (event.type === 'input') lastInput.set(field, value);
         else {
           lastInput.delete(field);
-          if (previous === field.value) return;
+          if (previous === value) return;
         }
       }
       resets.delete(form);

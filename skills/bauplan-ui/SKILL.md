@@ -13,7 +13,7 @@ Run `bundle show bauplan_ui` in the application. If the gem is missing:
 
 ```ruby
 # Gemfile
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.4.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.5.0"
 ```
 
 Run `bundle install` and `bundle exec bauplan-ui install` (again after every upgrade). Then `include BauplanUI::Helper` in `ApplicationHelper`, load `/bauplan-ui/bauplan-ui.css` and, deferred, `/bauplan-ui/bauplan-ui.js` in the layout, and render inside an element with class `bpu`. Upgrade notes: the README in the gem directory.
@@ -72,13 +72,13 @@ Design with restraint: one primary action per region, named for the result; one 
 - Form inside a larger tree: `{ui: :form, url: "/path", method: :patch, id: "...", children: [...]}` with `name:` controls, rendered with `bauplan_ui`. `url` and `method` are required. Never nest forms.
 - Dependent fields: `{ui: :conditional, source: "rendered_control_id", checked: true, children: [...]}`, or `equals: "value"`. For radios, `source` is the `radio_group` ID. With JavaScript, inactive fields are not submitted. Without it they are, so enforce the rule on the server.
 - `formnovalidate: true` on a submit button skips browser checks for that action. The server still validates.
-- Repeated pattern: `BauplanUI.compose` with `description:` and `example:`. `register` for specialist leaves, `register_opener` for custom content inside an overlay trigger. Register once at boot.
+- Repeated pattern: `BauplanUI.compose` with `description:` and `example:`. `register` for specialist leaves, `register_opener` for custom content inside an overlay trigger. Register once at boot. From 2.5 use `appearance: :bare` for a marker or `:block` for a full-width note on `register_opener`, not its node. Use only noninteractive phrasing content. For a trusted Phlex HTML component call `render_phlex(PlanCard.new(...))` inside a renderer.
 - Project CSS (2.4): first try a recipe without CSS. Style only new markup you own, never built-in selectors. Run `bundle exec bauplan-ui tokens`. Use `var(--bpu-ink)`, `var(--bpu-space-md)` and other public tokens inside `.bpu`. Keep geometry local, change branding globally and never set `--bpu-*` yourself.
 - Project glyph: `BauplanUI.register_icon("section-mark", path: "M2 12h20")`, then `icon: "section-mark"`. Path data only, 24×24, stroked, monochrome.
 - Application object (only when portable data will not do): `BauplanUI.register :inspection, kind: :inspection, fits: :content, required: {inspection: {ruby: Inspection}} do |n| ... end`. Top-level renderer props only, passed from trusted Ruby: no JSON, CLI rendering, `example:` or request lookup. Define the class where a code reload does not replace it. Inspect with `-r file.rb contract inspection --compact`.
 - Blank choice: `{value: "", label: "Any room"}` in `native_select`, without `placeholder`. `hidden: true` on `stack`, `split`, `cluster`, `grid` and `text` hides but still submits; a hidden non-heading `text` may be `text: ""`.
 - Menu items (`dropdown_menu`, `context_menu`, `menubar`): `data:`; `checked:` for a toggle, persisted by you from `bauplan-ui:select` `{value, checked}`; `dialog: "id"` to open a separate `dialog` or (2.3) `alert_dialog` node (`open: false` if it has no trigger). To confirm a choice, use `alert_dialog` with `accept:`; without JavaScript, use a server confirmation route and native form. No `dialog` with `checked`, `href` or `action`; no `checked` with `href`.
-- Link or emphasis in a sentence (2.3): props the contract types `inline` take `["See ", {label: "the plan", href: "/plans"}, "."]`, with `strong:` and `em:` records too. No HTML.
+- Link or emphasis in a sentence (2.3): props the contract types `inline` take `["See ", {label: "the plan", href: "/plans"}, "."]`, with `strong:` and `em:` records too. From 2.5, this includes top-level hints. An inline link label can take strings and strong/em runs but no link. Option hints and control labels stay plain. No HTML.
 - Translations (2.3): library strings come from `bauplan_ui.` I18n keys, else English; check each locale. For your own sentences use `BauplanUI.inline(I18n.t("key"), name: {strong: value})` with `%{name}` in the translation.
 - Authorized collections only. Never build trees or method names from request params. Include `csrf_meta_tags`.
 - Return 422 for invalid input and 303 after success.

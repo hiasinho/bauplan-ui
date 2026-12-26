@@ -2,7 +2,7 @@
   "name": "bauplan-ui-checks",
   "private": true,
   "scripts": {
-    "readiness": "node test/readiness/native_actions.cjs && node test/readiness/extension.cjs && node test/readiness/membership.cjs && node test/readiness/inventory.cjs && node test/readiness/inspections.cjs && node test/readiness/drawings.cjs",
+    "readiness": "node test/readiness/native_actions.cjs && node test/readiness/extension.cjs && node test/readiness/membership.cjs && node test/readiness/inventory.cjs && node test/readiness/inspections.cjs && node test/readiness/drawings.cjs && node test/readiness/live/check.cjs",
     "engines": "RAILS=1 ENGINES=chromium,firefox,webkit node test/engines.cjs",
     "model": "node test/model.cjs",
     "adaptive": "node test/adaptive.cjs",

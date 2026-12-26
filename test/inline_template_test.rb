@@ -74,7 +74,7 @@ class InlineTemplateTest < Minitest::Test
     fragment = Nokogiri::HTML5.fragment(html(runs))
     assert_equal %w[strong em a], fragment.css("*").map(&:name)
     assert_equal "<i>x</i> &amp; <b> a&b<script>.", fragment.text
-    assert_equal({"class" => "bpu-link", "href" => "/a?x=1&amp;y=\"2"}, fragment.at("a").attributes.transform_values(&:value))
+    assert_equal({"class" => "bpu-link bpu-inline-link", "href" => "/a?x=1&amp;y=\"2"}, fragment.at("a").attributes.transform_values(&:value))
     assert_equal "&lt;b&gt; &amp;amp;", html("<b> &amp;")
   end
 
@@ -84,6 +84,21 @@ class InlineTemplateTest < Minitest::Test
     refute BauplanUI.inline_link?("/sheets/1")
     refute BauplanUI.inline_link?(["href", {strong: "a"}])
     refute BauplanUI.inline_link?(nil)
+  end
+
+  def test_translated_link_label_is_one_escaped_link_per_placeholder
+    label = BauplanUI.inline("%{sheet} (%{revision})", sheet: {strong: "A <12>"}, revision: {em: "%{sheet}"})
+    runs = BauplanUI.inline("%{ref} / %{ref}", ref: SHEET.merge(label: label))
+    anchor = '<a class="bpu-link bpu-inline-link" href="/sheets/1"><strong>A &lt;12&gt;</strong> (<em>%{sheet}</em>)</a>'
+    assert_equal "#{anchor} / #{anchor}", html(runs)
+    assert_equal runs, check(JSON.parse(JSON.generate(runs)))
+    rejects("$.ref.label[1].label") { BauplanUI.inline("%{ref}", ref: SHEET.merge(label: ["See ", SHEET])) }
+    rejects("$.ref.label") { BauplanUI.inline("%{ref}", ref: SHEET.merge(label: [" ", ""])) }
+  end
+
+  def test_label_diagnostics_collect_multiple_nested_paths
+    issues = BauplanUI.diagnose(ui: :text, text: [{label: [{strong: nil}, {em: ""}], href: "bad"}])
+    assert_equal %w[$.text[0].label[0].strong $.text[0].label[1].em $.text[0].href], issues.map { |i| i[:path] }
   end
 
   def test_template_follows_the_translated_word_order

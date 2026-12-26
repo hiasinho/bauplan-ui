@@ -132,9 +132,10 @@ module BauplanUI
         else
           nodes(type.fetch(:node))
         end
-      when :inline
-        reference("Inline") do
-          runs = INLINE_RUNS.values.map { |fields| object(fields, {}) }
+      when :inline, :inline_label
+        reference(type == :inline ? "Inline" : "InlineLabel") do
+          records = type == :inline ? INLINE_RUNS : INLINE_LABEL_RUNS
+          runs = records.values.map { |fields| object(fields, {}) }
           parts = array({"anyOf" => [value(:string), *runs]})
           parts["contains"] = {"anyOf" => [value(:text), {"type" => "object"}]}
           {"anyOf" => [value(:text), parts]}

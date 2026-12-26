@@ -49,6 +49,10 @@ module Site
       #{code("bin/bauplan-ui -r examples/extension.rb contract release_card --compact\nbin/bauplan-ui -r examples/extension.rb check examples/extension.json",'Terminal · source checkout')}
       <p>Load app registrations with <code>-r</code>. If you need HTML that no component renders, define a Phlex component with <code>BauplanUI.register</code>. A <a href="icons.html#custom">project icon</a> only needs its path data.</p>
       <p>See how the <a href="themes.html#project">drawing review board</a> combines built-in controls with project CSS. Use <code>bauplan-ui tokens</code> to discover the public properties.</p>
+      <h3 id="openers">Custom openers</h3>
+      #{readme('Custom openers')}
+      <h3 id="phlex">Phlex components</h3>
+      #{readme('Phlex components')}
       <h3 id="objects">Pass a Ruby object to a renderer</h3>
       <p>Recipes and JSON trees work with portable data, and that remains the default. A trusted renderer can instead require an instance of a named Ruby class with <code>{ruby: Inspection}</code>. A new kind such as <code>:inspection</code> fits only the slots that name it; <code>fits: :content</code> also places the leaf in ordinary content slots, including a card.</p>
       #{code(<<~RUBY, 'config/initializers/ui.rb')}

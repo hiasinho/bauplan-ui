@@ -17,8 +17,32 @@
       "maxlength": 60,
       "count": true
     },
-    "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
+    "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid. hint accepts inline runs (strong, em and links with optional emphasis in label), as described for text; error stays plain text.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
     "variants": {
+      "Linked help": {
+        "ui": "input",
+        "label": "Sheet reference",
+        "name": "sheet[reference]",
+        "value": "A-204",
+        "hint": [
+          "Follow the ",
+          {
+            "label": [
+              "studio ",
+              {
+                "strong": "CAD"
+              },
+              " and ",
+              {
+                "em": "layer"
+              },
+              " standard"
+            ],
+            "href": "#preview"
+          },
+          " before issuing drawings."
+        ]
+      },
       "Server error": {
         "ui": "input",
         "label": "Drawing number",
@@ -121,7 +145,7 @@
       "count": true,
       "hint": "Appears under the drawing list."
     },
-    "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
+    "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
     "variants": {
       "Grows with content": {
         "ui": "textarea",
@@ -234,7 +258,7 @@
         }
       ]
     },
-    "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
+    "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
     "variants": {
       "Optional site lead": {
         "ui": "native_select", "label": "Site lead", "name": "lead", "value": "",
@@ -312,7 +336,7 @@
       "suffix": "/projects",
       "hint": "Lowercase letters, digits and dashes."
     },
-    "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
+    "notes": "Pass text in prefix or suffix. Use leading and trailing for buttons, such as a submit button or an icon with a Stimulus action. Include at least one of these additions or use input instead. hint accepts inline runs as described for text; error stays plain text.\n\nFor a password, set reveal to add a button with aria-pressed. The button uses bauplan-ui.js to show or hide the password. BauplanUI hides the password again before Turbo caches the page.",
     "variants": {
       "Unit suffix": {
         "ui": "input_group",
@@ -388,7 +412,7 @@
       "hint": "Sent to maya@studio.example. Expires in 10 minutes.",
       "required": true
     },
-    "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error.",
+    "notes": "One input with autocomplete set to one-time-code handles paste, autofill, password managers and form submission. Without JavaScript, the browser shows a single spaced input. With bauplan-ui.js, each character appears in a slot. The script filters characters by mode. Typing appends a character and Backspace removes the last one.\n\nThe group size must divide length evenly. When the last slot fills, the input sends bauplan-ui:otp-complete with detail.value. The event bubbles. BauplanUI also sends bpu:otp-complete for compatibility. Set autosubmit to call requestSubmit on the form. Verify the code on the server and return the rejected value with error. hint accepts inline runs as described for text; error stays plain text.",
     "variants": {
       "Rejected code": {
         "ui": "input_otp",
@@ -445,7 +469,7 @@
         }
       ]
     },
-    "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group and hint and error are linked to it. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
+    "notes": "A fieldset with native radios sharing name: Tab enters the group, arrow keys move and select, and the checked value submits with the form. The legend names the group; the group hint accepts inline runs as described for text, while option hints and error stay plain text. value must be one of the option values. required uses native validation; disabled on the group disables every option, disabled on an option only that one. Use toggle_group for compact icon choices and native_select for long lists.",
     "variants": {
       "Horizontal": {
         "ui": "radio_group",
@@ -549,7 +573,7 @@
         "+45"
       ]
     },
-    "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. bauplan-ui.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
+    "notes": "A native range input, so arrow keys, Page Up, Page Down, Home, End, touch and form submission work without script. bauplan-ui.js keeps the visible value, aria-valuetext and the filled part of the track in step while dragging; Firefox paints the fill natively. The node is checked when it renders: max above min, a positive step and value inside the range. marks are evenly spaced captions, first for min and last for max. hint accepts inline runs as described for text. Listen for input while dragging and change on release. For an exact figure pair it with an input of type number.",
     "variants": {
       "Percentage": {
         "ui": "slider",
@@ -907,7 +931,7 @@
         }
       ]
     },
-    "notes": "Load bauplan-ui.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. BauplanUI checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
+    "notes": "Load bauplan-ui.js in a browser with the Popover API. The list opens above cards and scroll areas. Search matches labels and hints regardless of case or accents. The field hint accepts inline runs as described for text, while option hints and error stay plain text. Use the arrow keys to open the list and move through it. Home and End jump to the first and last options. Enter or a click selects an option.\n\nEscape closes the list and restores the current selection. Leaving unfinished text also restores the selection. Leaving the field empty clears it. BauplanUI checks the initial value against the options.\n\nA hidden input submits the selection under name and sends the only change event, which bubbles. The browser loads all options at once. For more than a few hundred options, filter on the server.",
     "variants": {
       "Icons, no selection": {
         "ui": "combobox",

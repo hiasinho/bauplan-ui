@@ -295,6 +295,10 @@
     .bpu .bpu-radio-group .bpu-choice {
       padding-block: 10px;
     }
+    /* Keep the tap area above the linked help, not between it and the label. */
+    .bpu .bpu-choice-field[data-kind]:has(> small > a) > .bpu-choice {
+      padding-block: 18px 2px;
+    }
     .bpu .bpu-file-keep {
       padding-inline: 8px;
     }

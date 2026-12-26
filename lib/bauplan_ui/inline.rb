@@ -1,16 +1,17 @@
 # frozen_string_literal: true
 
-# Inline text: one nonblank string, or a flat list of literal strings and
-# {strong:}, {em:} and {label:, href:} runs. There is no markup to parse.
+# Inline sentences may contain links. Their labels share the emphasis
+# vocabulary but cannot themselves contain a link.
 module BauplanUI
-  INLINE_RUNS = {link: {label: :text, href: :href}, strong: {strong: :text}, em: {em: :text}}.freeze
+  INLINE_RUNS = {link: {label: :inline_label, href: :href}, strong: {strong: :text}, em: {em: :text}}.freeze
+  INLINE_LABEL_RUNS = INLINE_RUNS.except(:link).freeze
 
   class << self
-    def check_inline(value, path)
+    def check_inline(value, path, links: true)
       return check(value, :text, path) unless value.is_a?(Array)
       fail_at(path, "expected nonempty list") if value.empty?
       runs = value.each_with_index.map do |run, i|
-        run.is_a?(String) ? run : check_inline_record(run, "#{path}[#{i}]")
+        run.is_a?(String) ? run : check_inline_record(run, "#{path}[#{i}]", links: links)
       end
       # Literal runs keep their spacing, but something has to be readable.
       fail_at(path, "expected text, not only whitespace") if runs.all? { |run| run.is_a?(String) && run.strip.empty? }
@@ -56,16 +57,17 @@ module BauplanUI
       check_inline(runs, "$.template")
     end
 
-    private def check_inline_record(run, path)
-      shapes = "a {strong}, {em} or {label, href} record"
+    private def check_inline_record(run, path, links: true)
+      shapes = links ? "a {strong}, {em} or {label, href} record" : "a {strong} or {em} record"
       fail_at(path, "expected #{run.is_a?(Array) ? 'a flat list: ' : ''}a string or #{shapes}, got #{diagnostic_value(run)}") unless run.is_a?(Hash)
       fail_at(path, "record keys must be names") unless run.keys.all? { |key| key.respond_to?(:to_sym) }
       keys = run.keys.map(&:to_sym)
       twice = keys.find { |key| keys.count(key) > 1 }
       fail_at("#{path}.#{twice}", "duplicate key") if twice
-      fields = INLINE_RUNS.values.find { |shape| keys.any? { |key| shape.key?(key) } }
+      records = links ? INLINE_RUNS : INLINE_LABEL_RUNS
+      fields = records.values.find { |shape| keys.any? { |key| shape.key?(key) } }
       unless fields
-        allowed = INLINE_RUNS.values.flat_map(&:keys)
+        allowed = records.values.flat_map(&:keys)
         unknown("#{path}.#{keys.first}", keys.first, allowed) unless keys.empty?
         fail_at(path, "expected #{shapes}")
       end
@@ -81,8 +83,8 @@ module BauplanUI
         if run.is_a?(String) then plain(run)
         elsif run.key?(:strong) then strong { plain(run[:strong]) }
         elsif run.key?(:em) then em { plain(run[:em]) }
-        elsif links then a(class: "bpu-link", href: run[:href]) { plain(run[:label]) }
-        else plain(run[:label])
+        elsif links then a(class: "bpu-link bpu-inline-link", href: run[:href]) { inline_text(run[:label], links: false) }
+        else inline_text(run[:label], links: false)
         end
       end
       nil

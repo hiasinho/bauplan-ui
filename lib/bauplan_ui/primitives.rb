@@ -62,7 +62,7 @@ module BauplanUI
     req[:options] = :choices if kind == :select
     extra = kind == :field ? {type: %w[text search email password number url tel], placeholder: :string, autocomplete: :text, icon: :icon} : {}
     register kind, kind: :control, required: req, optional: CONTROL.merge(extra).merge(
-      value: :string, hint: :text, error: :text, required: :bool, hidden_label: :bool),
+      value: :string, hint: :inline, error: :text, required: :bool, hidden_label: :bool),
       rules: kind == :select ? [{choice: :value}] : [] do |n|
       key = n.fetch(:id) { next_id }
       hint = n[:error] || n[:hint]
@@ -82,7 +82,7 @@ module BauplanUI
           end
         end
         if hint
-          span(id: part_id(key, "help"), data_error: !!n[:error]) { plain hint }
+          span(id: part_id(key, "help"), data_error: !!n[:error]) { inline_text(hint) }
         end
       end
     end
@@ -90,9 +90,11 @@ module BauplanUI
 
   %i[switch checkbox].each do |kind|
     register kind, kind: :control, required: {label: :text},
-      optional: CONTROL.merge(checked: :bool, hint: :text, error: :text, value: :string, required: :bool, unchecked: :string, include_hidden: :bool) do |n|
+      optional: CONTROL.merge(checked: :bool, hint: :inline, error: :text, value: :string, required: :bool, unchecked: :string, include_hidden: :bool) do |n|
       key = n[:id] || ((n[:hint] || n[:error]) ? next_id : nil)
       described = [(n[:hint] && part_id(key, "hint")), (n[:error] && part_id(key, "error"))].compact
+      # A link must be independently focusable and must not toggle the choice.
+      linked_hint = BauplanUI.inline_link?(n[:hint])
       choice = lambda do
         if n[:name] && n.fetch(:include_hidden, !n[:name].end_with?('[]'))
           input(type: "hidden", name: n[:name], value: n.fetch(:unchecked, "0"), disabled: n[:disabled], autocomplete: "off")
@@ -106,12 +108,15 @@ module BauplanUI
           span do
             plain n[:label]
             span(class: "bpu-form-req", aria_hidden: "true") { plain "*" } if n[:required]
-            small(id: part_id(key, "hint")) { plain n[:hint] } if n[:hint]
+            small(id: part_id(key, "hint")) { inline_text(n[:hint]) } if n[:hint] && !linked_hint
           end
         end
+        # A focusable (but not tabbable) hint keeps WebKit from retargeting a
+        # tap on its plain text to the nearest label and toggling the choice.
+        small(id: part_id(key, "hint"), class: "bpu-form-help", tabindex: -1) { inline_text(n[:hint]) } if linked_hint
         span(id: part_id(key, "error"), class: "bpu-form-help", data_error: true) { plain n[:error] } if n[:error]
       end
-      if n[:error]
+      if n[:error] || linked_hint
         div(class: "bpu-choice-field", data_kind: kind.to_s) { choice.call }
       else
         choice.call

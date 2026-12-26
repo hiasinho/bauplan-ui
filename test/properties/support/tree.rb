@@ -59,6 +59,11 @@ module BauplanUIProperties
       out << Site.new(:value, path, type, container, key)
       if type == :children
         value.each_index { |i| sites(value[i], "#{path}[#{i}]", nil, value, i, out) }
+      elsif type == :inline && value.is_a?(Array)
+        value.each_with_index do |run, i|
+          next unless run.is_a?(Hash) && run.key?("href")
+          record(run, {record: BauplanUI::INLINE_RUNS.fetch(:link)}, "#{path}[#{i}]", out)
+        end
       elsif !type.is_a?(Hash)
         nil
       elsif type[:row]
@@ -395,6 +400,7 @@ module BauplanUIProperties
       when :children then slot(allowed, 0, depth)
       when :text then text
       when :inline then inline
+      when :inline_label then inline(links: false)
       when :string then @draw.pick([""] + TEXT)
       when :bool then @draw.bool
       when :id then key == :id ? uid : @draw.pick(%w[main-form results_frame])
@@ -432,15 +438,15 @@ module BauplanUIProperties
 
     def text = @draw.pick(TEXT)
 
-    # One string, or a flat list of literal strings and strong, em and link records.
-    def inline
+    # Link labels use the same grammar minus links. Emphasis always holds plain text.
+    def inline(links: true)
       return text if @draw.bool
       runs = Array.new(@draw.int(1, 4)) do
-        case @draw.int(0, 3)
+        case @draw.int(0, links ? 3 : 2)
         when 0 then @draw.pick(SPACING + TEXT)
         when 1 then {"strong" => text}
         when 2 then {"em" => text}
-        else {"label" => text, "href" => @draw.pick(HREFS)}
+        else {"label" => inline(links: false), "href" => @draw.pick(HREFS)}
         end
       end
       # Spacing may stand between runs, but something has to be readable.
@@ -541,6 +547,11 @@ module BauplanUIProperties
       when :src then here.call("//evil.example/x.png", "javascript:alert(1)", "relative.png", "data:image/png;base64,AA==")
       when :labels then here.call([], 5, "zz") + [[["ok", " "], "[1]"]]
       when :text then here.call("", "   ", 5, nil)
+      when :inline_label
+        here.call("", "  ", 5, nil, [], ["", " \t"], {"em" => "bare record"}) + [
+          [["ok", ["nested"]], "[1]"], [[{"strong" => ["nested"]}], "[0].strong"],
+          [[{"em" => " "}], "[0].em"], [["ok", {"label" => "nested", "href" => "/a"}], "[1].label"]
+        ]
       when :inline
         # No "": a hidden text node may hold one, so it is not always an error.
         link = ->(href) { {"label" => "x", "href" => href} }

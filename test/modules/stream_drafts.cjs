@@ -179,6 +179,48 @@ async function check(page, url) {
     await expectCard('synchronous autosave on ' + event);
   }
 
+  for (const kind of ['checkbox', 'radio', 'select', 'multiple']) {
+    await start();
+    await title.evaluate((el, kind) => {
+      const field = document.createElement(['select', 'multiple'].includes(kind) ? 'select' : 'input');
+      field.name = field.id = 'choice';
+      if (field instanceof HTMLSelectElement) {
+        field.multiple = kind === 'multiple';
+        field.add(new Option('A', 'a', true, true));
+        field.add(new Option('B', 'b'));
+      } else field.type = kind;
+      el.form.append(field);
+      field.addEventListener('input', () => el.form.requestSubmit(), { once: true });
+      el.form.addEventListener('turbo:submit-end', e => { window.done = e.detail.success; }, { once: true });
+    }, kind);
+    const choice = page.locator('#choice');
+    if (kind === 'select' || kind === 'multiple') await choice.selectOption(kind === 'multiple' ? ['a', 'b'] : 'b');
+    else await choice.check();
+    await page.waitForFunction(() => window.done);
+    await send('replace');
+    await expectCard(kind + ': change after input does not re-dirty a saved choice');
+  }
+
+  // A later change with no input is not a duplicate if the selection
+  // changed, even when the first selected option is still the same.
+  await start();
+  await title.evaluate(el => {
+    const field = document.createElement('select');
+    field.multiple = true;
+    field.name = 'zones[]';
+    field.add(new Option('A', 'a', true, true));
+    field.add(new Option('B', 'b'));
+    el.form.append(field);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await save(204);
+  await card.locator('select').evaluate(field => {
+    field.options[1].selected = true;
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await send('replace');
+  await expectCard('later change retains a second selection', 'Original', '1');
+
   await start();
   await title.evaluate(el => {
     el.form.reset();

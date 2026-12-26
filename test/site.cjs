@@ -27,6 +27,9 @@ assert(!JSON.parse(text('contract.json')).components.revision_board);
 assert(text('llms.txt').includes('/tokens.json') && text('llms.txt').includes('/docs/COMPONENTS.md'));
 for(const key of Object.keys(tokens))assert(text('themes.html').includes('<code>'+key+'</code>'),key);
 assert(text('forms.html').includes('turbo_stream_action_tag'));
+assert(text('forms.html').includes('Action Cable'));
+for (const part of ['id="openers"', 'appearance: :bare', 'render_phlex PlanCard.new', 'numbering guide'])
+  assert(text('docs.html').includes(part), part);
 for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});

@@ -7,6 +7,29 @@ class OffensesTest < PluginTest
     inline_run_typo: ['{ui: :text, text: ["a ", {stong: "x"}]}', [[PROPERTY, "stong"]]],
     inline_link_typo: ['{ui: :text, text: [{label: "x", url: "/a"}]}', [[PROPERTY, "url"]]],
     inline_extra_key: ['{ui: :alert, title: "t", description: [{strong: "x", colour: "red"}]}', [[PROPERTY, "colour"]]],
+    inline_label_strong_typo: ['{ui: :text, text: [{label: ["Read ", {stong: "guide"}], href: "/docs"}]}',
+      [[PROPERTY, "stong"]]],
+    inline_label_em_typo: ['{ui: :text, text: [{label: [{emm: "notes"}], href: "/docs"}]}', [[PROPERTY, "emm"]]],
+    inline_label_extra_key: ['{ui: :text, text: [{label: [{strong: "guide", colour: "red"}], href: "/docs"}]}',
+      [[PROPERTY, "colour"]]],
+    inline_label_mixed_emphasis: ['{ui: :text, text: [{label: [{strong: "a", em: "b"}], href: "/docs"}]}',
+      [[PROPERTY, "em"]]],
+    inline_label_nested_link: ['{ui: :text, text: [{label: [{label: "inner", href: "/b"}], href: "/a"}]}',
+      [[PROPERTY, "label"], [PROPERTY, "href"]]],
+    inline_label_nested_link_extra_href: ['{ui: :text, text: [{label: [{strong: "inner", href: "/b"}], href: "/a"}]}',
+      [[PROPERTY, "href"]]],
+    inline_label_string_keys_typo: ['{"ui" => "text", "text" => [{"label" => [{"stong" => "x"}], "href" => "/a"}]}',
+      [[PROPERTY, "stong"]]],
+    inline_hint_control_typo: ['{ui: :input, label: "Email", hint: ["See ", {stong: "policy"}]}',
+      [[PROPERTY, "stong"]]],
+    inline_hint_checkbox_nested_link: ['{ui: :checkbox, label: "Accept", hint: ["Read ", {label: [{label: "terms", href: "/b"}], href: "/terms"}]}',
+      [[PROPERTY, "label"], [PROPERTY, "href"]]],
+    inline_hint_fieldset_typo: ['{ui: :fieldset, label: "Access", hint: [{label: [{emm: "roles"}], href: "/roles"}], children: []}',
+      [[PROPERTY, "emm"]]],
+    inline_hint_progress_typo: ['{ui: :progress, label: "Upload", value: 40, hint: [{label: "log", url: "/log"}]}',
+      [[PROPERTY, "url"]]],
+    inline_description_list_label_typo: ['{ui: :description_list, items: [{term: "Docs", ' \
+      'value: [{label: [{stong: "guide"}], href: "/docs"}]}]}', [[PROPERTY, "stong"]]],
     unknown_component: ['{ui: :buton, label: "Save"}', [[COMPONENT, "buton"]]],
     unknown_component_string: ['{"ui" => "buton", "label" => "Save"}', [[COMPONENT, "buton"]]],
     unknown_property: ['{ui: :button, label: "Save", colour: "red"}', [[PROPERTY, "colour"]]],
@@ -77,7 +100,12 @@ class OffensesTest < PluginTest
       control: ['bauplan_ui_form({ui: :input, attribute: :name, type: :telephone}, model: @room)', [[VALUE, "input.type"]]],
       builder: ['f.bauplan_ui(ui: :checkbox, attribute: :active, colour: "red")', [[PROPERTY, "colour"]]],
       nested_template: ['bauplan_ui_form({ui: :stack, children: [{ui: :fields_for, association: :rooms, ' \
-        'children: [{ui: :input, attribute: :title, size: :huge}]}]}, model: @project)', [[VALUE, "input.size"]]]
+        'children: [{ui: :input, attribute: :title, size: :huge}]}]}, model: @project)', [[VALUE, "input.size"]]],
+      bound_hint_label_typo: ['f.bauplan_ui(ui: :input, attribute: :email, hint: [{label: [{stong: "guide"}], href: "/docs"}])',
+        [[PROPERTY, "stong"]]],
+      bound_select_hint_nested_link: ['bauplan_ui_form({ui: :select, attribute: :role, options: @roles, ' \
+        'hint: [{label: [{label: "inner", href: "/b"}], href: "/a"}]}, model: @room)',
+        [[PROPERTY, "label"], [PROPERTY, "href"]]]
     })
   end
 
@@ -85,7 +113,9 @@ class OffensesTest < PluginTest
     assert_offenses({
       dynamic_sibling: ['bauplan_ui(ui: :stack, children: [header_node, {ui: :badge, label: "x", tone: :pink}])', [[VALUE, "badge.tone"]]],
       dynamic_value_beside_bad: ['bauplan_ui(ui: :button, label: t(".save"), variant: :loud)', [[VALUE, "button.variant"]]],
-      dynamic_value_beside_unknown: ['bauplan_ui(ui: :button, label: @label, colour: "red")', [[PROPERTY, "colour"]]]
+      dynamic_value_beside_unknown: ['bauplan_ui(ui: :button, label: @label, colour: "red")', [[PROPERTY, "colour"]]],
+      dynamic_sibling_in_inline_label: ['bauplan_ui(ui: :text, text: [{label: [prefix, {stong: "x"}], href: path}])',
+        [[PROPERTY, "stong"]]]
     })
   end
 
@@ -113,7 +143,24 @@ class OffensesTest < PluginTest
         end
       end
     RUBY
-    offenses = lint({located: source}).fetch(:located)
+    inline_source = <<~RUBY
+      bauplan_ui(
+        ui: :input,
+        label: "Email",
+        hint: [
+          "Read ",
+          {
+            label: [
+              "the ",
+              {stong: "policy"}
+            ],
+            href: "/policy"
+          }
+        ]
+      )
+    RUBY
+    results = lint({located: source, inline_label: inline_source})
+    offenses = results.fetch(:located)
     {COMPONENT => "ui: :buton", PROPERTY => 'colour: "red"', VALUE => "variant: :loud"}.each do |cop, pair|
       line = source.lines.index { |text| text.include?(pair) }
       from = source.lines[line].index(pair)
@@ -125,6 +172,16 @@ class OffensesTest < PluginTest
       assert_operator location["last_column"], :<=, from + pair.length, "#{cop} ends after #{pair}"
     end
     assert_equal 3, offenses.size, summarize(offenses).join("\n")
+
+    inline_offenses = results.fetch(:inline_label)
+    assert_equal 1, inline_offenses.size, summarize(inline_offenses).join("\n")
+    pair = 'stong: "policy"'
+    line = inline_source.lines.index { |text| text.include?(pair) }
+    from = inline_source.lines[line].index(pair)
+    location = inline_offenses.first.fetch("location")
+    assert_equal [line + 1, line + 1], location.values_at("start_line", "last_line")
+    assert_operator location["start_column"], :>=, from + 1
+    assert_operator location["last_column"], :<=, from + pair.length
   end
 
   # The registry is the truth: no component or enum may be missed by a hand-kept list.
@@ -143,6 +200,13 @@ class OffensesTest < PluginTest
         elsif type == :bool
           wrong[:"#{name}_#{key}_bool"] = ["BauplanUI.render(ui: :#{name}, #{key}: \"zz_nope\")", [[VALUE, "#{name}.#{key}"]]]
           right[:"#{name}_#{key}_bools"] = "BauplanUI.render(ui: :#{name}, #{key}: true)\nBauplanUI.render(ui: :#{name}, #{key}: false)"
+        elsif type == :inline
+          wrong[:"#{name}_#{key}_inline"] = [
+            "BauplanUI.render(ui: :#{name}, #{key}: [{label: [{stong: \"x\"}], href: \"/a\"}])",
+            [[PROPERTY, "#{name}.#{key}.label"]]
+          ]
+          right[:"#{name}_#{key}_inline"] =
+            "BauplanUI.render(ui: :#{name}, #{key}: [\"a \", {strong: \"b\"}, {label: [\"c \", {em: \"d\"}], href: \"/x\"}])"
         end
       end
     end

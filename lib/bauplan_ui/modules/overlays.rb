@@ -15,22 +15,31 @@ module BauplanUI
     list: {menu_item: true, record: {label: :text}, optional: OVERLAY_ITEM.merge(data: :attrs, checked: :bool, dialog: :id)}
   }.freeze
 
+  OPENER_APPEARANCES = %i[button bare block].freeze
+
   # Project-specific visuals inside a single library-owned, non-submitting button.
   # The block supplies phrasing content only, never the surrounding control.
-  def self.register_opener(name, required: {}, optional: {}, description: nil, example: nil, &content)
+  # The registration chooses how much of the button shows: button keeps the library
+  # face, bare is as wide as its content, block fills the available width. Nodes cannot.
+  def self.register_opener(name, appearance: :button, required: {}, optional: {}, description: nil, example: nil, &content)
     raise ArgumentError, "opener content required" unless content
+    unless OPENER_APPEARANCES.include?(appearance)
+      raise ArgumentError, "appearance: expected one of #{OPENER_APPEARANCES.map(&:inspect).join(', ')}"
+    end
     keys = required.keys + optional.keys
-    reserved = BASE.keys + INTERACTION.keys + %i[ui label disabled type close command commandfor form name value formaction formnovalidate]
+    reserved = BASE.keys + INTERACTION.keys + %i[ui label appearance disabled type close command commandfor form name value formaction formnovalidate]
     unless keys.all?(Symbol) && keys.uniq == keys && (keys & reserved).empty?
       raise ArgumentError, "use unique, non-reserved symbol keys for opener props"
     end
+    face, body, chromeless = appearance == :button ? %w[bpu-btn bpu-btn-body] : ["bpu-opener", "bpu-opener-body", appearance.to_s]
     register(name, kind: :action, required: {label: :text}.merge(required),
              optional: BASE.merge(disabled: :bool).merge(optional), description: description, example: example) do |n|
-      button(**attrs(n), type: "button", class: "bpu-btn", aria_label: n[:label], commandfor: n[:commandfor], command: n[:command]) do
-        span(class: "bpu-btn-body") { instance_exec(n.slice(:label, *keys), &content) }
+      button(**attrs(n), type: "button", class: face, data_bpu_appearance: chromeless,
+             aria_label: n[:label], commandfor: n[:commandfor], command: n[:command]) do
+        span(class: body) { instance_exec(n.slice(:label, *keys), &content) }
       end
     end
-    registry.fetch(name.to_s)[:opener] = true
+    registry.fetch(name.to_s).merge!(opener: true, opener_appearance: appearance)
   end
 
   class View

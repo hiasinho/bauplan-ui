@@ -11,6 +11,7 @@ bundle exec ruby test/readiness/server.rb inspections
 bundle exec ruby test/readiness/server.rb drawings
 ```
 
+- [Live drawing review](live/README.md). Run `node test/readiness/live/check.cjs` to check two independent sessions editing the same record over Action Cable.
 - [Drawing register](drawings.cjs). Switch between English and German. Check the word order, follow the reviewer link and archive a drawing from the menu. Without JavaScript, use the confirmation page and its native form.
 - [Glass pavilion](inspections.cjs). Open Inspection, try the temporary checks and edit the inspection. Hold the sill for repair without assigning a trade, recover from the error and save. Release it and check that the server ignores the inactive trade even without JavaScript. The card renders an authorized Ruby object with a project component; the actions use a project icon.
 - [Studio settings](membership/JOBS.md). Change your name and tab out, change time zone, or turn off email. Clear your name to see a failed save, then correct it. Manage a teammate and check the seat count after removal. With scripts disabled, submit preferences explicitly.

@@ -119,7 +119,7 @@
   function show(root, {point, last, preview} = {}) {
     const box = panel(root);
     cancelPreview(root);
-    if (!box?.isConnected || !trigger(root) || trigger(root).disabled) return;
+    if (!box?.isConnected || !trigger(root)?.matches(':enabled')) return;
     outside(root);
     expanded(root, true);
     if (box.matches('.bpu-modal')) {
@@ -257,6 +257,7 @@
     if (!root || e.defaultPrevented) return;
     const box = panel(root);
     if (button) {
+      if (button.matches(':disabled')) return;
       if (button.hasAttribute('commandfor')) e.preventDefault();
       if (kind(root) === 'toast') return notify(box);
       if (kind(root) === 'tooltip') return show(root, {preview: true});
@@ -339,7 +340,7 @@
   for (const name of ['turbo:morph', 'turbo:morph-element']) on(name, () => { reposition(); stackNotices(); });
   on('contextmenu', e => {
     const button = e.target.closest(opener);
-    if (!button || kind(owner(button)) !== 'context_menu' || button.disabled) return;
+    if (!button || kind(owner(button)) !== 'context_menu' || button.matches(':disabled')) return;
     e.preventDefault();
     const {clientX: left, clientY: top} = e;
     show(owner(button), { point: {left, top, right: left, bottom: top, width: 0} });

@@ -161,7 +161,7 @@ module BauplanUI
 
   register :progress, kind: :content, required: {label: :text},
     optional: BASE.merge(value: {number: [0, 1_000_000_000]}, max: {number: [0.001, 1_000_000_000]},
-      tone: TONES, size: %w[sm md lg], show_value: :bool, value_text: :text, hint: :text) do |n|
+      tone: TONES, size: %w[sm md lg], show_value: :bool, value_text: :text, hint: :inline) do |n|
     key = n.fetch(:id) { next_id }
     max = n.fetch(:max, 100)
     indeterminate = !n.key?(:value)
@@ -181,11 +181,12 @@ module BauplanUI
         id: part_id(key, "bar"),
         class: "bpu-progress-bar",
         max: max,
-        aria_valuetext: value_text
+        aria_valuetext: value_text,
+        aria_describedby: n[:hint] && part_id(key, "hint")
       }
       progress_attrs[:value] = val unless indeterminate
       progress(**progress_attrs) { plain value_text }
-      small(class: "bpu-progress-hint") { plain n[:hint] } if n[:hint]
+      small(id: part_id(key, "hint"), class: "bpu-progress-hint") { inline_text(n[:hint]) } if n[:hint]
     end
   end
 

@@ -6,6 +6,7 @@ const Ajv2020 = require('ajv/dist/2020')
 // Use the live registry in a separate process, including the shipped recipe.
 const ruby = (source, input) => JSON.parse(execFileSync('bundle', [
   'exec', 'ruby', '-Ilib', '-rbauplan_ui', '-rbauplan_ui/schema', '-r./examples/extension', '-r./examples/project_icon', '-e', `
+  BauplanUI.register(:plan_caption, kind: :content, required: {caption: :inline_label}) { |n| inline_text(n[:caption]) }
   class ProjectSurvey; end
   BauplanUI.register(:survey_label, kind: :survey, fits: :content,
     optional: {survey: {ruby: ProjectSurvey}}) { |n| span { plain "Survey" } }
@@ -92,17 +93,43 @@ const inlineFields = {
   'bubble.text': v => ({ui:'bubble', text:v})
 }
 const link = {label:'the plan', href:'/plans/1'}
-const inlineValid = ['Read', ['Read'], [' Read ', {strong:'now'}], [{em:'today'}, ' ', {strong:'only'}],
-  ['', link, '  '], [link], [{strong:'A'}, '\n\t', {em:'B'}]]
+const labelValid = ['Read', ['Read'], [' Read ', {strong:'now'}], [{em:'today'}, ' ', {strong:'only'}],
+  ['', {strong:'A'}, '\n\t', {em:'B'}], [' ', {em:'B'}, ' ']]
+const formatted = {...link, label:['Plan ', {strong:'A'}, ' ', {em:'revised'}]}
+const inlineValid = [...labelValid, ['', link, '  '], [link], ['See ', formatted, '.'], [{...link, label:[{strong:'A'}]}]]
 const inlineInvalid = ['', '  ', [], ['  '], ['', ' \t\n'], 5, null, true, {strong:'bare'}, link, [['nested']], ['a', 5],
   ['a', null], [{}], [{html:'<b>x</b>'}], [{strong:''}], [{em:' '}], [{strong:'a', em:'b'}], [{strong:'a', class:'x'}],
   [{label:'x'}], [{href:'/x'}], [{label:' ', href:'/x'}], [{...link, target:'_blank'}], [{...link, action:'plan#open'}],
   [{...link, href:'/a\u00a0b'}], [{...link, href:'javascript:alert(1)'}], [{...link, href:'//evil.example'}], [{...link, href:'http://example.com'}],
-  [{ui:'button', label:'Run'}]]
+  [{ui:'button', label:'Run'}], [{...formatted, href:'javascript:x'}]]
+// A link label and a project :inline_label prop share the same nonrecursive type.
+const caption = value => ({ui:'plan_caption', caption:value})
+const linked = label => ({ui:'text', text:['See ', {...link, label}]})
+for (const build of [caption, linked]) {
+  valid.push(...labelValid.map(build))
+  invalid.push(...[...inlineInvalid, [link], ['See ', formatted], [{strong:['A']}]].map(build))
+}
+assert.ok(recipe({...card, details:[{...text, text:[formatted]}]}))
+assert.ok(!recipe({...card, details:[linked([link])]}))
 for (const build of Object.values(inlineFields)) {
   valid.push(...inlineValid.map(build))
   invalid.push(...inlineInvalid.map(build))
 }
+// Top-level hints accept inline runs; option hints and control metadata stay plain.
+for (const ui of ['field', 'select', 'switch', 'checkbox', 'date_picker', 'progress', 'input', 'textarea',
+  'native_select', 'input_group', 'input_otp', 'radio_group', 'slider', 'combobox', 'fieldset', 'multi_select', 'file_upload']) {
+  const node = examples.find(example => example.ui === ui)
+  assert.equal(schema.$defs[ui].properties.hint.$ref, '#/$defs/Inline', ui)
+  valid.push({...node, hint:['See ', formatted]})
+  invalid.push({...node, hint:[{...link, label:[link]}]})
+}
+for (const ui of ['radio_group', 'toggle_group', 'combobox', 'multi_select']) {
+  const option = {label:'Hall', value:'hall', hint:'Ground floor'}
+  const node = {ui, label:'Room', options:[option], name:ui === 'multi_select' ? 'rooms[]' : 'room'}
+  valid.push(node)
+  invalid.push({...node, options:[{...option, hint:[formatted]}]})
+}
+for (const key of ['name', 'label', 'error']) invalid.push({ui:'input', label:'Room', [key]:[formatted]})
 // Only text takes "", and only as a hidden placeholder. Names and attributes stay plain.
 const hidden = {ui:'text', hidden:true}
 valid.push({...hidden, text:''}, {...hidden, text:['Ready']})
@@ -131,12 +158,14 @@ const pick = list => list[random(list.length)]
 const words = ['', ' ', '\n\t', '\u000b\f\r', '\u0000', '\u00a0', '\u2003', 'Save', ' padded ', '界', '<b>x</b>']
 const keys = ['strong', 'em', 'label', 'href', 'html']
 const hrefs = ['/a', '?q=1', '#top', 'https://example.com', 'mailto:a@example.com', 'tel:+15550100', '//x', 'javascript:x', 'a', '/a b', '']
+const labelRun = () => pick([pick(words), {strong: pick(words)}, {em: pick(words)}, link])
 const run = () => {
   switch (random(9)) {
     case 0: return pick(words)
     case 1: return {strong: pick(words)}
     case 2: return {em: pick(words)}
-    case 3: case 4: return {label: pick(words), href: pick(hrefs)}
+    case 3: return {label: pick(words), href: pick(hrefs)}
+    case 4: return {label: Array.from({length: random(4)}, labelRun), href: pick(hrefs)}
     case 5: return pick([5, null, false, [pick(words)]])
     case 6: return Object.fromEntries(Array.from({length: random(3)}, () => { const k = pick(keys); return [k, k === 'href' ? pick(hrefs) : pick(words)] }))
     default: return pick(['Read', 'the plan', ' '])

@@ -1,8 +1,20 @@
 @layer bauplan_ui.patterns {
-  .bpu-overlay { max-width:100%; min-width:0; width:fit-content }
+  .bpu-overlay,.bpu-dialog:has(> .bpu-opener[data-bpu-appearance=bare]) { max-width:100%; min-width:0; width:fit-content }
   .bpu-overlay > .bpu-btn[aria-expanded=true]:is([data-variant=outline],[data-variant=ghost]) {
     background:var(--subtle); border-color:var(--edge)
   }
+  /* A registered opener without the button face. Block layout keeps line-box space out of the wrapper. */
+  .bpu-opener {
+    appearance:none; display:block; flex:none; width:fit-content; min-width:24px; max-width:100%; min-height:24px;
+    margin:0; padding:0; border:0; border-radius:var(--corner); background:none; box-shadow:none;
+    color:inherit; font:inherit; letter-spacing:inherit; text-align:start; touch-action:manipulation
+  }
+  .bpu-opener[data-bpu-appearance=bare] { display:flex; align-items:center; justify-content:center }
+  .bpu-opener-body { display:block; min-width:0; overflow-wrap:anywhere }
+  .bpu-opener[data-bpu-appearance=block],
+  :is(.bpu-overlay,.bpu-dialog):has(> .bpu-opener[data-bpu-appearance=block]) { width:100% }
+  .bpu .bpu-opener:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+  .bpu-opener:disabled { opacity:.62 }
   .bpu .bpu-modal,.bpu-float,.bpu-toast {
     color:var(--ink); background:var(--paper); box-shadow:var(--floating);
     border:1px solid var(--line); border-radius:var(--radius);
@@ -125,11 +137,13 @@
   .bpu-toast-link { width:fit-content; color:var(--ink); font-size:13px; text-underline-offset:3px; font-weight:550 }
 
   @media (pointer:coarse) {
+    .bpu-opener { min-width:44px; min-height:44px; -webkit-tap-highlight-color:transparent }
     .bpu-drawer-handle { padding:20px 0 }
     .bpu-menu-trigger,.bpu-menu-item { min-height:44px }
     .bpu-command-input { font-size:16px }
   }
   @media (forced-colors:active) {
+    .bpu-opener:disabled { color:GrayText; opacity:1 }
     .bpu-menu-item[aria-selected=true] { outline:2px solid Highlight; outline-offset:-2px }
     .bpu-menu-item[aria-disabled=true] { color:GrayText; opacity:1 }
   }
