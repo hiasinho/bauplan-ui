@@ -314,7 +314,7 @@ async function runEngineSuite(engineInfo, nestedHtml, railsUrl) {
       try {
         await page.goto(`${ORIGIN}index.html`);
         await page.evaluate(() => document.fonts.ready);
-        for(const drawing of ['plan','elevation','model']){
+        for(const drawing of ['model','plan','elevation','mark']){
           const button=page.locator('[data-drawing='+drawing+']');
           await button.press('Enter');
           await page.locator('.model img').evaluate(img=>img.decode());

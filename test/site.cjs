@@ -173,12 +173,20 @@ for(const link of [playbook,skill,'contract/form.json','contract/conditional.jso
     assert(await p.locator('[data-glyph=chevron-left]').isVisible());
     assert(!await p.locator('[data-glyph=trash]').isVisible());
     await p.goto(origin+'index.html');
-    for(const drawing of ['plan','elevation','model']){
+    const hero=p.locator('.model img');
+    assert.equal(await hero.getAttribute('src'),'mark.webp');
+    await hero.evaluate(img=>img.decode());
+    const height=await hero.evaluate(img=>img.clientHeight);
+    for(const drawing of ['model','plan','elevation','mark']){
       const button=p.locator('[data-drawing='+drawing+']');
       await button.press('Enter');
       await p.locator('.model img').evaluate(img=>img.decode());
       assert.equal(await button.getAttribute('aria-pressed'),'true');
-      assert.equal(await p.locator('.model img').getAttribute('src'),drawing+'.webp');
+      assert.equal(await hero.getAttribute('src'),drawing+'.webp');
+      assert.equal(await hero.evaluate(img=>img.clientHeight),height);
+      const subject=drawing==='mark'?'BauplanUI':'West studio';
+      assert.equal(await p.locator('.model figcaption span').textContent(),subject);
+      assert((await hero.getAttribute('alt')).includes(subject));
       assert.equal(await p.locator('.model button[aria-pressed=true]').count(),1);
     }
     const bookmark=p.locator('[data-site=bookmark]');

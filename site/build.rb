@@ -97,7 +97,7 @@ module Site
     body=yield
     write(path,<<~HTML)
     <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>#{name}</title>
-    <meta name="description" content="#{desc}"><meta property="og:title" content="#{name}"><meta property="og:description" content="#{desc}"><meta property="og:image" content="#{URL}/model.webp">
+    <meta name="description" content="#{desc}"><meta property="og:title" content="#{name}"><meta property="og:description" content="#{desc}"><meta property="og:image" content="#{URL}/mark.webp">
     <link rel="icon" href="#{prefix}favicon.svg"><link rel="preload" as="font" href="#{prefix}inter.woff2" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="#{prefix}bauplan-ui.css"><link rel="stylesheet" href="#{prefix}site.css"><style id="live-theme"></style>
     <script defer src="#{prefix}bauplan-ui.js"></script><script defer src="#{prefix}theme.js"></script><script defer src="#{prefix}search.js"></script><script defer src="#{prefix}site.js"></script>#{'<script defer src="home.js"></script>' if hero}</head>
@@ -110,6 +110,12 @@ module Site
     HTML
   end
   def home
+    drawings = [
+      ['Mark', 'BauplanUI', 'The BauplanUI B in graphite, vermilion and ultramarine on a dimensioned drawing'],
+      ['Model', 'West studio', 'West studio scale model with a red tower, a blue stairwell and a roof terrace'],
+      ['Plan', 'West studio', 'Roof plan of West studio'],
+      ['Elevation', 'West studio', 'Front elevation of West studio']
+    ]
     page('index.html','') do
       project={ui:'card',data:{sample:'project'},media:{ui:'artwork',src:'/art/studio.webp',alt:'West studio windows and roof terrace'},children:[
         {ui:'split',children:[{ui:'stack',gap:'xs',children:[{ui:'text',text:'West studio',role:'heading'},{ui:'text',text:'Window assembly',role:'muted'}]},
@@ -121,9 +127,9 @@ module Site
       <h1>Form follows<br>specification<span>.</span></h1>
       <p>A Rails UI library for coding agents. Combine #{NAMES.size} components in Ruby or JSON. BauplanUI checks each property and renders the HTML.</p>
       <div class="cta">#{anchor('Get started','docs.html')}#{anchor('Browse components','components.html','outline',nil)}</div></div>
-      <figure class="model"><img fetchpriority="high" src="model.webp" width="1440" height="1040" alt="West studio scale model with a red tower, a blue stairwell and a roof terrace">
-      <figcaption><span>West studio</span><div role="group" aria-label="Drawing view">
-      #{[['Model','Scale model'],['Plan','Roof plan'],['Elevation','Front elevation']].map.with_index { |(view,description),i| %(<button type="button" data-drawing="#{view.downcase}" data-description="#{description} of West studio" aria-pressed="#{i.zero?}">#{view}</button>) }.join}</div></figcaption></figure></section>
+      <figure class="model"><img fetchpriority="high" src="mark.webp" width="1350" height="990" alt="#{h drawings.first.last}">
+      <figcaption><span>#{drawings.first[1]}</span><div role="group" aria-label="Drawing view">
+      #{drawings.map.with_index { |(view,subject,description),i| %(<button type="button" data-drawing="#{view.downcase}" data-subject="#{subject}" data-description="#{h description}" aria-pressed="#{i.zero?}">#{view}</button>) }.join}</div></figcaption></figure></section>
       <section id="examples" class="wrap"><div class="sample-head"><div class="sample-tabs" role="group" aria-label="Preview screens">
       #{['Studio','Workspace','Settings'].map.with_index { |name,i| %(<button data-sample-tab="#{i}" aria-pressed="#{i.zero?}">#{name}</button>) }.join}</div>
       <div class="toolrow"><div class="palette">#{swatches}</div>#{btn('Customize','sliders-horizontal','tune')}</div></div>
@@ -244,7 +250,7 @@ module Site
       FileUtils.mkdir_p("#{OUT}/#{dir}")
       FileUtils.cp(Dir["studio/#{dir}/*.{jpg,webp}"],"#{OUT}/#{dir}")
     end
-    %w[model.webp plan.webp elevation.webp site.css site.js home.js].each { |f| FileUtils.cp("site/#{f}",OUT) }
+    %w[mark.webp model.webp plan.webp elevation.webp site.css site.js home.js].each { |f| FileUtils.cp("site/#{f}",OUT) }
     FileUtils.cp('assets/theme.js',OUT)
     FileUtils.cp('build/index.html',"#{OUT}/studio.html") if File.file?('build/index.html')
     write('bauplan-ui.css',BauplanUI.asset('css'))

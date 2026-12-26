@@ -6,6 +6,7 @@
       const image=$('.model img');
       image.src=b.dataset.drawing+'.webp';
       image.alt=b.dataset.description;
+      $('.model figcaption span').textContent=b.dataset.subject;
       document.querySelectorAll('[data-drawing]').forEach(t=>t.setAttribute('aria-pressed',t===b));
     }
     if(b.dataset.sampleTab!==undefined){
