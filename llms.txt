@@ -2,6 +2,7 @@
 
 ## New Rails application
 
+- [Install prompt](https://hiasinho.github.io/bauplan-ui/install.txt): install BauplanUI in a Rails app.
 - [Application playbook](https://hiasinho.github.io/bauplan-ui/docs/APPLICATIONS.md): job, permissions, states, design criteria and proof before components.
 - [Agent skill](https://hiasinho.github.io/bauplan-ui/skills/bauplan-ui/SKILL.md): the same method as a reusable skill.
 

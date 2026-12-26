@@ -12,7 +12,23 @@
 <button class="site-square" type="button" data-site="mode" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
 <button class="site-square nav-open" type="button" data-site="navigation" aria-label="Navigation" aria-expanded="false"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header>
 <main id="content"><article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v2.2.0</div><h1>Getting started</h1><p>Pass a Ruby hash or JSON object to a Rails view. BauplanUI renders the HTML on the server. You can use the JavaScript file without a build step.</p></div>
-<nav class="guide-nav"><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
+<nav class="guide-nav"><a href="#install-prompt">Install prompt</a><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
+<h2 id="install-prompt">Install with a coding agent</h2>
+<p>Paste this prompt into your agent with the Rails project open. <a href="install.txt">Plain text</a> · <a href="#install">Manual install</a></p>
+<div class="snippet"><div><span>Install prompt</span><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>Install BauplanUI in this Rails app. Check existing setup first. Keep current screens intact and ask before changing a version pin.
+
+1. Add this to the Gemfile if missing:
+   gem &quot;bauplan_ui&quot;, github: &quot;hiasinho/bauplan-ui&quot;, tag: &quot;v2.2.0&quot;
+
+2. Run `bundle install` and `bundle exec bauplan-ui install` from the Rails root. Read skills/bauplan-ui/SKILL.md in the directory returned by `bundle show bauplan_ui`. If the project uses agent skills, copy it there without overwriting local edits.
+
+3. Include BauplanUI::Helper in ApplicationHelper. In the layout head, load /bauplan-ui/bauplan-ui.css and defer /bauplan-ui/bauplan-ui.js once. Wrap only BauplanUI content in an element with class=&quot;bpu&quot;.
+
+4. Run `bundle exec bauplan-ui verify` and relevant app tests. In a temporary Rails view, try:
+   &lt;div class=&quot;bpu&quot;&gt;&lt;%= bauplan_ui(ui: :button, label: &quot;Preview&quot;) %&gt;&lt;/div&gt;
+   Check styling and both asset requests in a local browser. Remove temporary code.
+
+Report the version, changes and checks, including any you skipped. Do not commit or deploy.</code></pre></div>
 <p>Upgrading from 1.x? Follow the <a href="https://github.com/hiasinho/bauplan-ui/blob/main/MIGRATING.md">2.0 migration guide</a> before replacing your gem and assets.</p>
 <h2 id="new-app">Start a new application</h2><p>Write down the job, permissions, states and small-screen criteria before you choose components. The <a href="docs/APPLICATIONS.md">application playbook</a> works through an example from the first note to the handoff. The <a href="skills/bauplan-ui/SKILL.md">BauplanUI skill</a> gives your agent the same method.</p>
 <h2 id="install">1. Install in Rails</h2><p>Add this release to your Gemfile. BauplanUI uses Phlex to render components in your ERB views.</p>
