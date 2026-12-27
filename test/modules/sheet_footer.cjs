@@ -333,14 +333,24 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-Ilib', '-rb
       await page.close();
     }
 
-    // Without the script the footer still stays put where it fits, and everything remains reachable where it does not.
+    // A server-open fallback must not switch scrollers and lose the reader's place on rotation.
+    {
+      const page = await load('served', {width: 360, height: 640, touch: true, script: false, theme: 'dark'});
+      const panel = page.locator('dialog[open]');
+      await page.locator('#room-8').scrollIntoViewIfNeeded();
+      const before = await panel.evaluate(el => el.scrollTop);
+      assert(before > 0, 'the dialog is the single scroll region');
+      await shot(page, 'no-script-reading');
+      await page.setViewportSize({width: 760, height: 350});
+      await shot(page, 'no-script-rotated');
+      assert(await panel.evaluate(el => el.scrollTop) >= before - 1, 'rotation retained the reading position');
+      await page.close();
+    }
+    // Both the fields and the footer stay reachable without the script.
     for (const [name, width, height] of [['served', 1040, 740], ['served', 844, 390], ['served_tall', 320, 568]]) {
       const page = await load(name, {width, height, script: false});
       const last = page.locator('.bpu-panel-foot button').last();
-      if (height === 740) {
-        const box = await last.boundingBox();
-        assert(box.y > 0 && box.y + box.height < height, 'the footer is in view');
-      }
+      assert(flowing(await look(page)), 'one scrolling dialog even for a tall footer');
       for (const target of [page.locator('#code'), last, page.locator('#room-1')]) {
         await target.scrollIntoViewIfNeeded();
         const box = await target.boundingBox();

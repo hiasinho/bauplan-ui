@@ -70,7 +70,9 @@
     padding-bottom:calc(var(--unit) * 3 + var(--sheet-bottom))
   }
   @media (min-height:30rem) {
-    .bpu .bpu-sheet:not([data-bpu-flow]) > .bpu-sheet-body {
+    /* A server-open sheet without enhancement cannot transfer the reading
+       position between scrollers on rotation. Keep the dialog as its scroller. */
+    .bpu .bpu-sheet:modal:not([data-bpu-flow]) > .bpu-sheet-body {
       flex:1 1 0; min-height:10rem; overflow:auto; overscroll-behavior:contain; scroll-padding-block:24px
     }
   }

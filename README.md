@@ -90,7 +90,7 @@ Use a block for an ERB partial, not for markup stored in a string. `app_shell` a
 <% end %>
 ```
 
-The footer button submits the form by ID. A sheet keeps its `footer:` below the scrolling content when there is room. For short screens or tall action groups, the entire sheet scrolls. A form or frame is one child, so put a `stack` block inside it for spacing. For native events on a dialog, sheet or drawer, use `dialog_data: {action: "close->editor#restore"}` with your Stimulus controller. `data:` stays on the wrapper.
+The footer button submits the form by ID. A sheet keeps its `footer:` below the scrolling content when there is room. The entire sheet scrolls on short screens, with tall action groups or in the server-open fallback without JavaScript. A form or frame is one child, so put a `stack` block inside it for spacing. For native events on a dialog, sheet or drawer, use `dialog_data: {action: "close->editor#restore"}` with your Stimulus controller. `data:` stays on the wrapper.
 
 Only `bauplan_ui` in Action View accepts this block. Render nonblank content and omit the body slot. Rails renders a layout’s yield separately: the outer scope does not assign IDs inside it. Use distinct field IDs or Rails namespaces for repeated editors of the same model. Keep business logic in Rails and return nodes from helpers for repeated patterns. The [decision dialog recipe](examples/decision_dialog.rb) shows how to share a typed command form. Don’t turn rendered markup into a node.
 

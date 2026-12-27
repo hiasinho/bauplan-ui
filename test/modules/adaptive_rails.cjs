@@ -127,11 +127,19 @@ async function assertOpen(page, label) {
 
 async function editLink(page, title, touch) {
   const link = page.getByRole('link', { name: `Edit ${title}` });
-  const [request] = await Promise.all([
-    page.waitForRequest(r => /\/objectives\/\d+\/edit/.test(r.url())),
-    touch ? link.tap() : link.click()
-  ]);
-  assert.equal(request.headers()['turbo-frame'], 'sheet');
+  // A hover may have already fetched the response. Assert the frame request
+  // Turbo issues on activation, even when it reuses that response.
+  await page.evaluate(() => {
+    window.editRequest = null;
+    document.querySelector('#sheet').addEventListener('turbo:before-fetch-request', event => {
+      const {url, fetchOptions} = event.detail;
+      window.editRequest = [url.href, new Headers(fetchOptions.headers).get('Turbo-Frame')];
+    }, {once: true});
+  });
+  const href = await link.evaluate(el => el.href);
+  if (touch) await link.tap(); else await link.click();
+  await page.waitForFunction(() => window.editRequest !== null);
+  assert.deepEqual(await page.evaluate(() => window.editRequest), [href, 'sheet']);
   return link;
 }
 
