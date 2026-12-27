@@ -102,7 +102,13 @@ const js = read('assets/modules/forms.js');
     await page.keyboard.press('Enter');
     assert.equal(await page.getAttribute('#secret', 'type'), 'text');
     assert.equal(await reveal.getAttribute('aria-pressed'), 'true');
-    await page.evaluate(() => document.dispatchEvent(new Event('turbo:before-cache')));
+    // A mutation can queue a refresh just before Turbo takes its snapshot.
+    // Force that frame to run before checking the markup a clone would see.
+    await page.evaluate(() => {
+      document.querySelector('#preview').append(document.createComment('pending refresh'));
+      document.dispatchEvent(new Event('turbo:before-cache'));
+    });
+    await frame();
     assert.equal(await page.getAttribute('#secret', 'type'), 'password');
     assert.equal(await reveal.getAttribute('aria-pressed'), 'false');
     assert.equal(await page.locator('.bpu-otp[data-bpu-ready]').count(), 0, 'snapshots keep the plain input');

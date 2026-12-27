@@ -34,7 +34,11 @@
   };
 
   // OTP: one real input (paste, autofill and submission stay native) painted into slots.
+  // Turbo clones on the next tick. A queued refresh or blur must not
+  // re-enable the slots in the meantime, even when the input still has focus.
+  const caching = new WeakSet();
   const paintOtp = root => {
+    if (caching.has(root)) return;
     const input = root.querySelector('input'), slots = root.querySelectorAll('.bpu-otp-slot');
     const focused = document.activeElement === input, at = Math.min(input.value.length, slots.length - 1);
     slots.forEach((slot, i) => {
@@ -281,15 +285,23 @@
       button.closest('.bpu-input-group').querySelector('input').type = 'password';
       button.setAttribute('aria-pressed', 'false');
     });
-    document.querySelectorAll('.bpu [data-bpu-otp][data-bpu-ready]').forEach(root => root.removeAttribute('data-bpu-ready'));
+    all('[data-bpu-otp]').forEach(root => {
+      caching.add(root);
+      root.removeAttribute('data-bpu-ready');
+    });
   };
   on('turbo:before-cache', settle);
   addEventListener('pagehide', settle);
 
   // One observer covers first paint, Turbo renders, frames, streams and morphs.
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
-  on('turbo:load', schedule);
-  addEventListener('pageshow', schedule);
+  const resume = () => {
+    all('[data-bpu-otp]').forEach(root => caching.delete(root));
+    schedule();
+  };
+  on('turbo:render', resume);
+  on('turbo:load', resume);
+  addEventListener('pageshow', resume);
   if (document.readyState === 'loading') on('DOMContentLoaded', refresh, { once: true });
   else refresh();
 })();

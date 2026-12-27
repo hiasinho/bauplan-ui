@@ -12,6 +12,7 @@
         "Check whether a sticky footer covers keyboard focus with the Playwright helper in `tools/focus.mjs`."
       ],
       "fixed": [
+        "A pending browser repaint no longer restores code slots before Turbo caches the plain one-time code field.",
         "Native details in the main content of a sidebar keep their disclosure arrows.",
         "Tab can reach a field immediately after opening a disclosure. Long dialogs and sheets leave room for the focused field in WebKit.",
         "Rails block rendering respects the current HTML safety of the captured buffer. Clicking inside a form no longer activates an enclosing card."
