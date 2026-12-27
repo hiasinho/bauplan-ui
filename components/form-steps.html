@@ -1,0 +1,714 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Form steps · BauplanUI</title>
+<meta name="description" content="Split one long form into titled steps with Back, Next and a step count. Everything submits together at the end."><meta property="og:title" content="Form steps · BauplanUI"><meta property="og:description" content="Split one long form into titled steps with Back, Next and a step count. Everything submits together at the end."><meta property="og:image" content="https://hiasinho.github.io/bauplan-ui/mark.webp">
+<link rel="icon" href="../favicon.svg"><link rel="preload" as="font" href="../inter.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bauplan-ui.css"><link rel="stylesheet" href="../site.css"><style id="live-theme"></style>
+
+<script defer src="../bauplan-ui.js"></script><script defer src="../theme.js"></script><script defer src="../search.js"></script><script defer src="../site.js"></script></head>
+<body class="bpu" data-root="../" data-theme="light"><script>try{document.body.dataset.theme=localStorage.getItem('bauplan_ui.mode')||'light'}catch{}</script>
+<a class="jump" href="#content">Skip to content</a>
+<header class="top"><div class="wrap top-inner"><a href="../index.html" class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="mark-bar" x="4" y="3" width="15" height="58"/><path class="mark-red" d="M23 3H43a13 13 0 0 1 0 26H23Z"/><path class="mark-blue" d="M23 33H46a14 14 0 0 1 0 28H23Z"/></svg>BauplanUI</a>
+<nav aria-label="Main"><a href="../docs.html">Docs</a><a href="../components.html" aria-current="page">Components</a><a href="../compositions.html">Compositions</a><a href="../themes.html">Themes</a><a href="../changelog.html">Changelog</a></nav><div class="site-tools">
+<button class="find" type="button" data-site="search" aria-label="Search docs ⌘ K"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="repo" href="https://github.com/hiasinho/bauplan-ui" aria-label="GitHub repository" title="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="site-square" type="button" data-site="mode" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
+<button class="site-square nav-open" type="button" data-site="navigation" aria-label="Navigation" aria-expanded="false"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header>
+<main id="content"><div class="wrap book"><aside class="catalog"><a href="../components.html">All components<span>99</span></a><section><h3>Foundations</h3><a href="../components/button.html">Button</a><a href="../components/link.html">Link</a><a href="../components/button-group.html">Button group</a><a href="../components/badge.html">Badge</a><a href="../components/avatar.html">Avatar</a><a href="../components/text.html">Text</a><a href="../components/typography.html">Typography</a><a href="../components/kbd.html">Kbd</a><a href="../components/label.html">Label</a><a href="../components/separator.html">Separator</a><a href="../components/toggle.html">Toggle</a><a href="../components/toggle-group.html">Toggle group</a><a href="../components/direction.html">Direction</a></section><section><h3>Forms</h3><a href="../components/form.html">Form</a><a href="../components/form-steps.html" aria-current="page">Form steps</a><a href="../components/field.html">Field</a><a href="../components/hidden-field.html">Hidden field</a><a href="../components/fieldset.html">Fieldset</a><a href="../components/conditional.html">Conditional</a><a href="../components/error-summary.html">Error summary</a><a href="../components/file-upload.html">File upload</a><a href="../components/multi-select.html">Multi select</a><a href="../components/input.html">Input</a><a href="../components/input-group.html">Input group</a><a href="../components/input-otp.html">Input OTP</a><a href="../components/textarea.html">Textarea</a><a href="../components/checkbox.html">Checkbox</a><a href="../components/switch.html">Switch</a><a href="../components/select.html">Select</a><a href="../components/native-select.html">Native select</a><a href="../components/combobox.html">Combobox</a><a href="../components/radio-group.html">Radio group</a><a href="../components/segments.html">Segments</a><a href="../components/slider.html">Slider</a><a href="../components/calendar.html">Calendar</a><a href="../components/date-picker.html">Date picker</a><a href="../components/questionnaire.html">Questionnaire</a></section><section><h3>Application layouts</h3><a href="../components/app-shell.html">App shell</a><a href="../components/page.html">Page</a><a href="../components/page-header.html">Page header</a><a href="../components/columns.html">Columns</a><a href="../components/master-detail.html">Master detail</a><a href="../components/settings-layout.html">Settings layout</a><a href="../components/filter-bar.html">Filter bar</a><a href="../components/action-bar.html">Action bar</a></section><section><h3>Layout</h3><a href="../components/card.html">Card</a><a href="../components/grid.html">Grid</a><a href="../components/stack.html">Stack</a><a href="../components/split.html">Split</a><a href="../components/cluster.html">Cluster</a><a href="../components/aspect-ratio.html">Aspect ratio</a><a href="../components/resizable.html">Resizable</a><a href="../components/scroll-area.html">Scroll area</a><a href="../components/accordion.html">Accordion</a><a href="../components/collapsible.html">Collapsible</a><a href="../components/tabs.html">Tabs</a><a href="../components/carousel.html">Carousel</a></section><section><h3>Navigation</h3><a href="../components/breadcrumb.html">Breadcrumb</a><a href="../components/navigation-menu.html">Navigation menu</a><a href="../components/pagination.html">Pagination</a><a href="../components/sidebar.html">Sidebar</a><a href="../components/bottom-navigation.html">Bottom navigation</a><a href="../components/toolbar.html">Toolbar</a><a href="../components/menubar.html">Menubar</a><a href="../components/command.html">Command</a></section><section><h3>Overlays</h3><a href="../components/dialog.html">Dialog</a><a href="../components/alert-dialog.html">Alert dialog</a><a href="../components/drawer.html">Drawer</a><a href="../components/sheet.html">Sheet</a><a href="../components/dropdown-menu.html">Dropdown menu</a><a href="../components/context-menu.html">Context menu</a><a href="../components/popover.html">Popover</a><a href="../components/hover-card.html">Hover card</a><a href="../components/tooltip.html">Tooltip</a></section><section><h3>Feedback</h3><a href="../components/alert.html">Alert</a><a href="../components/toast.html">Toast</a><a href="../components/empty.html">Empty</a><a href="../components/progress.html">Progress</a><a href="../components/spinner.html">Spinner</a><a href="../components/skeleton.html">Skeleton</a></section><section><h3>Data &amp; media</h3><a href="../components/table.html">Table</a><a href="../components/data-table.html">Data table</a><a href="../components/description-list.html">Description list</a><a href="../components/timeline.html">Timeline</a><a href="../components/index.html">Index screen</a><a href="../components/settings.html">Settings</a><a href="../components/chart.html">Chart</a><a href="../components/metric.html">Metric</a><a href="../components/item.html">Item</a><a href="../components/person.html">Person</a><a href="../components/artwork.html">Artwork</a><a href="../components/media-row.html">Media row</a><a href="../components/attachment.html">Attachment</a><a href="../components/code-block.html">Code block</a><a href="../components/marker.html">Marker</a><a href="../components/bubble.html">Bubble</a><a href="../components/message.html">Message</a><a href="../components/message-scroller.html">Message scroller</a><a href="../components/trace.html">Trace</a></section></aside><article>
+<div class="crumb"><a href="../components.html">Components</a> <svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg> Forms</div>
+<div class="toolrow"><h1>Form steps</h1><button data-site="tune" class="bpu-btn" data-variant="outline" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg><span>Customize</span></span></button></div>
+<p class="lead">Split one long form into titled steps with Back, Next and a step count. Everything submits together at the end.</p><div id="preview"><div class="sample" data-id="form_steps">
+  <div class="preview "><div class="mount"><form class="bpu-stack" action="/visits" method="post"><div id="project-brief-steps" class="bpu-form-steps" data-bpu-steps data-bpu-current="1"><div class="bpu-form-step" role="group" aria-label="Project" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 1 of 3</span> <span>Project</span></h2><progress class="bpu-form-step-track" max="3" value="1" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="brief-title">Project title<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="text"><input id="brief-title" name="brief[title]" required type="text" placeholder="West studio"></div></div><div class="bpu-field"><div class="bpu-form-head"><label for="brief-type">Type of work</label></div><div class="bpu-input"><select id="brief-type" name="brief[type]"><option value="refit" selected>Interior refit</option><option value="extension">Extension</option><option value="new">New building</option></select><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div></div></div><div class="bpu-form-step" role="group" aria-label="Site" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 2 of 3</span> <span>Site</span></h2><progress class="bpu-form-step-track" max="3" value="2" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="brief-address">Site address<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="text"><input id="brief-address" name="brief[address]" required type="text" autocomplete="street-address"></div></div><div class="bpu-field"><div class="bpu-form-head"><label for="brief-area">Floor area (m²)</label></div><div class="bpu-input" data-type="number"><input id="brief-area" name="brief[area]" type="number" min="1"></div></div></div></div><div class="bpu-form-step" role="group" aria-label="Contact" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 3 of 3</span> <span>Contact</span></h2><progress class="bpu-form-step-track" max="3" value="3" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="brief-email">Email<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="email"><input id="brief-email" name="brief[email]" required type="email" autocomplete="email"></div></div><div class="bpu-field"><div class="bpu-form-head"><label for="brief-notes">Anything else we should know?</label></div><textarea id="brief-notes" name="brief[notes]" class="bpu-textarea" rows="3" data-resize="vertical"></textarea></div></div></div><div class="bpu-form-steps-foot"><div class="bpu-form-steps-controls" data-bpu-step-controls hidden><button data-bpu-step-back="true" class="bpu-btn" data-variant="outline" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span>Back</span></span></button><button data-bpu-step-next="true" class="bpu-btn" data-variant="primary" data-size="md" type="button"><span class="bpu-btn-body"><span>Next</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span></button></div><div class="bpu-form-steps-actions" data-bpu-step-actions><button class="bpu-btn" data-variant="primary" data-size="md" type="submit"><span class="bpu-btn-body"><span>Send brief</span></span></button></div></div></div></form></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
+  ui: &quot;form&quot;,
+  method: &quot;post&quot;,
+  url: &quot;/visits&quot;,
+  children: [
+    {
+      ui: &quot;form_steps&quot;,
+      id: &quot;project-brief-steps&quot;,
+      steps: [
+        {
+          title: &quot;Project&quot;,
+          children: [
+            {
+              ui: &quot;input&quot;,
+              id: &quot;brief-title&quot;,
+              name: &quot;brief[title]&quot;,
+              label: &quot;Project title&quot;,
+              placeholder: &quot;West studio&quot;,
+              required: true
+            },
+            {
+              ui: &quot;native_select&quot;,
+              id: &quot;brief-type&quot;,
+              name: &quot;brief[type]&quot;,
+              label: &quot;Type of work&quot;,
+              value: &quot;refit&quot;,
+              options: [
+                {value: &quot;refit&quot;, label: &quot;Interior refit&quot;},
+                {value: &quot;extension&quot;, label: &quot;Extension&quot;},
+                {value: &quot;new&quot;, label: &quot;New building&quot;}
+              ]
+            }
+          ]
+        },
+        {
+          title: &quot;Site&quot;,
+          children: [
+            {
+              ui: &quot;input&quot;,
+              id: &quot;brief-address&quot;,
+              name: &quot;brief[address]&quot;,
+              label: &quot;Site address&quot;,
+              autocomplete: &quot;street-address&quot;,
+              required: true
+            },
+            {
+              ui: &quot;input&quot;,
+              id: &quot;brief-area&quot;,
+              name: &quot;brief[area]&quot;,
+              label: &quot;Floor area (m²)&quot;,
+              type: &quot;number&quot;,
+              min: &quot;1&quot;
+            }
+          ]
+        },
+        {
+          title: &quot;Contact&quot;,
+          children: [
+            {
+              ui: &quot;input&quot;,
+              id: &quot;brief-email&quot;,
+              name: &quot;brief[email]&quot;,
+              label: &quot;Email&quot;,
+              type: &quot;email&quot;,
+              autocomplete: &quot;email&quot;,
+              required: true
+            },
+            {
+              ui: &quot;textarea&quot;,
+              id: &quot;brief-notes&quot;,
+              name: &quot;brief[notes]&quot;,
+              label: &quot;Anything else we should know?&quot;,
+              rows: 3
+            }
+          ]
+        }
+      ],
+      actions: [
+        {
+          ui: &quot;button&quot;,
+          type: &quot;submit&quot;,
+          variant: &quot;primary&quot;,
+          label: &quot;Send brief&quot;
+        }
+      ]
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;form&quot;,
+  &quot;method&quot;: &quot;post&quot;,
+  &quot;url&quot;: &quot;/visits&quot;,
+  &quot;children&quot;: [
+    {
+      &quot;ui&quot;: &quot;form_steps&quot;,
+      &quot;id&quot;: &quot;project-brief-steps&quot;,
+      &quot;steps&quot;: [
+        {
+          &quot;title&quot;: &quot;Project&quot;,
+          &quot;children&quot;: [
+            {
+              &quot;ui&quot;: &quot;input&quot;,
+              &quot;id&quot;: &quot;brief-title&quot;,
+              &quot;name&quot;: &quot;brief[title]&quot;,
+              &quot;label&quot;: &quot;Project title&quot;,
+              &quot;placeholder&quot;: &quot;West studio&quot;,
+              &quot;required&quot;: true
+            },
+            {
+              &quot;ui&quot;: &quot;native_select&quot;,
+              &quot;id&quot;: &quot;brief-type&quot;,
+              &quot;name&quot;: &quot;brief[type]&quot;,
+              &quot;label&quot;: &quot;Type of work&quot;,
+              &quot;value&quot;: &quot;refit&quot;,
+              &quot;options&quot;: [
+                {
+                  &quot;value&quot;: &quot;refit&quot;,
+                  &quot;label&quot;: &quot;Interior refit&quot;
+                },
+                {
+                  &quot;value&quot;: &quot;extension&quot;,
+                  &quot;label&quot;: &quot;Extension&quot;
+                },
+                {
+                  &quot;value&quot;: &quot;new&quot;,
+                  &quot;label&quot;: &quot;New building&quot;
+                }
+              ]
+            }
+          ]
+        },
+        {
+          &quot;title&quot;: &quot;Site&quot;,
+          &quot;children&quot;: [
+            {
+              &quot;ui&quot;: &quot;input&quot;,
+              &quot;id&quot;: &quot;brief-address&quot;,
+              &quot;name&quot;: &quot;brief[address]&quot;,
+              &quot;label&quot;: &quot;Site address&quot;,
+              &quot;autocomplete&quot;: &quot;street-address&quot;,
+              &quot;required&quot;: true
+            },
+            {
+              &quot;ui&quot;: &quot;input&quot;,
+              &quot;id&quot;: &quot;brief-area&quot;,
+              &quot;name&quot;: &quot;brief[area]&quot;,
+              &quot;label&quot;: &quot;Floor area (m²)&quot;,
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;min&quot;: &quot;1&quot;
+            }
+          ]
+        },
+        {
+          &quot;title&quot;: &quot;Contact&quot;,
+          &quot;children&quot;: [
+            {
+              &quot;ui&quot;: &quot;input&quot;,
+              &quot;id&quot;: &quot;brief-email&quot;,
+              &quot;name&quot;: &quot;brief[email]&quot;,
+              &quot;label&quot;: &quot;Email&quot;,
+              &quot;type&quot;: &quot;email&quot;,
+              &quot;autocomplete&quot;: &quot;email&quot;,
+              &quot;required&quot;: true
+            },
+            {
+              &quot;ui&quot;: &quot;textarea&quot;,
+              &quot;id&quot;: &quot;brief-notes&quot;,
+              &quot;name&quot;: &quot;brief[notes]&quot;,
+              &quot;label&quot;: &quot;Anything else we should know?&quot;,
+              &quot;rows&quot;: 3
+            }
+          ]
+        }
+      ],
+      &quot;actions&quot;: [
+        {
+          &quot;ui&quot;: &quot;button&quot;,
+          &quot;type&quot;: &quot;submit&quot;,
+          &quot;variant&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;Send brief&quot;
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+</div>
+</div>
+<h2>Usage</h2><p>Place form_steps inside one form, bauplan_ui_form or form_with. It adds no form of its own. Give each step a title and at least one child. actions holds the final submit button and any alternatives to it. Forms and other form_steps cannot go inside a step. Set a stable id when Turbo updates the form. When a morph reuses that element, it keeps the visible step unless current changes or field errors arrive. Put the intended default submit button first in actions: Enter in the last step uses it.</p><p>Activate the actual submit button for native validation across steps; direct requestSubmit() or reportValidity() calls may leave an invalid step hidden. Back and Next only change what is visible. Nothing is saved between steps, and leaving the page loses unsaved input. If people need to return later, save a draft in Rails.</p><p>current sets the step that opens first, starting at 1. After a failed submission, render the same form with its errors. The first step with a field error opens instead. An error_summary above the steps can link to a field in any step.</p><p>Without JavaScript all steps are shown as sections of one ordinary form, without Back and Next. Validate everything on the server. Default labels come from bauplan_ui.form_steps in your locale files. Set back_label or next_label only when one form needs different words.</p>
+<p class="assist">Next validates the current step only and Back never validates. Fields in hidden steps keep their values and submit with the form. · <a href="../forms.html">Rails forms</a> · <a href="../contract/form-steps.json">Node contract ↗</a></p>
+
+
+<h2>Examples</h2><h3>Booking with conditional fields</h3><div class="sample" data-id="form_steps">
+  <div class="preview "><div class="mount"><form id="visit-form" class="bpu-stack" action="/visits" method="post"><div id="visit-steps" class="bpu-form-steps" data-bpu-steps data-bpu-current="1"><div class="bpu-form-step" role="group" aria-label="Choose a visit" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 1 of 2</span> <span>Choose a visit</span></h2><progress class="bpu-form-step-track" max="2" value="1" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><fieldset id="visit-format" class="bpu-radio-group" data-variant="card" data-orientation="vertical"><legend>Format<span class="bpu-form-req" aria-hidden="true">*</span></legend><div class="bpu-radio-options"><label class="bpu-choice" data-kind="radio"><input type="radio" name="visit[format]" value="site" checked required><span class="bpu-indicator"></span><span>On site<small>Walk through the building with an architect.</small></span></label><label class="bpu-choice" data-kind="radio"><input type="radio" name="visit[format]" value="call" required><span class="bpu-indicator"></span><span>Video call<small>Review the drawings together.</small></span></label></div></fieldset><fieldset class="bpu-conditional" data-bpu-source="visit-format" data-bpu-equals="site"><div class="bpu-stack" data-gap="md"><div class="bpu-field"><div class="bpu-form-head"><label for="visit-people">Number of visitors</label></div><div class="bpu-input" data-type="number"><input id="visit-people" name="visit[people]" type="number" value="2" min="1" max="8"></div></div></div></fieldset></div></div><div class="bpu-form-step" role="group" aria-label="Your details" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 2 of 2</span> <span>Your details</span></h2><progress class="bpu-form-step-track" max="2" value="2" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="visit-name">Full name<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="text"><input id="visit-name" name="visit[name]" required type="text" autocomplete="name"></div></div><div class="bpu-field"><div class="bpu-form-head"><label for="visit-email">Email<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="email"><input id="visit-email" name="visit[email]" required type="email" autocomplete="email"></div></div></div></div><div class="bpu-form-steps-foot"><div class="bpu-form-steps-controls" data-bpu-step-controls hidden><button data-bpu-step-back="true" class="bpu-btn" data-variant="outline" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span>Back</span></span></button><button data-bpu-step-next="true" class="bpu-btn" data-variant="primary" data-size="md" type="button"><span class="bpu-btn-body"><span>Continue</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span></button></div><div class="bpu-form-steps-actions" data-bpu-step-actions><button class="bpu-btn" data-variant="primary" data-size="md" type="submit"><span class="bpu-btn-body"><span>Request visit</span></span></button></div></div></div></form></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
+  ui: &quot;form&quot;,
+  id: &quot;visit-form&quot;,
+  url: &quot;/visits&quot;,
+  method: &quot;post&quot;,
+  children: [
+    {
+      ui: &quot;form_steps&quot;,
+      id: &quot;visit-steps&quot;,
+      next_label: &quot;Continue&quot;,
+      steps: [
+        {
+          title: &quot;Choose a visit&quot;,
+          children: [
+            {
+              ui: &quot;radio_group&quot;,
+              id: &quot;visit-format&quot;,
+              name: &quot;visit[format]&quot;,
+              label: &quot;Format&quot;,
+              variant: &quot;card&quot;,
+              value: &quot;site&quot;,
+              required: true,
+              options: [
+                {
+                  value: &quot;site&quot;,
+                  label: &quot;On site&quot;,
+                  hint: &quot;Walk through the building with an architect.&quot;
+                },
+                {
+                  value: &quot;call&quot;,
+                  label: &quot;Video call&quot;,
+                  hint: &quot;Review the drawings together.&quot;
+                }
+              ]
+            },
+            {
+              ui: &quot;conditional&quot;,
+              source: &quot;visit-format&quot;,
+              equals: &quot;site&quot;,
+              children: [
+                {
+                  ui: &quot;input&quot;,
+                  id: &quot;visit-people&quot;,
+                  name: &quot;visit[people]&quot;,
+                  label: &quot;Number of visitors&quot;,
+                  type: &quot;number&quot;,
+                  min: &quot;1&quot;,
+                  max: &quot;8&quot;,
+                  value: &quot;2&quot;
+                }
+              ]
+            }
+          ]
+        },
+        {
+          title: &quot;Your details&quot;,
+          children: [
+            {
+              ui: &quot;input&quot;,
+              id: &quot;visit-name&quot;,
+              name: &quot;visit[name]&quot;,
+              label: &quot;Full name&quot;,
+              autocomplete: &quot;name&quot;,
+              required: true
+            },
+            {
+              ui: &quot;input&quot;,
+              id: &quot;visit-email&quot;,
+              name: &quot;visit[email]&quot;,
+              label: &quot;Email&quot;,
+              type: &quot;email&quot;,
+              autocomplete: &quot;email&quot;,
+              required: true
+            }
+          ]
+        }
+      ],
+      actions: [
+        {
+          ui: &quot;button&quot;,
+          type: &quot;submit&quot;,
+          variant: &quot;primary&quot;,
+          label: &quot;Request visit&quot;
+        }
+      ]
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;form&quot;,
+  &quot;id&quot;: &quot;visit-form&quot;,
+  &quot;url&quot;: &quot;/visits&quot;,
+  &quot;method&quot;: &quot;post&quot;,
+  &quot;children&quot;: [
+    {
+      &quot;ui&quot;: &quot;form_steps&quot;,
+      &quot;id&quot;: &quot;visit-steps&quot;,
+      &quot;next_label&quot;: &quot;Continue&quot;,
+      &quot;steps&quot;: [
+        {
+          &quot;title&quot;: &quot;Choose a visit&quot;,
+          &quot;children&quot;: [
+            {
+              &quot;ui&quot;: &quot;radio_group&quot;,
+              &quot;id&quot;: &quot;visit-format&quot;,
+              &quot;name&quot;: &quot;visit[format]&quot;,
+              &quot;label&quot;: &quot;Format&quot;,
+              &quot;variant&quot;: &quot;card&quot;,
+              &quot;value&quot;: &quot;site&quot;,
+              &quot;required&quot;: true,
+              &quot;options&quot;: [
+                {
+                  &quot;value&quot;: &quot;site&quot;,
+                  &quot;label&quot;: &quot;On site&quot;,
+                  &quot;hint&quot;: &quot;Walk through the building with an architect.&quot;
+                },
+                {
+                  &quot;value&quot;: &quot;call&quot;,
+                  &quot;label&quot;: &quot;Video call&quot;,
+                  &quot;hint&quot;: &quot;Review the drawings together.&quot;
+                }
+              ]
+            },
+            {
+              &quot;ui&quot;: &quot;conditional&quot;,
+              &quot;source&quot;: &quot;visit-format&quot;,
+              &quot;equals&quot;: &quot;site&quot;,
+              &quot;children&quot;: [
+                {
+                  &quot;ui&quot;: &quot;input&quot;,
+                  &quot;id&quot;: &quot;visit-people&quot;,
+                  &quot;name&quot;: &quot;visit[people]&quot;,
+                  &quot;label&quot;: &quot;Number of visitors&quot;,
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;min&quot;: &quot;1&quot;,
+                  &quot;max&quot;: &quot;8&quot;,
+                  &quot;value&quot;: &quot;2&quot;
+                }
+              ]
+            }
+          ]
+        },
+        {
+          &quot;title&quot;: &quot;Your details&quot;,
+          &quot;children&quot;: [
+            {
+              &quot;ui&quot;: &quot;input&quot;,
+              &quot;id&quot;: &quot;visit-name&quot;,
+              &quot;name&quot;: &quot;visit[name]&quot;,
+              &quot;label&quot;: &quot;Full name&quot;,
+              &quot;autocomplete&quot;: &quot;name&quot;,
+              &quot;required&quot;: true
+            },
+            {
+              &quot;ui&quot;: &quot;input&quot;,
+              &quot;id&quot;: &quot;visit-email&quot;,
+              &quot;name&quot;: &quot;visit[email]&quot;,
+              &quot;label&quot;: &quot;Email&quot;,
+              &quot;type&quot;: &quot;email&quot;,
+              &quot;autocomplete&quot;: &quot;email&quot;,
+              &quot;required&quot;: true
+            }
+          ]
+        }
+      ],
+      &quot;actions&quot;: [
+        {
+          &quot;ui&quot;: &quot;button&quot;,
+          &quot;type&quot;: &quot;submit&quot;,
+          &quot;variant&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;Request visit&quot;
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+</div>
+<h3>Failed submission</h3><div class="sample" data-id="form_steps">
+  <div class="preview "><div class="mount"><form id="issue-form" class="bpu-stack" action="/drawing-issues" method="post"><div class="bpu-stack" data-gap="xl"><div id="bpu-demo-3-1" class="bpu-error-summary" role="alert" tabindex="-1" aria-labelledby="bpu-demo-3-1-title"><span class="bpu-error-summary-icon"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span><div class="bpu-error-summary-body"><h2 id="bpu-demo-3-1-title">This issue could not be created</h2><ul><li><a href="#issue-recipients">Enter at least one recipient</a></li></ul></div></div><div id="issue-steps" class="bpu-form-steps" data-bpu-steps data-bpu-current="1"><div class="bpu-form-step" role="group" aria-label="Drawing set" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 1 of 3</span> <span>Drawing set</span></h2><progress class="bpu-form-step-track" max="3" value="1" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="issue-reference">Issue reference<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="text"><input id="issue-reference" name="issue[reference]" required type="text" value="A-204"></div></div></div></div><div class="bpu-form-step" role="group" aria-label="Recipients" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 2 of 3</span> <span>Recipients</span></h2><progress class="bpu-form-step-track" max="3" value="2" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="issue-recipients">Recipients<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="text"><input id="issue-recipients" name="issue[recipients]" required aria-invalid="true" aria-describedby="issue-recipients-hint issue-recipients-error" type="text"></div><span id="issue-recipients-hint" class="bpu-form-help">Separate addresses with commas.</span><span id="issue-recipients-error" class="bpu-form-help" data-error>Enter at least one recipient</span></div></div></div><div class="bpu-form-step" role="group" aria-label="Message" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 3 of 3</span> <span>Message</span></h2><progress class="bpu-form-step-track" max="3" value="3" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="issue-message">Message</label></div><textarea id="issue-message" name="issue[message]" class="bpu-textarea" rows="4" data-resize="vertical">Please review the revised west elevation.</textarea></div></div></div><div class="bpu-form-steps-foot"><div class="bpu-form-steps-controls" data-bpu-step-controls hidden><button data-bpu-step-back="true" class="bpu-btn" data-variant="outline" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span>Back</span></span></button><button data-bpu-step-next="true" class="bpu-btn" data-variant="primary" data-size="md" type="button"><span class="bpu-btn-body"><span>Next</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span></button></div><div class="bpu-form-steps-actions" data-bpu-step-actions><button class="bpu-btn" data-variant="primary" data-size="md" type="submit"><span class="bpu-btn-body"><span>Issue drawings</span></span></button></div></div></div></div></form></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
+  ui: &quot;form&quot;,
+  id: &quot;issue-form&quot;,
+  url: &quot;/drawing-issues&quot;,
+  method: &quot;post&quot;,
+  children: [
+    {
+      ui: &quot;stack&quot;,
+      gap: &quot;xl&quot;,
+      children: [
+        {
+          ui: &quot;error_summary&quot;,
+          title: &quot;This issue could not be created&quot;,
+          errors: [
+            {
+              message: &quot;Enter at least one recipient&quot;,
+              field: &quot;issue-recipients&quot;
+            }
+          ]
+        },
+        {
+          ui: &quot;form_steps&quot;,
+          id: &quot;issue-steps&quot;,
+          steps: [
+            {
+              title: &quot;Drawing set&quot;,
+              children: [
+                {
+                  ui: &quot;input&quot;,
+                  id: &quot;issue-reference&quot;,
+                  name: &quot;issue[reference]&quot;,
+                  label: &quot;Issue reference&quot;,
+                  value: &quot;A-204&quot;,
+                  required: true
+                }
+              ]
+            },
+            {
+              title: &quot;Recipients&quot;,
+              children: [
+                {
+                  ui: &quot;input&quot;,
+                  id: &quot;issue-recipients&quot;,
+                  name: &quot;issue[recipients]&quot;,
+                  label: &quot;Recipients&quot;,
+                  required: true,
+                  hint: &quot;Separate addresses with commas.&quot;,
+                  error: &quot;Enter at least one recipient&quot;
+                }
+              ]
+            },
+            {
+              title: &quot;Message&quot;,
+              children: [
+                {
+                  ui: &quot;textarea&quot;,
+                  id: &quot;issue-message&quot;,
+                  name: &quot;issue[message]&quot;,
+                  label: &quot;Message&quot;,
+                  value: &quot;Please review the revised west elevation.&quot;
+                }
+              ]
+            }
+          ],
+          actions: [
+            {
+              ui: &quot;button&quot;,
+              type: &quot;submit&quot;,
+              variant: &quot;primary&quot;,
+              label: &quot;Issue drawings&quot;
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;form&quot;,
+  &quot;id&quot;: &quot;issue-form&quot;,
+  &quot;url&quot;: &quot;/drawing-issues&quot;,
+  &quot;method&quot;: &quot;post&quot;,
+  &quot;children&quot;: [
+    {
+      &quot;ui&quot;: &quot;stack&quot;,
+      &quot;gap&quot;: &quot;xl&quot;,
+      &quot;children&quot;: [
+        {
+          &quot;ui&quot;: &quot;error_summary&quot;,
+          &quot;title&quot;: &quot;This issue could not be created&quot;,
+          &quot;errors&quot;: [
+            {
+              &quot;message&quot;: &quot;Enter at least one recipient&quot;,
+              &quot;field&quot;: &quot;issue-recipients&quot;
+            }
+          ]
+        },
+        {
+          &quot;ui&quot;: &quot;form_steps&quot;,
+          &quot;id&quot;: &quot;issue-steps&quot;,
+          &quot;steps&quot;: [
+            {
+              &quot;title&quot;: &quot;Drawing set&quot;,
+              &quot;children&quot;: [
+                {
+                  &quot;ui&quot;: &quot;input&quot;,
+                  &quot;id&quot;: &quot;issue-reference&quot;,
+                  &quot;name&quot;: &quot;issue[reference]&quot;,
+                  &quot;label&quot;: &quot;Issue reference&quot;,
+                  &quot;value&quot;: &quot;A-204&quot;,
+                  &quot;required&quot;: true
+                }
+              ]
+            },
+            {
+              &quot;title&quot;: &quot;Recipients&quot;,
+              &quot;children&quot;: [
+                {
+                  &quot;ui&quot;: &quot;input&quot;,
+                  &quot;id&quot;: &quot;issue-recipients&quot;,
+                  &quot;name&quot;: &quot;issue[recipients]&quot;,
+                  &quot;label&quot;: &quot;Recipients&quot;,
+                  &quot;required&quot;: true,
+                  &quot;hint&quot;: &quot;Separate addresses with commas.&quot;,
+                  &quot;error&quot;: &quot;Enter at least one recipient&quot;
+                }
+              ]
+            },
+            {
+              &quot;title&quot;: &quot;Message&quot;,
+              &quot;children&quot;: [
+                {
+                  &quot;ui&quot;: &quot;textarea&quot;,
+                  &quot;id&quot;: &quot;issue-message&quot;,
+                  &quot;name&quot;: &quot;issue[message]&quot;,
+                  &quot;label&quot;: &quot;Message&quot;,
+                  &quot;value&quot;: &quot;Please review the revised west elevation.&quot;
+                }
+              ]
+            }
+          ],
+          &quot;actions&quot;: [
+            {
+              &quot;ui&quot;: &quot;button&quot;,
+              &quot;type&quot;: &quot;submit&quot;,
+              &quot;variant&quot;: &quot;primary&quot;,
+              &quot;label&quot;: &quot;Issue drawings&quot;
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+</div>
+<h3>Review step with two actions</h3><div class="sample" data-id="form_steps">
+  <div class="preview "><div class="mount"><form id="revision-form" class="bpu-stack" action="/revisions" method="post"><div id="revision-steps" class="bpu-form-steps" data-bpu-steps data-bpu-current="2"><div class="bpu-form-step" role="group" aria-label="Describe the revision" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 1 of 2</span> <span>Describe the revision</span></h2><progress class="bpu-form-step-track" max="2" value="1" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><div class="bpu-field"><div class="bpu-form-head"><label for="revision-name">Revision name<span class="bpu-form-req" aria-hidden="true">*</span></label></div><div class="bpu-input" data-type="text"><input id="revision-name" name="revision[name]" required type="text" value="Garden court, revision C"></div></div><div class="bpu-field"><div class="bpu-form-head"><label for="revision-summary">What changed?</label></div><textarea id="revision-summary" name="revision[summary]" class="bpu-textarea" rows="4" data-resize="vertical">Moved the stair to the north wall.</textarea></div></div></div><div class="bpu-form-step" role="group" aria-label="Confirm who is notified" data-bpu-step><div class="bpu-form-step-head"><h2 class="bpu-form-step-title" tabindex="-1" data-bpu-step-title><span class="bpu-form-step-count" data-bpu-step-count>Step 2 of 2</span> <span>Confirm who is notified</span></h2><progress class="bpu-form-step-track" max="2" value="2" aria-hidden="true"></progress></div><div class="bpu-stack" data-gap="lg"><p class="bpu-text" data-role="muted">People you select receive an email when the revision is published.</p><input type="hidden" name="revision[notify_client]" value="0" autocomplete="off"><label class="bpu-choice" data-kind="checkbox"><input id="revision-client" name="revision[notify_client]" type="checkbox" checked value="1"><span class="bpu-indicator"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Notify the client</span></label><input type="hidden" name="revision[notify_engineer]" value="0" autocomplete="off"><label class="bpu-choice" data-kind="checkbox"><input id="revision-engineer" name="revision[notify_engineer]" type="checkbox" value="1"><span class="bpu-indicator"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Notify the structural engineer</span></label></div></div><div class="bpu-form-steps-foot"><div class="bpu-form-steps-controls" data-bpu-step-controls hidden><button data-bpu-step-back="true" class="bpu-btn" data-variant="outline" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><span>Back</span></span></button><button data-bpu-step-next="true" class="bpu-btn" data-variant="primary" data-size="md" type="button"><span class="bpu-btn-body"><span>Next</span><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span></button></div><div class="bpu-form-steps-actions" data-bpu-step-actions><button name="draft" value="1" class="bpu-btn" data-variant="outline" data-size="md" type="submit"><span class="bpu-btn-body"><span>Save as draft</span></span></button><button class="bpu-btn" data-variant="primary" data-size="md" type="submit"><span class="bpu-btn-body"><span>Publish revision</span></span></button></div></div></div></form></div></div>
+  <div class="snippet"><div><div class="lang"><button aria-pressed="true" data-lang="0">Ruby</button><button aria-pressed="false" data-lang="1">JSON</button></div><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>&lt;%= bauplan_ui({
+  ui: &quot;form&quot;,
+  id: &quot;revision-form&quot;,
+  url: &quot;/revisions&quot;,
+  method: &quot;post&quot;,
+  children: [
+    {
+      ui: &quot;form_steps&quot;,
+      id: &quot;revision-steps&quot;,
+      current: 2,
+      steps: [
+        {
+          title: &quot;Describe the revision&quot;,
+          children: [
+            {
+              ui: &quot;input&quot;,
+              id: &quot;revision-name&quot;,
+              name: &quot;revision[name]&quot;,
+              label: &quot;Revision name&quot;,
+              value: &quot;Garden court, revision C&quot;,
+              required: true
+            },
+            {
+              ui: &quot;textarea&quot;,
+              id: &quot;revision-summary&quot;,
+              name: &quot;revision[summary]&quot;,
+              label: &quot;What changed?&quot;,
+              value: &quot;Moved the stair to the north wall.&quot;
+            }
+          ]
+        },
+        {
+          title: &quot;Confirm who is notified&quot;,
+          children: [
+            {
+              ui: &quot;text&quot;,
+              role: &quot;muted&quot;,
+              text: &quot;People you select receive an email when the revision is published.&quot;
+            },
+            {
+              ui: &quot;checkbox&quot;,
+              id: &quot;revision-client&quot;,
+              name: &quot;revision[notify_client]&quot;,
+              label: &quot;Notify the client&quot;,
+              checked: true
+            },
+            {
+              ui: &quot;checkbox&quot;,
+              id: &quot;revision-engineer&quot;,
+              name: &quot;revision[notify_engineer]&quot;,
+              label: &quot;Notify the structural engineer&quot;
+            }
+          ]
+        }
+      ],
+      actions: [
+        {
+          ui: &quot;button&quot;,
+          type: &quot;submit&quot;,
+          name: &quot;draft&quot;,
+          value: &quot;1&quot;,
+          label: &quot;Save as draft&quot;
+        },
+        {
+          ui: &quot;button&quot;,
+          type: &quot;submit&quot;,
+          variant: &quot;primary&quot;,
+          label: &quot;Publish revision&quot;
+        }
+      ]
+    }
+  ]
+}) %&gt;</code></pre><pre tabindex="0" hidden><code>{
+  &quot;ui&quot;: &quot;form&quot;,
+  &quot;id&quot;: &quot;revision-form&quot;,
+  &quot;url&quot;: &quot;/revisions&quot;,
+  &quot;method&quot;: &quot;post&quot;,
+  &quot;children&quot;: [
+    {
+      &quot;ui&quot;: &quot;form_steps&quot;,
+      &quot;id&quot;: &quot;revision-steps&quot;,
+      &quot;current&quot;: 2,
+      &quot;steps&quot;: [
+        {
+          &quot;title&quot;: &quot;Describe the revision&quot;,
+          &quot;children&quot;: [
+            {
+              &quot;ui&quot;: &quot;input&quot;,
+              &quot;id&quot;: &quot;revision-name&quot;,
+              &quot;name&quot;: &quot;revision[name]&quot;,
+              &quot;label&quot;: &quot;Revision name&quot;,
+              &quot;value&quot;: &quot;Garden court, revision C&quot;,
+              &quot;required&quot;: true
+            },
+            {
+              &quot;ui&quot;: &quot;textarea&quot;,
+              &quot;id&quot;: &quot;revision-summary&quot;,
+              &quot;name&quot;: &quot;revision[summary]&quot;,
+              &quot;label&quot;: &quot;What changed?&quot;,
+              &quot;value&quot;: &quot;Moved the stair to the north wall.&quot;
+            }
+          ]
+        },
+        {
+          &quot;title&quot;: &quot;Confirm who is notified&quot;,
+          &quot;children&quot;: [
+            {
+              &quot;ui&quot;: &quot;text&quot;,
+              &quot;role&quot;: &quot;muted&quot;,
+              &quot;text&quot;: &quot;People you select receive an email when the revision is published.&quot;
+            },
+            {
+              &quot;ui&quot;: &quot;checkbox&quot;,
+              &quot;id&quot;: &quot;revision-client&quot;,
+              &quot;name&quot;: &quot;revision[notify_client]&quot;,
+              &quot;label&quot;: &quot;Notify the client&quot;,
+              &quot;checked&quot;: true
+            },
+            {
+              &quot;ui&quot;: &quot;checkbox&quot;,
+              &quot;id&quot;: &quot;revision-engineer&quot;,
+              &quot;name&quot;: &quot;revision[notify_engineer]&quot;,
+              &quot;label&quot;: &quot;Notify the structural engineer&quot;
+            }
+          ]
+        }
+      ],
+      &quot;actions&quot;: [
+        {
+          &quot;ui&quot;: &quot;button&quot;,
+          &quot;type&quot;: &quot;submit&quot;,
+          &quot;name&quot;: &quot;draft&quot;,
+          &quot;value&quot;: &quot;1&quot;,
+          &quot;label&quot;: &quot;Save as draft&quot;
+        },
+        {
+          &quot;ui&quot;: &quot;button&quot;,
+          &quot;type&quot;: &quot;submit&quot;,
+          &quot;variant&quot;: &quot;primary&quot;,
+          &quot;label&quot;: &quot;Publish revision&quot;
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+</div>
+
+<h2>Properties</h2><div class="props"><table><thead><tr><th>Name</th><th>Presence</th><th>Accepted values</th></tr></thead><tbody><tr><td><code>steps</code></td><td>required</td><td>list of record: title, children</td></tr><tr><td><code>actions</code></td><td>required</td><td>slot: action (required)</td></tr><tr><td><code>id</code></td><td>optional</td><td>id</td></tr><tr><td><code>data</code></td><td>optional</td><td>attrs</td></tr><tr><td><code>aria</code></td><td>optional</td><td>attrs</td></tr><tr><td><code>current</code></td><td>optional</td><td>integer</td></tr><tr><td><code>back_label</code></td><td>optional</td><td>text</td></tr><tr><td><code>next_label</code></td><td>optional</td><td>text</td></tr></tbody></table></div>
+<details class="schema"><summary>Defaults and validation rules</summary><div class="snippet"><div><span>JSON</span><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>{
+  &quot;defaults&quot;: {
+    &quot;current&quot;: 1
+  },
+  &quot;rules&quot;: []
+}</code></pre></div></details>
+<div class="snippet"><div><span>Agent CLI</span><button data-site="copy" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>Copy</span></span></button></div><pre tabindex="0"><code>bundle exec bauplan-ui contract form_steps --compact
+bundle exec bauplan-ui example form_steps | bundle exec bauplan-ui check</code></pre></div>
+<div class="inline-links"><a href="../components/form.html"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> Form</a><a href="../components/field.html">Field <svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></div></article></div>
+</main>
+<footer class="site-footer wrap"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="mark-bar" x="4" y="3" width="15" height="58"/><path class="mark-red" d="M23 3H43a13 13 0 0 1 0 26H23Z"/><path class="mark-blue" d="M23 33H46a14 14 0 0 1 0 28H23Z"/></svg>BauplanUI</a><span><a href="../changelog.html">Changelog · v2.9.0</a></span><div><a href="../docs.html#new-app">New apps</a><a href="../layouts.html">Layouts</a><a href="../forms.html">Rails forms</a><a href="../actions.html">Actions</a><a href="../icons.html">Icons</a><a href="../contract.json">JSON contract</a><a href="../llms.txt">llms.txt</a><a href="https://github.com/hiasinho/bauplan-ui">GitHub ↗</a></div></footer>
+<dialog aria-label="Search the library" id="finder" class="site-pop"><div class="search-head"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="search" aria-label="Search components" placeholder="Search components, guides and examples…" autocomplete="off"><button data-site="close" class="bpu-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="bpu-sr">Close</span></span></button></div><div class="results"></div></dialog>
+<dialog id="tuner" class="site-pop" aria-label="Customize"><div class="toolrow"><h2>Customize</h2><button data-site="close" class="bpu-btn" data-variant="ghost" data-size="md" data-square title="Close" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg><span class="bpu-sr">Close</span></span></button></div><div class="theme-set"><div class="palette"><button class="swatch" type="button" title="Ember" aria-label="Ember" aria-pressed="true" data-swatch="#ff5526" style="--swatch:#ff5526"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Cobalt" aria-label="Cobalt" aria-pressed="false" data-swatch="#3675e9" style="--swatch:#3675e9"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Violet" aria-label="Violet" aria-pressed="false" data-swatch="#8655df" style="--swatch:#8655df"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Jade" aria-label="Jade" aria-pressed="false" data-swatch="#008968" style="--swatch:#008968"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><button class="swatch" type="button" title="Carbon" aria-label="Carbon" aria-pressed="false" data-swatch="#353637" style="--swatch:#353637"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button><input type="color" id="color" aria-label="Custom accent" value="#ff5526"></div>
+<label class="range-row">Radius <input type="range" id="corners" min="0" max="30" value="16"><output id="round">16px</output></label>
+<fieldset class="bpu-segments"><legend>Density</legend><div><label><input class="bpu-sr" type="radio" value="compact" name="theme-spacing"><span>Compact</span></label><label><input class="bpu-sr" type="radio" value="standard" name="theme-spacing" checked><span>Default</span></label><label><input class="bpu-sr" type="radio" value="comfortable" name="theme-spacing"><span>Roomy</span></label></div></fieldset>
+<div class="bpu-field"><label for="base">Base color</label><div class="bpu-input"><select id="base"><option value="neutral">Porcelain</option><option value="cool">Slate</option><option value="warm">Sand</option></select><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+<div class="bpu-field"><label for="face">Typeface</label><div class="bpu-input"><select id="face"><option value="inter">Inter</option><option value="system">System</option><option value="mono">Monospace</option></select><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+<fieldset class="bpu-segments"><legend>Elevation</legend><div><label><input class="bpu-sr" type="radio" value="none" name="theme-depth"><span>Flat</span></label><label><input class="bpu-sr" type="radio" value="soft" name="theme-depth" checked><span>Soft</span></label><label><input class="bpu-sr" type="radio" value="raised" name="theme-depth"><span>Raised</span></label></div></fieldset>
+<div class="toolrow"><button data-site="reset" class="bpu-btn" data-variant="ghost" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg><span>Reset</span></span></button><button data-site="export" class="bpu-btn" data-variant="solid" data-size="md" type="button"><span class="bpu-btn-body"><svg class="bpu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg><span>Export CSS</span></span></button></div></div>
+</dialog>
+<div class="notice" role="status"></div></body></html>

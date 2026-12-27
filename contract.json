@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -42,6 +42,17 @@
       "records": {
         "value_method": "id",
         "label_method": "to_label, name or title"
+      },
+      "unavailable_label": {
+        "type": "text",
+        "controls": [
+          "select",
+          "native_select",
+          "combobox",
+          "radio_group",
+          "multi_select"
+        ],
+        "default": "bauplan_ui.native_select.unavailable for record keys, otherwise the enum label or the value"
       }
     },
     "date_picker": {
@@ -54,6 +65,7 @@
     "rules": [
       "Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.",
       "A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.",
+      "A value missing from options stays selected and submits unchanged; validate it in Rails. unavailable_label names it. Attributes ending in _id or _ids, foreign keys and record collections never show the key or look up the record. Opaque keys offered as plain [label, value] pairs on any other attribute show as is; pass unavailable_label there. An offered option keeps its own label.",
       "Use direct_upload: true with Active Storage JS for direct uploads.",
       "Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes."
     ],
@@ -171,7 +183,7 @@
     }
   },
   "theme": {
-    "version": "2.8.0",
+    "version": "2.9.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -5098,7 +5110,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Choose one value from a short or grouped list with the platform's own picker.",
-      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Set form to the ID of another form to submit and validate the select with that form instead of the enclosing one. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. A bound field keeps a saved choice missing from the list, using its value as a fallback label. Include an authorized display label for archived choices and validate changes on the server. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
+      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Set form to the ID of another form to submit and validate the select with that form instead of the enclosing one. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. A bound field retains a missing saved choice. Use unavailable_label on the binding to give it a name such as Owner unavailable. Include an authorized display label for archived choices and validate changes on the server. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "native_select",
         "label": "Scale",
@@ -5781,7 +5793,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "List validation errors above a form and link each error to its field.",
-      "notes": "Show the summary above the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the project_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With bauplan-ui.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. BauplanUI focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary to focus it on page load or after a Turbo render. Omit autofocus on other controls.",
+      "notes": "Show the summary before the fields inside the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the project_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With bauplan-ui.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. BauplanUI focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary for native autofocus. For a foreground Turbo HTML 422, also set data: {focus_errors: true} on the Rails form with a stable ID. Omit autofocus on other controls.",
       "example": {
         "ui": "error_summary",
         "title": "3 problems are stopping this project",
@@ -5967,6 +5979,143 @@
       "defaults": {
         "icon": "upload"
       }
+    },
+    "form_steps": {
+      "kind": "group",
+      "required": {
+        "steps": {
+          "list": {
+            "record": {
+              "title": "text",
+              "children": {
+                "slot": [
+                  "content",
+                  "layout",
+                  "group",
+                  "control",
+                  "action",
+                  "media"
+                ],
+                "min": 1
+              }
+            }
+          },
+          "min": 2
+        },
+        "actions": {
+          "slot": [
+            "action"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "current": "integer",
+        "back_label": "text",
+        "next_label": "text"
+      },
+      "rules": [],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Split one long form into titled steps with Back, Next and a step count. Everything submits together at the end.",
+      "notes": "Place form_steps inside one form, bauplan_ui_form or form_with. It adds no form of its own. Give each step a title and at least one child. actions holds the final submit button and any alternatives to it. Forms and other form_steps cannot go inside a step. Set a stable id when Turbo updates the form. When a morph reuses that element, it keeps the visible step unless current changes or field errors arrive. Put the intended default submit button first in actions: Enter in the last step uses it.\n\nActivate the actual submit button for native validation across steps; direct requestSubmit() or reportValidity() calls may leave an invalid step hidden. Back and Next only change what is visible. Nothing is saved between steps, and leaving the page loses unsaved input. If people need to return later, save a draft in Rails.\n\ncurrent sets the step that opens first, starting at 1. After a failed submission, render the same form with its errors. The first step with a field error opens instead. An error_summary above the steps can link to a field in any step.\n\nWithout JavaScript all steps are shown as sections of one ordinary form, without Back and Next. Validate everything on the server. Default labels come from bauplan_ui.form_steps in your locale files. Set back_label or next_label only when one form needs different words.",
+      "example": {
+        "ui": "form_steps",
+        "id": "project-brief-steps",
+        "steps": [
+          {
+            "title": "Project",
+            "children": [
+              {
+                "ui": "input",
+                "id": "brief-title",
+                "name": "brief[title]",
+                "label": "Project title",
+                "placeholder": "West studio",
+                "required": true
+              },
+              {
+                "ui": "native_select",
+                "id": "brief-type",
+                "name": "brief[type]",
+                "label": "Type of work",
+                "value": "refit",
+                "options": [
+                  {
+                    "value": "refit",
+                    "label": "Interior refit"
+                  },
+                  {
+                    "value": "extension",
+                    "label": "Extension"
+                  },
+                  {
+                    "value": "new",
+                    "label": "New building"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Site",
+            "children": [
+              {
+                "ui": "input",
+                "id": "brief-address",
+                "name": "brief[address]",
+                "label": "Site address",
+                "autocomplete": "street-address",
+                "required": true
+              },
+              {
+                "ui": "input",
+                "id": "brief-area",
+                "name": "brief[area]",
+                "label": "Floor area (m²)",
+                "type": "number",
+                "min": "1"
+              }
+            ]
+          },
+          {
+            "title": "Contact",
+            "children": [
+              {
+                "ui": "input",
+                "id": "brief-email",
+                "name": "brief[email]",
+                "label": "Email",
+                "type": "email",
+                "autocomplete": "email",
+                "required": true
+              },
+              {
+                "ui": "textarea",
+                "id": "brief-notes",
+                "name": "brief[notes]",
+                "label": "Anything else we should know?",
+                "rows": 3
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "ui": "button",
+            "type": "submit",
+            "variant": "primary",
+            "label": "Send brief"
+          }
+        ]
+      },
+      "defaults": {
+        "current": 1
+      },
+      "behavior": "Next validates the current step only and Back never validates. Fields in hidden steps keep their values and submit with the form."
     },
     "form": {
       "kind": "group",

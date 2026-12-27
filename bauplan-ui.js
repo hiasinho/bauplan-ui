@@ -1603,12 +1603,14 @@
 
   // A required group inside a closed popover cannot show its validation message: open it first.
   on('invalid', event => {
+    // A hidden step can be checked without presenting native error UI.
+    if (event.defaultPrevented) return;
     const root = up(event.target, MULTI);
     if (!root) return;
     const { panel, trigger } = multi(root);
     // Let the first invalid control keep focus. Opening a later popover
     // would immediately dismiss it again and leave an unfocusable target.
-    const first = event.target.form && Array.from(event.target.form.elements)
+    const first = event.target.form && Array.from(Reflect.get(HTMLFormElement.prototype, 'elements', event.target.form))
       .find(el => el.willValidate && !el.validity.valid);
     if (first && first !== event.target) {
       event.preventDefault();
@@ -1699,6 +1701,163 @@
   });
   if (document.readyState === 'loading') on('DOMContentLoaded', refresh, { once: true });
   else refresh();
+})();
+
+;
+// One native form. Only the panels change visibility; their controls keep their
+// values, form owners and constraint validation, even in a previous step.
+(() => {
+  const key = Symbol.for('bauplan_ui.form_steps.v1');
+  if (document[key]) return;
+  document[key] = true;
+
+  const ROOT = '.bpu [data-bpu-steps]';
+  // Calendar and pagination buttons use data-bpu-step too.
+  const PANEL = ROOT + ' > [data-bpu-step]';
+  const panels = root => [...root.querySelectorAll(':scope > [data-bpu-step]')];
+  // A named control can shadow the form's own "elements" property.
+  const fields = form => Array.from(Reflect.get(HTMLFormElement.prototype, 'elements', form));
+  const invalid = el => el.willValidate && !el.validity.valid;
+  // Only for a morph that reuses the same identified element. Never carry
+  // position across replacements or visits to another form with the same id.
+  const positions = new WeakMap();
+  function remember(root, steps) {
+    if (root.id) positions.set(root, {id: root.id, current: root.dataset.bpuCurrent, index: steps.findIndex(step => !step.hidden)});
+  }
+
+  function show(panel) {
+    const root = panel.parentElement, steps = panels(root);
+    const controls = root.querySelector('[data-bpu-step-controls]');
+    const actions = root.querySelector('[data-bpu-step-actions]');
+    if (!controls || !actions || steps.length < 2) return;
+    // A modal remains in the top layer even if its parent becomes hidden.
+    if (steps.some(step => step !== panel && step.querySelector('dialog:modal'))) return;
+    for (const step of steps) step.toggleAttribute('hidden', step !== panel);
+    controls.removeAttribute('hidden');
+    controls.querySelector('[data-bpu-step-back]').toggleAttribute('hidden', panel === steps[0]);
+    controls.querySelector('[data-bpu-step-next]').toggleAttribute('hidden', panel === steps.at(-1));
+    actions.toggleAttribute('hidden', panel !== steps.at(-1));
+    remember(root, steps);
+  }
+
+  function initialize(root) {
+    const steps = panels(root);
+    const error = steps.find(step => step.querySelector('[aria-invalid=true]'));
+    const previous = positions.get(root);
+    const kept = previous && previous.id === root.id && previous.current === root.dataset.bpuCurrent && steps[previous.index];
+    const initial = error || kept || steps[Number(root.dataset.bpuCurrent) - 1] || steps[0];
+    if (initial) show(initial);
+  }
+
+  function move(root, direction, event) {
+    const steps = panels(root), index = steps.findIndex(step => !step.hidden);
+    const next = steps[index + direction];
+    if (index < 0 || !next) return;
+    event.preventDefault();
+    if (direction > 0) {
+      const form = root.closest('form');
+      const field = [...steps[index].querySelectorAll('input,select,textarea,button')]
+        .find(el => el.form === form && invalid(el));
+      if (field) return field.reportValidity();
+    }
+    show(next);
+    next.querySelector('[data-bpu-step-title]').focus();
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('[data-bpu-step-back],[data-bpu-step-next]');
+    const root = button?.closest('[data-bpu-step-controls]')?.closest(ROOT);
+    if (root && !event.defaultPrevented) move(root, button.hasAttribute('data-bpu-step-next') ? 1 : -1, event);
+  });
+
+  // Let comboboxes and other controls consume their own Enter first.
+  window.addEventListener('keydown', event => {
+    const input = event.target;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.key !== 'Enter' ||
+        !(input instanceof HTMLInputElement) || input.matches(':disabled') ||
+        !/^(text|search|email|url|tel|password|number|date|month|week|time|datetime-local|checkbox|radio|range)$/.test(input.type)) return;
+    const panel = input.closest(PANEL);
+    if (!panel || panel.hidden || input.form !== panel.closest('form')) return;
+    // Enter belongs to the nested surface. Don't advance its parent or let
+    // implicit submission activate a hidden Save (or a preceding Cancel).
+    const surface = input.closest('dialog,[popover]');
+    if (surface && panel.contains(surface)) return event.preventDefault();
+    const root = panel.parentElement;
+    if (panel !== panels(root).at(-1)) return move(root, 1, event);
+
+    // Keep implicit submission native unless an earlier submitter (for
+    // example, a separate Preview button with form=) would steal Enter.
+    const form = input.form;
+    if (!form) return;
+    const submit = el => el.type === 'submit' && el.form === form;
+    const action = [...root.querySelectorAll('[data-bpu-step-actions] button')].find(submit);
+    if (action && action !== fields(form).find(submit)) {
+      event.preventDefault();
+      action.click(); // A disabled default still blocks submission.
+    }
+  });
+
+  // A submitter click (including implicit Enter) precedes native validation.
+  // An invalid event by itself may just be a silent form.checkValidity() on
+  // every keystroke. Never move the user in response to that event alone.
+  window.addEventListener('click', event => {
+    const button = event.target.closest?.('button,input');
+    const form = button?.form;
+    if (!form || event.defaultPrevented || !['submit', 'image'].includes(button.type) ||
+        form.hasAttribute('novalidate') || button.formNoValidate || button.matches(':disabled')) return;
+    if (!document.querySelector(ROOT)) return;
+    const first = fields(form).find(invalid);
+    const panel = first?.closest(PANEL + '[hidden]');
+    if (panel) show(panel);
+  });
+  window.addEventListener('invalid', event => {
+    // Don't ask the browser to present other errors in still-hidden steps.
+    if (event.target.closest?.(PANEL + '[hidden]')) event.preventDefault();
+  }, true);
+
+  // A 303 back to this URL can morph a new blank form into the old element.
+  // A peer refresh, on the other hand, should keep the reader's place.
+  document.addEventListener('turbo:submit-end', ({target, detail}) => {
+    if (detail.success && detail.fetchResponse?.redirected) {
+      target.querySelectorAll(ROOT).forEach(root => positions.delete(root));
+    }
+  });
+
+  // Reveal before fields.js resolves a focusable control (including grouped fields).
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('.bpu .bpu-error-summary a[href^="#"]');
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    let id = link.getAttribute('href').slice(1);
+    try { id = decodeURIComponent(id); } catch { /* use the literal fragment */ }
+    const panel = document.getElementById(id)?.closest(PANEL + '[hidden]');
+    if (panel) show(panel);
+  }, true);
+
+  // A Turbo snapshot already contains the user's visible panel. Fresh markup
+  // has a hidden navigation wrapper. A morph may reuse the root and current
+  // attribute while replacing the error state and all visibility attributes.
+  function fresh(root) {
+    if (root.querySelector('[data-bpu-step-controls]')?.hidden) initialize(root);
+    else remember(root, panels(root));
+  }
+  function scan(node) {
+    if (node.matches?.(ROOT)) fresh(node);
+    node.querySelectorAll(ROOT).forEach(fresh);
+  }
+  // Stream update morphs only children, so listen for the navigation wrapper
+  // rather than requiring a morph event on the steps root itself.
+  document.addEventListener('turbo:morph-element', event => {
+    if (!event.target.matches?.('[data-bpu-step-controls]')) return;
+    const root = event.target.closest(ROOT);
+    if (root) queueMicrotask(() => fresh(root));
+  });
+  new MutationObserver(records => {
+    for (const record of records) {
+      if (record.target.matches?.(ROOT)) initialize(record.target);
+      for (const node of record.addedNodes) if (node instanceof Element) scan(node);
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributeFilter: ['data-bpu-current'] });
+  scan(document);
 })();
 
 ;
@@ -3022,7 +3181,16 @@
   // A morph changes the attribute on a live element instead of inserting one.
   function settle(box) {
     if (!box.matches('.bpu .bpu-modal, .bpu .bpu-dialog > dialog')) return;
-    if (box.matches('.bpu-sheet:modal')) openSheet(box);
+    if (box.matches(':modal[open]')) {
+      // WebKit can leave the enclosing modal's controls tabbable behind this one.
+      // Refresh inherited inertness, without trapping Tab or leaving the opener inert on close.
+      const outer = box.parentElement.closest('dialog:modal');
+      if (outer?.matches(opened) && !outer.inert) {
+        outer.inert = true;
+        outer.inert = false;
+      }
+      if (box.matches('.bpu-sheet')) openSheet(box);
+    }
     if (box.hasAttribute('open')) return promote(box);
     if (box.matches('.bpu-modal')) expanded(owner(box), false);
     if (!box.matches(':modal')) return;
@@ -3070,4 +3238,134 @@
       box.close();
     });
   });
+})();
+
+;
+// An opted-in form may hand focus to its own validation summary on an HTML 422.
+// This is a response to a submit, not a reaction to the appearance of an error.
+(() => {
+  const key = Symbol.for('bauplan_ui.rejection.v1');
+  if (document[key]) return;
+  document[key] = true;
+
+  const on = (type, handler) => document.addEventListener(type, handler, true);
+  const formSelector = 'form[id][data-focus-errors="true"]';
+  const summarySelector = '.bpu-error-summary[autofocus]';
+  const marker = 'data-bpu-rejection';
+  let pending = null, sequence = 0;
+  const cancel = () => {
+    clearTimeout(pending?.expiry);
+    pending = null;
+  };
+  on('turbo:frame-missing', ({target}) => {
+    if (pending?.frame === target.id) cancel();
+  });
+
+  // Track intent before Turbo can pause a request. Disabling a clicked submitter
+  // may leave focus on the body, but entering another control supersedes a save.
+  for (const type of ['input', 'change', 'pointerdown', 'keydown', 'turbo:visit', 'turbo:before-cache']) on(type, cancel);
+  on('focusin', ({ target }) => {
+    // A replacement server-open sheet initially focuses its dismiss button.
+    if (pending?.render && !pending.form.isConnected && target.matches('.bpu-sheet-body,[data-bpu-overlay-dismiss]') &&
+        target.closest('dialog:modal')?.querySelector(`[${marker}="${pending.render}"]`)) return;
+    cancel();
+  });
+  on('submit', ({ target }) => {
+    cancel();
+    const id = target instanceof HTMLFormElement && target.matches(formSelector) && target.getAttribute('id');
+    if (id) pending = { form: target, id };
+  });
+  on('turbo:before-fetch-request', ({ target, detail }) => {
+    if (target === pending?.form && !pending.options) {
+      pending.options = detail.fetchOptions;
+      pending.frame = detail.fetchOptions.headers['Turbo-Frame'];
+    }
+  });
+  on('turbo:before-fetch-response', event => {
+    if (!pending) return;
+    if (event.target === pending.form) pending.responseEvent = event;
+    else if (event.target === document.documentElement && !pending.frame) cancel();
+  });
+  on('turbo:submit-end', ({ target, detail }) => {
+    if (target !== pending?.form || !pending.options) return;
+    const { formSubmission, fetchResponse, success } = detail;
+    if (formSubmission.fetchRequest.fetchOptions !== pending.options) return;
+    const event = pending.responseEvent;
+    if (success !== false || fetchResponse?.statusCode !== 422 || event?.defaultPrevented ||
+        event?.detail.fetchResponse !== fetchResponse ||
+        !/^(text\/html|application\/xhtml\+xml)\b/i.test(fetchResponse.contentType)) return cancel();
+    pending.response = fetchResponse;
+    // Turbo may skip rendering altogether (e.g. an empty HTML response).
+    // An abandoned response must not hold its form or own a future render.
+    pending.expiry = setTimeout(cancel, 10000);
+  });
+
+  function reveal(request, summary, token) {
+    requestAnimationFrame(() => {
+      if (pending !== request || request.render !== token) return;
+      cancel();
+      if (!summary.isConnected || !summary.matches(summarySelector) ||
+          summary.closest(formSelector)?.getAttribute('id') !== request.id) return;
+      summary.focus({ preventScroll: true });
+      if (document.activeElement === summary) summary.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  }
+
+  function beforeRender({ target, detail }) {
+    const frame = detail.newFrame;
+    const next = frame || detail.newBody;
+    const current = frame ? target : document.body;
+    // Unlike turbo:frame-render, turbo:render carries no FetchResponse. Only
+    // consider the first page render after the exact submission ends, with
+    // no intervening visit or page response.
+    if (!frame && (pending?.frame || pending?.render)) cancel();
+    const request = pending?.response && (!frame || target.id === pending.frame) ? pending : null;
+    // Turbo 8 page morphs skip autofocus. Frame renders and page replacements
+    // instead autofocus the first match, even on a peer refresh. Defer only
+    // opted-in summaries, and follow the actual returned node through the morph.
+    if (!current.querySelector(formSelector)) {
+      if (request) cancel();
+      return;
+    }
+    const token = String(++sequence);
+    let marked = false;
+    for (const form of next.querySelectorAll(formSelector)) {
+      const id = form.getAttribute('id');
+      const old = document.getElementById(id);
+      if (!id || (old && (!old.matches(formSelector) || !current.contains(old)))) continue;
+      const summary = form.querySelector(summarySelector);
+      if (!summary) continue;
+      summary.setAttribute(marker, token);
+      summary.removeAttribute('autofocus');
+      marked = true;
+      if (request && request.form === old && request.id === id) request.render = token;
+    }
+    if (request && request.render !== token) cancel();
+    if (!marked) return;
+
+    const rendered = frame ? 'turbo:frame-render' : 'turbo:render';
+    target.addEventListener(rendered, function finish(event) {
+      if (event.target !== target) return;
+      target.removeEventListener(rendered, finish);
+      // PageRenderer finishes autofocus and Navigator can scroll to the top
+      // after turbo:render. Restore the attributes after autofocus, reveal on
+      // the next paint, and never override a more recent user action.
+      queueMicrotask(() => {
+        const root = frame ? target : document.body;
+        let found = false;
+        for (const summary of root.querySelectorAll(`[${marker}="${token}"]`)) {
+          summary.removeAttribute(marker);
+          summary.setAttribute('autofocus', '');
+          if (request?.render === token && (!frame || event.detail.fetchResponse === request.response) &&
+              summary.closest(formSelector)?.getAttribute('id') === request.id) {
+            found = true;
+            reveal(request, summary, token);
+          }
+        }
+        if (!found && request && pending === request && request.render === token) cancel();
+      });
+    });
+  }
+  on('turbo:before-render', beforeRender);
+  on('turbo:before-frame-render', beforeRender);
 })();

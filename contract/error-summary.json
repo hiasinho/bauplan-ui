@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -42,6 +42,17 @@
       "records": {
         "value_method": "id",
         "label_method": "to_label, name or title"
+      },
+      "unavailable_label": {
+        "type": "text",
+        "controls": [
+          "select",
+          "native_select",
+          "combobox",
+          "radio_group",
+          "multi_select"
+        ],
+        "default": "bauplan_ui.native_select.unavailable for record keys, otherwise the enum label or the value"
       }
     },
     "date_picker": {
@@ -54,6 +65,7 @@
     "rules": [
       "Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.",
       "A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.",
+      "A value missing from options stays selected and submits unchanged; validate it in Rails. unavailable_label names it. Attributes ending in _id or _ids, foreign keys and record collections never show the key or look up the record. Opaque keys offered as plain [label, value] pairs on any other attribute show as is; pass unavailable_label there. An offered option keeps its own label.",
       "Use direct_upload: true with Active Storage JS for direct uploads.",
       "Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes."
     ],
@@ -171,7 +183,7 @@
     }
   },
   "theme": {
-    "version": "2.8.0",
+    "version": "2.9.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -834,7 +846,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "List validation errors above a form and link each error to its field.",
-      "notes": "Show the summary above the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the project_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With bauplan-ui.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. BauplanUI focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary to focus it on page load or after a Turbo render. Omit autofocus on other controls.",
+      "notes": "Show the summary before the fields inside the form after a failed submission. Keep each error next to its field too. Set field to the control ID, such as the project_title that Rails generates with form.field_id(:title). Omit field for an error that applies to the whole form.\n\nEach field link works without JavaScript. With bauplan-ui.js, the link also moves focus to the control. For radio_group, toggle_group, multi_select and fieldset, the ID belongs to the group. BauplanUI focuses the checked radio or the first available control.\n\nThe summary uses role=alert so screen readers announce errors after a Turbo Stream update. A tabindex of -1 allows focus without an extra Tab stop. Set focus on one summary for native autofocus. For a foreground Turbo HTML 422, also set data: {focus_errors: true} on the Rails form with a stable ID. Omit autofocus on other controls.",
       "example": {
         "ui": "error_summary",
         "title": "3 problems are stopping this project",

@@ -387,8 +387,8 @@
     .bpu-data-pages { white-space:normal }
   }
 
-  /* Popovers owned by this module */
-  .bpu-pop { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--floating); padding:calc(var(--unit)*3); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; font:400 14px/1.5 var(--font); letter-spacing:-.014em; text-align:start }
+  /* Data popovers also own their text flow, including a date picker in a cell. */
+  .bpu-pop { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--floating); padding:calc(var(--unit)*3); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; font:400 14px/1.5 var(--font); letter-spacing:-.014em; text-align:start; white-space:normal }
   .bpu-pop:not(:popover-open) { display:none }
   .bpu-pop-menu { border-radius:var(--corner); padding:calc(var(--unit)*1.5); min-width:180px }
   .bpu-pop-menu .bpu-choice { padding:calc(var(--unit)*1.25) calc(var(--unit)*2); border-radius:calc(var(--corner)*.7); font-weight:480 }
@@ -2055,7 +2055,7 @@
 
   /* error_summary */
   .bpu-error-summary { display:flex; align-items:flex-start; gap:calc(var(--unit) * 3); min-width:0; padding:calc(var(--unit) * 3.5) calc(var(--unit) * 4); color:var(--ink); background:color-mix(in srgb,var(--bad) 6%,var(--paper)); border:1px solid color-mix(in srgb,var(--bad) 32%,var(--line)); border-radius:var(--corner) }
-  .bpu-error-summary:focus-visible { outline:2px solid var(--bad); outline-offset:2px }
+  .bpu-error-summary:focus { outline:2px solid var(--bad); outline-offset:2px }
   .bpu-error-summary-icon { flex:none; margin-block-start:1px; color:var(--bad); --icon:18px }
   .bpu-error-summary-body { flex:1; min-width:0; display:grid; gap:calc(var(--unit) * 1.25) }
   .bpu-error-summary h2 { margin:0; font-size:13.5px; font-weight:620; line-height:1.38; letter-spacing:-.015em; overflow-wrap:anywhere }
@@ -2152,6 +2152,40 @@
     .bpu-multi-select-option:has(:focus-visible) { outline:2px solid Highlight; outline-offset:-2px }
     .bpu-file-drop[data-bpu-drag] { border-color:Highlight }
     .bpu-file-progress { border:1px solid CanvasText; --fill:Highlight; forced-color-adjust:none }
+  }
+}
+
+@layer bauplan_ui.patterns {
+  .bpu-form-steps { display:flex; flex-direction:column; gap:calc(var(--unit) * 6); min-width:0 }
+  .bpu-form-step { display:flex; flex-direction:column; gap:calc(var(--unit) * 4); min-width:0 }
+  /* The script only sets hidden. Nothing here may override it, and nothing here hides a step on its own. */
+  .bpu-form-steps :is(.bpu-form-step,.bpu-form-steps-controls,.bpu-form-steps-controls > .bpu-btn,.bpu-form-steps-actions)[hidden] { display:none!important }
+  /* Without JavaScript the steps are sections of one form. A rule needs a visible step on both sides. */
+  .bpu-form-step:not([hidden]) ~ .bpu-form-step:not([hidden]) { border-block-start:1px solid var(--line); padding-block-start:calc(var(--unit) * 6) }
+
+  .bpu-form-step-head { display:grid; gap:calc(var(--unit) * 3); min-width:0 }
+  .bpu-form-step-title { display:grid; gap:2px; margin:0; font-size:17px; font-weight:640; line-height:1.35; letter-spacing:-.03em; overflow-wrap:anywhere; border-radius:3px; scroll-margin-block:calc(var(--unit) * 6) }
+  .bpu-form-step-title:focus-visible { outline-offset:4px }
+  .bpu-form-step-count { font-size:12px; font-weight:480; line-height:1.45; letter-spacing:-.01em; color:var(--muted); font-variant-numeric:tabular-nums }
+  /* Progress has a meaning only while one step is shown. */
+  .bpu-form-step-track { display:none; appearance:none; width:100%; height:4px; border:0; border-radius:99px; overflow:hidden; background:color-mix(in srgb,var(--muted) 24%,var(--paper)) }
+  .bpu-form-steps:has(> .bpu-form-steps-foot > .bpu-form-steps-controls:not([hidden])) > .bpu-form-step > .bpu-form-step-head > .bpu-form-step-track { display:block }
+  .bpu-form-step-track::-webkit-progress-bar { background:transparent }
+  .bpu-form-step-track::-webkit-progress-value { background:var(--accent); border-radius:99px }
+  .bpu-form-step-track::-moz-progress-bar { background:var(--accent); border-radius:99px }
+
+  /* Back leads, and Next or the final actions close the row. */
+  .bpu-form-steps-foot { display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--unit) * 2); min-width:0; border-block-start:1px solid var(--line); padding-block-start:calc(var(--unit) * 4) }
+  .bpu-form-steps-controls { display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--unit) * 2); min-width:0 }
+  .bpu-form-steps-controls:has(> [data-bpu-step-next]:not([hidden])) { flex:1 1 100% }
+  .bpu-form-steps-controls > [data-bpu-step-next] { margin-inline-start:auto }
+  .bpu-form-steps-controls .bpu-icon:dir(rtl) { transform:scaleX(-1) }
+  .bpu-form-steps-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:calc(var(--unit) * 2); min-width:0; margin-inline-start:auto }
+
+  @media (forced-colors:active) {
+    .bpu-form-step-track { border:1px solid CanvasText; height:6px; forced-color-adjust:none; background:Canvas }
+    .bpu-form-step-track::-webkit-progress-value { background:Highlight }
+    .bpu-form-step-track::-moz-progress-bar { background:Highlight }
   }
 }
 
@@ -2786,6 +2820,8 @@
   :is(.bpu-overlay,.bpu-dialog):has(> .bpu-opener[data-bpu-appearance=block]) { width:100% }
   .bpu .bpu-opener:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
   .bpu-opener:disabled { opacity:.62 }
+  /* Floating surfaces own their text flow, even when opened from an aligned table cell. */
+  .bpu :is(.bpu-modal,.bpu-dialog > dialog),.bpu-float,.bpu-toast { text-align:start; white-space:normal }
   .bpu .bpu-modal,.bpu-float,.bpu-toast {
     color:var(--ink); background:var(--paper); box-shadow:var(--floating);
     border:1px solid var(--line); border-radius:var(--radius);

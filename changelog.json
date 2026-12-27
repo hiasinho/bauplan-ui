@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.9.0",
+    "date": "2026-12-27",
+    "title": "Multi-step forms and validation recovery",
+    "changes": {
+      "added": [
+        "Use `form_steps` inside one form to validate each step, go back without losing edits and submit all steps together. Without JavaScript, the form shows every step.",
+        "Run `bauplan-ui guide workflows` for Rails examples that carry drafts between screens and handle rejected saves.",
+        "Opt a foreground form into focusing its error summary after a Turbo validation failure."
+      ],
+      "fixed": [
+        "Bound Rails choices can show an unavailable record without displaying its ID.",
+        "Keyboard focus stays in the innermost open dialog in WebKit.",
+        "Table column alignment no longer changes the alignment of a confirmation dialog."
+      ]
+    }
+  },
+  {
     "version": "2.8.0",
     "date": "2026-12-27",
     "title": "Table search and long editors",

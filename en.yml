@@ -121,6 +121,10 @@ en:
       size_mb: "%{size} MB"
       size_tb: "%{size} TB"
       uploading: Uploading %{name}
+    form_steps:
+      back: Back
+      next: Next
+      step: Step %{step} of %{total}
     index:
       empty: No records yet
       loading: Loading…
@@ -154,6 +158,7 @@ en:
         other: "%{count} selected"
     native_select:
       no_options: No options available
+      unavailable: Unavailable
     number:
       delimiter: ","
       separator: "."

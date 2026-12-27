@@ -5244,6 +5244,7 @@
             "description_list",
             "timeline",
             "fieldset",
+            "form_steps",
             "form",
             "accordion",
             "collapsible",
@@ -5442,6 +5443,21 @@
           },
           "then": {
             "$ref": "#/$defs/fieldset"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "form_steps"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/form_steps"
           }
         },
         {
@@ -8062,6 +8078,70 @@
         "ui",
         "label",
         "children"
+      ],
+      "additionalProperties": false
+    },
+    "form_steps": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "form_steps"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/Text"
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Nodes-action-content-control-layout-group-media"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "title",
+              "children"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "back_label": {
+          "$ref": "#/$defs/Text"
+        },
+        "next_label": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "ui",
+        "steps",
+        "actions"
       ],
       "additionalProperties": false
     },
