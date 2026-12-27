@@ -60,9 +60,10 @@ async function check(browser, phone, theme) {
       await notes.and(page.locator(':focus')).waitFor();
       // WebKit can focus the final field before scrolling it, then clip its lower edge.
       await page.waitForFunction(() => {
-        const box = document.querySelector('dialog:modal');
+        const box = document.querySelector('dialog:modal > .bpu-sheet-body');
         const field = document.activeElement.getBoundingClientRect();
-        return box.scrollTop > 0 && field.bottom + 4 <= box.getBoundingClientRect().bottom;
+        const bounds = box.getBoundingClientRect();
+        return box.scrollTop > 0 && field.top - 4 >= bounds.top && field.bottom + 4 <= bounds.bottom;
       });
       assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       await shot('sheet-end');

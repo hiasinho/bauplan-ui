@@ -66,9 +66,19 @@ module BauplanUI
     end
     invalid.call(:action, 'choose href or action') if n[:action] && n[:href]
     invalid.call(:params, 'requires action') if n[:params] && !n[:action]
+    maps = [:data]
+    if n[:ui] == "item" && n[:primary_data]
+      invalid.call(:primary_data, "requires href or action") unless bound?(n)
+      if n[:data] && item_root_action?(n)
+        (n[:data].keys & n[:primary_data].keys).each do |key|
+          invalid.call("primary_data.#{key}", "duplicates data.#{key} on the primary action")
+        end
+      end
+      maps << :primary_data
+    end
     n[:params]&.each_key do |k|
-      key = "#{n[:action].split('#').first}-#{k}-param"
-      invalid.call("data.#{key}", 'conflicts with params') if n.dig(:data, key)
+      key = "#{n[:action].split('#').first.downcase}-#{k}-param"
+      maps.each { |map| invalid.call("#{map}.#{key}", 'conflicts with params') if n.dig(map, key) }
     end
     %i[method frame target rel].each do |key|
       next if n[:ui] == 'pagination' && n[:mode] == 'cursor' && %i[frame target].include?(key)
@@ -90,10 +100,11 @@ module BauplanUI
     invalid.call(:close, 'cannot close and activate another action') if n[:close]
     invalid.call(:pressed, 'navigation cannot have a pressed state') if n[:href] && n.key?(:pressed)
     %i[form value name].each { |key| invalid.call(key, 'not a form control') if n[:ui] == "button" && n[:href] && n[key] }
-    if n[:data]
+    maps.each do |map|
+      next unless n[map]
       %w[action turbo-method turbo-confirm turbo-frame].each do |key|
         next if key == 'turbo-frame' && n[:href] && !n[:frame] && !mutation?(n)
-        invalid.call("data.#{key}", 'conflicts with the declared interaction') if n[:data].key?(key)
+        invalid.call("#{map}.#{key}", 'conflicts with the declared interaction') if n[map].key?(key)
       end
     end
   end
@@ -113,7 +124,7 @@ module BauplanUI
         return a(**options.except(:type, :disabled), href: n[:href], target: n[:target], rel: rel) { yield }
       elsif n[:action]
         options[:data_action] = "click->#{n[:action]}"
-        n[:params]&.each { |k, v| options["data-#{n[:action].split('#').first}-#{k}-param"] = v }
+        n[:params]&.each { |k, v| options["data-#{n[:action].split('#').first.downcase}-#{k}-param"] = v }
       end
       options[:type] ||= n.fetch(:type, 'button')
       button(**options) { yield }

@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.7.0"
+  VERSION = "2.8.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -15,7 +15,9 @@ module BauplanUI
   # Maps component props to the attribute namespace on the receiving element.
   ATTRIBUTE_SPACES = {data: :data, aria: :aria}.freeze
   MODAL_SPACES = ATTRIBUTE_SPACES.merge(dialog_data: :data).freeze
+  ITEM_SPACES = ATTRIBUTE_SPACES.merge(primary_data: :data).freeze
   def self.attribute_spaces(name)
+    return ITEM_SPACES if name == "item"
     %w[dialog sheet drawer].include?(name) ? MODAL_SPACES : ATTRIBUTE_SPACES
   end
 
@@ -345,12 +347,13 @@ module BauplanUI
       when :src then v.is_a?(String) && v.match?(%r{\A(?:/[^/\\]|https://)[^\s]*\z})
       when :attrs, :choices
         if v.is_a?(Hash) && (type == :attrs || !v.empty?)
-          return v.to_h do |k, value|
+          return v.each_with_object({}) do |(k, value), result|
             key = k.to_s
             if type == :attrs && !key.match?(/\A[a-z][a-z0-9-]*\z/)
               fail_at(path, "invalid attribute #{key.inspect}")
             end
-            [key, check(value, type == :attrs ? :string : :text, "#{path}.#{key}")]
+            fail_at("#{path}.#{key}", "duplicate attribute") if type == :attrs && result.key?(key)
+            result[key] = check(value, type == :attrs ? :string : :text, "#{path}.#{key}")
           end
         end
       end

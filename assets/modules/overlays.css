@@ -47,13 +47,32 @@
   }
   .bpu .bpu-sheet[data-bpu-side=start] { inset-inline:0 auto }
   .bpu .bpu-sheet {
-    padding-block:calc(var(--pad) + env(safe-area-inset-top,0px)) calc(var(--pad) + env(safe-area-inset-bottom,0px))
+    --sheet-top:calc(var(--pad) + env(safe-area-inset-top,0px));
+    --sheet-bottom:env(safe-area-inset-bottom,0px); --sheet-left:var(--pad); --sheet-right:var(--pad);
+    padding:var(--sheet-top) var(--sheet-right) calc(var(--pad) + var(--sheet-bottom)) var(--sheet-left)
   }
   .bpu .bpu-sheet:is([data-bpu-side=end]:dir(ltr),[data-bpu-side=start]:dir(rtl)) {
-    padding-right:calc(var(--pad) + env(safe-area-inset-right,0px))
+    --sheet-right:calc(var(--pad) + env(safe-area-inset-right,0px))
   }
   .bpu .bpu-sheet:is([data-bpu-side=start]:dir(ltr),[data-bpu-side=end]:dir(rtl)) {
-    padding-left:calc(var(--pad) + env(safe-area-inset-left,0px))
+    --sheet-left:calc(var(--pad) + env(safe-area-inset-left,0px))
+  }
+  /* A footer stays below its own scrolling body. In a short viewport, or when the script finds
+     the footer too tall (data-bpu-flow), the whole sheet scrolls instead. Never both. */
+  .bpu .bpu-sheet:has(> .bpu-sheet-body) { padding:0; gap:0 }
+  .bpu .bpu-sheet-body {
+    position:relative; flex:1 0 auto; border:0; border-radius:0; box-shadow:none;
+    padding:var(--sheet-top) var(--sheet-right) calc(4 * var(--unit)) var(--sheet-left)
+  }
+  .bpu .bpu-sheet > .bpu-sheet-body + .bpu-panel-foot {
+    flex:none; margin:0;
+    padding-left:var(--sheet-left); padding-right:var(--sheet-right);
+    padding-bottom:calc(var(--unit) * 3 + var(--sheet-bottom))
+  }
+  @media (min-height:30rem) {
+    .bpu .bpu-sheet:not([data-bpu-flow]) > .bpu-sheet-body {
+      flex:1 1 0; min-height:10rem; overflow:auto; overscroll-behavior:contain; scroll-padding-block:24px
+    }
   }
   .bpu .bpu-drawer {
     margin:0 auto; inset:auto 0 0; width:min(560px,100vw); max-width:100vw;
@@ -70,10 +89,10 @@
     content:""; display:block; margin:auto; height:4px; width:42px; border-radius:4px; background:var(--edge)
   }
   .bpu-drawer-handle:active { cursor:grabbing }
-  .bpu .bpu-modal > .bpu-split > .bpu-text { flex:1 }
-  .bpu .bpu-modal > .bpu-split + .bpu-text[data-role=muted] { margin-top:calc(-3 * var(--unit)) }
+  .bpu :is(.bpu-modal,.bpu-sheet-body) > .bpu-split > .bpu-text { flex:1 }
+  .bpu :is(.bpu-modal,.bpu-sheet-body) > .bpu-split + .bpu-text[data-role=muted] { margin-top:calc(-3 * var(--unit)) }
   .bpu-modal > .bpu-badge,.bpu-popover > .bpu-badge { align-self:flex-start }
-  .bpu-modal > .bpu-art,.bpu-popover > .bpu-art { border-radius:var(--corner); overflow:hidden; margin:0 }
+  :is(.bpu-modal,.bpu-sheet-body,.bpu-popover) > .bpu-art { border-radius:var(--corner); overflow:hidden; margin:0 }
 
   .bpu-float,.bpu-toast { position:fixed; inset:auto; margin:0; padding:calc(var(--unit) * 4) }
   .bpu-popover { width:310px; outline-offset:-3px }

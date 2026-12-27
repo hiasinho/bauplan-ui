@@ -1,0 +1,29 @@
+<% content_for :title, "Site issues" %>
+<%= bauplan_ui ui: :page_header, title: "Site issues",
+      description: @issues.empty? ? "West studio" : "West studio · #{@issues.size} open · Oldest first" %>
+
+<% if @issues.empty? %>
+  <%= bauplan_ui ui: :empty, title: "No open issues",
+        description: "All site issues have been resolved.",
+        actions: [{ui: :button, label: "Check for new issues", href: root_path}] %>
+<% else %>
+  <%= bauplan_ui ui: :data_table, id: "issues", label: "Open site issues",
+        presentation: :adaptive, placeholder: "Search title, name or email",
+        message: "No matches. Clear the search or change the priority.",
+        columns: [
+          {key: "title", label: "Issue", priority: :primary},
+          {key: "assignee", label: "Assignee"},
+          {key: "priority", label: "Priority", searchable: false, filter: true}
+        ],
+        rows: @issues.map { |issue| [
+          {value: issue.title, search_text: issue.title,
+           content: {ui: :stack, gap: :xs, children: [
+             {ui: :link, label: issue.title, href: edit_issue_path(issue)},
+             {ui: :text, role: :muted, text: issue.location}
+           ]}},
+          {value: issue.assignee_name, search_text: "#{issue.assignee_name} #{issue.assignee_email}",
+           content: {ui: :person, label: issue.assignee_name, detail: issue.assignee_email}},
+          {value: issue.priority, content: {ui: :badge, label: issue.priority,
+             tone: issue.priority == "Urgent" ? :warning : :neutral}}
+        ] } %>
+<% end %>

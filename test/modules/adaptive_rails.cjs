@@ -135,11 +135,11 @@ async function editLink(page, title, touch) {
   return link;
 }
 
-async function save(page, status, touch) {
+async function save(page, status, touch, enter = false) {
   const button = page.getByRole('button', { name: 'Save objective' });
   const [response] = await Promise.all([
     page.waitForResponse(r => r.request().method() === 'POST' && /\/objectives\/\d+(\?|$)/.test(r.url())),
-    touch ? button.tap() : button.click()
+    enter ? page.press('#objective_title', 'Enter') : touch ? button.tap() : button.click()
   ]);
   assert.equal(response.status(), status);
   assert.equal(response.request().headers()['turbo-frame'], 'sheet');
@@ -185,7 +185,8 @@ async function frameFlow(browser, url, { morph, theme }) {
   await page.fill('#objective_description', 'Ship <fast> & safely');
   await page.selectOption('#objective_status', 'at_risk');
   await page.press('#objective_shared', 'Space');
-  const rejected = await save(page, 422);
+  // A replaced frame honors autofocus even on implicit submission. A morph may keep the active input.
+  const rejected = await save(page, 422, false, !morph);
   assert.match(rejected.headers()['content-type'], morph ? /^text\/vnd\.turbo-stream\.html/ : /^text\/html/);
   await page.locator('#sheet dialog [role=alert]').waitFor();
   await assertOpen(page, 'rejected save');

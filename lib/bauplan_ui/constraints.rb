@@ -42,6 +42,13 @@ module BauplanUI
       targets = attribute_targets(name, spec, props)
       targets[:dialog_data] = :dialog if props[:dialog_data] == :attrs && spaces.key?(:dialog_data)
       hints[:attribute_targets] = targets unless targets.empty?
+      if name == "item"
+        hints[:primary_data] = {
+          requires_any: %i[href action],
+          primary_is_root_unless: {disabled: true, badge: :present, leading: :present, trailing: :nonempty, description: :has_inline_link},
+          rejects_shared_keys_with_data: :when_primary_is_root
+        }
+      end
       # Only these renderers call forms_unique; project option lists need not.
       if %w[native_select combobox radio_group toggle_group multi_select].include?(name)
         hints[:options] = {unique_by: :value, aliases: "Different labels cannot share a value. Combine aliases in one option or submit distinct values and map them in the app."}
@@ -61,6 +68,9 @@ module BauplanUI
       if name == "date_picker"
         return {id: :start_date_input, data: :picker_wrapper}
       end
+      if name == "item"
+        return {id: :item_root, data: :item_root, primary_data: :primary_action}
+      end
 
       target = TARGETS[name] || (:button if spec[:opener]) || (:expanded_node if spec[:recipe])
       return {} unless target
@@ -77,11 +87,16 @@ module BauplanUI
           next unless path == "$" || (prop == :data && record[:menu_item])
           (reserved[space] ||= []) << "#{path}.#{prop}"
         end
-        next unless props[:data] == :attrs && props[:action] == :action
+        next unless props[:action] == :action
         bindings = props.keys & %i[href action]
-        turbo["#{path}.data"] = turbo_rule(props, bindings)
         keys = record[:menu_item] && props.key?(:dialog) ? bindings + [:dialog] : bindings
-        conflicts["#{path}.data.action"] = keys.map { |key| "#{path}.#{key}" }
+        namespaces = [:data]
+        namespaces << :primary_data if path == "$" && spaces[:primary_data] == :data
+        namespaces.each do |namespace|
+          next unless props[namespace] == :attrs
+          turbo["#{path}.#{namespace}"] = turbo_rule(props, bindings)
+          conflicts["#{path}.#{namespace}.action"] = keys.map { |key| "#{path}.#{key}" }
+        end
       end
       [reserved, conflicts, turbo]
     end

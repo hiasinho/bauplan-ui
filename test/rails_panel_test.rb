@@ -151,7 +151,7 @@ class RailsPanelTest < Minitest::Test
     root = parse(html).element_children
     assert_equal ["turbo-frame"], root.map(&:name)
     dialog = root.first.at_css("> .bpu-overlay > dialog.bpu-sheet[open]")
-    form = dialog.at_css("> form")
+    form = dialog.at_css("> .bpu-sheet-body > form")
     assert_equal "Studio & store", form.at_css('input[name="room[name]"]')["value"]
     # The typed footer stays outside the native form, so its submit names an owner.
     assert_equal form["id"], dialog.at_css('> footer > button[type="submit"]')["form"]

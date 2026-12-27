@@ -70,7 +70,8 @@ class DialogDataTest < Minitest::Test
       doc = Nokogiri::HTML5.fragment(html)
       panel = doc.at_css('#review > dialog[open][data-review-target="panel"]')
       assert_equal HOOKS[:action], panel["data-action"]
-      assert_equal "North elevation", panel.at_css("> p:not([id])").text
+      body = ui == :sheet ? panel.at_css("> .bpu-sheet-body") : panel
+      assert_equal "North elevation", body.at_css("> p:not([id])").text
       assert_equal panel["id"], panel.at_css("footer button")["commandfor"]
       assert_empty panel.css("[data-review-target]")
     end

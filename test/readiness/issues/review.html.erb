@@ -1,0 +1,13 @@
+<%= render "heading", step: "Review changes" %>
+<%= render "resolution", title: "Proposed resolution", prefix: "review", issue: @issue %>
+<%= bauplan_ui ui: :text, text: "Nothing has been saved. Confirm to save these changes and close the issue." %>
+
+<%= bauplan_ui_form({
+  ui: :cluster, children: [
+    {ui: :hidden_field, attribute: :priority},
+    {ui: :hidden_field, attribute: :note},
+    *@issue.area_ids.map { |id| {ui: :hidden_field, name: "issue[area_ids][]", value: id.to_s} },
+    {ui: :button, type: :submit, name: "intent", value: "back", label: "Back to editing", variant: :outline},
+    {ui: :button, type: :submit, name: "intent", value: "confirm", label: "Confirm resolution", variant: :primary}
+  ]
+}, model: @issue, id: dom_id(@issue, :review), data: {turbo: false}) %>

@@ -113,6 +113,14 @@ module BauplanUI
       def validate_interaction(node, path, menu_item: false)
         return if node.values_at(*INTERACTION_FIELDS).any? { |v| v.equal?(BROKEN) }
         node = node.dup
+        if node[:ui] == "item"
+          node.delete(:primary_data) if node[:primary_data].equal?(BROKEN)
+          # An invalid slot makes the action's position unknown. Skip same-element
+          # collision checks but still check the hook against its binding.
+          if node.values_at(:leading, :badge, :description, :trailing).include?(BROKEN)
+            node[:disabled] = true
+          end
+        end
         loop do
           before = @issues.size
           attempt("interaction_conflict", path) { super(node, path, menu_item: menu_item) }

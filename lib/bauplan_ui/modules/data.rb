@@ -11,9 +11,9 @@ module BauplanUI
   TABLE_PRIORITY = %w[primary secondary detail].freeze
   DATE_WEEKDAY = {integer: [0, 6]}.freeze
   DATE_RULES = {min: :date, max: :date, month: :date, mode: %w[single range],
-    week_start: %w[sunday monday], disabled_dates: {list: :date}, disabled_weekdays: {list: DATE_WEEKDAY},
+    week_start: %w[sunday monday], disabled_dates: {list: :date, min: 0}, disabled_weekdays: {list: DATE_WEEKDAY, min: 0},
     dropdowns: :bool, clearable: :bool, disabled: :bool, name: :text, name_end: :text, value: :date, value_end: :date,
-    presets: {list: {record: {label: :text, value: :date}, optional: {end: :date}}}}.freeze
+    presets: {min: 0, list: {record: {label: :text, value: :date}, optional: {end: :date}}}}.freeze
   # Templates data.js fills in after the first render. Its English fallbacks match these.
   DATA_TABLE_MESSAGES = ENGLISH.fetch(:data_table).slice(*%i[status status_filtered pages selected]).freeze
   CALENDAR_MESSAGES = ENGLISH.fetch(:calendar).slice(*%i[title day nothing_scheduled select_date unavailable end_before_start]).freeze
@@ -150,7 +150,7 @@ module BauplanUI
             end
           end
         end
-        if n[:presets] || n[:clearable]
+        if n[:presets]&.any? || n[:clearable]
           div(class: "bpu-cal-foot") do
             n.fetch(:presets, []).each do |preset|
               BauplanUI.fail_at("#{n[:ui]}.presets", "end requires mode range") if preset[:end] && !range
@@ -160,7 +160,7 @@ module BauplanUI
             draw_button(label: ui_t("calendar.clear"), size: "sm", variant: "ghost", disabled: n[:disabled], data: {"bpu-clear-date" => ""}) if n[:clearable]
           end
         end
-        calendar_agenda(n, from, to) if n[:events]
+        calendar_agenda(n, from, to) if n[:events]&.any?
       end
     end
 
@@ -429,8 +429,8 @@ module BauplanUI
   register :data_table, kind: :group,
     required: {label: :text,
       columns: {list: {record: {key: :text, label: :text}, optional: {type: %w[text number date], align: DATA_ALIGN,
-        sortable: :bool, filter: :bool, hidden: :bool, hidden_label: :bool, priority: TABLE_PRIORITY}}},
-      rows: {min: 0, list: {row: {record: {value: :string}, optional: {content: DATA_CELL}}}}},
+        sortable: :bool, filter: :bool, searchable: :bool, hidden: :bool, hidden_label: :bool, priority: TABLE_PRIORITY}}},
+      rows: {min: 0, list: {row: {record: {value: :string}, optional: {content: DATA_CELL, search_text: :string}}}}},
     optional: BASE.merge(page_size: {integer: [1, 200]}, page_sizes: {list: {integer: [1, 200]}}, search: :bool, placeholder: :text,
       sort: :text, direction: %w[asc desc], column_menu: :bool, select_name: :text, row_key: :text,
       actions: ACTIONS, bulk_actions: ACTIONS, message: :text, presentation: TABLE_PRESENTATION),
@@ -543,6 +543,7 @@ module BauplanUI
                 cells.each_with_index do |cell, i|
                   c = columns[i]
                   td(data_align: align[c], data_bpu_col: i, data_bpu_value: cell[:value], hidden: c[:hidden],
+                    data_bpu_search_text: c[:searchable] == false ? "" : cell[:search_text],
                     role: priorities && "cell", data_bpu_priority: priorities&.[](i)) do
                     surface_action(action, action[:label]) if action && i == first_column
                     table_label(c) if priorities
@@ -614,7 +615,7 @@ module BauplanUI
   end
 
   register :calendar, kind: :control, required: {label: :text},
-    optional: BASE.merge(DATE_RULES).merge(events: {list: {record: {date: :date, label: :text}, optional: {detail: :text, tone: TONES}}}) do |n|
+    optional: BASE.merge(DATE_RULES).merge(events: {min: 0, list: {record: {date: :date, label: :text}, optional: {detail: :text, tone: TONES}}}) do |n|
     date_rules!(n)
     div(**attrs(n.except(:name, :disabled)), role: "group", aria_label: n[:label], class: "bpu-calendar", data_bpu_dates: true) do
       input(type: "hidden", name: n[:name], value: n[:value], disabled: n[:disabled], data_bpu_date: "start", data_bpu_initial: n[:value].to_s, autocomplete: "off")

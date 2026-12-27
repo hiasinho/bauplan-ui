@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.7.0",
+    "version": "2.8.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -1834,7 +1834,7 @@
         ]
       },
       "description": "Show a name and avatar with an optional action.",
-      "notes": "For rows with actions, keep labels short enough for small screens.",
+      "notes": "Set label to the name and detail to an email address or role. Both wrap in narrow table cells. Keep action labels short.",
       "example": {
         "ui": "person",
         "label": "Maya Chen",
@@ -2638,6 +2638,7 @@
               ],
               "sortable": "bool",
               "filter": "bool",
+              "searchable": "bool",
               "hidden": "bool",
               "hidden_label": "bool",
               "priority": [
@@ -2663,7 +2664,8 @@
                     "control",
                     "layout"
                   ]
-                }
+                },
+                "search_text": "string"
               }
             }
           }
@@ -2731,7 +2733,7 @@
         ]
       },
       "description": "Let users search, filter, sort and select records in the browser.",
-      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nBauplanUI uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The bauplan-ui:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
+      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nSearch checks the cell value and display text, including item titles, attachment names and selected native options. It skips dialogs, standalone links and action buttons. If the value is an ID and a link displays the name, put the name in search_text. Set searchable to false on a column to exclude it. On a searchable cell, search_text replaces both value and content for search. Use an empty string to exclude that cell.\n\nSorting, filters and row selection still use value. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The bauplan-ui:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them. Replacing the whole table can reset local state.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
       "example": {
         "ui": "data_table",
         "label": "Projects",
@@ -2754,18 +2756,21 @@
           {
             "key": "views",
             "label": "Views",
-            "type": "number"
+            "type": "number",
+            "searchable": false
           },
           {
             "key": "updated",
             "label": "Issued",
-            "type": "date"
+            "type": "date",
+            "searchable": false
           }
         ],
         "rows": [
           [
             {
-              "value": "Garden court"
+              "value": "Garden court",
+              "search_text": "Garden court courtyard"
             },
             {
               "value": "Maya Chen"
@@ -3181,7 +3186,8 @@
           "monday"
         ],
         "disabled_dates": {
-          "list": "date"
+          "list": "date",
+          "min": 0
         },
         "disabled_weekdays": {
           "list": {
@@ -3189,7 +3195,8 @@
               0,
               6
             ]
-          }
+          },
+          "min": 0
         },
         "dropdowns": "bool",
         "clearable": "bool",
@@ -3199,6 +3206,7 @@
         "value": "date",
         "value_end": "date",
         "presets": {
+          "min": 0,
           "list": {
             "record": {
               "label": "text",
@@ -3210,6 +3218,7 @@
           }
         },
         "events": {
+          "min": 0,
           "list": {
             "record": {
               "date": "date",
@@ -3232,7 +3241,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Keep the calendar visible while users choose dates or check a schedule.",
-      "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling bauplan-ui:change with value and end. events adds dots, spoken labels and an agenda. Weeks start on Monday unless week_start is sunday; labels are in English.",
+      "notes": "Arrow keys move by day and week, Home and End within a week, Page Up and Page Down by month, and Shift with either by year. Enter or Space selects. Unavailable dates stay focusable and announced but cannot be chosen. A range takes two picks and does not check for unavailable dates between them. name and name_end submit ISO dates; changes fire input and change on those inputs plus a bubbling bauplan-ui:change with value and end. events adds dots, spoken labels and an agenda. Empty events, presets, disabled_dates and disabled_weekdays lists are allowed. Weeks start on Monday unless week_start is sunday; labels are in English.",
       "example": {
         "ui": "calendar",
         "label": "Studio schedule",
@@ -3292,7 +3301,8 @@
           "monday"
         ],
         "disabled_dates": {
-          "list": "date"
+          "list": "date",
+          "min": 0
         },
         "disabled_weekdays": {
           "list": {
@@ -3300,7 +3310,8 @@
               0,
               6
             ]
-          }
+          },
+          "min": 0
         },
         "dropdowns": "bool",
         "clearable": "bool",
@@ -3310,6 +3321,7 @@
         "value": "date",
         "value_end": "date",
         "presets": {
+          "min": 0,
           "list": {
             "record": {
               "label": "text",
@@ -3329,7 +3341,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Enter a date or date range by typing or using a calendar.",
-      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and bauplan-ui:change events bubble to it.",
+      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date. Empty presets, disabled_dates and disabled_weekdays lists are allowed.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and bauplan-ui:change events bubble to it.",
       "example": {
         "ui": "date_picker",
         "label": "Issue date",
@@ -3529,7 +3541,8 @@
           "sm",
           "md"
         ],
-        "selected": "bool"
+        "selected": "bool",
+        "primary_data": "attrs"
       },
       "rules": [],
       "enhanced": false,
@@ -3547,7 +3560,7 @@
         ]
       },
       "description": "Show a file, drawing or setting in a row with an icon and actions.",
-      "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.\n\ndescription also takes strong, em and link runs, as described for text. A link there keeps its own destination; in a linked or actionable row, the title then activates the row. Disabled items show the link label as text.",
+      "notes": "Use href for a link or action for a button. Non-GET methods render a button. With a badge, leading content, trailing actions or a link in the description, only the title is the primary control; clicking the row outside other controls activates it. Each nested control works independently. A disabled bound item has a disabled title button without a link or action. Disable trailing controls separately if needed.\n\nid, data and aria go on the outer row. Use primary_data for data-* attributes on the primary link or button itself, such as a Stimulus target or Turbo opt-out. It requires href or action and follows the same reserved names and interaction rules as data: use action, method and confirm rather than data-action, data-turbo-method or data-turbo-confirm. On a GET link, turbo-frame is allowed without the frame prop. For a non-GET action, these hooks address the button, not its temporary submission form. In a simple enabled row, both data maps land on the same element and must have distinct keys. When the title control is separate, the outer row and title control can use the same key.\n\ndescription also takes strong, em and link runs, as described for text. An inline link keeps its own destination; disabled items show its label as text.",
       "example": {
         "ui": "item",
         "variant": "outline",
@@ -5085,7 +5098,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Choose one value from a short or grouped list with the platform's own picker.",
-      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Set form to the ID of another form to submit and validate the select with that form instead of the enclosing one. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
+      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Set form to the ID of another form to submit and validate the select with that form instead of the enclosing one. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. A bound field keeps a saved choice missing from the list, using its value as a fallback label. Include an authorized display label for archived choices and validate changes on the server. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "native_select",
         "label": "Scale",
@@ -8045,7 +8058,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Open a side panel to view or edit a record.",
-      "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Escape, a backdrop click or a close button returns focus to the trigger. Set dialog_data for data attributes on the native dialog, for example to listen for its close event. The event does not bubble to the wrapper, where id, data and aria stay. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
+      "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Supply footer actions to keep them in view below a scrolling body. The whole sheet scrolls on short screens or when the footer takes too much space. Escape, a backdrop click or a close button returns focus to the trigger. Set dialog_data for data attributes on the native dialog, for example to listen for its close event. The event does not bubble to the wrapper, where id, data and aria stay. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
       "example": {
         "ui": "sheet",
         "trigger": {

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="turbo-cache-control" content="no-cache">
+    <title><%= yield :title %> · West studio</title>
+    <%= csrf_meta_tags %>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <script defer src="/app.js"></script>
+    <script type="module" src="/turbo.min.js"></script>
+  </head>
+  <body class="bpu" data-bpu-fields data-theme="<%= params[:theme] == 'dark' ? 'dark' : 'light' %>">
+    <main>
+      <%= bauplan_ui ui: :page, padding: :lg, width: @issues ? :wide : :form do %>
+        <% if notice || alert %>
+          <div tabindex="-1" autofocus>
+            <%= bauplan_ui ui: :stack do %>
+              <%= bauplan_ui ui: :alert, tone: :positive, title: notice if notice %>
+              <%= bauplan_ui ui: :alert, tone: :warning, title: alert if alert %>
+            <% end %>
+          </div>
+        <% end %>
+        <%= yield %>
+      <% end %>
+    </main>
+  </body>
+</html>

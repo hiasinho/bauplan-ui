@@ -15,23 +15,28 @@ module BauplanUI
         jobs: {
           application_navigation: %w[app_shell sidebar],
           existing_main: %w[page page_header],
-          record_list: %w[index link],
+          record_list_with_states: %w[index],
+          compare_loaded_records: %w[data_table],
           grouped_preferences: %w[settings settings_layout],
-          simultaneous_regions: %w[master_detail columns grid],
-          related_controls: %w[stack cluster split]
+          simultaneous_list_and_record: %w[master_detail]
         },
         rails: {
           helper: 'def rooms_screen(rooms); rows = rooms.map { |r| [{ui: :link, label: r.name, href: edit_room_path(r)}] }; {ui: :index, title: "Rooms", headers: ["Room"], rows: rows.presence, message: "No rooms yet"}.compact; end',
           view: '<%= bauplan_ui(rooms_screen(@rooms)) %>',
           layout: '<%= bauplan_ui ui: :app_shell, mode: :page, brand: {title: "Studio"}, label: "Workspace", groups: [{links: [{label: "Rooms", href: rooms_path}]}] do %><%= yield %><% end %>',
+          local_search: <<~'ERB'.strip,
+            <%= bauplan_ui ui: :data_table, label: "Members", presentation: :adaptive,
+              columns: [{key: "name", label: "Name"}, {key: "role", label: "Role", searchable: false}, {key: "actions", label: "Actions", searchable: false, sortable: false}],
+              rows: [[{value: "Lee", search_text: "Amina Lee", content: {ui: :link, label: "Amina Lee (pending)", href: "/members/7"}}, {value: "Owner"}, {value: "", content: {ui: :link, label: "Edit member", href: "/members/7/edit"}}]] %>
+          ERB
+          choose_search: "Local search needs JS and checks loaded rows. search_text: replaces a cell's searchable text, not the match rule. For shareable or database-wide results, query in Rails with a GET form (guide forms) before paging; set search: false.",
           body_slots: RAILS_BODIES,
-          composition: "Rails Helper#bauplan_ui blocks replace the listed slot with nonblank output. Stack blocks cannot use dividers: true. Other slots stay typed; return nodes from helpers, not HTML.",
+          composition: "Blocks replace the listed slot with nonblank output (stack without dividers). Other slots stay typed. Use grid for equal panels, columns for unequal regions; group controls with stack, cluster or split.",
           reuse: "Register typed recipes once with BauplanUI.compose, description: and example:."
         },
         checks: [
-          "Use app_shell for a page with navigation, sidebar for direct children, or page inside a main. Shell mode: :embedded avoids a second main.",
-          "Test loading, empty and error states. A narrow master_detail stacks master before detail.",
-          "Check focus and long labels on phone and desktop. Scope repeated links in Capybara."
+          "Use app_shell with navigation, page inside an existing main. Shell mode: :embedded avoids a second main.",
+          "Test loading, empty and error states, narrow master_detail order and long labels. Check keyboard focus and scope repeated links in Capybara."
         ]
       },
       "forms" => {
@@ -42,7 +47,7 @@ module BauplanUI
           independent_submission: %w[form button]
         },
         rails: {
-          opt_in: 'Set <body class="bpu" data-bpu-fields> once in your layout to style ordinary Rails form helpers, including select_tag. Keep the default Rails builder; use BauplanUI::FormBuilder per form for bound BauplanUI helpers.',
+          opt_in: 'Set <body class="bpu" data-bpu-fields> in the layout to style Rails helpers. Opt into BauplanUI::FormBuilder per form, not globally.',
           native: <<~'ERB'.strip,
             <%= form_with url: rooms_path, method: :get, id: "room-filters" do %>
               <%= bauplan_ui ui: :stack do %>
@@ -52,7 +57,7 @@ module BauplanUI
               <% end %>
             <% end %>
           ERB
-          choices: 'Use [label, value] pairs in @time_zones, e.g. ["Eastern Time (US & Canada)", "America/New_York"] and ["New York", "America/New_York"]. Rails preserves both labels; typed native_select requires distinct values.',
+          choices: 'Use [label, value] pairs in @time_zones, e.g. ["Eastern Time (US & Canada)", "America/New_York"] and ["New York", "America/New_York"]. Typed native_select requires distinct values.',
           builder: <<~'ERB'.strip,
             <%= form_with model: @room, builder: BauplanUI::FormBuilder do |f| %>
               <%= bauplan_ui ui: :stack do %>
@@ -63,12 +68,13 @@ module BauplanUI
             <% end %>
           ERB
           model: '<%= bauplan_ui_form({ui: :stack, children: [{ui: :error_summary}, {ui: :input, attribute: :name}, {ui: :button, type: :submit, label: "Save room"}]}, model: @room) %>',
-          binding: "Use f.input :name or attribute: :name in a bound tree. Rails supplies the name, ID, value, label and errors. f.bauplan_ui binds a tree without opening another form.",
+          binding: "Rails supplies the name, ID, value, label and errors. f.bauplan_ui binds a tree without opening another form.",
           external: '<%= bauplan_ui ui: :input, label: "Room name", name: "q", form: "room-filters" %>',
-          form_owner: "Keep forms separate. A typed input, native_select or textarea can target a sibling form by id, as in external above. Give the unbound control its own name:."
+          form_owner: "Keep forms separate. Give an external input, native_select or textarea its own name: and target the form by ID.",
+          drafts: "For background Turbo morphs, load bauplan-ui.js and use data: {preserve_draft: true} on a form with a stable ID and action. Also mark single-target replace/update morph streams with data-preserve-draft, not save or validation responses. To carry drafts between steps, save an authorized draft in Rails before navigating and reload it on the next step."
         },
         checks: [
-          "Authorize choices, permit fields explicitly and enforce conditions on the server, including without JavaScript.",
+          "Choose what saves independently. Authorize choices, permit fields explicitly and enforce conditions on the server, including without JavaScript.",
           "In Capybara use visible labels. Verify 422 retains input and displays errors, then correct the field, save and reload."
         ]
       },
@@ -118,16 +124,17 @@ module BauplanUI
           ERB
           invalid: 'render :edit, formats: [:html], status: 422',
           success: 'if turbo_frame_request?; render turbo_stream: [turbo_stream.replace(helpers.dom_id(@room), method: :morph, partial: "rooms/room", locals: {room: @room}), turbo_stream.replace("editor", html: helpers.turbo_frame_tag("editor"))]; else; redirect_to rooms_path, status: 303; end',
-          choice: 'Use the frame for routed edits. The dialog is an alternative outside a frame; invalid saves render the full edit page. Footer submitters reference the form id. On dialog, sheet and drawer use dialog_data: {action: "close->editor#restore"} for native dialog hooks; data: targets the wrapper.'
+          choice: 'Use a sheet for routed edits in context, a dialog for a short task, a page for multiple steps. Footer submitters reference the form ID. On dialog, sheet and drawer, dialog_data: {action: "close->editor#restore"} targets the native dialog; data: targets the wrapper.'
         },
         checks: [
-          "Load Turbo and bauplan-ui.js. Render rooms/_room.html.erb for each row with dom_id(room) on its root. On 422 render the same frame and invalid model. A frame redirect leaves the list stale.",
-          "In Capybara check 422, retained input, focus after Escape or save, and the changed row without a reload. Test direct edit and Cancel without a frame."
+          "Load Turbo and bauplan-ui.js. Give each rooms/_room root dom_id(room). On 422 render the same branch with the invalid model. A frame redirect leaves the list stale.",
+          "Use one primary footer action and a clear Cancel. Check long sheet footer labels and keyboard focus at phone widths. In Capybara verify 422, retained input, focus after Escape or save, the changed row without reload, and direct edit and Cancel."
         ]
       },
       "actions" => {
         jobs: {
           navigate_or_activate: %w[link button],
+          record_with_secondary_actions: %w[item],
           submit_without_javascript: %w[form],
           menu_decision: %w[dropdown_menu alert_dialog],
           contextual_help: %w[text]
@@ -139,8 +146,10 @@ module BauplanUI
           mutate: 'bauplan_ui(ui: :button, label: "Archive room", href: archive_room_path(room), method: :patch, confirm: "Archive this room?")',
           help: 'bauplan_ui(ui: :text, id: "save-note", text: "Changes apply to all drawings.")',
           submit: 'bauplan_ui(ui: :button, type: :submit, label: "Save room", described_by: "save-note")',
+          bound_item: 'bauplan_ui(ui: :item, title: room.name, href: edit_room_path(room), primary_data: {"rooms-target" => "editLink"}, trailing: [{ui: :link, label: "Rooms", href: rooms_path}])',
+          item_hook: "Use primary_data: for a bound item's anchor or button, with or without trailing controls. Use data: for the row.",
           reserved_aria: RESERVED.fetch(:aria),
-          context: 'Do not set reserved aria keys or bpu-* directly. On a button, accessible_label: adds context and must contain the visible label. For icon_only: true use label: alone. Set described_by: to one existing help ID. For live status use {ui: :text, text: "Saved", aria: {live: "polite"}}.'
+          context: 'Avoid reserved ARIA and bpu-* hooks. accessible_label: must contain the visible label; for icon_only: true use label: alone. described_by: references a help ID. For live status use {ui: :text, text: "Saved", aria: {live: "polite"}}.'
         },
         checks: [
           "Mount the Stimulus controller, include Rails csrf_meta_tags and authorize mutations on the server. Keep destructive actions in separate forms. A plain button does not submit.",

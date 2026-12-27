@@ -1,0 +1,6 @@
+<%= bauplan_ui ui: :description_list, variant: :panel, title: title, items: [
+      {term: "Priority", value: issue.priority.presence || "Not set"},
+      {term: "Areas", value: issue.areas.map(&:name).to_sentence.presence || "None selected"},
+      {term: "Note", content: {ui: :textarea, id: "#{prefix}_note", label: "#{title} note",
+          hidden_label: true, readonly: true, resize: :auto, value: issue.note}}
+    ] %>

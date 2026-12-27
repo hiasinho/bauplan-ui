@@ -102,6 +102,20 @@ class DataModuleTest < Minitest::Test
     refute_node(/value/, ui: "calendar", label: "A", value: "2026-02-30")
   end
 
+  def test_empty_rails_date_lists_are_unrestricted_and_leave_no_empty_regions
+    %w[calendar date_picker].each do |ui|
+      props = {ui:, label: "Site visit", month: "2026-12-01", value: "2026-12-06"}
+      empty = {disabled_dates: [], disabled_weekdays: [], presets: []}
+      empty[:events] = [] if ui == "calendar"
+      assert_equal html(props).text, html(props.merge(empty)).text
+      doc = html(props.merge(empty))
+      refute doc.at_css("[data-bpu-agenda]")
+      refute doc.at_css('[data-bpu-day="2026-12-06"][aria-disabled=true]')
+      refute_node(/disabled_dates/, props.merge(disabled_dates: ["2026-02-31"]))
+      refute_node(/disabled_weekdays/, props.merge(disabled_weekdays: [7]))
+    end
+  end
+
   def test_date_picker_is_a_native_labelled_field
     doc = html(ui: "date_picker", label: "Due", id: "due", name: "task[due]", required: true, error: "Pick one", data: {controller: "due"})
     input = doc.at_css("input[type=date]#due")

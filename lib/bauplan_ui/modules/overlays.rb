@@ -133,12 +133,16 @@ module BauplanUI
                aria_describedby: n[:description] && part_id(key, "description"),
                data_bpu_side: kind == :sheet ? n.fetch(:side, "end") : nil) do
           div(class: "bpu-drawer-handle", aria_hidden: "true") if kind == :drawer
-          div(class: "bpu-split", data_gap: "sm") do
-            draw_text(text: n[:title], role: "heading", id: part_id(key, "title"))
-            overlay_close(ui_t("#{kind}.close"), key)
+          content = proc do
+            div(class: "bpu-split", data_gap: "sm") do
+              draw_text(text: n[:title], role: "heading", id: part_id(key, "title"))
+              overlay_close(ui_t("#{kind}.close"), key)
+            end
+            draw_text(text: n[:description], role: "muted", id: part_id(key, "description")) if n[:description]
+            nodes(n[:children])
           end
-          draw_text(text: n[:description], role: "muted", id: part_id(key, "description")) if n[:description]
-          nodes(n[:children])
+          # The body scrolls above a sheet's footer. As a panel it keeps the spacing of its direct children.
+          kind == :sheet && n[:footer] ? div(class: "bpu-panel bpu-sheet-body", &content) : content.call
           panel_footer(n.merge(footer: n[:footer]&.map do |item|
             item[:close] ? item.merge(commandfor: key, command: "close") : item
           end))

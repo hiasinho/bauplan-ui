@@ -7,9 +7,12 @@
   .bpu-panel-head p { font-size:13px; font-weight:420; letter-spacing:-.01em; margin-top:5px; color:var(--muted) }
   .bpu-panel-foot { margin:auto calc(-1 * var(--pad)) calc(-1 * var(--pad)); border-top:1px solid var(--line); padding:calc(var(--unit) * 3) var(--pad) }
   .bpu-panel-foot:not([data-justify]) { justify-content:flex-end }
-  .bpu-person { display:flex; align-items:center; min-width:0; gap:11px }
-  .bpu-person > div:first-of-type:not(.bpu-field) { flex:1; min-width:0 }
-  .bpu-person strong,.bpu-person small { display:block; font-size:13.5px; font-weight:570; line-height:1.5; letter-spacing:-.014em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .bpu-person { position:relative; display:flex; align-items:center; min-width:0; max-width:100%; gap:calc(var(--unit)*2) 11px }
+  .bpu-person:has(> .bpu-avatar + div + *) { flex-wrap:wrap }
+  .bpu-person > :not(.bpu-avatar,.bpu-sr) { min-width:0; max-width:100% }
+  .bpu-person > .bpu-avatar + div { flex:1 1 0; min-width:0 }
+  .bpu-person:has(> .bpu-avatar + div + *) > .bpu-avatar + div { flex:1 1 min(calc(100% - 46px),7.5rem) }
+  .bpu-person strong,.bpu-person small { display:block; font-size:13.5px; font-weight:570; line-height:1.5; letter-spacing:-.014em; white-space:normal; overflow-wrap:anywhere }
   .bpu-person small { font-size:12px; color:var(--muted); font-weight:420 }
   .bpu-person .bpu-input select,.bpu-panel-head .bpu-input select { height:calc(var(--control) - 7px); padding-inline:9px 28px; font-size:12px; border-radius:calc(var(--corner)*.82) }
   .bpu-person .bpu-input select { box-shadow:none; border-color:transparent; color:var(--muted) }
@@ -29,7 +32,7 @@
   .bpu-index :is(th,td) { text-align:start; padding:calc(3 * var(--unit)) var(--pad); white-space:nowrap; border-block-start:1px solid var(--line) }
   .bpu-index th { color:var(--muted); font-size:12px; font-weight:540; background:var(--canvas); padding-block:calc(var(--unit)*2) }
   .bpu-index tr:hover td { background:var(--subtle) }
-  .bpu-index td .bpu-person { min-width:max-content }
+  .bpu-index td .bpu-person { min-width:12rem }
   .bpu-index td:last-child,.bpu-index th:last-child { text-align:end }
   .bpu-index:not(:has(.bpu-panel-foot)) { padding-bottom:var(--unit) }
   .bpu-state { padding:calc(var(--pad)*2); display:grid; justify-items:center; text-align:center; gap:10px; color:var(--muted); --icon:26px }

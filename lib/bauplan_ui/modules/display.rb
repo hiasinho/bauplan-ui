@@ -83,28 +83,34 @@ module BauplanUI
     end
   end
 
+  def self.item_root_action?(n)
+    # Slots may contain interactive extensions, even inside several layout layers.
+    bound?(n) && !n[:disabled] &&
+      !(n[:trailing]&.any? || n[:leading] || n[:badge] || inline_link?(n[:description]))
+  end
+
   register :item, kind: :content, required: {title: :text},
     optional: BASE.merge(INTERACTION).merge(description: :inline, meta: :text, icon: :icon, src: :src,
       badge: {node: [:content]}, leading: {node: %i[content media]}, trailing: ACTIONS,
       tone: TONES, variant: %w[default outline subtle], size: %w[sm md],
-      selected: :bool) do |n|
+      selected: :bool, primary_data: :attrs) do |n|
     tone = n.fetch(:tone, "neutral")
     bound = BauplanUI.bound?(n)
     disabled = !!n[:disabled]
     has_trailing = n[:trailing]&.any?
-    # Slots may contain interactive extensions, even inside several layout layers.
-    has_inner = !!(has_trailing || n[:leading] || n[:badge] || BauplanUI.inline_link?(n[:description]))
-    root_action = bound && !disabled && !has_inner
-    surface = bound && !disabled && has_inner
+    root_action = BauplanUI.item_root_action?(n)
+    surface = bound && !disabled && !root_action
     nav_href = n[:href] && !BauplanUI.mutation?(n)
     state = disabled ? "disabled" : (n[:selected] ? "selected" : nil)
+    primary_attrs = attrs(data: n[:primary_data])
     root_attrs = attrs(n.except(:disabled)).merge(
       class: "bpu-item",
       data_tone: tone,
       data_variant: n.fetch(:variant, "default"),
       data_size: n.fetch(:size, "md"),
       data_state: state,
-      aria_disabled: disabled ? "true" : nil,
+      # Disabled applies to the primary interaction, not independent slotted actions.
+      aria_disabled: disabled && !has_trailing && !n[:leading] && !n[:badge] ? "true" : nil,
       aria_current: (root_action && n[:selected]) ? "true" : nil,
       data_bpu_surface: surface ? true : nil
     )
@@ -120,7 +126,7 @@ module BauplanUI
       div(class: "bpu-item-body") do
         div(class: "bpu-item-head") do
           if bound && !root_action
-            action_tag(n, class: "bpu-item-link",
+            action_tag(n, **primary_attrs, class: "bpu-item-link",
               data_bpu_primary: surface ? true : nil,
               aria_current: (!disabled && n[:selected]) ? "true" : nil) { plain n[:title] }
           else
@@ -139,7 +145,7 @@ module BauplanUI
     end
 
     if root_action
-      action_tag(n, **root_attrs, &body)
+      action_tag(n, **root_attrs, **primary_attrs, &body)
     else
       div(**root_attrs, &body)
     end

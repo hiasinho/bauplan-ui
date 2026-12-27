@@ -1,0 +1,10 @@
+<%= render "heading", step: "Already resolved" %>
+<%= bauplan_ui ui: :alert, tone: :warning, title: "Someone else resolved this issue",
+      description: "Your changes were not saved. Copy anything you need before leaving." %>
+<%= render "resolution", title: "Your unsaved changes", prefix: "draft", issue: @issue %>
+<%= render "resolution", title: "Saved resolution", prefix: "saved", issue: @resolved %>
+<% if @next_issue %>
+  <%= bauplan_ui ui: :button, variant: :primary, label: "Open next issue", href: edit_issue_path(@next_issue) %>
+<% else %>
+  <%= bauplan_ui ui: :button, variant: :primary, label: "Return to site issues", href: root_path %>
+<% end %>

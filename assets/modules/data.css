@@ -21,6 +21,14 @@
   .bpu-table :is(th,td)[data-align=center] { text-align:center }
   .bpu-table :is(th,td)[data-align=end] { text-align:end }
   .bpu-table [data-align=end] > :is(.bpu-cluster,.bpu-person) { justify-content:flex-end }
+  .bpu-table [data-align=center] > .bpu-person { justify-content:center }
+  .bpu-table :is([data-align=end],[data-align=center]) > .bpu-person:not(:has(> .bpu-avatar + div + *)) > .bpu-avatar + div { flex:0 1 auto }
+  .bpu-table:not([data-bpu-presentation=adaptive]) :is(td,th) > .bpu-person { min-width:12rem }
+  /* Preserve a readable native choice beside flexible identity columns. */
+  .bpu-table :is(td,th) > .bpu-field:has(> .bpu-input > select) { min-width:9.5rem }
+  @container (max-width:640px) {
+    .bpu-table[data-bpu-presentation=adaptive] :is(td,th) > .bpu-field:has(> .bpu-input > select) { min-width:min(100%,9.5rem) }
+  }
   .bpu-table thead th { position:sticky; top:0; z-index:1; background:var(--canvas); color:var(--muted); font-size:12px; font-weight:540; height:var(--control); padding-block:0; border-bottom:1px solid var(--line) }
   .bpu-table caption:not(.bpu-sr) + thead th { border-top:1px solid var(--line) }
   .bpu-table tbody tr + tr > * { border-top:1px solid var(--line) }
@@ -46,6 +54,14 @@
   .bpu-table[data-bpu-presentation=adaptive] tbody tr:has(> [data-bpu-priority=primary] ~ [data-bpu-priority=primary]) > [data-bpu-priority=primary] {
     min-width:min(12rem,20cqi);
   }
+  .bpu-table[data-bpu-presentation=adaptive] tbody :is(td,th):has(> .bpu-person) {
+    white-space:normal; overflow-wrap:anywhere;
+  }
+  @container (width > 640px) {
+    .bpu-table[data-bpu-presentation=adaptive] tbody :is(td,th):has(> .bpu-person) {
+      min-width:min(12rem,20cqi);
+    }
+  }
   /* Reflow the existing rows in a narrow pane. Keep the header controls, the
      original reading order and every authored value, including summaries. */
   @container (max-width:640px) {
@@ -70,9 +86,25 @@
           display:grid; grid-template-columns:max(64px,32%) minmax(0,1fr); gap:calc(var(--unit)*2); align-items:center; justify-items:start;
           @container (max-width:276px) { grid-template-columns:minmax(0,1fr); gap:0 }
         }
+        &:has(> [data-bpu-cell-label]):has(> .bpu-person) {
+          align-items:start;
+          @container (max-width:420px) { grid-template-columns:minmax(0,1fr); gap:var(--unit) }
+        }
+        & > .bpu-person { width:100% }
         &[data-align=end] { justify-items:end }
         &[data-align=center] { justify-items:center }
-        @container (max-width:276px) { &[data-align] { justify-items:start; text-align:start } }
+        @container (max-width:420px) {
+          &:has(> [data-bpu-cell-label]):has(> .bpu-person)[data-align] {
+            justify-items:start; text-align:start;
+            & > .bpu-person { justify-content:flex-start }
+            & > .bpu-person:not(:has(> .bpu-avatar + div + *)) > .bpu-avatar + div { flex:1 1 0 }
+          }
+        }
+        @container (max-width:276px) {
+          &[data-align] { justify-items:start; text-align:start }
+          &[data-align] > .bpu-person { justify-content:flex-start }
+          &[data-align] > .bpu-person:not(:has(> .bpu-avatar + div + *)) > .bpu-avatar + div { flex:1 1 0 }
+        }
         &[data-bpu-priority=detail] { color:var(--muted); font-size:12px }
         /* When the Columns menu hides the title, emphasize the first visible
            value without overwriting authored priorities or moving any cells. */

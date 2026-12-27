@@ -59,7 +59,7 @@ class WorkflowGuidesTest < Minitest::Test
     summaries = JSON.parse(output("list", "--details"))
     %w[screens forms overlays actions].each do |topic|
       out = output("guide", topic)
-      assert_operator out.bytesize, :<=, 4096, topic
+      assert_operator out.bytesize, :<, 4096, topic
       guide = JSON.parse(out)
       assert_equal topic, guide.fetch("workflow")
       if topic == "screens"
@@ -73,6 +73,19 @@ class WorkflowGuidesTest < Minitest::Test
       assert_includes guide.dig("lookup", "contract"), "contract NODE --compact"
       assert_includes guide.dig("lookup", "example"), "example NODE"
     end
+  end
+
+  def test_guides_lead_to_search_and_primary_action_contracts
+    screens = JSON.parse(output("guide", "screens"))
+    assert_includes screens.dig("jobs", "compare_loaded_records"), "data_table"
+    assert_includes screens.dig("rails", "choose_search"), "GET form (guide forms)"
+    table = JSON.parse(output("contract", "data_table", "--compact"))
+    assert_equal "bool", table.dig("required", "columns", "list", "optional", "searchable")
+    assert_equal "string", table.dig("required", "rows", "list", "row", "optional", "search_text")
+
+    actions = JSON.parse(output("guide", "actions"))
+    assert_includes actions.dig("jobs", "record_with_secondary_actions"), "item"
+    assert_equal "attrs", JSON.parse(output("contract", "item", "--compact")).dig("optional", "primary_data")
   end
 
   class Room
@@ -112,6 +125,11 @@ class WorkflowGuidesTest < Minitest::Test
     assert_includes screen.at_css("main").text, "No rooms yet"
     view.assign(rooms: [room])
     assert_equal "West", render.call(screens["view"]).at_css('td a[href="/rooms/7/edit"]').text
+    table = render.call(screens.fetch("local_search"))
+    cells = table.css("tbody td")
+    assert_equal ["Amina Lee (pending)", "Owner", "Edit member"], cells.map(&:text)
+    assert_equal ["Amina Lee", "", ""], cells.map { |cell| cell["data-bpu-search-text"] }
+    assert_empty BauplanUI.lint_html(table.to_html, document: true)
     %w[builder model].each do |key|
       form = render.call(forms[key])
       assert_equal 1, form.css("form").size
@@ -150,9 +168,14 @@ class WorkflowGuidesTest < Minitest::Test
     assert_overlay_editor(dialog, "dialog", view.dom_id(room, :dialog))
     panel = dialog.at_css("dialog")
     assert dialog.at_css(%(button[type="button"][command="show-modal"][commandfor="#{panel['id']}"]))
-    controls = render.call(%w[navigate stimulus mutate help submit].map { |key| "<%= #{actions.fetch(key)} %>" }.join)
+    controls = render.call(%w[navigate stimulus mutate help submit bound_item].map { |key| "<%= #{actions.fetch(key)} %>" }.join)
     assert controls.at_css("#save-note")
     assert controls.at_css('a[href="/rooms"]')
+    primary = controls.at_css('a[href="/rooms/7/edit"][data-rooms-target="editLink"]')
+    assert_equal "West", primary.text
+    row = primary.ancestors("div[data-bpu-surface]").first
+    assert_equal "Rooms", row.at_css('a[href="/rooms"]').text
+    refute row.key?("data-rooms-target")
     assert controls.at_css('button[aria-label="Edit West room"]')
     assert controls.at_css('button[data-bpu-method="patch"]')
     assert controls.at_css('button[type="submit"][aria-describedby="save-note"]')

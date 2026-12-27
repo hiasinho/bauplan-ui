@@ -1,0 +1,8 @@
+<% content_for :title, "#{step} · #{@issue.title}" %>
+<%= bauplan_ui ui: :breadcrumb, items: [
+      {label: "West studio"}, {label: "Site issues", href: root_path}, {label: step}
+    ] %>
+<%= bauplan_ui ui: :page_header, title: @issue.title, description: @issue.location %>
+<%= bauplan_ui ui: :description_list, items: [
+      {term: "Assignee", value: @issue.assignee_name, detail: @issue.assignee_email}
+    ] %>

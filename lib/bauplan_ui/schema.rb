@@ -92,6 +92,14 @@ module BauplanUI
                      "role" => {"enum" => %w[body muted caption number]}}}}
       end
       checks << interaction(name) if fields[:action] == :action
+      if name == "item"
+        # A primary hook needs a binding. Only plain GET links accept a raw Turbo frame.
+        checks << {"dependentSchemas" => {"primary_data" => condition(any: %i[href action])}}
+        hooks = %w[action turbo-method turbo-confirm].to_h { |key| [key, false] }
+        checks << {"if" => {"required" => ["href"], "properties" => {"method" => {"const" => "get"}, "frame" => false}},
+                   "then" => {"properties" => {"primary_data" => {"type" => "object", "properties" => hooks}}},
+                   "else" => {"properties" => {"primary_data" => {"type" => "object", "properties" => hooks.merge("turbo-frame" => false)}}}}
+      end
       if menu_item
         props["data"] = attributes(:data)
         checks << {"dependentSchemas" => {

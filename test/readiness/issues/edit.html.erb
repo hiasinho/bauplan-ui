@@ -1,0 +1,19 @@
+<%= render "heading", step: notice ? "Next issue" : "Edit issue" %>
+
+<%= bauplan_ui_form({
+  ui: :stack, gap: :lg, children: [
+    {ui: :error_summary, id: "issue-errors", title: "Check the highlighted fields", focus: true},
+    {ui: :radio_group, attribute: :priority, label: "Priority", orientation: :horizontal,
+     options: Issue::PRIORITIES.map { |priority| {value: priority, label: priority} }},
+    {ui: :textarea, attribute: :note, label: "Note", rows: 4, maxlength: 1000, count: true,
+     hint: "Required. Describe the issue and any work done."},
+    {ui: :multi_select, attribute: :area_ids, label: "Areas", hint: "Select at least one.",
+     variant: :inline, searchable: false, include_hidden: false,
+     options: @areas.map { |area| {value: area.id.to_s, label: area.name} }},
+    {ui: :text, role: :muted, text: "Resolving saves your changes and closes this issue. Returning to the queue discards your changes."},
+    {ui: :cluster, children: [
+      {ui: :button, type: :submit, name: "intent", value: "review", label: "Review changes", variant: :outline},
+      {ui: :button, type: :submit, name: "intent", value: "resolve", label: "Resolve issue", variant: :primary}
+    ]}
+  ]
+}, model: @issue, id: dom_id(@issue, :edit), html: {novalidate: true}, data: {turbo: false}) %>

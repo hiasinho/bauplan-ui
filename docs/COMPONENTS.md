@@ -1,10 +1,12 @@
 # Building project components with BauplanUI
 
-Start with `bundle exec bauplan-ui guide screens` (also `forms`, `overlays`, `actions`) and `bundle exec bauplan-ui list --details --kind screen,layout,group`. The detailed list is one JSON object, not JSON Lines. Parse the whole output or grep for an entry by name. Use a built-in if it fits. Use a Rails helper that returns a node hash for app-specific composition. **Compose** a repeated pattern as a typed, discoverable node. **Register** only the part that needs new markup, such as the lanes of a drawing board.
+**Match the job, not an old interface.** Start with `bundle exec bauplan-ui guide screens` (also `forms`, `overlays`, `actions`) and `bundle exec bauplan-ui list --details --kind screen,layout,group`. The detailed list is one JSON object, not JSON Lines; parse the whole output or grep for an entry by name.
+
+Use native BauplanUI components before custom renderers, aiming for interaction equivalence rather than reproducing legacy CSS or old chrome. Check built-in props before wrapping or rewriting a component — for example, `item` `primary_data:` hooks a bound link/button without a custom row renderer, `sheet`'s typed `footer:` stays pinned below a scrolling body automatically (falling back to whole-sheet scroll when tight), and `data_table` supports column `searchable: false` and per-cell `search_text:` overrides for local search (or `search: false` with a server GET query). Use a Rails helper returning a node hash for app-specific composition, **compose** a repeated workflow as a typed, discoverable node, and **register** a renderer only for genuinely missing markup such as the lanes of a drawing board.
 
 ## 1. Start with a recipe, no CSS
 
-[Install the gem](../README.md#rails) and follow the [Rails layout setup](APPLICATIONS.md#put-the-shell-in-the-rails-layout). For an overlay with its own form, start with [`examples/decision_dialog.rb`](../examples/decision_dialog.rb) in the gem. Load it with `-r` and run `example decision_dialog`. It combines existing dialog, form and button nodes: no new markup, CSS or Stimulus controller. Keep it outside other forms; the recipe takes resolved field names. For a model-bound editor use the [server-open sheet pattern](APPLICATIONS.md#open-a-sheet-from-the-server) instead.
+[Install the gem](../README.md#rails) and follow the [Rails layout setup](APPLICATIONS.md#put-the-shell-in-the-rails-layout). For a decision workflow that opens an overlay and submits a form, use a reusable recipe like [`examples/decision_dialog.rb`](../examples/decision_dialog.rb) rather than private ERB markup and custom CSS. Load it with `-r` and run `example decision_dialog`. It combines native `dialog`, `form` and `button` nodes so keyboard behavior, focus return, validation and discoverability (`contract`, `example`, `preview`) come from BauplanUI with zero private CSS. Keep it outside other forms; the recipe takes resolved field names. For a model-bound editor use the [server-open sheet pattern](APPLICATIONS.md#open-a-sheet-from-the-server) instead.
 
 ```ruby
 # config/initializers/ui.rb
@@ -29,7 +31,7 @@ Render inside `.bpu`:
 <%= bauplan_ui(ui: :drawing_note, drawing: "Lantern detail", note: "Add the flashing dimension.") %>
 ```
 
-Compose hashes, not rendered HTML or fragment bridges. The block on `BauplanUI::Helper#bauplan_ui` fills only built-in container body slots (`app_shell`/`page` `main:`; `sidebar`, `card`, `stack` without dividers, `cluster`/`grid`/`split`, `sheet` and `dialog` `children:`), never typed slots (`trigger:`, `footer:`, etc.) or project recipe slots.
+Compose hashes, not rendered HTML or fragment bridges. `BauplanUI::Helper#bauplan_ui` blocks fill only built-in container body slots (see [Rails layout setup](APPLICATIONS.md#put-the-shell-in-the-rails-layout)), never typed slots (`trigger:`, `footer:`, etc.) or project recipe slots.
 
 ## 2. Add only the missing layout
 
@@ -99,7 +101,7 @@ Fail CI on a nonzero exit. Read `build/bauplan-ui-previews/report.json`: check t
 
 - **Missing or invalid example:** load all required files with `-r` before `preview`; run `example NAME` with the same registrations. Fix the example or renderer. `verify` checks the shipped catalog, not your components.
 - **Blocked request:** use self-contained fixtures. The preview does not load application routes, external assets or your Stimulus controllers. Test those in Rails.
-- **Blank example, broken image, duplicate ID, horizontal overflow, page error or axe violation:** inspect the named profile and state. Fix and rerun. Also open the screenshots: automated checks cannot judge clipped text, visible focus, native mobile density or a usable reading order. Test long translations, nested controls, your actual theme, stable scoped IDs and the full keyboard path (including focus occlusion checks against sticky bars/footers, e.g. with `tools/focus.mjs` / `elementFromPoint`) in the app.
+- **Blank example, broken image, duplicate ID, horizontal overflow, page error or axe violation:** inspect the named profile and state. Fix and rerun. Also open the screenshots: automated checks cannot judge clipped text, visible focus, native mobile density or a usable reading order. Test long translations, nested controls, your actual theme, stable scoped IDs, keyboard focus restoration and the full keyboard path (including focus occlusion checks against sticky bars/footers, e.g. with `tools/focus.mjs` / `elementFromPoint`) in the app, and re-check tests against intended user outcomes rather than only passing checks.
 
 ### When a fixture needs Rails
 

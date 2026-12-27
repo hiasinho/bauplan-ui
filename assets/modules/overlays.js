@@ -32,6 +32,61 @@
       else target.removeAttribute('tabindex');
     }
   });
+  // CSS keeps a sheet's footer in view. One that takes more than a quarter of the sheet, with stacked
+  // or enlarged labels, scrolls with the content instead. Whenever the layout changes, a focused control
+  // that was in view stays in view. If the reader had scrolled away from it, the position stays.
+  const views = new WeakMap();
+  const sheets = new ResizeObserver(entries => {
+    const changed = new Set();
+    for (const {target} of entries) {
+      const box = target.closest('.bpu-sheet');
+      if (box?.isConnected && box.open) changed.add(box);
+      else sheets.unobserve(target);
+    }
+    requestAnimationFrame(() => changed.forEach(fit));
+  });
+  function scrollerOf(box) {
+    const body = box.querySelector(':scope > .bpu-sheet-body');
+    return body && getComputedStyle(body).overflowY === 'auto' ? body : box;
+  }
+  function track(box) {
+    const view = views.get(box), scroller = scrollerOf(box);
+    // A region that just stopped scrolling reports its reset, not a move by the reader.
+    if (!view || scroller !== view.scroller || scroller.scrollTop === view.top) return;
+    const {scrollTop: top, scrollHeight: height} = scroller, adjusted = height !== view.height;
+    Object.assign(view, {top, height});
+    if (adjusted) return; // The browser anchored or clamped content that changed its size.
+    const el = document.activeElement, rect = el.getBoundingClientRect();
+    const port = (scroller.contains(el) ? scroller : box).getBoundingClientRect();
+    view.shown = rect.bottom > port.top && rect.top < port.bottom;
+  }
+  function fit(box) {
+    const view = views.get(box);
+    if (!view || !box.open) return;
+    const foot = box.querySelector(':scope > .bpu-sheet-body + .bpu-panel-foot');
+    box.toggleAttribute('data-bpu-flow', !!foot && foot.offsetHeight * 4 > box.clientHeight);
+    const scroller = scrollerOf(box);
+    if (view.scroller && view.scroller !== scroller) scroller.scrollTop = view.top;
+    const el = document.activeElement;
+    if (view.shown && el.closest('[popover],dialog') === box) el.scrollIntoView({block: 'nearest'});
+    Object.assign(view, {scroller, top: scroller.scrollTop, height: scroller.scrollHeight});
+  }
+  // The content is observed too: text can grow while the sheet and its footer keep their size.
+  function watch(box) {
+    const body = box.querySelector(':scope > .bpu-sheet-body');
+    for (const el of [box, ...box.children, ...body?.children || []]) sheets.observe(el, {box: 'border-box'});
+    fit(box);
+  }
+  function openSheet(box) {
+    const body = box.querySelector(':scope > .bpu-sheet-body');
+    // Chromium can start on the scrolling body instead of the first control in it.
+    if (body && document.activeElement === body) body.querySelector('[data-bpu-overlay-dismiss]').focus();
+    views.set(box, {shown: true});
+    watch(box);
+  }
+  on('scroll', ({target}) => {
+    if (target.matches?.('.bpu .bpu-sheet, .bpu .bpu-sheet-body')) track(target.closest('.bpu-sheet'));
+  }, true);
   function showModal(box) {
     if (box.matches('[role=alertdialog]')) {
       // WebKit can otherwise focus the dialog itself on a second opening
@@ -333,6 +388,8 @@
       e.preventDefault();
       return el.close();
     }
+    // The server cannot know the measured footer mode.
+    if (name === 'data-bpu-flow') return e.preventDefault();
     // The server never renders a float open, so its place and its trigger's state are ours to keep.
     const float = name === 'style' ? el : name === 'aria-expanded' && document.getElementById(el.getAttribute('aria-controls'));
     if (float && float.matches('[popover]:popover-open')) e.preventDefault();
@@ -384,6 +441,8 @@
   }
   on('focusin', e => {
     outside(e.target);
+    const view = views.get(e.target.closest('.bpu-sheet'));
+    if (view) view.shown = true;
     const toast = e.target.closest('.bpu .bpu-toast');
     if (toast) timeNotice(toast, true);
     if (!e.target.matches(opener)) return;
@@ -496,6 +555,7 @@
   // A morph changes the attribute on a live element instead of inserting one.
   function settle(box) {
     if (!box.matches('.bpu .bpu-modal, .bpu .bpu-dialog > dialog')) return;
+    if (box.matches('.bpu-sheet:modal')) openSheet(box);
     if (box.hasAttribute('open')) return promote(box);
     if (box.matches('.bpu-modal')) expanded(owner(box), false);
     if (!box.matches(':modal')) return;
@@ -516,7 +576,12 @@
     }));
     changes.forEach(change => {
       if (change.type === 'attributes') settle(change.target);
-      else change.addedNodes.forEach(mount);
+      else {
+        change.addedNodes.forEach(mount);
+        // A morph can add, remove or replace the footer and the body around the content.
+        const box = change.target.closest?.('.bpu-sheet');
+        if (views.has(box) && [box, box.firstElementChild].includes(change.target)) watch(box);
+      }
     });
     if (orphan && lost() && !document.querySelector(':modal')) orphan.focus({ preventScroll: true });
     orphan = null;

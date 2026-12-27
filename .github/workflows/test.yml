@@ -68,7 +68,7 @@ jobs:
       # Render both revisions on this runner, with the same fonts and browser.
       - uses: actions/checkout@v4
         with:
-          ref: e0fa38d34c08d4f67ce45877ecc471b6eabfd2a3 # approved v2.6.0, built with its own tools
+          ref: 8df36fad3c27bcfff73d91e3a7cb27b44c82fba9 # approved v2.7.0, built with its own tools
           path: build/baseline
           persist-credentials: false
       - name: Compare with the approved release
@@ -89,6 +89,7 @@ jobs:
           path: |
             build/visual-diff
             build/27-*
+            build/28-*
             build/bauplan-ui-previews
             build/adaptive
             build/workspace
@@ -131,10 +132,11 @@ jobs:
           SHOTS: '1'
         run: |
           for engine in firefox webkit; do
-            for check in test/focus.cjs test/modules/{native_fields,external_form,dialog_data,sidebar_isolation}.cjs; do
+            for check in test/focus.cjs test/modules/{native_fields,external_form,dialog_data,sidebar_isolation,table_search,nested_table,person_fit,item_action,sheet_footer}.cjs; do
               ENGINE="$engine" node "$check"
             done
             READINESS_ENGINE="$engine" node test/readiness/briefs.cjs
+            READINESS_ENGINE="$engine" node test/readiness/issues.cjs
             CHOICE_ENGINE="$engine" node test/modules/choice_targets.cjs
             BUTTON_ENGINE="$engine" node test/modules/button_context.cjs
             HINT_ENGINE="$engine" node test/modules/inline_hints.cjs
@@ -156,6 +158,7 @@ jobs:
           path: |
             build/engines
             build/27-*
+            build/28-*
             build/25-inline-browser
             build/readiness
             build/25-live

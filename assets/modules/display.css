@@ -144,7 +144,8 @@
     background: color-mix(in srgb, var(--accent) 9%, var(--paper));
     border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
   }
-  .bpu-item[data-state="disabled"] {
+  .bpu-item[data-state="disabled"][aria-disabled="true"],
+  .bpu-item[data-state="disabled"]:not([aria-disabled]) .bpu-item-link:disabled {
     opacity: 0.56;
     cursor: not-allowed;
   }

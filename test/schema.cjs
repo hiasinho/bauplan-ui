@@ -38,7 +38,12 @@ assert.ok(!recipe({...card, actions: []}))
 
 const menu = props => ({ui:'dropdown_menu', trigger:button, items:[{label:'Details', ...props}]})
 const survey = {ui:'survey_label'}
+const item = {ui:'item', title:'Review', href:'/review'}
 const valid = [
+  {...item, primary_data:{'turbo-frame':'viewer'}},
+  {ui:'item', title:'Inspect', action:'issue#inspect', primary_data:{controller:'details'}},
+  {ui:'calendar', label:'Days', disabled_dates:[], disabled_weekdays:[], events:[], presets:[]},
+  {ui:'date_picker', label:'Date', disabled_dates:[], disabled_weekdays:[], presets:[]},
   ...['dialog','sheet','drawer'].map(ui => ({ui, title:'Review', open:true, children:[text], dialog_data:{action:'close->editor#cancel'}})),
   {ui:'input',label:'Name',form:'contact'}, {ui:'textarea',label:'Note',form:'contact'},
   {ui:'native_select',label:'Level',options:[],form:'contact'},
@@ -57,6 +62,11 @@ const valid = [
   {...button, action: 'editor#save', params: {'item-id': '7'}}
 ]
 const invalid = [
+  {ui:'item', title:'Missing action', primary_data:{}},
+  ...['bpu-id', 'state', 'turbo-method', 'turbo-confirm', 'action'].map(key => ({...item, primary_data:{[key]:'bad'}})),
+  {...item, frame:'other', primary_data:{'turbo-frame':'viewer'}},
+  {...item, method:'post', primary_data:{'turbo-frame':'viewer'}},
+  {ui:'calendar', label:'Days', disabled_weekdays:[7]},
   {...text, text:''}, {...text, hidden:true, role:'title', text:''}, {...text, hidden:true, text:' '},
   {...survey, survey:{}}, {ui:'card', children:[], actions:[survey]}, {ui:'survey_map', survey:'id'},
   menu({checked:true, href:'/edit'}), menu({checked:false, dialog:'review'}),

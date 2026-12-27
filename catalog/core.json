@@ -616,7 +616,7 @@
       "detail": "Project architect",
       "src": "/people/maya.jpg"
     },
-    "notes": "For rows with actions, keep labels short enough for small screens.",
+    "notes": "Set label to the name and detail to an email address or role. Both wrap in narrow table cells. Keep action labels short.",
     "variants": {
       "Role": {
         "ui": "person",
