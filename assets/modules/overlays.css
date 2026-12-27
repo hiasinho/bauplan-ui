@@ -15,6 +15,8 @@
   :is(.bpu-overlay,.bpu-dialog):has(> .bpu-opener[data-bpu-appearance=block]) { width:100% }
   .bpu .bpu-opener:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
   .bpu-opener:disabled { opacity:.62 }
+  /* Floating surfaces own their text flow, even when opened from an aligned table cell. */
+  .bpu :is(.bpu-modal,.bpu-dialog > dialog),.bpu-float,.bpu-toast { text-align:start; white-space:normal }
   .bpu .bpu-modal,.bpu-float,.bpu-toast {
     color:var(--ink); background:var(--paper); box-shadow:var(--floating);
     border:1px solid var(--line); border-radius:var(--radius);

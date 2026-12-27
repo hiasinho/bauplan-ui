@@ -162,8 +162,8 @@
     .bpu-data-pages { white-space:normal }
   }
 
-  /* Popovers owned by this module */
-  .bpu-pop { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--floating); padding:calc(var(--unit)*3); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; font:400 14px/1.5 var(--font); letter-spacing:-.014em; text-align:start }
+  /* Data popovers also own their text flow, including a date picker in a cell. */
+  .bpu-pop { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--floating); padding:calc(var(--unit)*3); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; font:400 14px/1.5 var(--font); letter-spacing:-.014em; text-align:start; white-space:normal }
   .bpu-pop:not(:popover-open) { display:none }
   .bpu-pop-menu { border-radius:var(--corner); padding:calc(var(--unit)*1.5); min-width:180px }
   .bpu-pop-menu .bpu-choice { padding:calc(var(--unit)*1.25) calc(var(--unit)*2); border-radius:calc(var(--corner)*.7); font-weight:480 }

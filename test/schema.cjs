@@ -39,7 +39,10 @@ assert.ok(!recipe({...card, actions: []}))
 const menu = props => ({ui:'dropdown_menu', trigger:button, items:[{label:'Details', ...props}]})
 const survey = {ui:'survey_label'}
 const item = {ui:'item', title:'Review', href:'/review'}
+const step = {title:'Project',children:[text]}
+const workflow = {ui:'form_steps', steps:[step,{...step,title:'Review'}], actions:[{...button,type:'submit'}]}
 const valid = [
+  workflow, {...workflow,current:2,next_label:'Review',back_label:'Edit'},
   {...item, primary_data:{'turbo-frame':'viewer'}},
   {ui:'item', title:'Inspect', action:'issue#inspect', primary_data:{controller:'details'}},
   {ui:'calendar', label:'Days', disabled_dates:[], disabled_weekdays:[], events:[], presets:[]},
@@ -62,6 +65,9 @@ const valid = [
   {...button, action: 'editor#save', params: {'item-id': '7'}}
 ]
 const invalid = [
+  {...workflow,steps:[step]}, {...workflow,steps:[step,{title:'Check',children:[]}]},
+  {...workflow,actions:[text]}, {...workflow,actions:[]}, {...workflow,current:'1'}, {...workflow,current:0},
+  {ui:'native_select',label:'Owner',options:[],unavailable_label:'Choose again'},
   {ui:'item', title:'Missing action', primary_data:{}},
   ...['bpu-id', 'state', 'turbo-method', 'turbo-confirm', 'action'].map(key => ({...item, primary_data:{[key]:'bad'}})),
   {...item, frame:'other', primary_data:{'turbo-frame':'viewer'}},

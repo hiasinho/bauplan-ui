@@ -1,0 +1,7 @@
+<%= bauplan_ui ui: :description_list, title: title, variant: :panel, layout: :grid, columns: "2",
+      items: [
+        {term: "Note", value: report.note, span: :full},
+        {term: "Areas", value: CommissionReport::AREAS.values_at(*report.area_codes).join(", "), span: :full},
+        {term: "Revisit date", value: report.revisit_date.iso8601},
+        {term: "Score", value: "#{report.score} / 10"}
+      ] %>

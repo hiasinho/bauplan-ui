@@ -2,17 +2,22 @@
 module BauplanUI
   FORM_CONTROLS = %w[input field textarea input_group input_otp select native_select combobox radio_group
                      multi_select checkbox switch date_picker file_upload hidden_field].freeze
+  # Bound choices that keep a value missing from their options, and so accept unavailable_label.
+  UNAVAILABLE_LABEL_CONTROLS = %w[select native_select combobox radio_group multi_select].freeze
   FORM_CONTRACT = {
     context: 'Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder',
     controls: FORM_CONTROLS, property: 'attribute',
     inferred: %w[name id label value checked values hint error required],
     options: {choices: ['values', '[label, value] pairs', 'value => label', 'option records', 'model collection'],
-              records: {value_method: 'id', label_method: 'to_label, name or title'}},
+              records: {value_method: 'id', label_method: 'to_label, name or title'},
+              unavailable_label: {type: 'text', controls: UNAVAILABLE_LABEL_CONTROLS,
+                                  default: 'bauplan_ui.native_select.unavailable for record keys, otherwise the enum label or the value'}},
     date_picker: {attribute_end: 'second attribute for range mode'},
     hidden_field: 'Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.',
     uploads: {direct_upload: 'bool; use on bound file_upload or input with type file'},
     rules: ['Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.',
             'A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.',
+            'A value missing from options stays selected and submits unchanged; validate it in Rails. unavailable_label names it. Attributes ending in _id or _ids, foreign keys and record collections never show the key or look up the record. Opaque keys offered as plain [label, value] pairs on any other attribute show as is; pass unavailable_label there. An offered option keeps its own label.',
             'Use direct_upload: true with Active Storage JS for direct uploads.',
             'Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes.'],
     example: {ui: 'input', attribute: 'name'},

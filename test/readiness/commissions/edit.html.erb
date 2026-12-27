@@ -1,0 +1,25 @@
+<% content_for :title, "Edit report · #{@report.title}" %>
+<main>
+  <%= bauplan_ui_form({
+    ui: :page, width: :form, padding: :lg, header: [
+      {ui: :page_header, title: "Edit report", description: "#{@report.location} · #{@report.title}"}
+    ], main: [
+      {ui: :error_summary, focus: true},
+      {ui: :hidden_field, name: "report_version", value: @report_version.to_s},
+      {ui: :textarea, attribute: :note, rows: 4, maxlength: 1000, required: true},
+      {ui: :grid, columns: "2", min_cell: :compact, align: :start, children: [
+        {ui: :input, attribute: :revisit_date, type: :date, required: true},
+        {ui: :input, attribute: :score, type: :number, min: "0", max: "10", step: "1",
+         required: true, hint: "Whole number from 0 to 10."}
+      ]},
+      {ui: :multi_select, attribute: :area_codes, variant: :inline, searchable: false,
+       required: true, options: @area_options, hint: "Select at least one area."},
+      {ui: :text, role: :muted, text: "Adding a follow-up keeps these edits as a draft until you confirm both."},
+      {ui: :cluster, children: [
+        {ui: :button, type: :submit, name: "intent", value: "save", label: "Save report", variant: :primary},
+        {ui: :button, type: :submit, name: "intent", value: "handoff", label: "Add follow-up", variant: :outline}
+      ]}
+    ]
+  }, model: @report, url: commission_report_path(@report), method: :patch, id: "report-form",
+     data: {focus_errors: true, preserve_draft: true}) %>
+</main>

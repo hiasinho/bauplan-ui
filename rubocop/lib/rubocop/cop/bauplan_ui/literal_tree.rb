@@ -80,6 +80,7 @@ module RuboCop
           fields[:fields] = :binding if name == "error_summary"
           if bound
             ::BauplanUI::FormBinding::OWN.each { |key| fields[key] = :binding }
+            fields[:unavailable_label] = :text if ::BauplanUI::UNAVAILABLE_LABEL_CONTROLS.include?(name)
             if %w[input file_upload].include?(name)
               fields[:direct_upload] = pairs[:direct_upload]&.value&.nil_type? ? :binding : :bool
             end

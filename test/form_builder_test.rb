@@ -66,6 +66,23 @@ class FormBuilderTest < Minitest::Test
     assert doc.at_css('button[type=submit][data-variant=primary][name=commit][value=Publish]')
   end
 
+  def test_select_unavailable_label_is_never_interpreted_as_a_native_choice
+    builder = BauplanUI::FormBuilder.new("session", @session, @view, {})
+    field = builder.select(:status, **{"options" => ["live"], "unavailable_label" => "Archived"})
+    assert_equal "Archived", Nokogiri::HTML5.fragment(field).at_css("option[value=draft][selected]").text
+    [{unavailable_label: "Archived"}, {"unavailable_label" => "Archived"}].each do |props|
+      [
+        -> { builder.select(:status, **props) },
+        -> { builder.select(:status, %w[live], **props) },
+        -> { builder.select(:status, **props) { "Live" } }
+      ].each do |render|
+        error = assert_raises(BauplanUI::Invalid, &render)
+        assert_equal "$.unavailable_label", error.path
+        assert_includes error.message, "options:"
+      end
+    end
+  end
+
   def test_rails_positional_and_standard_apis_remain_available
     doc = erb(<<~ERB)
       <%= f.select :status, [['Published', 'live']], {}, class: 'rails' %>

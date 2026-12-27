@@ -1,0 +1,33 @@
+@layer bauplan_ui.patterns {
+  .bpu-form-steps { display:flex; flex-direction:column; gap:calc(var(--unit) * 6); min-width:0 }
+  .bpu-form-step { display:flex; flex-direction:column; gap:calc(var(--unit) * 4); min-width:0 }
+  /* The script only sets hidden. Nothing here may override it, and nothing here hides a step on its own. */
+  .bpu-form-steps :is(.bpu-form-step,.bpu-form-steps-controls,.bpu-form-steps-controls > .bpu-btn,.bpu-form-steps-actions)[hidden] { display:none!important }
+  /* Without JavaScript the steps are sections of one form. A rule needs a visible step on both sides. */
+  .bpu-form-step:not([hidden]) ~ .bpu-form-step:not([hidden]) { border-block-start:1px solid var(--line); padding-block-start:calc(var(--unit) * 6) }
+
+  .bpu-form-step-head { display:grid; gap:calc(var(--unit) * 3); min-width:0 }
+  .bpu-form-step-title { display:grid; gap:2px; margin:0; font-size:17px; font-weight:640; line-height:1.35; letter-spacing:-.03em; overflow-wrap:anywhere; border-radius:3px; scroll-margin-block:calc(var(--unit) * 6) }
+  .bpu-form-step-title:focus-visible { outline-offset:4px }
+  .bpu-form-step-count { font-size:12px; font-weight:480; line-height:1.45; letter-spacing:-.01em; color:var(--muted); font-variant-numeric:tabular-nums }
+  /* Progress has a meaning only while one step is shown. */
+  .bpu-form-step-track { display:none; appearance:none; width:100%; height:4px; border:0; border-radius:99px; overflow:hidden; background:color-mix(in srgb,var(--muted) 24%,var(--paper)) }
+  .bpu-form-steps:has(> .bpu-form-steps-foot > .bpu-form-steps-controls:not([hidden])) > .bpu-form-step > .bpu-form-step-head > .bpu-form-step-track { display:block }
+  .bpu-form-step-track::-webkit-progress-bar { background:transparent }
+  .bpu-form-step-track::-webkit-progress-value { background:var(--accent); border-radius:99px }
+  .bpu-form-step-track::-moz-progress-bar { background:var(--accent); border-radius:99px }
+
+  /* Back leads, and Next or the final actions close the row. */
+  .bpu-form-steps-foot { display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--unit) * 2); min-width:0; border-block-start:1px solid var(--line); padding-block-start:calc(var(--unit) * 4) }
+  .bpu-form-steps-controls { display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--unit) * 2); min-width:0 }
+  .bpu-form-steps-controls:has(> [data-bpu-step-next]:not([hidden])) { flex:1 1 100% }
+  .bpu-form-steps-controls > [data-bpu-step-next] { margin-inline-start:auto }
+  .bpu-form-steps-controls .bpu-icon:dir(rtl) { transform:scaleX(-1) }
+  .bpu-form-steps-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:calc(var(--unit) * 2); min-width:0; margin-inline-start:auto }
+
+  @media (forced-colors:active) {
+    .bpu-form-step-track { border:1px solid CanvasText; height:6px; forced-color-adjust:none; background:Canvas }
+    .bpu-form-step-track::-webkit-progress-value { background:Highlight }
+    .bpu-form-step-track::-moz-progress-bar { background:Highlight }
+  }
+}

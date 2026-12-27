@@ -13,6 +13,29 @@ class PlaybookTest < Minitest::Test
     attr_accessor :room_id, :summary, :needs_visit, :visit_on
   end
 
+  class Visit
+    include ActiveModel::Model
+    def self.model_name = ActiveModel::Name.new(self, nil, "Visit")
+    attr_accessor :title, :notes, :visit_on
+  end
+
+  def test_readme_steps_submit_one_model_and_link_to_the_rejected_field
+    template = File.read(File.expand_path("../README.md", __dir__))[/^### Multi-step forms.*?^```erb\n(.*?)\n```/m, 1]
+    view = ActionView::Base.with_empty_template_cache.empty.extend(BauplanUI::Helper)
+    def view.polymorphic_path(model, *) = "/#{model.model_name.route_key}"
+    visit = Visit.new(title: "Inspect the roof")
+    visit.errors.add(:visit_on, "must be in the future")
+    view.assign(visit: visit)
+    html = view.render(inline: template)
+    assert_empty BauplanUI.lint_html(html)
+    form = Nokogiri::HTML5.fragment(html).at_css("form#schedule_visit[data-focus-errors=true]")
+    assert_equal "/visits", form["action"]
+    assert_equal visit.title, form.at_css("[name='visit[title]']")["value"]
+    assert form.at_css("a[href='#visit_visit_on']")
+    assert form.at_css("input#visit_visit_on[aria-invalid=true]")
+    assert_equal 1, form.css("button[type=submit]").size
+  end
+
   def test_application_playbook_renders_and_targets_the_bound_switch
     template = File.read(File.expand_path("../docs/APPLICATIONS.md", __dir__))[/```erb\n(.*?)\n```/m, 1]
     view = ActionView::Base.with_empty_template_cache.empty.extend(BauplanUI::Helper)

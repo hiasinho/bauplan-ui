@@ -135,7 +135,7 @@ begin
       exit 1 unless valid
     end
   else
-    abort "Usage: bauplan-ui [-r extension.rb] list [--details] [--kind screen,layout,group] | guide screens|forms|overlays|actions | contract [node [--compact]] | example node | tokens | preview [--json | --css FILE --out DIR --states FILE] | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory] | doctor [directory]"
+    abort "Usage: bauplan-ui [-r extension.rb] list [--details] [--kind screen,layout,group] | guide screens|forms|overlays|actions|workflows | contract [node [--compact]] | example node | tokens | preview [--json | --css FILE --out DIR --states FILE] | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory] | doctor [directory]"
   end
 rescue BauplanUI::Invalid, JSON::ParserError, SystemCallError, LoadError => e
   if report

@@ -1,0 +1,23 @@
+<% content_for :title, "Dispatch · West studio" %>
+<main>
+  <%= bauplan_ui ui: :page, width: :form, padding: :lg, header: [
+        {ui: :page_header, title: "West studio dispatch",
+         description: "Removing an owner stops new assignments. Existing follow-ups stay assigned."}
+      ] do %>
+    <% if notice %>
+      <%= bauplan_ui ui: :alert, title: notice, tone: :positive %>
+    <% end %>
+    <%= bauplan_ui ui: :text, role: :title, text: "Available owners" %>
+    <% if @owners.empty? %>
+      <%= bauplan_ui ui: :text, role: :muted, text: "No owners are available." %>
+    <% end %>
+    <% @owners.each do |owner| %>
+      <%= bauplan_ui ui: :form, url: commission_dispatch_owner_path(owner), method: :patch, scope: owner,
+            children: [{ui: :split, children: [
+              {ui: :text, text: owner.name},
+              {ui: :button, label: "Remove", accessible_label: "Remove #{owner.name}", variant: :outline,
+               type: :submit}
+            ]}] %>
+    <% end %>
+  <% end %>
+</main>

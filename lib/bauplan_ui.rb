@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.8.0"
+  VERSION = "2.9.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -24,7 +24,7 @@ module BauplanUI
   ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
     tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar app_shell
     combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
-    chart textarea input_group multi_select file_upload error_summary conditional].freeze
+    chart textarea input_group multi_select file_upload error_summary conditional form_steps].freeze
   ROOT = File.expand_path("..", __dir__)
   class Invalid < ArgumentError
     attr_reader :path, :detail
@@ -300,7 +300,10 @@ module BauplanUI
       end
       if type.is_a?(Hash) && type[:list]
         fail_at(path, "expected list") unless v.is_a?(Array)
-        fail_at(path, "expected nonempty list") if v.empty? && type.fetch(:min, 1) > 0
+        minimum = type.fetch(:min, 1)
+        if v.length < minimum
+          fail_at(path, minimum == 1 ? "expected nonempty list" : "expected at least #{minimum} items")
+        end
         return v.each_with_index.map { |item, i| check(item, type[:list], "#{path}[#{i}]", form: form) }
       end
       if type.is_a?(Hash) && type[:record]

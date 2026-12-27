@@ -4,10 +4,13 @@ module BauplanUI
   # label, hint, error and required. The result is an ordinary node, so the usual contract checks it.
   # Explicit props win over every default except name, which belongs to the attribute.
   class FormBinding
+    include Messages
+
     TEXT = %w[input field textarea input_group input_otp].freeze
     CHOICE = %w[native_select combobox radio_group].freeze
     TOGGLE = %w[checkbox switch].freeze
     CONTROLS = FORM_CONTROLS
+    UNAVAILABLE_LABEL_CONTROLS = BauplanUI::UNAVAILABLE_LABEL_CONTROLS
     OWN = %i[attribute attribute_end label_method value_method].freeze
     IDENTIFIER = /\A[a-z_][a-zA-Z0-9_]*\z/
     # Trees name the methods to call. Only declared attributes and readers the application defined are
@@ -49,6 +52,10 @@ module BauplanUI
         return out.merge(name: name_for(attr, multiple: out[:multiple] == true))
       end
       out[:name] = name_for(attr, multiple: ui == "multi_select")
+      # Belongs to the binding, not the rendered node. Other controls reject it as an unknown prop.
+      if UNAVAILABLE_LABEL_CONTROLS.include?(ui) && out.key?(:unavailable_label)
+        BauplanUI.check(out.delete(:unavailable_label), :text, "#{path}.unavailable_label")
+      end
       if TEXT.include?(ui) then text(out, attr, path)
       elsif CHOICE.include?(ui) then choice(out, attr, props, path)
       elsif ui == "multi_select" then choices(out, attr, props, path)
@@ -227,7 +234,8 @@ module BauplanUI
     end
 
     def choice(out, attr, props, path)
-      out[:options] = options = options_for(attr, props, path)
+      options, records = options_for(attr, props, path)
+      out[:options] = options
       return if out.key?(:value)
       current = read(attr, path)
       # Rails casts a submitted "" to nil for numbers, booleans, dates, enums and foreign keys, so a
@@ -238,31 +246,48 @@ module BauplanUI
       end
       value = string(current)
       return if value.nil? || value.strip.empty?
-      keep_stale(options, [value], attr)
+      keep_stale(options, [value], attr, props, records)
       out[:value] = value
     end
 
     def choices(out, attr, props, path)
-      out[:options] = options = options_for(attr, props, path)
+      options, records = options_for(attr, props, path)
+      out[:options] = options
       return if out.key?(:values)
-      values = members(read(attr, path), props, path)
-      keep_stale(options, values, attr)
+      values, held = members(read(attr, path), props, path)
+      keep_stale(options, values, attr, props, records || held)
       out[:values] = values unless values.empty?
     end
 
+    # The member values, and whether any of them came from a record.
     def members(value, props, path)
+      records = false
       list = value.is_a?(Hash) ? [] : Array(value)
-      list.filter_map { |item| string(item) || (record_value(item, props, path) unless item.nil? || item.is_a?(Enumerable)) }
-        .reject { |item| item.strip.empty? }.uniq
+      values = list.filter_map do |item|
+        text = string(item)
+        next text if text || item.nil? || item.is_a?(Enumerable)
+        records = true
+        record_value(item, props, path)
+      end
+      [values.reject { |item| item.strip.empty? }.uniq, records]
     end
 
-    # A saved value missing from the offered options, such as an archived record, stays selectable.
-    # Otherwise an unrelated edit would silently replace it.
-    def keep_stale(options, values, attr)
+    # A saved or submitted value missing from the offered options, such as an archived record, stays
+    # selected and enabled. Otherwise an unrelated edit would silently replace it. Rails still validates it.
+    def keep_stale(options, values, attr, props, records)
       # Do not fetch records or expose labels outside the application's option scope.
       missing = values - options.filter_map { |option| option[:value] if option.is_a?(Hash) }
-      missing.each { |value| options << {value: value, label: choice_label(attr, value)} }
+      return if missing.empty?
+      label = props[:unavailable_label] || (ui_t("native_select.unavailable") if records || record_key?(attr))
+      missing.each.with_index(1) do |value, number|
+        # Several unavailable members of one list still need distinct names.
+        text = label && missing.length > 1 ? "#{label} (#{number})" : label
+        options << {value: value, label: text || choice_label(attr, value)}
+      end
     end
+
+    # A record key says nothing to a reader. Any other saved value, such as a retired status, does.
+    def record_key?(attr) = !enum(attr) && (!association(attr).nil? || attr.match?(/_ids?\z/))
 
     def toggle(out, attr, props, path)
       on = out.fetch(:value, "1").to_s
@@ -272,7 +297,7 @@ module BauplanUI
         out[:name] = name_for(attr, multiple: true)
         out[:id] = id_for(attr, on.gsub(/[^-\w]/, "_")) unless props.key?(:id)
         out.delete(:required) unless props.key?(:required)
-        value = members(value, props, path).include?(on)
+        value = members(value, props, path).first.include?(on)
       end
       return if out.key?(:checked)
       out[:checked] = case value
@@ -297,14 +322,16 @@ module BauplanUI
     end
 
     # Options may be a list of values, Rails [label, value] pairs, BauplanUI option records, a BauplanUI
-    # value => label map, or model records. An enum attribute supplies its own keys.
+    # value => label map, or model records. An enum attribute supplies its own keys. Also tells whether
+    # records were offered, so the attribute holds a record key whatever its name.
     def options_for(attr, props, path)
       source = props.fetch(:options) { enum(attr)&.keys }
       source = source.map { |value, label| {value: value, label: label} } if source.is_a?(Hash)
       unless !source.nil? && source.respond_to?(:to_a) && !source.is_a?(String)
         BauplanUI.fail_at("#{path}.options", "expected a list, a value => label map or records")
       end
-      source.to_a.map do |item|
+      records = source.respond_to?(:klass)
+      options = source.to_a.map do |item|
         case item
         when Hash
           next item unless item.keys.all? { |key| key.respond_to?(:to_sym) }
@@ -320,11 +347,13 @@ module BauplanUI
           if (value = string(item)) || item.nil?
             {value: value, label: choice_label(attr, value)}
           else
+            records = true
             value = record_value(item, props, path)
             {value: value, label: record_label(item, props, path) || value}
           end
         end
       end
+      [options, records]
     end
 
     def enum(attr)

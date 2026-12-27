@@ -14,7 +14,7 @@
 
   /* error_summary */
   .bpu-error-summary { display:flex; align-items:flex-start; gap:calc(var(--unit) * 3); min-width:0; padding:calc(var(--unit) * 3.5) calc(var(--unit) * 4); color:var(--ink); background:color-mix(in srgb,var(--bad) 6%,var(--paper)); border:1px solid color-mix(in srgb,var(--bad) 32%,var(--line)); border-radius:var(--corner) }
-  .bpu-error-summary:focus-visible { outline:2px solid var(--bad); outline-offset:2px }
+  .bpu-error-summary:focus { outline:2px solid var(--bad); outline-offset:2px }
   .bpu-error-summary-icon { flex:none; margin-block-start:1px; color:var(--bad); --icon:18px }
   .bpu-error-summary-body { flex:1; min-width:0; display:grid; gap:calc(var(--unit) * 1.25) }
   .bpu-error-summary h2 { margin:0; font-size:13.5px; font-weight:620; line-height:1.38; letter-spacing:-.015em; overflow-wrap:anywhere }

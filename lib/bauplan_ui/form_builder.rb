@@ -12,14 +12,13 @@ module BauplanUI
     end
 
     def select(attribute, *args, **props, &block)
-      if args.empty? && !block
-        return super unless props.key?(:options)
+      if args.empty? && !block && (props.key?(:options) || props.key?("options"))
         return bauplan_ui_field('select', attribute, props)
       end
 
       # A native option block (or positional choices) is not a bound select.
       # Do not let Rails interpret keywords for the wrapped field as choices/options.
-      key = props.keys.find { |k| %w[options label hint error hidden_label placeholder empty label_method value_method].include?(k.to_s) }
+      key = props.keys.find { |k| %w[options label hint error hidden_label placeholder empty label_method value_method unavailable_label].include?(k.to_s) }
       BauplanUI.fail_at("$.#{key}", 'cannot combine BauplanUI select props with Rails choices or a block; use options: for a bound select') if key
       super
     end

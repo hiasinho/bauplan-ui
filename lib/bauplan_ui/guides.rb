@@ -71,7 +71,7 @@ module BauplanUI
           binding: "Rails supplies the name, ID, value, label and errors. f.bauplan_ui binds a tree without opening another form.",
           external: '<%= bauplan_ui ui: :input, label: "Room name", name: "q", form: "room-filters" %>',
           form_owner: "Keep forms separate. Give an external input, native_select or textarea its own name: and target the form by ID.",
-          drafts: "For background Turbo morphs, load bauplan-ui.js and use data: {preserve_draft: true} on a form with a stable ID and action. Also mark single-target replace/update morph streams with data-preserve-draft, not save or validation responses. To carry drafts between steps, save an authorized draft in Rails before navigating and reload it on the next step."
+          drafts: "For background Turbo morphs, load bauplan-ui.js and use data: {preserve_draft: true} on a form with a stable ID and action. Mark single-target replace/update morph streams with data-preserve-draft, not save or validation responses. For multi-step forms, draft handoffs, error focus and stale choices use guide workflows."
         },
         checks: [
           "Choose what saves independently. Authorize choices, permit fields explicitly and enforce conditions on the server, including without JavaScript.",
@@ -154,6 +154,38 @@ module BauplanUI
         checks: [
           "Mount the Stimulus controller, include Rails csrf_meta_tags and authorize mutations on the server. Keep destructive actions in separate forms. A plain button does not submit.",
           "Use Capybara click_link for GET navigation, click_button for actions. Scope repeated labels with within or set Capybara.enable_aria_label = true to match aria-label. Verify the record changed, not just the toast."
+        ]
+      },
+      "workflows" => {
+        jobs: {
+          single_form_steps: %w[form_steps],
+          validation_focus: %w[error_summary],
+          stale_choice_fallback: %w[native_select],
+          draft_and_handoff: %w[hidden_field button link]
+        },
+        rails: {
+          steps: <<~'ERB'.strip,
+            <%= bauplan_ui_form({ui: :stack, children: [
+              {ui: :error_summary, focus: true},
+              {ui: :form_steps, id: dom_id(@room, :steps), steps: [
+                {title: "Details", children: [{ui: :input, attribute: :name},
+                  {ui: :native_select, attribute: :floor, options: @floors, unavailable_label: "Retired floor"}]},
+                {title: "Confirm", children: [{ui: :textarea, attribute: :notes}, {ui: :hidden_field, attribute: :lock_version}]}
+              ], actions: [
+                {ui: :button, type: :submit, name: "commit", value: "save", label: "Save room", variant: :primary},
+                {ui: :link, label: "Cancel", href: rooms_path}
+              ]}
+            ]}, model: @room, id: dom_id(@room, :form), data: {focus_errors: true}) %>
+          ERB
+          single_form: "One Rails form; give form_steps a stable id:. Next and Enter validate the step; Back does not. Put the default submit first in actions. All steps submit together. A 422 opens the first step with errors. Without JS all steps show. For conditional required fields use html: {novalidate: true} on the form and validate in Rails; Next still checks visible fields.",
+          handoff: "For cross-route handoffs (e.g. pick/create a record), save permitted fields in an explicit Rails draft tied to actor and record, separate from final write (not preserve_draft or client storage). Cancel restores saved edits; reauthorize draft, choices and lock_version on save.",
+          error_focus: "For foreground Turbo 422 page/frame morphs, pair a stable form id: and data: {focus_errors: true} with error_summary focus: true (submit click and field Enter). Omit on autosave; no promise for Turbo Streams.",
+          stale_choice: "Bound native_select keeps a saved/submitted choice missing from options: selected so unrelated edits do not overwrite it. Use unavailable_label: (Rails-only text) to name retired choices; validate in Rails.",
+          queue: "Revalidate affected queue rows from the server after save: morph/replace changed rows (dom_id) and clear the frame on Turbo Frame edits; redirect 303 on page saves. Surface 409/removed records and restore focus to the trigger or next row/heading."
+        },
+        checks: [
+          "Test with and without JS. In Capybara verify Next/Back, single-line Enter vs submit click (run checkFocus on 422 error_summary after both), summary/invalid step reveal, named submit payload and stale choice retention.",
+          "For detours verify Cancel restores every draft field, reload/Back keeps the draft, reauthorization/409 blocks stale writes and queue rows revalidate with focus restored across shared-controller workflows."
         ]
       }
     }.freeze

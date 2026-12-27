@@ -57,7 +57,7 @@ class WorkflowGuidesTest < Minitest::Test
 
   def test_guides_are_short_and_reference_real_components_and_examples
     summaries = JSON.parse(output("list", "--details"))
-    %w[screens forms overlays actions].each do |topic|
+    %w[screens forms overlays actions workflows].each do |topic|
       out = output("guide", topic)
       assert_operator out.bytesize, :<, 4096, topic
       guide = JSON.parse(out)
@@ -88,9 +88,46 @@ class WorkflowGuidesTest < Minitest::Test
     assert_equal "attrs", JSON.parse(output("contract", "item", "--compact")).dig("optional", "primary_data")
   end
 
+  def test_workflows_guide_and_forms_link_to_contracts
+    _, usage, status = cli("unknown")
+    refute status.success?
+    assert_includes usage, "guide screens|forms|overlays|actions|workflows"
+
+    forms = JSON.parse(output("guide", "forms"))
+    assert_includes forms.dig("rails", "drafts"), "guide workflows"
+
+    workflows = JSON.parse(output("guide", "workflows"))
+    assert_includes workflows.dig("jobs", "single_form_steps"), "form_steps"
+    assert_includes workflows.dig("jobs", "validation_focus"), "error_summary"
+    assert_includes workflows.dig("jobs", "stale_choice_fallback"), "native_select"
+    assert_equal %w[hidden_field button link], workflows.dig("jobs", "draft_and_handoff")
+
+    rails = workflows.fetch("rails")
+    assert_includes rails.fetch("single_form"), "form_steps"
+    assert_includes rails.fetch("handoff"), "draft"
+    assert_includes rails.fetch("handoff"), "Cancel"
+    assert_includes rails.fetch("error_focus"), "focus_errors: true"
+    assert_includes rails.fetch("error_focus"), "error_summary focus: true"
+    assert_includes rails.fetch("error_focus"), "Turbo Streams"
+    assert_includes rails.fetch("stale_choice"), "unavailable_label:"
+    assert_includes rails.fetch("queue"), "409"
+
+    checks = workflows.fetch("checks").join(" ")
+    assert_includes checks, "checkFocus"
+    assert_includes checks, "Enter"
+    assert_includes checks, "submit click"
+
+    steps_contract = JSON.parse(output("contract", "form_steps", "--compact"))
+    assert_includes steps_contract.dig("constraints", "rails", "workflow"), "guide workflows"
+    summary_contract = JSON.parse(output("contract", "error_summary", "--compact"))
+    assert_includes summary_contract.dig("constraints", "rails", "rejection_focus"), "focus_errors: true"
+    select_contract = JSON.parse(output("contract", "native_select", "--compact"))
+    assert select_contract.dig("constraints", "rails", "unavailable_label")
+  end
+
   class Room
     include ActiveModel::Model
-    attr_accessor :id, :name
+    attr_accessor :id, :name, :floor, :notes, :lock_version
     def persisted? = true
   end
 
@@ -107,14 +144,14 @@ class WorkflowGuidesTest < Minitest::Test
     view.define_singleton_method(:turbo_frame_request?) { frame_request }
     view.define_singleton_method(:polymorphic_path) { |*| "/rooms/7" }
     view.define_singleton_method(:protect_against_forgery?) { false }
-    room = Room.new(id: 7, name: "West")
+    room = Room.new(id: 7, name: "West", floor: "B2", notes: "North skylight", lock_version: 3)
     room.errors.add(:name, "already taken")
-    view.assign(room: room, rooms: [], time_zones: [
+    view.assign(room: room, rooms: [], floors: [["Ground", "G"], ["Mezzanine", "M"]], time_zones: [
       ["Eastern Time (US & Canada)", "America/New_York"], ["New York", "America/New_York"]
     ])
     render = ->(source) { Nokogiri::HTML5.fragment(view.render(inline: source, locals: {room: room})) }
 
-    screens, forms, overlays, actions = %w[screens forms overlays actions].map do |topic|
+    screens, forms, overlays, actions, workflows = %w[screens forms overlays actions workflows].map do |topic|
       snippets = JSON.parse(output("guide", topic)).fetch("rails")
       view.singleton_class.class_eval(snippets["helper"]) if snippets.key?("helper")
       snippets
@@ -179,6 +216,31 @@ class WorkflowGuidesTest < Minitest::Test
     assert controls.at_css('button[aria-label="Edit West room"]')
     assert controls.at_css('button[data-bpu-method="patch"]')
     assert controls.at_css('button[type="submit"][aria-describedby="save-note"]')
+
+    steps = render.call(workflows.fetch("steps"))
+    assert_equal 1, steps.css("form").size
+    steps_form = steps.at_css(%(form##{view.dom_id(room, :form)}[method="post"][action="/rooms/7"][data-focus-errors="true"]))
+    assert steps_form
+    assert steps_form.at_css('.bpu-error-summary[autofocus][tabindex="-1"] a[href="#workflow_guides_test_room_name"]')
+    root = steps_form.at_css(%(##{view.dom_id(room, :steps)}[data-bpu-steps][data-bpu-current="1"]))
+    assert root
+    panels = root.xpath("./*[@data-bpu-step]")
+    assert_equal 2, panels.size
+    assert_equal ["Step 1 of 2", "Step 2 of 2"], panels.map { |panel| panel.at_css("[data-bpu-step-count]").text }
+    assert panels.all? { |panel| panel.at_css('[data-bpu-step-title][tabindex="-1"]') }
+    assert panels[0].at_css('input[name="workflow_guides_test_room[name]"][aria-invalid="true"][value="West"]')
+    stale = panels[0].at_css('select[name="workflow_guides_test_room[floor]"] option[value="B2"][selected]')
+    assert_equal "Retired floor", stale&.text
+    assert_equal "North skylight", panels[1].at_css('textarea[name="workflow_guides_test_room[notes]"]')&.text
+    assert panels[1].at_css('input[type="hidden"][name="workflow_guides_test_room[lock_version]"][value="3"]')
+    controls_wrap = root.at_css("[data-bpu-step-controls][hidden]")
+    assert controls_wrap&.at_css("[data-bpu-step-back]")
+    assert controls_wrap&.at_css("[data-bpu-step-next]")
+    actions_wrap = root.at_css("[data-bpu-step-actions]")
+    submit = actions_wrap&.at_css('button[type="submit"][name="commit"][value="save"]')
+    assert_equal "Save room", submit&.text
+    assert_equal "Cancel", actions_wrap&.at_css('a[href="/rooms"]')&.text
+    assert_empty BauplanUI.lint_html(steps.to_html, document: true)
   end
 
   private

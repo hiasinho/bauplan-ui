@@ -56,6 +56,13 @@ module BauplanUI
       rails = {}
       rails[:binding] = {property: FORM_CONTRACT.fetch(:property), replaces: :name} if FORM_CONTROLS.include?(name)
       rails[:model_errors] = "In a bound form: #{FORM_CONTRACT.fetch(:error_summary)}" if name == "error_summary"
+      if UNAVAILABLE_LABEL_CONTROLS.include?(name)
+        rails[:unavailable_label] = FORM_CONTRACT.dig(:options, :unavailable_label)
+      elsif name == "form_steps"
+        rails[:workflow] = "Place inside one form. Steps share one submission; actions are shown on the final step. Use guide workflows for draft handoff."
+      elsif name == "error_summary"
+        rails[:rejection_focus] = "For a foreground Turbo 422, set focus: true inside a stable-id form with data: {focus_errors: true}. Not for autosave."
+      end
       if (slot = RAILS_BODIES[name])
         rails[:body_slot] = slot
         rails[:body_excludes] = {dividers: true} if name == "stack"

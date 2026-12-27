@@ -555,7 +555,16 @@
   // A morph changes the attribute on a live element instead of inserting one.
   function settle(box) {
     if (!box.matches('.bpu .bpu-modal, .bpu .bpu-dialog > dialog')) return;
-    if (box.matches('.bpu-sheet:modal')) openSheet(box);
+    if (box.matches(':modal[open]')) {
+      // WebKit can leave the enclosing modal's controls tabbable behind this one.
+      // Refresh inherited inertness, without trapping Tab or leaving the opener inert on close.
+      const outer = box.parentElement.closest('dialog:modal');
+      if (outer?.matches(opened) && !outer.inert) {
+        outer.inert = true;
+        outer.inert = false;
+      }
+      if (box.matches('.bpu-sheet')) openSheet(box);
+    }
     if (box.hasAttribute('open')) return promote(box);
     if (box.matches('.bpu-modal')) expanded(owner(box), false);
     if (!box.matches(':modal')) return;

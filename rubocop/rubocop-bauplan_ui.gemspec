@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name = "rubocop-bauplan_ui"
-  s.version = "2.8.0"
+  s.version = "2.9.0"
   s.homepage = "https://github.com/hiasinho/bauplan-ui"
   s.summary = "RuboCop checks for literal BauplanUI nodes"
   s.authors = ["BauplanUI"]

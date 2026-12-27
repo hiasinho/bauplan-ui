@@ -111,6 +111,17 @@ class SemanticsTest < Minitest::Test
     end
   end
 
+  def test_form_steps_need_an_owner_in_complete_documents
+    steps = BauplanUI.catalog.fetch("form_steps").fetch("example")
+    assert_empty BauplanUI.lint(steps)
+    issue, = BauplanUI.lint(steps, document: true)
+    assert_equal ["missing_form", "$.id", "error"], issue.values_at(:code, :path, :severity)
+    html = BauplanUI.render(steps)
+    assert_empty BauplanUI.lint_html(html, document: false)
+    assert_equal ["missing_form"], BauplanUI.lint_html(html).map { |i| i[:code] }
+    assert_empty BauplanUI.lint_html("<form>#{html}</form>")
+  end
+
   def test_catalog_has_only_three_known_external_targets
     refs = []
     BauplanUI.catalog.each do |name, entry|

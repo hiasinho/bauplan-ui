@@ -1,0 +1,53 @@
+<% content_for :title, "Add follow-up · #{@report.title}" %>
+<main>
+  <%= bauplan_ui ui: :page, width: :form, padding: :lg, header: [
+        {ui: :page_header, title: "Add follow-up", description: "#{@report.location} · #{@report.title}"}
+      ] do %>
+    <% if alert %>
+      <%= bauplan_ui ui: :alert, tone: :warning, title: alert %>
+    <% end %>
+    <%# Validate on Next, then in Rails. Without JS, routine work must not require access instructions. %>
+    <%= bauplan_ui_form({
+      ui: :stack, children: [
+        {ui: :error_summary, focus: true},
+        {ui: :hidden_field, name: "draft_id", value: @draft_id.to_s},
+        {ui: :form_steps, id: "follow-up-steps", steps: [
+          {title: "Task", children: [
+            {ui: :input, attribute: :title, label: "Task title", maxlength: 120, required: true},
+            {ui: :textarea, attribute: :why, rows: 4, maxlength: 1000, required: true}
+          ]},
+          {title: "Schedule", children: [
+            {ui: :input, attribute: :due_on, type: :date, required: true},
+            {ui: :radio_group, attribute: :priority, id: "commission_follow_up_priority",
+             orientation: :horizontal, required: true,
+             options: CommissionFollowUp::PRIORITIES.map { |value, label| {value:, label:} }},
+            {ui: :conditional, source: "commission_follow_up_priority", equals: "urgent", children: [
+              {ui: :textarea, attribute: :access_note, required: true, rows: 3, maxlength: 500,
+               hint: "Required only for urgent work."}
+            ]}
+          ]},
+          {title: "Assignment", children: [
+            {ui: :native_select, attribute: :owner_id, required: true, options: @owner_options,
+             placeholder: "Choose an owner", unavailable_label: "Unavailable — choose another owner"},
+            if @owner_options.empty?
+              {ui: :alert, tone: :warning, title: "No owners available",
+               description: "Cancel this follow-up to return to the report. You can save the report on its own."}
+            else
+              {ui: :text, text: "Confirm to save the visit report and assign this follow-up."}
+            end
+          ]}
+        ], actions: [
+          {ui: :button, type: :submit, name: "intent", value: "confirm", label: "Confirm and save both",
+           disabled: @owner_options.empty?, variant: :primary}
+        ]},
+        {ui: :cluster, children: [
+          {ui: :button, type: :submit, label: "Cancel follow-up", name: "intent", value: "cancel",
+           variant: :ghost, formnovalidate: true},
+          {ui: :text, role: :muted, text: "Your report edits will be kept."}
+        ]}
+      ]
+    }, model: @follow_up, url: commission_follow_up_path(@report), method: :patch, id: "follow-up-form",
+       html: {novalidate: true}, data: {focus_errors: true, preserve_draft: true}) %>
+    <%= render "report", report: @report, title: "Unsaved visit report" %>
+  <% end %>
+</main>

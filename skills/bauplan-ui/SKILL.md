@@ -12,7 +12,7 @@ description: Design and build Rails screens with BauplanUI (the bauplan_ui gem).
 From the Rails app, run these against the installed gem. If it is missing, see Setup below. Stop when you can write the tree.
 
 ```sh
-bundle exec bauplan-ui guide screens              # also: forms, overlays, actions
+bundle exec bauplan-ui guide screens              # also: forms, overlays, actions, workflows
 bundle exec bauplan-ui list --details --kind screen,layout,group
 bundle exec bauplan-ui contract NODE --compact    # props and rules of one node
 bundle exec bauplan-ui example NODE                # a runnable tree
@@ -33,7 +33,7 @@ Without the gem: https://hiasinho.github.io/bauplan-ui/llms.txt links one JSON c
 
 ```ruby
 # Gemfile
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.8.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.9.0"
 ```
 
 Run `bundle install` and `bundle exec bauplan-ui install`. Include `BauplanUI::Helper` in `ApplicationHelper`. Load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js`; opt in once on `<body class="bpu" data-bpu-fields>` to style ordinary Rails form helpers (CSS only; keep Rails' default builder and opt out subtrees with `data-bpu-fields="false"`). Load `/bauplan-ui/theme.js` only for browser theme generation. `bundle exec bauplan-ui doctor` checks installed file bytes only.
@@ -46,7 +46,8 @@ Write half a page:
 - Routes, status codes and permissions, enforced on the server.
 - Exact submitted params. Autosave trigger and what it sends, or "none".
 - Empty, loading, invalid, stale (409/missing queue records), failed and long-content cases.
-- Behaviour without JavaScript, stale queue revalidation, where keyboard focus restores, and whether unsaved edits transfer across steps (saved in Rails) or are disclosed before leaving.
+- Behavior without JavaScript, stale queue revalidation, and where keyboard focus restores after morphs and list changes.
+- Draft handoffs across routes or forms: list every field (including uncommitted choices, notes and dates), map what travels and returns, and ask before narrowing. Keep a permitted draft in Rails; Cancel on a detour restores the edits. Reauthorize and check the lock version before writing.
 
 ## 3. Set design criteria, then score
 
@@ -79,6 +80,8 @@ Use the shell in the Rails layout, on `<body class="bpu" data-bpu-fields>`, with
 Only `BauplanUI::Helper#bauplan_ui` takes a block, replacing a container body slot (`main:` on `app_shell`/`page`; `children:` on `sidebar`, `card`, `stack` without dividers, `cluster`, `grid`, `split`, `sheet`, `dialog`). Never pass both the explicit slot and a block, and never nest `<form>` elements. Keep `trigger:`, `footer:` and other slots typed (e.g. a footer submit `button` with `form:` targeting a form inside the block); never pass HTML strings or rendered fragments as nodes.
 
 - **Forms:** use `bauplan_ui_form(tree, model: record)` (`attribute:`) or `form_with model: record, builder: BauplanUI::FormBuilder` (`f.input`, `f.textarea`, etc.) on model forms; never set `BauplanUI::FormBuilder` as Rails' default. Keep independent forms as siblings in ERB, or use sibling `form` nodes (`url:`, `method:`, `name:` controls). Typed `input`, `textarea`, `native_select` and `button` accept `form: :id` to submit with a sibling form. Reserve raw Rails helpers (styled by `data-bpu-fields`) for cases like `select_tag`/`options_for_select` with time zone aliases. Give forms and referenced controls explicit stable IDs and stable `scope:`/`namespace:` values.
+- **Workflows:** `guide workflows` distinguishes one form from a route handoff. For one form, use `form_steps` with a stable `id:`, at least two titled `steps:` with typed `children:`, and typed final `actions:`. It stores nothing. Next validates the current step, Back does not; final submit is native. Without JavaScript, all steps and final actions remain available.
+- **Rejected foreground Turbo saves:** give the Rails form a stable `id:` and `data: {focus_errors: true}`, and render `error_summary` with `focus: true` on the 422 page or frame. Do not opt autosave into focus changes.
 - **Tables and search:** `data_table` searches and filters rendered rows only. Exclude non-searchable columns with `searchable: false` and use per-cell `search_text:` as an exact override (`""` excludes that cell). For shareable, paginated or database-wide results, query in Rails with a GET `form` and use `table` (or `search: false` on `data_table`).
 - **Server-open sheet and overlays:** put an empty `editor` frame outside the list and link to edit with `href:` and `frame: "editor"`. On `turbo_frame_request?`, render the frame with an open `sheet` (either a `bauplan_ui` block around `form_with(id: dom_id(record, :sheet), builder: BauplanUI::FormBuilder)` plus typed `footer:` submit `button` with `form:`, or a bound `bauplan_ui_form` tree with `open: true`, `error_summary` and stable `scope:`). Otherwise render a normal form and return link. Keep sheet actions in the typed `footer:` slot: BauplanUI automatically pins it below a scrolling body when space allows and falls back to whole-sheet scroll when tight (no custom CSS). On 422 render the same branch with the invalid model. On frame success send a Turbo Stream that morphs/revalidates the changed row (handling 409/missing queue records on the server) and replaces the editor with a fresh empty frame; restore keyboard focus to the triggering link or next logical row/heading. Use 303 to the list for non-frame success. On `dialog`, `sheet` and `drawer`, use `dialog_data:` for hooks on `<dialog>` (`data:` stays on the wrapper).
 - **Actions and bound items:** use one typed binding (`href:`, `action: "controller#method"`, or local `href:` + `method:`); use a native form for no-JS mutations with explicit `type: :submit`. On a bound `item` (`href:` or `action:`), use `primary_data:` for `data-*` hooks on the primary link or button itself (`data:` stays on the row root). `accessible_label:` must include a text button's visible label; `described_by:` takes a supporting text ID.
@@ -91,7 +94,7 @@ Only `BauplanUI::Helper#bauplan_ui` takes a block, replacing a container body sl
 `data: {preserve_draft: true}` on a Rails form (on a `form` node, `data: {"preserve-draft" => "true"}`) keeps edited controls while a **Turbo morph** refreshes the page or frame.
 
 - Needs bauplan-ui.js, Turbo morphing, and a stable form ID and action.
-- Nothing survives reload, Back, navigation, tab close or deletion of the record. Across steps or routes, either save and reload an authorized draft in Rails before navigating or clearly disclose that unsaved edits will not carry over.
+- This is not storage across reload, Back, navigation, tab close or deletion of the record. One `form_steps` node stays in one form; a handoff to another form or route requires the Rails draft described above.
 - Hidden fields such as `lock_version` are kept too. Detect stale writes in Rails; this does not merge conflicts.
 - A 422 response, ordinary stream or replaced frame still replaces the form. For a background stream only, mark the single-target `replace` or `update` tag with `method="morph" data-preserve-draft="true"` and return the same marked editor inside the target. Redisplay every submitted value, with `error_summary`.
 - Closing a dialog, drawer or sheet around the form drops protection.
@@ -111,7 +114,7 @@ With disposable data, never real records:
 - `BauplanUI.lint_html(response.body, document: true)` on the complete Rails response (requires Nokogiri), plus system tests for complete tasks: bound forms, invalid redisplay, stale queue revalidation without reload, and direct edit/Cancel without a frame. Use Capybara `check` and `choose` by visible label.
 - Browser screenshots you have looked at: wide and 390×844, light and dark, empty, error, long (including long `sheet` footer labels on phones) and open states.
 - Keyboard only with focus restoration checks (after Escape, save or row removal) and real occlusion checks (confirm sticky bars, footers and overlays never cover `document.activeElement`, e.g. with `tools/focus.mjs` / `elementFromPoint`), then a real coarse-pointer context checking native mobile density, then JavaScript off.
-- Back, Turbo return, reload, and draft transfer/disclosure and clearing.
+- Enter from a field versus clicking each relevant submitter; Next/Back, invalid step reveal and morphs. For handoffs check return, reload, Cancel with all edits restored, and draft clearing. Recheck the saved record and queue, including other workflows that share the controller.
 - Re-check tests against intended outcomes: confirm tests prove the real user outcome (persisted state, revalidated queue, preserved/disclosed edits, restored focus), not only green assertions or matching old markup.
 
 Resolved JSON trees can also use `bundle exec bauplan-ui check --all` and `lint`; `lint` flags a condition that can never match. Neither judges usability. Say which checks you could not run.

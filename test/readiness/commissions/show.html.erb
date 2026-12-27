@@ -1,0 +1,27 @@
+<% content_for :title, "#{@report.title} · #{@report.location}" %>
+<main>
+  <%= bauplan_ui ui: :page, width: :form, padding: :lg, header: [
+        {ui: :page_header, title: @report.title, description: @report.location, actions: [
+          {ui: :button, label: "Edit report", href: edit_commission_report_path(@report), variant: :primary}
+        ]}
+      ] do %>
+    <% if notice %>
+      <%= bauplan_ui ui: :alert, tone: :positive, title: notice %>
+    <% end %>
+    <%= render "report", report: @report, title: "Saved visit report" %>
+    <%= bauplan_ui ui: :text, role: :title, text: "Follow-ups" %>
+    <% if @follow_ups.empty? %>
+      <%= bauplan_ui ui: :text, role: :muted, text: "No follow-ups yet. Edit the report to add one." %>
+    <% end %>
+    <% @follow_ups.each do |task| %>
+      <%= bauplan_ui ui: :description_list, title: task.title, variant: :panel, layout: :grid, columns: "2",
+            items: [
+              {term: "Why it matters", value: task.why, span: :full},
+              {term: "Due date", value: task.due_on.iso8601},
+              {term: "Priority", value: CommissionFollowUp::PRIORITIES.fetch(task.priority)},
+              ({term: "Access instructions", value: task.access_note, span: :full} if task.access_note.present?),
+              {term: "Owner", value: task.owner.name}
+            ].compact, scope: task %>
+    <% end %>
+  <% end %>
+</main>

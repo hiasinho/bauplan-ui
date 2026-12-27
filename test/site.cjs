@@ -263,6 +263,13 @@ for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','
     await p.goto(origin+'forms.html');
     assert.match(await p.locator('#independent ~ .snippet').first().innerText(),/ui: :conditional/);
     assert.match(await p.locator('article').innerText(),/does not store drafts across reload/);
+    assert(await p.locator('#steps').count());
+    assert.match(await p.locator('article').innerText(),/focus_errors: true/);
+    await p.goto(origin+'components/form-steps.html');
+    const flow=p.locator('#preview form');
+    assert(await flow.count());
+    assert.equal(JSON.parse(await p.locator('#preview pre code').last().textContent()).children[0].ui,'form_steps');
+    assert.equal(await flow.locator('[data-bpu-step-title]:visible').count(),1);
     await p.goto(origin+'components/conditional.html');
     const visit=p.locator('#preview .bpu-conditional');
     assert(await visit.isVisible());

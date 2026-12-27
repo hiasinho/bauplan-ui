@@ -16,7 +16,7 @@ module Site
   GITHUB = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.53-1.32-1.28-1.67-1.28-1.67-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.14c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>'
   CATEGORIES = {
     'Foundations'=>%w[button link button_group badge avatar text typography kbd label separator toggle toggle_group direction],
-    'Forms'=>%w[form field hidden_field fieldset conditional error_summary file_upload multi_select input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
+    'Forms'=>%w[form form_steps field hidden_field fieldset conditional error_summary file_upload multi_select input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
     'Application layouts'=>%w[app_shell page page_header columns master_detail settings_layout filter_bar action_bar],
     'Layout'=>%w[card grid stack split cluster aspect_ratio resizable scroll_area accordion collapsible tabs carousel],
     'Navigation'=>%w[breadcrumb navigation_menu pagination sidebar bottom_navigation toolbar menubar command],
@@ -176,7 +176,9 @@ module Site
     end
   end
   def sample(node,id,compact:false)
-    if node['ui'] == 'conditional'
+    if node['ui'] == 'form_steps'
+      node = {'ui'=>'form', 'method'=>'post', 'url'=>'/visits', 'children'=>[node]}
+    elsif node['ui'] == 'conditional'
       source = {'ui'=>'checkbox', 'id'=>node.fetch('source'), 'label'=>'Schedule a site visit', 'checked'=>true}
       node = {'ui'=>'stack', 'children'=>[source, node]}
     end
@@ -242,7 +244,7 @@ module Site
       <div class="toolrow"><h1>#{title(id)}</h1>#{btn('Customize','sliders-horizontal','tune')}</div>
       <p class="lead">#{h meta['description']}</p><div id="preview">#{sample(meta.fetch('example'),id)}</div>
       <h2>Usage</h2>#{meta.fetch('notes').split("\n\n").map { |paragraph| "<p>#{h paragraph}</p>" }.join}
-      <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if BauplanUI::FORM_CONTROLS.include?(id) || %w[form conditional error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
+      <p class="assist">#{h behavior(id)} · #{'<a href="../forms.html">Rails forms</a> · ' if BauplanUI::FORM_CONTROLS.include?(id) || %w[form form_steps conditional error_summary fieldset].include?(id)}#{'<a href="../actions.html">Connect actions</a> · ' unless bindings.empty?}<a href="../contract/#{slug(id)}.json">Node contract ↗</a></p>
       #{if meta['adaptive']
         %(<p class="assist"><a href="../layouts.html">How the layout adapts to the available width</a></p>)
       end}
@@ -288,9 +290,9 @@ module Site
       FileUtils.cp(file,"#{OUT}/#{file}")
     end
     write('install.txt',INSTALL_PROMPT+"\n")
-    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Rails layouts](#{URL}/docs.html#rails-layouts): shared shell and independent editors.\n- [Style ordinary Rails fields](#{URL}/forms.html#native): keep Rails helpers and tag helpers.\n- [Keyboard focus](#{URL}/verify.html#focus): detect controls behind sticky footers.\n- [Rails response checks](#{URL}/verify.html#response): lint the assembled page.\n- [Changelog](#{URL}/changelog.html) and [release data](#{URL}/changelog.json): additions, changes, fixes and removals by version.\n- [Project components](#{URL}/docs/COMPONENTS.md): composition, Stylelint and preview checks.\n- [CSS tokens](#{URL}/tokens.json): public properties for project CSS.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
+    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Rails layouts](#{URL}/docs.html#rails-layouts): shared shell and independent editors.\n- [Style ordinary Rails fields](#{URL}/forms.html#native): keep Rails helpers and tag helpers.\n- [Multi-step forms](#{URL}/forms.html#steps): validate a step and hand off a draft.\n- [Keyboard focus](#{URL}/verify.html#focus): detect controls behind sticky footers.\n- [Rails response checks](#{URL}/verify.html#response): lint the assembled page.\n- [Changelog](#{URL}/changelog.html) and [release data](#{URL}/changelog.json): additions, changes, fixes and removals by version.\n- [Project components](#{URL}/docs/COMPONENTS.md): composition, Stylelint and preview checks.\n- [CSS tokens](#{URL}/tokens.json): public properties for project CSS.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
     write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{start}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','Rails layouts and workflow guides'=>'docs.html#rails-layouts','Style ordinary Rails fields'=>'forms.html#native','Check keyboard focus'=>'verify.html#focus','Check a Rails response'=>'verify.html#response','Live theme preferences'=>'themes.html#preferences','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL,'RuboCop'=>'verify.html#rubocop','Component tokens'=>'themes.html#tokens','Stylelint and project previews'=>'themes.html#project','Inline text'=>'docs.html#inline','Custom openers'=>'docs.html#openers','Phlex components'=>'docs.html#phlex','Turbo drafts and Action Cable'=>'forms.html#drafts','Translations'=>'docs.html#translations').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','Rails layouts and workflow guides'=>'docs.html#rails-layouts','Style ordinary Rails fields'=>'forms.html#native','Multi-step forms and draft handoff'=>'forms.html#steps','Check keyboard focus'=>'verify.html#focus','Check a Rails response'=>'verify.html#response','Live theme preferences'=>'themes.html#preferences','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL,'RuboCop'=>'verify.html#rubocop','Component tokens'=>'themes.html#tokens','Stylelint and project previews'=>'themes.html#project','Inline text'=>'docs.html#inline','Custom openers'=>'docs.html#openers','Phlex components'=>'docs.html#phlex','Turbo drafts and Action Cable'=>'forms.html#drafts','Translations'=>'docs.html#translations').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     search.concat(release_search)
     write('search.js',"window.BauplanUIIndex=#{search.to_json};")
     home

@@ -1,0 +1,151 @@
+{
+  "form_steps": {
+    "description": "Split one long form into titled steps with Back, Next and a step count. Everything submits together at the end.",
+    "defaults": {
+      "current": 1
+    },
+    "behavior": "Next validates the current step only and Back never validates. Fields in hidden steps keep their values and submit with the form.",
+    "example": {
+      "ui": "form_steps",
+      "id": "project-brief-steps",
+      "steps": [
+        {
+          "title": "Project",
+          "children": [
+            {"ui": "input", "id": "brief-title", "name": "brief[title]", "label": "Project title", "placeholder": "West studio", "required": true},
+            {"ui": "native_select", "id": "brief-type", "name": "brief[type]", "label": "Type of work", "value": "refit",
+              "options": [{"value": "refit", "label": "Interior refit"}, {"value": "extension", "label": "Extension"}, {"value": "new", "label": "New building"}]}
+          ]
+        },
+        {
+          "title": "Site",
+          "children": [
+            {"ui": "input", "id": "brief-address", "name": "brief[address]", "label": "Site address", "autocomplete": "street-address", "required": true},
+            {"ui": "input", "id": "brief-area", "name": "brief[area]", "label": "Floor area (m²)", "type": "number", "min": "1"}
+          ]
+        },
+        {
+          "title": "Contact",
+          "children": [
+            {"ui": "input", "id": "brief-email", "name": "brief[email]", "label": "Email", "type": "email", "autocomplete": "email", "required": true},
+            {"ui": "textarea", "id": "brief-notes", "name": "brief[notes]", "label": "Anything else we should know?", "rows": 3}
+          ]
+        }
+      ],
+      "actions": [
+        {"ui": "button", "type": "submit", "variant": "primary", "label": "Send brief"}
+      ]
+    },
+    "notes": "Place form_steps inside one form, bauplan_ui_form or form_with. It adds no form of its own. Give each step a title and at least one child. actions holds the final submit button and any alternatives to it. Forms and other form_steps cannot go inside a step. Set a stable id when Turbo updates the form. When a morph reuses that element, it keeps the visible step unless current changes or field errors arrive. Put the intended default submit button first in actions: Enter in the last step uses it.\n\nActivate the actual submit button for native validation across steps; direct requestSubmit() or reportValidity() calls may leave an invalid step hidden. Back and Next only change what is visible. Nothing is saved between steps, and leaving the page loses unsaved input. If people need to return later, save a draft in Rails.\n\ncurrent sets the step that opens first, starting at 1. After a failed submission, render the same form with its errors. The first step with a field error opens instead. An error_summary above the steps can link to a field in any step.\n\nWithout JavaScript all steps are shown as sections of one ordinary form, without Back and Next. Validate everything on the server. Default labels come from bauplan_ui.form_steps in your locale files. Set back_label or next_label only when one form needs different words.",
+    "variants": {
+      "Booking with conditional fields": {
+        "ui": "form",
+        "id": "visit-form",
+        "url": "/visits",
+        "method": "post",
+        "children": [
+          {
+            "ui": "form_steps",
+            "id": "visit-steps",
+            "next_label": "Continue",
+            "steps": [
+              {
+                "title": "Choose a visit",
+                "children": [
+                  {"ui": "radio_group", "id": "visit-format", "name": "visit[format]", "label": "Format", "variant": "card", "value": "site", "required": true,
+                    "options": [
+                      {"value": "site", "label": "On site", "hint": "Walk through the building with an architect."},
+                      {"value": "call", "label": "Video call", "hint": "Review the drawings together."}
+                    ]},
+                  {"ui": "conditional", "source": "visit-format", "equals": "site", "children": [
+                    {"ui": "input", "id": "visit-people", "name": "visit[people]", "label": "Number of visitors", "type": "number", "min": "1", "max": "8", "value": "2"}
+                  ]}
+                ]
+              },
+              {
+                "title": "Your details",
+                "children": [
+                  {"ui": "input", "id": "visit-name", "name": "visit[name]", "label": "Full name", "autocomplete": "name", "required": true},
+                  {"ui": "input", "id": "visit-email", "name": "visit[email]", "label": "Email", "type": "email", "autocomplete": "email", "required": true}
+                ]
+              }
+            ],
+            "actions": [
+              {"ui": "button", "type": "submit", "variant": "primary", "label": "Request visit"}
+            ]
+          }
+        ]
+      },
+      "Failed submission": {
+        "ui": "form",
+        "id": "issue-form",
+        "url": "/drawing-issues",
+        "method": "post",
+        "children": [{"ui": "stack", "gap": "xl", "children": [
+          {"ui": "error_summary", "title": "This issue could not be created", "errors": [{"message": "Enter at least one recipient", "field": "issue-recipients"}]},
+          {
+            "ui": "form_steps",
+            "id": "issue-steps",
+            "steps": [
+              {
+                "title": "Drawing set",
+                "children": [
+                  {"ui": "input", "id": "issue-reference", "name": "issue[reference]", "label": "Issue reference", "value": "A-204", "required": true}
+                ]
+              },
+              {
+                "title": "Recipients",
+                "children": [
+                  {"ui": "input", "id": "issue-recipients", "name": "issue[recipients]", "label": "Recipients", "required": true, "hint": "Separate addresses with commas.", "error": "Enter at least one recipient"}
+                ]
+              },
+              {
+                "title": "Message",
+                "children": [
+                  {"ui": "textarea", "id": "issue-message", "name": "issue[message]", "label": "Message", "value": "Please review the revised west elevation."}
+                ]
+              }
+            ],
+            "actions": [
+              {"ui": "button", "type": "submit", "variant": "primary", "label": "Issue drawings"}
+            ]
+          }
+        ]}]
+      },
+      "Review step with two actions": {
+        "ui": "form",
+        "id": "revision-form",
+        "url": "/revisions",
+        "method": "post",
+        "children": [
+          {
+            "ui": "form_steps",
+            "id": "revision-steps",
+            "current": 2,
+            "steps": [
+              {
+                "title": "Describe the revision",
+                "children": [
+                  {"ui": "input", "id": "revision-name", "name": "revision[name]", "label": "Revision name", "value": "Garden court, revision C", "required": true},
+                  {"ui": "textarea", "id": "revision-summary", "name": "revision[summary]", "label": "What changed?", "value": "Moved the stair to the north wall."}
+                ]
+              },
+              {
+                "title": "Confirm who is notified",
+                "children": [
+                  {"ui": "text", "role": "muted", "text": "People you select receive an email when the revision is published."},
+                  {"ui": "checkbox", "id": "revision-client", "name": "revision[notify_client]", "label": "Notify the client", "checked": true},
+                  {"ui": "checkbox", "id": "revision-engineer", "name": "revision[notify_engineer]", "label": "Notify the structural engineer"}
+                ]
+              }
+            ],
+            "actions": [
+              {"ui": "button", "type": "submit", "name": "draft", "value": "1", "label": "Save as draft"},
+              {"ui": "button", "type": "submit", "variant": "primary", "label": "Publish revision"}
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

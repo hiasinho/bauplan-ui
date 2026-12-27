@@ -52,6 +52,14 @@ module BauplanUI
       # specifically promise to move focus to a field on this page.
       root.css('.bpu-error-summary a[href^="#"]').each { |el| check(el, 'field', el['href'][1..]) }
       root.css('fieldset.bpu-conditional[data-bpu-source][data-bpu-equals]').each { |el| check_condition(el) }
+      # A fragment can sit inside a Rails form that isn't in this render.
+      if @document
+        root.css('.bpu-form-steps[data-bpu-steps]').each do |steps|
+          next if steps.ancestors('form').any?
+          issue('missing_form', @paths[['id', steps['id']]].first, steps['id'], 'Form steps have no enclosing form.',
+            'Place form_steps inside form, bauplan_ui_form or form_with so all steps submit together.')
+        end
+      end
       root.css('button, a[href]').each do |el|
         next if el.css('a[href], button, select, textarea, input').all? { |child| hidden_input?(child) }
         issue('nested_control', @paths[['id', el['id']]].first, el['id'], 'An interactive wrapper contains a control.',

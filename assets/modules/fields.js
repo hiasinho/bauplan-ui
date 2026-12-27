@@ -332,12 +332,14 @@
 
   // A required group inside a closed popover cannot show its validation message: open it first.
   on('invalid', event => {
+    // A hidden step can be checked without presenting native error UI.
+    if (event.defaultPrevented) return;
     const root = up(event.target, MULTI);
     if (!root) return;
     const { panel, trigger } = multi(root);
     // Let the first invalid control keep focus. Opening a later popover
     // would immediately dismiss it again and leave an unfocusable target.
-    const first = event.target.form && Array.from(event.target.form.elements)
+    const first = event.target.form && Array.from(Reflect.get(HTMLFormElement.prototype, 'elements', event.target.form))
       .find(el => el.willValidate && !el.validity.valid);
     if (first && first !== event.target) {
       event.preventDefault();

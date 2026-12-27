@@ -81,6 +81,7 @@ module BauplanUI
       end
       props["url"] = {"allOf" => [props["url"], {"type" => "string", "pattern" => "^/"}]} if name == "form"
       keys = required.keys.map(&:to_s)
+      props["current"]["minimum"] = 1 if name == "form_steps"
       keys.unshift("ui") if name
       schema = {"type" => "object", "properties" => props, "required" => keys, "additionalProperties" => false}
       checks = rules.filter_map { |rule| condition(rule) }

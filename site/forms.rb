@@ -74,7 +74,7 @@ module Site
     page('forms.html', 'Rails forms', 'Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Rails · FormBuilder</div><h1>Rails forms</h1><p>Bind a control to a model attribute to display its value, label, hint and validation errors. Use the Rails form builder or describe the form in Ruby or JSON.</p></div>
-      <nav class="guide-nav"><a href="#native">Native fields</a><a href="#builder">FormBuilder</a><a href="#tree">Agent trees</a><a href="#independent">Independent forms</a><a href="#errors">Validation</a><a href="#nested">Associations</a><a href="#uploads">Uploads</a><a href="#turbo">Turbo</a><a href="#drafts">Drafts</a></nav>
+      <nav class="guide-nav"><a href="#native">Native fields</a><a href="#builder">FormBuilder</a><a href="#tree">Agent trees</a><a href="#independent">Independent forms</a><a href="#steps">Multi-step forms</a><a href="#errors">Validation</a><a href="#nested">Associations</a><a href="#uploads">Uploads</a><a href="#turbo">Turbo</a><a href="#drafts">Drafts</a></nav>
       <p>Planning a whole screen? Start with the <a href="#{PLAYBOOK}">application playbook</a>.</p>
       <h2>Try a submission</h2><p>Edit the project to see which parameters Rails would receive. This preview keeps your edits in the browser.</p>
       <section class="form-lab" aria-label="Form preview">#{project_preview}<div class="params" role="status" aria-live="polite">#{code('{}', 'params[:project]')}</div></section>
@@ -131,6 +131,9 @@ module Site
           {ui: :text, text: "", hidden: true, data: {"visit-target" => "status"}}
         ]) %>
       ERB
+      <h2 id="steps">Multi-step forms</h2>
+      #{readme('Multi-step forms')}
+      <p><a href="components/form-steps.html">Try the steps in a form</a></p>
       <h2 id="errors">Validation and translations</h2><p>BauplanUI marks fields as required when the model has an unconditional presence validator. Use <code>required: false</code> to remove the browser check. Always validate on the server. If validation fails, render the same object so users can see their entries and errors. BauplanUI leaves password and file inputs blank.</p>
       <p>Inline errors omit the attribute name. The optional summary uses full messages and links to Rails field IDs. Text inputs show the rejected value before type casting when the model exposes it. When overriding an ID, pass a corresponding mapping such as <code>f.error_summary fields: { name: "custom_name" }</code>. Use a summary inside each nested builder for child errors.</p>
       #{code(<<~YAML, 'config/locales/en.yml')}
