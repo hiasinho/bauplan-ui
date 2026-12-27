@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -840,7 +840,8 @@
             "action",
             "control"
           ]
-        }
+        },
+        "dialog_data": "attrs"
       },
       "rules": [
         {
@@ -856,7 +857,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Open a panel at the bottom of the screen without leaving the page.",
-      "notes": "Drag the handle down or flick it, press Escape or use the close button. The native modal retains child control values between openings. Set close on a footer button to dismiss it. The panel keeps clear of the home indicator. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
+      "notes": "Drag the handle down or flick it, press Escape or use the close button. The native modal retains child control values between openings. Set dialog_data for data attributes on the native dialog, for example to listen for its close event. The event does not bubble to the wrapper, where id, data and aria stay. Set close on a footer button to dismiss it. The panel keeps clear of the home indicator. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
       "example": {
         "ui": "drawer",
         "trigger": {

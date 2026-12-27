@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -836,6 +836,7 @@
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
+        "form": "id",
         "value": "string",
         "placeholder": "text",
         "empty": "text",
@@ -851,7 +852,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Choose one value from a short or grouped list with the platform's own picker.",
-      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
+      "notes": "A native select, so mobile pickers, typeahead and autofill work without script. Set form to the ID of another form to submit and validate the select with that form instead of the enclosing one. Options are records; neighbours with the same group form an optgroup. value must be one of the option values and option values must be unique, checked when the node renders. placeholder adds an empty first option; with required the browser blocks submission until a real option is chosen. An option may instead use value \"\" for a real choice such as None: use it or placeholder, not both, and with required it must come first without a group. Prefer combobox when the list needs search, and radio_group for two to five visible choices. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true for native initial focus on an enabled select. Keep one autofocus target per page or dialog.",
       "example": {
         "ui": "native_select",
         "label": "Scale",

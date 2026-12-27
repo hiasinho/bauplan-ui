@@ -59,7 +59,7 @@
   document[key] = true;
   // window.BauplanUI.config.confirm may be set before or after this file loads.
   (window.BauplanUI ??= {}).config ??= {};
-  const interactive = 'a,button,input,select,textarea,label,summary,details,dialog,[popover],audio,video,[contenteditable],[tabindex],[role=button],[role=link],[role=checkbox],[aria-disabled=true],[data-action]';
+  const interactive = 'a,button,form,input,select,textarea,label,summary,details,dialog,[popover],audio,video,[contenteditable],[tabindex],[role=button],[role=link],[role=checkbox],[aria-disabled=true],[data-action]';
   function surface(event) {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
     const host = event.target.closest('.bpu [data-bpu-surface]');
@@ -1707,7 +1707,11 @@
   };
 
   // OTP: one real input (paste, autofill and submission stay native) painted into slots.
+  // Turbo clones on the next tick. A queued refresh or blur must not
+  // re-enable the slots in the meantime, even when the input still has focus.
+  const caching = new WeakSet();
   const paintOtp = root => {
+    if (caching.has(root)) return;
     const input = root.querySelector('input'), slots = root.querySelectorAll('.bpu-otp-slot');
     const focused = document.activeElement === input, at = Math.min(input.value.length, slots.length - 1);
     slots.forEach((slot, i) => {
@@ -1954,15 +1958,23 @@
       button.closest('.bpu-input-group').querySelector('input').type = 'password';
       button.setAttribute('aria-pressed', 'false');
     });
-    document.querySelectorAll('.bpu [data-bpu-otp][data-bpu-ready]').forEach(root => root.removeAttribute('data-bpu-ready'));
+    all('[data-bpu-otp]').forEach(root => {
+      caching.add(root);
+      root.removeAttribute('data-bpu-ready');
+    });
   };
   on('turbo:before-cache', settle);
   addEventListener('pagehide', settle);
 
   // One observer covers first paint, Turbo renders, frames, streams and morphs.
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
-  on('turbo:load', schedule);
-  addEventListener('pageshow', schedule);
+  const resume = () => {
+    all('[data-bpu-otp]').forEach(root => caching.delete(root));
+    schedule();
+  };
+  on('turbo:render', resume);
+  on('turbo:load', resume);
+  addEventListener('pageshow', resume);
   if (document.readyState === 'loading') on('DOMContentLoaded', refresh, { once: true });
   else refresh();
 })();
@@ -2162,8 +2174,8 @@
   }
   function rail(root, collapsed) {
     root.dataset.bpuCollapsed = String(collapsed);
-    root.querySelector('[data-bpu-toggle=rail]')?.setAttribute('aria-expanded', String(!collapsed));
-    for (const link of root.querySelectorAll('.bpu-sidebar-panel :is(li > .bpu-nav-link,summary)')) {
+    toggles(root)[1]?.setAttribute('aria-expanded', String(!collapsed));
+    for (const link of root.querySelectorAll(':scope > .bpu-sidebar-frame > .bpu-sidebar-panel > nav .bpu-nav-link')) {
       if (collapsed) link.title = link.querySelector('.bpu-nav-label').textContent;
       else link.removeAttribute('title');
     }
@@ -2268,7 +2280,7 @@
       const root = toggle.closest('.bpu-sidebar');
       return rail(root, root.dataset.bpuCollapsed !== 'true');
     }
-    const summary = within(event, '.bpu-sidebar-panel summary');
+    const summary = within(event, '.bpu-sidebar-panel > nav summary.bpu-nav-link');
     const root = summary?.closest('.bpu-sidebar');
     if (root?.dataset.bpuCollapsed === 'true' && inline(root)) {
       event.preventDefault();

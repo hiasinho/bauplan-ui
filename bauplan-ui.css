@@ -2316,6 +2316,75 @@
   }
 }
 
+@layer bauplan_ui.controls {
+  /* Keep layout containers transparent, but stop before component-owned controls
+     (including classless labels, search inputs and calendar selects). */
+  @scope (.bpu) to (
+    /* Limit aria-hidden to the author tree, not Chromium's internal file button. */
+    [hidden], [aria-hidden=true]:not([type=button]),
+    .bpu-field, .bpu-input, .bpu-form-head, .bpu-segments, .bpu-multi-select,
+    :is(label,input,textarea,select,button):is([class^="bpu-"],[class*=" bpu-"],[role],[is]),
+    button:is([popovertarget],[commandfor])
+  ) {
+    /* The wrapper itself or a nested form/section can opt in. A new explicit
+       opt-in can start another scope below a false boundary. */
+    @scope (:scope[data-bpu-fields]:not([data-bpu-fields=false]), [data-bpu-fields]:not([data-bpu-fields=false])) to ([data-bpu-fields=false]) {
+      :where(label) {
+        font:550 13px/1.45 var(--font); letter-spacing:-.012em; overflow-wrap:anywhere;
+        &:where(.field_with_errors *,[aria-invalid=true]) { color:var(--bad) }
+      }
+
+      /* Allowlist text-like inputs. Leave native pickers, list boxes and
+         textarea rows intact; never turn a hidden input into a visible box. */
+      :where(input:not([type]), input:is([type=text],[type=email],[type=password],[type=search],[type=tel],[type=url],
+        [type=number],[type=date],[type=datetime-local],[type=time],[type=month],[type=week],[type=file]), select, textarea) {
+        inline-size:100%; min-inline-size:0; min-block-size:max(var(--control),var(--bpu-tap,0px));
+        margin:var(--unit) 0 0; padding:0 11px; font:440 13.5px/1.5 var(--font); color:var(--ink);
+        background-color:var(--paper); border:1px solid var(--faint); border-radius:var(--corner); box-shadow:var(--lift);
+        &::placeholder { color:var(--muted); opacity:1 }
+        &:where(textarea) { min-block-size:calc(var(--control) * 2); padding-block:9px; resize:vertical }
+        &:where(select) { font-weight:510; text-overflow:ellipsis }
+        &:where([type=file]) { padding-inline-start:0; overflow:hidden; cursor:pointer }
+        &::file-selector-button {
+          min-block-size:calc(max(var(--control),var(--bpu-tap,0px)) - 2px);
+          margin:0; margin-inline-end:11px; padding:0 13px; font:inherit; font-weight:560;
+          color:inherit; background:var(--subtle); border:0; border-inline-end:1px solid var(--edge); cursor:inherit;
+        }
+        &:where(:enabled:hover) { border-color:var(--muted) }
+        &:where(:focus) { border-color:var(--focus) }
+        &:where(.field_with_errors *,[aria-invalid=true]) { border-color:var(--bad) }
+        &:where([readonly],:disabled) { background-color:var(--subtle); box-shadow:none }
+        &:where(:disabled) { color:var(--muted); opacity:1; cursor:not-allowed }
+        @media (pointer:coarse) { font-size:16px }
+        @media (prefers-contrast:more) {
+          border-width:2px;
+          &:where(:not(:focus,[aria-invalid=true],.field_with_errors *)) { border-color:currentColor }
+        }
+      }
+
+      :where(input[type=checkbox],input[type=radio]) {
+        inline-size:17px; block-size:17px; vertical-align:middle; margin-inline-end:var(--unit);
+        &:where(:enabled) { cursor:pointer }
+        &:where(.field_with_errors *,[aria-invalid=true]) { box-shadow:0 0 0 1px var(--bad); accent-color:var(--bad) }
+        @media (forced-colors:active) {
+          &:where(.field_with_errors *,[aria-invalid=true]) { outline:2px dashed CanvasText; outline-offset:1px }
+          &:where(:focus-visible) { outline:2px solid Highlight; outline-offset:3px }
+        }
+        @media (pointer:coarse) { inline-size:24px; block-size:var(--bpu-tap) }
+      }
+
+      :where(input[type=submit],button[type=submit],form button:not([type]),button[form]:not([type])) {
+        max-inline-size:100%; min-inline-size:var(--bpu-tap,0px); min-block-size:max(var(--control),var(--bpu-tap,0px));
+        margin-block:var(--unit); padding:6px 14px; font:560 13.5px/1.25 var(--font); letter-spacing:-.018em; white-space:normal; overflow-wrap:anywhere;
+        border:1px solid transparent; border-radius:var(--corner); background:var(--accent); color:var(--on-accent); box-shadow:var(--lift);
+        &:where(:enabled) { cursor:pointer }
+        &:where(:enabled:hover) { background:color-mix(in srgb,var(--accent),var(--ink) 7%) }
+        &:where(:disabled) { background:var(--subtle); color:var(--muted); border-color:var(--line); box-shadow:none; opacity:1 }
+      }
+    }
+  }
+}
+
 @layer bauplan_ui.patterns {
   /* Shared link, badge and flyout vocabulary */
   .bpu :where(.bpu-nav-link,.bpu-crumb,.bpu-page,.bpu-navmenu a,.bpu-sidebar-brand) { color:inherit; text-decoration:none }
@@ -2330,8 +2399,8 @@
   .bpu-flyout,.bpu-navmenu[data-bpu-state=compact] > .bpu-navmenu-list { position:fixed; inset:auto; margin:0; padding:6px; max-width:calc(100vw - 16px); max-height:min(70vh,520px); overflow:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); color:var(--ink); box-shadow:var(--floating) }
   [data-bpu-flyout]:popover-open { animation:bpu-flyout-in .16s cubic-bezier(.2,.8,.3,1) }
   @keyframes bpu-flyout-in { from { opacity:0; transform:translateY(-5px) } }
-  .bpu :is(.bpu-crumbs,.bpu-pages,.bpu-carousel,.bpu-sidebar):dir(rtl) .bpu-icon:where([class]) { --flip:-1 }
-  .bpu :is(.bpu-crumbs li > .bpu-icon,.bpu-page > .bpu-icon,.bpu-carousel-step > .bpu-icon,.bpu-sidebar-toggle > .bpu-icon,.bpu-sidebar summary > .bpu-icon:last-child) { transform:scaleX(var(--flip,1)) rotate(var(--turn,0deg)) }
+  .bpu :is(.bpu-crumbs li:dir(rtl) > .bpu-icon,.bpu-page:dir(rtl) > .bpu-icon,.bpu-carousel-step:dir(rtl) > .bpu-icon,.bpu-sidebar-toggle:dir(rtl) > .bpu-icon,.bpu-sidebar-panel > nav summary.bpu-nav-link:dir(rtl) > .bpu-icon:last-child) { --flip:-1 }
+  .bpu :is(.bpu-crumbs li > .bpu-icon,.bpu-page > .bpu-icon,.bpu-carousel-step > .bpu-icon,.bpu-sidebar-toggle > .bpu-icon,.bpu-sidebar-panel > nav summary.bpu-nav-link > .bpu-icon:last-child) { transform:scaleX(var(--flip,1)) rotate(var(--turn,0deg)) }
 
   /* Accordion + collapsible: native <details> */
   .bpu-accordion { width:100%; min-width:0; interpolate-size:allow-keywords }
@@ -2354,6 +2423,9 @@
   @media (prefers-reduced-motion:no-preference) {
     .bpu-disclosure::details-content,.bpu-collapsible > details::details-content { block-size:0; overflow:clip; opacity:0; transition:block-size .22s cubic-bezier(.3,.7,.2,1),opacity .18s,content-visibility .22s allow-discrete }
     .bpu-disclosure[open]::details-content,.bpu-collapsible > details[open]::details-content { block-size:auto; opacity:1 }
+    /* A keyboard user can Tab before the first frame of the reveal. A clipped
+       field is skipped by some browsers even though the details is open. */
+    :is(.bpu-disclosure,.bpu-collapsible > details):focus-within::details-content { transition:none }
   }
   .bpu-collapsible { width:100%; min-width:0; display:grid; gap:calc(var(--unit)*2); interpolate-size:allow-keywords }
   .bpu-collapsible-preview,.bpu-collapsible-body { display:grid; gap:calc(var(--unit)*3); min-width:0 }
@@ -2484,8 +2556,8 @@
   .bpu-sidebar-panel::backdrop { background:rgb(8 9 10 / .32); backdrop-filter:blur(3px) }
   @keyframes bpu-drawer-in { from { opacity:.4; translate:-24px 0 } }
   .bpu-sidebar-panel > nav { flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; margin-inline:-4px; padding:2px 4px }
-  .bpu-sidebar-panel ul { list-style:none; margin:0; padding:0; display:grid; gap:2px }
-  .bpu-sidebar-panel nav > ul + :is(ul,p) { margin-top:18px }
+  .bpu-sidebar-panel > nav ul { list-style:none; margin:0; padding:0; display:grid; gap:2px }
+  .bpu-sidebar-panel > nav > ul + :is(ul,p) { margin-top:18px }
   .bpu-sidebar-heading { margin:0; padding:4px 10px 6px; font-size:12px; font-weight:560; color:var(--muted) }
   .bpu-sidebar-brand { display:flex; align-items:center; gap:10px; padding:4px 5px; border-radius:var(--corner); min-width:0 }
   .bpu-sidebar-brand :is(strong,small) { display:block; line-height:1.35 }
@@ -2493,12 +2565,12 @@
   .bpu-sidebar-brand small { font-size:12px; color:var(--muted) }
   .bpu-sidebar-mark { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:calc(var(--corner)*.95); overflow:clip; background:var(--solid); color:var(--on-solid); --icon:18px }
   .bpu-sidebar-mark img { width:100%; height:100%; object-fit:cover }
-  .bpu-sidebar summary { list-style:none; cursor:pointer }
-  .bpu-sidebar summary::-webkit-details-marker { display:none }
-  .bpu-sidebar summary > .bpu-icon:last-child { --icon:14px; margin-inline-start:auto; transition:transform .18s }
-  .bpu-sidebar summary > .bpu-nav-badge + .bpu-icon:last-child { margin-inline-start:0 }
-  .bpu-sidebar details[open] > summary > .bpu-icon:last-child { --turn:90deg }
-  .bpu-sidebar details > ul { margin:2px 0 4px; margin-inline-start:18px; padding-inline-start:8px; border-inline-start:1px solid var(--line) }
+  .bpu-sidebar-panel > nav summary.bpu-nav-link { list-style:none; cursor:pointer }
+  .bpu-sidebar-panel > nav summary.bpu-nav-link::-webkit-details-marker { display:none }
+  .bpu-sidebar-panel > nav summary.bpu-nav-link > .bpu-icon:last-child { --icon:14px; margin-inline-start:auto; transition:transform .18s }
+  .bpu-sidebar-panel > nav summary.bpu-nav-link > .bpu-nav-badge + .bpu-icon:last-child { margin-inline-start:0 }
+  .bpu-sidebar-panel > nav details[open] > summary.bpu-nav-link > .bpu-icon:last-child { --turn:90deg }
+  .bpu-sidebar-panel > nav details > ul { margin:2px 0 4px; margin-inline-start:18px; padding-inline-start:8px; border-inline-start:1px solid var(--line) }
   .bpu-sidebar-panel :focus-visible { outline-offset:-2px }
   .bpu-sidebar-foot { display:grid; gap:8px; padding-top:12px; border-top:1px solid var(--line); min-width:0 }
   .bpu-sidebar-main { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--paper) }
@@ -2519,10 +2591,10 @@
     .bpu-sidebar[data-bpu-content=compact] > .bpu-sidebar-frame > .bpu-sidebar-main > .bpu-sidebar-bar > [data-bpu-toggle=drawer],.bpu-sidebar[data-bpu-content=compact] > .bpu-sidebar-frame > .bpu-sidebar-main > .bpu-bottomnav { display:none }
     .bpu-sidebar[data-bpu-content=compact] > .bpu-sidebar-frame > .bpu-sidebar-main > .bpu-sidebar-bar > [data-bpu-toggle=rail] { display:grid }
     .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel { width:calc(var(--control) + 26px); padding-inline:10px }
-    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(.bpu-nav-label,.bpu-nav-badge,.bpu-sidebar-heading) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(summary > .bpu-icon:last-child:not(:first-child),details > ul,.bpu-sidebar-foot) { display:none }
-    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(.bpu-nav-link,.bpu-sidebar-brand) { justify-content:center; padding-inline:0 }
-    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel li { position:relative }
+    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > .bpu-sidebar-brand > .bpu-nav-label,.bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav :is(.bpu-nav-label,.bpu-nav-badge,.bpu-sidebar-heading) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav summary.bpu-nav-link > .bpu-icon:last-child:not(:first-child),.bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav details > ul,.bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > .bpu-sidebar-foot { display:none }
+    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > .bpu-sidebar-brand,.bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav .bpu-nav-link { justify-content:center; padding-inline:0 }
+    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav li { position:relative }
   }
   @container bpu-sidebar (min-width:992px) {
     .bpu-sidebar[data-bpu-content=wide] > .bpu-sidebar-frame > .bpu-sidebar-panel { display:flex; flex:none; position:static; inset:auto; width:244px; height:auto; padding:12px; box-shadow:none; animation:none }
@@ -2530,10 +2602,10 @@
     .bpu-sidebar[data-bpu-content=wide] > .bpu-sidebar-frame > .bpu-sidebar-main > .bpu-sidebar-bar > [data-bpu-toggle=drawer],.bpu-sidebar[data-bpu-content=wide] > .bpu-sidebar-frame > .bpu-sidebar-main > .bpu-bottomnav { display:none }
     .bpu-sidebar[data-bpu-content=wide] > .bpu-sidebar-frame > .bpu-sidebar-main > .bpu-sidebar-bar > [data-bpu-toggle=rail] { display:grid }
     .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel { width:calc(var(--control) + 26px); padding-inline:10px }
-    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(.bpu-nav-label,.bpu-nav-badge,.bpu-sidebar-heading) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(summary > .bpu-icon:last-child:not(:first-child),details > ul,.bpu-sidebar-foot) { display:none }
-    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(.bpu-nav-link,.bpu-sidebar-brand) { justify-content:center; padding-inline:0 }
-    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel li { position:relative }
+    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > .bpu-sidebar-brand > .bpu-nav-label,.bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav :is(.bpu-nav-label,.bpu-nav-badge,.bpu-sidebar-heading) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav summary.bpu-nav-link > .bpu-icon:last-child:not(:first-child),.bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav details > ul,.bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > .bpu-sidebar-foot { display:none }
+    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > .bpu-sidebar-brand,.bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav .bpu-nav-link { justify-content:center; padding-inline:0 }
+    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel > nav li { position:relative }
   }
 
   /* Tabs */
@@ -2687,6 +2759,8 @@
   .bpu .bpu-modal:not([open]),.bpu-float:not(:popover-open),.bpu-toast:not(:popover-open),
   .bpu-menu-item[hidden],.bpu-command-empty[hidden] { display:none }
   .bpu .bpu-modal { width:min(420px,92vw); max-height:90dvh; padding:var(--pad) }
+  /* Leave room for the whole focus ring when Tab scrolls a long editor. */
+  .bpu :is(.bpu-modal,.bpu-dialog > dialog) { scroll-padding-block:24px }
   .bpu .bpu-modal::backdrop { background:rgb(8 9 10 / .36); backdrop-filter:blur(4px) }
   /* A server-opened modal paints in its final place before the script promotes it. */
   .bpu :is(.bpu-modal,.bpu-dialog > dialog)[open]:not(:modal) { position:fixed; z-index:1000 }
@@ -2905,7 +2979,7 @@
     .bpu .bpu-sidebar-bar {
       min-height: calc(max(var(--bpu-tap), var(--control)) + 16px);
     }
-    .bpu .bpu-sidebar-panel ul {
+    .bpu .bpu-sidebar-panel > nav ul {
       gap: 4px;
     }
     .bpu .bpu-nav-link,
@@ -3302,8 +3376,9 @@
       touch-action: manipulation;
     }
     .bpu .bpu-viz-data summary {
-      display: inline-flex;
-      align-items: center;
+      display: list-item;
+      list-style-position: inside;
+      padding-block: 10px;
       min-height: var(--bpu-tap);
       padding-inline: 8px;
       margin-inline-start: -8px;

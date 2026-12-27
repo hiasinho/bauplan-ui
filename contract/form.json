@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -832,13 +832,14 @@
       "optional": {
         "id": "id",
         "data": "attrs",
-        "aria": "attrs"
+        "aria": "attrs",
+        "multipart": "bool"
       },
       "rules": [],
       "enhanced": false,
       "interactions": {},
       "description": "Place an independent Rails form inside a larger layout. Give each action its own controls and submission path.",
-      "notes": "Use a path starting with / and name each control. In a Rails view, bauplan_ui calls form_with for each form. Rails supplies the authenticity token for protected requests. Standalone rendering has no Rails token. The previews here do not send requests.\n\nUse bauplan_ui_form or FormBuilder instead for model bindings. Never nest forms. Give destructive operations a separate form so Enter in a text field cannot trigger them. With Turbo, set data: { \"turbo-confirm\" => \"Remove access?\" } on that form for a prompt. If confirmation must work without JavaScript, use a server confirmation step.",
+      "notes": "Use a path starting with / and name each control. In a Rails view, bauplan_ui calls form_with for each form. Rails supplies the authenticity token for protected requests. Standalone rendering has no Rails token. The previews here do not send requests. File inputs in the same tree enable multipart submission automatically. If a separate render supplies an external file input, set multipart: true on its owning form.\n\nUse bauplan_ui_form or FormBuilder instead for model bindings. Never nest forms. Give destructive operations a separate form so Enter in a text field cannot trigger them. With Turbo, set data: { \"turbo-confirm\" => \"Remove access?\" } on that form for a prompt. If confirmation must work without JavaScript, use a server confirmation step.",
       "example": {
         "ui": "form",
         "url": "/projects/42",

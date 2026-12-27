@@ -29,7 +29,7 @@ Render inside `.bpu`:
 <%= bauplan_ui(ui: :drawing_note, drawing: "Lantern detail", note: "Add the flashing dimension.") %>
 ```
 
-Compose hashes, not rendered HTML or fragment bridges. The block on the Rails `bauplan_ui` helper is only for the shell or sidebar body, not a way to fill recipe slots.
+Compose hashes, not rendered HTML or fragment bridges. The block on `BauplanUI::Helper#bauplan_ui` fills only built-in container body slots (`app_shell`/`page` `main:`; `sidebar`, `card`, `stack` without dividers, `cluster`/`grid`/`split`, `sheet` and `dialog` `children:`), never typed slots (`trigger:`, `footer:`, etc.) or project recipe slots.
 
 ## 2. Add only the missing layout
 
@@ -77,7 +77,7 @@ For example, the [board CSS](../examples/revision_board.css) chooses how wide a 
 }
 ```
 
-- Target only markup you own. Never depend on a built-in's class, DOM shape or state selectors. For local aliases use names like `--revisions-inset: calc(var(--bpu-unit) * 2)`.
+- Target only markup you own. Never depend on a built-in's class, DOM shape or state selectors. For local aliases use names like `--revisions-inset: calc(var(--bpu-unit) * 2)`. If `<body class="bpu" data-bpu-fields>` is active, opt a custom-styled widget subtree out with `data-bpu-fields="false"`. Preserve native mobile density: let coarse-pointer rules and density tokens size touch targets (~44 px) rather than forcing cramped mobile overrides.
 - Use tokens for surfaces and text, typography, spacing, shape, shadows, focus and motion. Pair `--bpu-accent` with `--bpu-on-accent`. For a custom control use `outline: var(--bpu-focus-ring)` and `outline-offset: var(--bpu-focus-offset)` on `:focus-visible`. Pair status fills with `--bpu-on-good`, `--bpu-on-warn` or `--bpu-on-bad`. Use `--bpu-pill` for fully rounded bars. Label chart series as well as colouring them. Use `--bpu-ink` on subtle and hover surfaces; don't assume the accent has enough text contrast there.
 - Optional CI check: follow the [Stylelint setup](../stylelint/README.md) to `npm pack` the installed gem's `stylelint/` directory, install the tarball and enable `"bauplan-ui/use-tokens": true`. Set the override's `files` to `["public/revision_board.css"]` for this example and run `npx stylelint public/revision_board.css`. Exclude generated theme and library CSS. Replace literals like `padding: 12px` with a semantic token such as `var(--bpu-space-md)`. Explain narrow exceptions in Stylelint disable comments. The rule checks declarations, not the computed cascade or visual fit.
 
@@ -99,7 +99,7 @@ Fail CI on a nonzero exit. Read `build/bauplan-ui-previews/report.json`: check t
 
 - **Missing or invalid example:** load all required files with `-r` before `preview`; run `example NAME` with the same registrations. Fix the example or renderer. `verify` checks the shipped catalog, not your components.
 - **Blocked request:** use self-contained fixtures. The preview does not load application routes, external assets or your Stimulus controllers. Test those in Rails.
-- **Blank example, broken image, duplicate ID, horizontal overflow, page error or axe violation:** inspect the named profile and state. Fix and rerun. Also open the screenshots: automated checks cannot judge clipped text, visible focus or a usable reading order. Test long translations, nested controls, your actual theme and the full keyboard path in the app.
+- **Blank example, broken image, duplicate ID, horizontal overflow, page error or axe violation:** inspect the named profile and state. Fix and rerun. Also open the screenshots: automated checks cannot judge clipped text, visible focus, native mobile density or a usable reading order. Test long translations, nested controls, your actual theme, stable scoped IDs and the full keyboard path (including focus occlusion checks against sticky bars/footers, e.g. with `tools/focus.mjs` / `elementFromPoint`) in the app.
 
 ### When a fixture needs Rails
 

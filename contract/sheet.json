@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -841,6 +841,7 @@
             "control"
           ]
         },
+        "dialog_data": "attrs",
         "side": [
           "start",
           "end"
@@ -860,7 +861,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Open a side panel to view or edit a record.",
-      "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Escape, a backdrop click or a close button returns focus to the trigger. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
+      "notes": "The native modal opens at the logical end by default and fills a narrow viewport inside the safe area. Escape, a backdrop click or a close button returns focus to the trigger. Set dialog_data for data attributes on the native dialog, for example to listen for its close event. The event does not bubble to the wrapper, where id, data and aria stay. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the panel, omit it to close. Open panels close before Turbo caches a page.",
       "example": {
         "ui": "sheet",
         "trigger": {

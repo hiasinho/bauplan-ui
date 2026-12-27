@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -823,6 +823,7 @@
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
+        "form": "id",
         "value": "string",
         "placeholder": "string",
         "rows": {
@@ -864,7 +865,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Collect several lines of text such as design notes, feedback or a project description.",
-      "notes": "The browser submits the text under name and sends input and change events. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
+      "notes": "The browser submits the text under name and sends input and change events. Set form to the ID of another form to submit and validate the textarea with that form instead of the enclosing one. Set resize to auto to grow with the text in browsers that support field-sizing. Other browsers keep a fixed height. Use vertical for a drag handle or none to lock the height.\n\nA live count requires maxlength and bauplan-ui.js. BauplanUI links server errors with aria-describedby and aria-invalid. hint accepts inline runs as described for text; error stays plain text. Use autofocus: true on one control per page or dialog. In Rails, f.textarea with autofocus alone calls the native helper. Pass a label or use f.bauplan_ui for the BauplanUI field.",
       "example": {
         "ui": "textarea",
         "label": "Design notes",

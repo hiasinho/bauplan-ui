@@ -1086,6 +1086,9 @@
             "$ref": "#/$defs/Nodes-action-control"
           },
           "minItems": 0
+        },
+        "dialog_data": {
+          "$ref": "#/$defs/Data"
         }
       },
       "required": [
@@ -2837,6 +2840,9 @@
         "hidden_label": {
           "type": "boolean"
         },
+        "form": {
+          "$ref": "#/$defs/Id"
+        },
         "type": {
           "enum": [
             "text",
@@ -3035,6 +3041,9 @@
         "hidden_label": {
           "type": "boolean"
         },
+        "form": {
+          "$ref": "#/$defs/Id"
+        },
         "value": {
           "type": "string"
         },
@@ -3165,6 +3174,9 @@
         },
         "hidden_label": {
           "type": "boolean"
+        },
+        "form": {
+          "$ref": "#/$defs/Id"
         },
         "value": {
           "type": "string"
@@ -8085,6 +8097,9 @@
         },
         "aria": {
           "$ref": "#/$defs/Aria"
+        },
+        "multipart": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -11348,6 +11363,9 @@
             "$ref": "#/$defs/Nodes-action-control"
           },
           "minItems": 0
+        },
+        "dialog_data": {
+          "$ref": "#/$defs/Data"
         }
       },
       "required": [
@@ -11426,6 +11444,9 @@
             "$ref": "#/$defs/Nodes-action-control"
           },
           "minItems": 0
+        },
+        "dialog_data": {
+          "$ref": "#/$defs/Data"
         },
         "side": {
           "enum": [

@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -823,6 +823,7 @@
         "error": "text",
         "required": "bool",
         "hidden_label": "bool",
+        "form": "id",
         "type": [
           "text",
           "search",
@@ -914,7 +915,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Collect one line of text, a number, a date, a color or a file with a visible label, help text and native validation.",
-      "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid. hint accepts inline runs (strong, em and links with optional emphasis in label), as described for text; error stays plain text.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
+      "notes": "The browser submits the value under name and sends input and change events as the user edits. It checks required, min, max, step, minlength, maxlength and pattern. BauplanUI links the server error to the input with aria-describedby and aria-invalid. hint accepts inline runs (strong, em and links with optional emphasis in label), as described for text; error stays plain text.\n\nUse suggestions for a datalist. To show a live count, set count and maxlength and load bauplan-ui.js. The hidden_label option keeps the label available to screen readers. For a unit or prefix, use input_group. For a fixed list, use combobox.\n\nSet form to the ID of the form that should submit and validate the input. This overrides the enclosing form without nesting a form. For a file input, the owning form must use multipart encoding.\n\nSet autofocus: true on one control when you want users to start typing immediately. Omit it if the error summary takes focus.",
       "example": {
         "ui": "input",
         "label": "Project title",

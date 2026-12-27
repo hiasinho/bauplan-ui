@@ -185,6 +185,17 @@
     }
   });
   document.addEventListener('bauplan-ui:select',e=>{if(e.detail?.value)notify('Selected: '+e.detail.value)});
+  const visit = $('#visit-preview');
+  if (visit) {
+    const style = $('#field-style');
+    const sync = () => {
+      visit.toggleAttribute('data-bpu-fields', style.checked);
+      $('#visit-value').textContent = new FormData(visit).get('visit[zone]');
+    };
+    style.addEventListener('change', sync);
+    visit.addEventListener('change', sync);
+    sync();
+  }
   const project = $('#project-preview');
   if (project) {
     // Reproduce Rails' last scalar wins and [] array conventions for this fixture.
