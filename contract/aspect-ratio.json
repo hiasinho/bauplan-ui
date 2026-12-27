@@ -1,5 +1,5 @@
 {
-  "version": "2.5.1",
+  "version": "2.6.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.5.1",
+    "version": "2.6.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",

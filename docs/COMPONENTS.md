@@ -1,10 +1,10 @@
 # Building project components with BauplanUI
 
-Start with `bundle exec bauplan-ui list --details`. Use a built-in if it fits. **Compose** a repeated pattern of existing nodes. **Register** only the part that needs new markup, such as the lanes of a drawing board. Keep cards, actions and dialogs as nodes so they retain the same keyboard behaviour, density and theme as the rest of the app.
+Start with `bundle exec bauplan-ui guide screens` (also `forms`, `overlays`, `actions`) and `bundle exec bauplan-ui list --details --kind screen,layout,group`. The detailed list is one JSON object, not JSON Lines. Parse the whole output or grep for an entry by name. Use a built-in if it fits. Use a Rails helper that returns a node hash for app-specific composition. **Compose** a repeated pattern as a typed, discoverable node. **Register** only the part that needs new markup, such as the lanes of a drawing board.
 
 ## 1. Start with a recipe, no CSS
 
-In a new Rails app add `gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.5.1"` to the Gemfile. Run `bundle install` and `bundle exec bauplan-ui install` from the app root. Include `BauplanUI::Helper` in `ApplicationHelper`. Load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js` in the layout [as shown here](../README.md#rails).
+[Install the gem](../README.md#rails) and follow the [Rails layout setup](APPLICATIONS.md#put-the-shell-in-the-rails-layout). For an overlay with its own form, start with [`examples/decision_dialog.rb`](../examples/decision_dialog.rb) in the gem. Load it with `-r` and run `example decision_dialog`. It combines existing dialog, form and button nodes: no new markup, CSS or Stimulus controller. Keep it outside other forms; the recipe takes resolved field names. For a model-bound editor use the [server-open sheet pattern](APPLICATIONS.md#open-a-sheet-from-the-server) instead.
 
 ```ruby
 # config/initializers/ui.rb
@@ -28,6 +28,8 @@ Render inside `.bpu`:
 ```erb
 <%= bauplan_ui(ui: :drawing_note, drawing: "Lantern detail", note: "Add the flashing dimension.") %>
 ```
+
+Compose hashes, not rendered HTML or fragment bridges. The block on the Rails `bauplan_ui` helper is only for the shell or sidebar body, not a way to fill recipe slots.
 
 ## 2. Add only the missing layout
 
@@ -112,4 +114,4 @@ File.write("tmp/ui-previews.json", JSON.generate(payload))
 node "$(bundle show bauplan_ui)/tools/preview.mjs" --css public/revision_board.css < tmp/ui-previews.json
 ```
 
-The overrides replace samples by name, not the set of registrations. Supply every missing sample. Only rendered HTML goes into the payload for a successful example; it can still contain sensitive text. Keep fixtures, reports and screenshots local and disposable. Use Rails system tests for model binding, authorization, navigation and saves.
+The overrides replace samples by name, not the set of registrations. Supply every missing sample. Only rendered HTML goes into the payload for a successful example; it can still contain sensitive text. Keep fixtures, reports and screenshots local and disposable. Use Rails system tests for model binding, authorization, navigation and saves. Also lint the complete Rails response with `BauplanUI.lint_html(response.body, document: true)` to check IDs and references across components and separate renders.

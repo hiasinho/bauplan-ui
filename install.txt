@@ -1,13 +1,13 @@
 Install BauplanUI in this Rails app. Check existing setup first. Keep current screens intact and ask before changing a version pin.
 
 1. Add this to the Gemfile if missing:
-   gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.5.1"
+   gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.6.0"
 
 2. Run `bundle install` and `bundle exec bauplan-ui install` from the Rails root. Read skills/bauplan-ui/SKILL.md in the directory returned by `bundle show bauplan_ui`. If the project uses agent skills, copy it there without overwriting local edits.
 
 3. Include BauplanUI::Helper in ApplicationHelper. In the layout head, load /bauplan-ui/bauplan-ui.css and defer /bauplan-ui/bauplan-ui.js once. Wrap only BauplanUI content in an element with class="bpu".
 
-4. Run `bundle exec bauplan-ui verify` and relevant app tests. In a temporary Rails view, try:
+4. Run `bundle exec bauplan-ui doctor` for installed files, `bundle exec bauplan-ui verify` for the registry and relevant app tests. In a temporary Rails view, try:
    <div class="bpu"><%= bauplan_ui(ui: :button, label: "Preview") %></div>
    Check styling and both asset requests in a local browser. Remove temporary code.
 

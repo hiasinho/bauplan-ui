@@ -341,6 +341,12 @@
         "rel": {
           "$ref": "#/$defs/Text"
         },
+        "accessible_label": {
+          "$ref": "#/$defs/Text"
+        },
+        "described_by": {
+          "$ref": "#/$defs/Id"
+        },
         "variant": {
           "enum": [
             "primary",
@@ -421,7 +427,8 @@
             ],
             "properties": {
               "icon": true,
-              "trailing": false
+              "trailing": false,
+              "accessible_label": false
             }
           }
         },

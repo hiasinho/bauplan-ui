@@ -1,5 +1,27 @@
 [
   {
+    "version": "2.6.0",
+    "date": "2026-12-27",
+    "title": "Rails layouts and workflow guides",
+    "changes": {
+      "added": [
+        "Use an ERB layout block with `app_shell` or `sidebar` to wrap a Rails page, including independent model forms.",
+        "Start with `bauplan-ui guide screens`, `forms`, `overlays` or `actions`. Filter the component list by kind and inspect constraints in compact contracts.",
+        "Check installed assets with `bauplan-ui doctor` and test the rendered Rails response with `BauplanUI.lint_html`.",
+        "Give repeated buttons distinct accessible names and descriptions with `accessible_label` and `described_by`."
+      ],
+      "changed": [
+        "`bauplan-ui install` also copies the optional browser theme compiler, `theme.js`.",
+        "`list --details` keeps its JSON object and prints each component on a separate line."
+      ],
+      "fixed": [
+        "Rails helpers report unsupported blocks instead of silently dropping content.",
+        "Capybara can select radio buttons and check boxes by label.",
+        "Stylelint no longer treats font-face descriptors as component typography."
+      ]
+    }
+  },
+  {
     "version": "2.5.1",
     "date": "2026-12-26",
     "title": "Changelog and Rails guides",

@@ -112,19 +112,28 @@
   .bpu-field > [data-error] { color:var(--bad) }
   .bpu-field:has(:disabled),.bpu-choice:has(:disabled) { opacity:.58; cursor:not-allowed }
   .bpu-choice { position:relative; cursor:pointer; display:flex; align-items:center; gap:10px; min-height:26px; overflow-wrap:anywhere }
-  .bpu-choice input { position:absolute; opacity:0; width:1px; height:1px }
-  .bpu-indicator { display:grid; place-items:center; width:17px; height:17px; border-radius:min(5px,var(--corner)); color:transparent; border:1px solid var(--edge); background:var(--paper); flex:none; transition:background .15s,border-color .15s; --icon:13px }
+  .bpu-choice input,.bpu-indicator { width:var(--choice-width,17px); height:var(--choice-height,17px) }
+  /* Keep the native hit target over its indicator. The flex label supplies the static position. */
+  @media (forced-colors:none) {
+    .bpu-choice input { position:absolute; appearance:none; background:none; cursor:inherit }
+    .bpu-choice input:focus-visible { outline:0 }
+    .bpu-choice .bpu-indicator { pointer-events:none }
+    .bpu-choice[data-kind=radio] input,.bpu-choice-field[data-kind=checkbox] .bpu-choice input { margin-block-start:2px }
+    .bpu-choice[data-kind=switch] input { inset-inline-end:0 }
+  }
+  .bpu-indicator { display:grid; place-items:center; border-radius:min(5px,var(--corner)); color:transparent; border:1px solid var(--edge); background:var(--paper); flex:none; transition:background .15s,border-color .15s; --icon:13px }
   .bpu-indicator .bpu-icon { stroke-width:3 }
   .bpu-choice :focus-visible + .bpu-indicator { outline:2px solid var(--focus); outline-offset:3px }
   .bpu-choice :checked + .bpu-indicator { background:var(--accent); border-color:var(--accent); color:var(--on-accent) }
-  .bpu-choice[data-kind=switch] .bpu-indicator { border:0; border-radius:99px; width:35px; height:21px; padding:3px; background:color-mix(in srgb,var(--muted) 32%,var(--paper)); order:2; margin-inline-start:auto; justify-items:start }
+  .bpu-choice[data-kind=switch] { --choice-width:35px; --choice-height:21px }
+  .bpu-choice[data-kind=switch] .bpu-indicator { border:0; border-radius:99px; padding:3px; background:color-mix(in srgb,var(--muted) 32%,var(--paper)); order:2; margin-inline-start:auto; justify-items:start }
   .bpu-choice[data-kind=switch] :checked + .bpu-indicator { background:var(--signal) }
   .bpu-choice[data-kind=switch] .bpu-indicator::after { content:''; display:block; height:15px; width:15px; border-radius:50%; background:white; box-shadow:0 1px 3px #0002; transition:transform .18s }
   .bpu-choice[data-kind=switch] :checked + .bpu-indicator::after { transform:translateX(14px) }
   .bpu-choice[data-kind=switch]:dir(rtl) :checked + .bpu-indicator::after { transform:translateX(-14px) }
   @media (pointer:coarse) { .bpu-input :is(input,select) { font-size:16px } .bpu-choice { min-height:36px } }
   @media(forced-colors:active) { .bpu-input :is(input,select):focus { outline:2px solid Highlight; outline-offset:2px }
-    .bpu-choice .bpu-indicator { display:none } .bpu-choice input { position:static;opacity:1;width:18px;height:18px } }
+    .bpu-choice .bpu-indicator { display:none } .bpu-choice input { width:18px; height:18px } }
 }
 
 @layer bauplan_ui.patterns {
@@ -3119,10 +3128,14 @@
     .bpu .bpu-radio-group[data-variant=card] .bpu-choice {
       padding: calc(var(--unit) * 3.5) calc(var(--unit) * 4);
     }
-    .bpu .bpu-choice[data-kind=switch] .bpu-indicator {
-      width: 40px;
-      height: 24px;
-      padding: 3px;
+    /* Keep a native 24px target inside the larger touch label, even next to an
+       error link or sticky navigation. The visible mark stays at its usual size. */
+    @media (forced-colors:none) {
+      .bpu .bpu-choice input { min-width: 24px; min-height: 24px }
+    }
+    .bpu .bpu-choice[data-kind=switch] {
+      --choice-width: 40px;
+      --choice-height: 24px;
     }
     .bpu .bpu-choice[data-kind=switch] .bpu-indicator::after {
       width: 18px;
