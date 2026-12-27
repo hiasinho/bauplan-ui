@@ -1,0 +1,112 @@
+# frozen_string_literal: true
+
+module BauplanUI
+  # Compact discovery adds runtime details, not a second schema. The landing
+  # elements below are renderer choices that cannot be inferred from prop types.
+  module Constraints
+    TARGETS = {
+      input: %w[input field input_group input_otp checkbox switch slider toggle file_upload hidden_field],
+      select: %w[select native_select],
+      textarea: %w[textarea],
+      fieldset: %w[fieldset segments radio_group multi_select toggle_group],
+      search_input: %w[combobox],
+      calendar_group: %w[calendar],
+      navigation: %w[pagination],
+      button_or_link: %w[button link],
+      overlay_wrapper: %w[dialog alert_dialog drawer sheet popover hover_card tooltip dropdown_menu context_menu command toast],
+      sidebar_shell: %w[sidebar app_shell]
+    }.each_with_object({}) do |(target, names), map|
+      names.each { |name| map[name] = target }
+    end.freeze
+
+    TURBO_PROPS = %i[method confirm frame].to_h { |key| ["turbo-#{key}", key] }.freeze
+
+    module_function
+
+    def describe(name, spec)
+      props = spec[:required].merge(spec[:optional])
+      paths, action_conflicts, turbo_conflicts = attribute_paths(spec)
+      hints = {}
+      unless paths.empty?
+        hints[:reserved] = paths.to_h do |space, locations|
+          [space, {keys: RESERVED.fetch(space).dup, prefix: "bpu-", paths: locations}]
+        end
+        if name == "button" && hints[:reserved][:aria]
+          replacements = {label: :accessible_label, describedby: :described_by}.select { |_, prop| props.key?(prop) }
+          hints[:reserved][:aria][:use_props] = replacements unless replacements.empty?
+        end
+      end
+      hints[:data_action_conflicts] = action_conflicts unless action_conflicts.empty?
+      hints[:data_turbo_conflicts] = turbo_conflicts unless turbo_conflicts.empty?
+      targets = attribute_targets(name, spec, props)
+      hints[:attribute_targets] = targets unless targets.empty?
+      # Only these renderers call forms_unique; project option lists need not.
+      if %w[native_select combobox radio_group toggle_group multi_select].include?(name)
+        hints[:options] = {unique_by: :value, aliases: "Different labels cannot share a value. Combine aliases in one option or submit distinct values and map them in the app."}
+      end
+      rails = {}
+      rails[:binding] = {property: FORM_CONTRACT.fetch(:property), replaces: :name} if FORM_CONTROLS.include?(name)
+      rails[:model_errors] = "In a bound form: #{FORM_CONTRACT.fetch(:error_summary)}" if name == "error_summary"
+      if (slot = RAILS_BODIES[name])
+        rails[:body_slot] = slot
+      end
+      hints[:rails] = rails unless rails.empty?
+      hints
+    end
+
+    def attribute_targets(name, spec, props)
+      if name == "date_picker"
+        return {id: :start_date_input, data: :picker_wrapper}
+      end
+
+      target = TARGETS[name] || (:button if spec[:opener]) || (:expanded_node if spec[:recipe])
+      return {} unless target
+      BASE.slice(:id, :data).filter_map { |key, type| [key, target] if props[key] == type }.to_h
+    end
+
+    def attribute_paths(spec)
+      reserved = {}
+      conflicts = {}
+      turbo = {}
+      each_record(spec) do |record, props, path|
+        RESERVED.each_key do |space|
+          next unless props[space] == :attrs
+          next unless path == "$" || (space == :data && record[:menu_item])
+          (reserved[space] ||= []) << "#{path}.#{space}"
+        end
+        next unless props[:data] == :attrs && props[:action] == :action
+        bindings = props.keys & %i[href action]
+        turbo["#{path}.data"] = turbo_rule(props, bindings)
+        keys = record[:menu_item] && props.key?(:dialog) ? bindings + [:dialog] : bindings
+        conflicts["#{path}.data.action"] = keys.map { |key| "#{path}.#{key}" }
+      end
+      [reserved, conflicts, turbo]
+    end
+
+    def turbo_rule(props, bindings)
+      rule = {with: bindings, keys: TURBO_PROPS.keys}
+      if bindings.include?(:href)
+        replacements = TURBO_PROPS.select { |_, prop| props.key?(prop) }
+        rule[:use_props] = replacements unless replacements.empty?
+        rule[:except] = "turbo-frame on a GET href without frame"
+      end
+      rule
+    end
+
+    # Walk records belonging to this node, never slots or child nodes. The
+    # latter have their own compact contracts and validation boundaries.
+    def each_record(spec, path = "$", &block)
+      props = (spec[:record] || spec[:required] || {}).merge(spec.fetch(:optional, {}))
+      yield spec, props, path
+      props.each do |key, type|
+        field = "#{path}.#{key}"
+        while type.is_a?(Hash) && type.key?(:list)
+          field += "[]"
+          type = type[:list]
+        end
+        each_record(type, field, &block) if type.is_a?(Hash) && type[:record]
+      end
+    end
+  end
+  private_constant :Constraints
+end

@@ -1,0 +1,5 @@
+<% content_for :title, "Edit reviewer" %>
+<%= turbo_frame_tag "reviewer_editor", target: ("_top" unless turbo_frame_request?) do %>
+  <%= bauplan_ui_form reviewer_editor(turbo_frame_request? ? :sheet : :page), model: @reviewer,
+        url: reviewer_sheet_path(@review, @context), scope: [:editor, @reviewer], html: {novalidate: true} %>
+<% end %>

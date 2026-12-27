@@ -11,13 +11,13 @@ Work in this order: discover, specify the job, set usability criteria, design, b
 Ask the installed version what it has. Do not work from memory or library source.
 
 ```sh
-bundle exec bauplan-ui list --details
-bundle exec bauplan-ui contract NODE --compact   # one node at a time
+bundle exec bauplan-ui guide screens              # also: forms, overlays, actions
+bundle exec bauplan-ui list --details --kind screen,layout,group
+bundle exec bauplan-ui contract NODE --compact    # one node at a time
 bundle exec bauplan-ui example NODE
-bundle exec bauplan-ui -r config/initializers/ui.rb contract review_card --compact
 ```
 
-If a node or option in this guide is missing, your installed release does not have it. Use what the contract shows. A `-r` file must load without booting Rails; otherwise read `BauplanUI.contract` inside the app.
+The detailed list is one JSON object, not JSON Lines. Parse the whole output or grep for an entry by name. Stop as soon as you have a pattern and its contract. For a trusted project registration, put `-r config/initializers/ui.rb` before the command; that file must load without Rails. Otherwise read `BauplanUI.contract` in the booted app. Trust the installed contract over this guide.
 
 | Need | Use |
 | --- | --- |
@@ -26,7 +26,7 @@ If a node or option in this guide is missing, your installed release does not ha
 | A form inside a larger tree, such as filters | `{ui: :form, url:, method:, id:, children:}`, controls with `name:` |
 | Fields that depend on one control | `{ui: :conditional, source:, checked:}` or `equals:` |
 | Keep input during a background Turbo morph | `data: {preserve_draft: true}` on the Rails form |
-| A pattern used twice | `BauplanUI.compose` with `description:` and `example:` |
+| A pattern used twice | A helper returning a tree, or `BauplanUI.compose` for a typed, discoverable node |
 | A project component with its own markup | [Project component guide](COMPONENTS.md), `bauplan-ui tokens` and `preview` |
 | A toggle or separate dialog from a menu | Menu item `checked:` or `dialog:` |
 | Confirm a menu choice first | Menu item `dialog:` naming an [`alert_dialog`](../README.md#menu-confirmations) |
@@ -39,7 +39,7 @@ If a node or option in this guide is missing, your installed release does not ha
 - **`form`:** `method` is required: `get`, `post`, `put`, `patch` or `delete`. It also takes `data` and `aria`. Never nest forms, or put a `form` node inside `bauplan_ui_form`. Rails rendering supplies CSRF; standalone output is illustration only. Put `formnovalidate: true` on a submit button that should skip browser validation. The server still validates.
 - **`conditional`:** `source` is the rendered ID of one checkbox, switch, select, input or radio group. Read it from the HTML rather than guessing. Inactive fields sit in a hidden, disabled fieldset, so they are not submitted. Without JavaScript they stay reachable and may arrive anyway. Enforce the rule on the server both ways. `legend:` is optional.
 
-Use a recipe to combine built-ins and a registered leaf for something like a scaled diagram. Register each once at boot. Supply a description and a runnable example. Use [custom openers](../README.md#custom-openers) for a marker or note that opens an overlay and [render_phlex](../README.md#phlex-components) for an existing Phlex component. For a custom overlay button, project icons and the Ruby-object boundary, see [project components](../AGENT.md#project-components). Style only elements the renderer owns. From 2.4, use `bundle exec bauplan-ui tokens` to choose public properties such as `var(--bpu-ink)` and `var(--bpu-space-md)` inside `.bpu`. Keep geometry in the app, derive local aliases from public tokens and never set `--bpu-*` yourself. Change the theme once, not on individual screens.
+Try composing built-ins without CSS first. Copy [`examples/decision_dialog.rb`](../examples/decision_dialog.rb) for a reusable overlay with its own form. Register recipes once at boot with a description and runnable example. See the [project component guide](COMPONENTS.md) before adding a custom renderer or CSS.
 
 ## 2. Specify the job
 
@@ -119,6 +119,23 @@ Outline two layouts as short lists of regions in reading order. Score both on wh
 
 ## 5. Build
 
+### Put the shell in the Rails layout
+
+Include `BauplanUI::Helper` in `ApplicationHelper`. Run `bundle exec bauplan-ui install`: by default it writes `bauplan-ui.css`, `bauplan-ui.js` and `theme.js` into `public/bauplan-ui`. Load the CSS and defer `bauplan-ui.js`; load `theme.js` only if you use the theme API in the browser. Run `bundle exec bauplan-ui doctor` (or `doctor DIRECTORY`) to compare installed file bytes with the current gem. It does not inspect Rails or the browser.
+
+Put this in `app/views/layouts/application.html.erb`, inside `<body class="bpu">`. Include `csrf_meta_tags` in the head.
+
+```html+erb
+<%= bauplan_ui ui: :app_shell, brand: {title: "West studio", href: "/"},
+      label: "Studio navigation", groups: [{links: [{label: "Projects", href: "/projects"}]}] do %>
+  <%= yield %>
+<% end %>
+```
+
+The shell already owns the `<main>` landmark. Only the Rails `bauplan_ui` helper takes a block: `app_shell` uses it instead of `main:`, and `sidebar` instead of `children:`. Never supply the explicit slot and a block together. Use ERB to place partials and independent forms; use helpers that return node hashes for composition within a tree. A rendered fragment or arbitrary HTML string is not a node.
+
+### Bind the review form to its model
+
 ```erb
 <%= bauplan_ui_form({
   ui: :page, width: :form,
@@ -139,11 +156,50 @@ Outline two layouts as short lists of regions in reading order. Score both on wh
 }, model: @review, url: project_reviews_path(@project), data: {preserve_draft: true}) %>
 ```
 
-Collections are authorized before they reach the tree. Trees and method names never come from request params. Render inside `.bpu`, install the CSS and JavaScript, and include `csrf_meta_tags`.
+Collections are authorized before they reach the tree. Trees and method names never come from request params.
 
 On autosave, update just the status and other read-only views when possible. A Turbo Stream that replaces the form can overwrite input typed while the save was in flight. Test slow saves and out-of-order responses separately.
 
 The edit view binds `lock_version` with `{ui: :hidden_field, attribute: :lock_version}` and gives its status line a Stimulus target and `aria: {live: "polite"}`.
+
+### Keep independent saves independent
+
+For example, on a review edit page with a comment form, put the two bound helpers side by side in ERB, not inside one another or a `form` node. Each tree uses `attribute:` and has its own model, URL and scope.
+
+```erb
+<%= bauplan_ui_form(review_editor_tree, model: @review, url: review_path(@review), scope: [:edit, @review]) %>
+<%= bauplan_ui_form(comment_editor_tree, model: @comment, url: review_comments_path(@review), scope: [:comment, @review]) %>
+```
+
+`review_editor_tree` and `comment_editor_tree` are application helpers returning node hashes, for example a card with `{ui: :textarea, attribute: :body}` in the comment tree and its own submit button. `scope:` stabilizes BauplanUI-generated IDs; if two forms would generate identical Rails field IDs, give them different Rails `namespace:` values as well.
+
+### Open a sheet from the server
+
+Load Turbo and give the index an empty `<%= turbo_frame_tag "review_editor" %>` outside the list. Link to the authorized edit route with `{ui: :link, label: "Edit review", href: edit_review_path(review), frame: "review_editor"}`. Render the sheet only for a Turbo Frame request. Direct visits, including the same link without JavaScript, get an ordinary form and return link outside any frame:
+
+```erb
+<% fields = [{ui: :error_summary, focus: true}, {ui: :textarea, attribute: :summary}]
+   save = {ui: :button, label: "Save review", type: :submit, variant: :primary} %>
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "review_editor" do %>
+    <%= bauplan_ui_form({
+      ui: :sheet, title: "Edit review", open: true, children: fields,
+      footer: [{ui: :button, label: "Cancel", close: true}, save]
+    }, model: @review, url: review_path(@review), scope: [:review_editor, @review]) %>
+  <% end %>
+<% else %>
+  <%= bauplan_ui_form({
+    ui: :page, width: :form, header: [{ui: :page_header, title: "Edit review"}],
+    main: fields + [{ui: :cluster, children: [
+      save, {ui: :link, label: "Cancel", href: project_reviews_path(@review.project)}
+    ]}]
+  }, model: @review, url: review_path(@review)) %>
+<% end %>
+```
+
+On invalid update, `render :edit, formats: [:html], status: 422` with the invalid model. This renders the same branch again and keeps the sheet open for frame requests. On success, branch on `turbo_frame_request?` in the update action: return a Turbo Stream that morphs the changed list row (`replace` with `method: :morph`, targeting a stable ID such as `dom_id(review)`) and replaces the editor with a fresh empty frame. Morphing the row preserves an unchanged edit link so focus can return there. A 303 inside the frame only updates that frame, leaving stale list text. For a non-frame save, use a 303 redirect to the list. Verify the changed row without a reload, and test direct edit validation, Save and Cancel separately.
+
+Use a typed action for each target: `href:` for navigation, `action: "controller#method"` for a Stimulus click, or a local `href:` with `method:` for an enhanced mutation. Use a native form when a save must work without JavaScript. Do not mix bindings. A button with visible text may use `accessible_label:` (text) only if it includes that visible label; `described_by:` takes the ID of separate supporting text.
 
 ## 6. Prove it
 
@@ -152,7 +208,7 @@ For project components, follow [the preview steps](COMPONENTS.md#4-preview-every
 Run the app with disposable records, never real ones.
 
 1. **Request tests:** each permission row, each status code, a foreign `room_id`, `visit_on` sent with `needs_visit=0`, and the exact permitted params.
-2. **View or system tests:** bound forms render only with a real model, so test them in Rails, including invalid redisplay.
+2. **Rendered HTML and system tests:** with Nokogiri in the test bundle, assert `BauplanUI.lint_html(response.body, document: true)` reports no errors on the complete Rails response. It catches issues across separate renders, such as duplicate IDs or missing label targets. In system tests use Capybara `check` for checkboxes and switches and `choose` for radios by visible label, then assert submitted values and invalid redisplay.
 3. **Browser:** empty, filled, invalid, saving, failed and long-content states. Wide and 390×844, light and dark. Open the screenshots and look at them.
 4. **Keyboard:** tab order, visible focus, the switch and conditional fields, focus on the error summary.
 5. **Touch:** a coarse-pointer context, not just a narrow window.

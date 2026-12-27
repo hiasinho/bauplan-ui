@@ -625,6 +625,22 @@ async function audit(browser) {
       await visit(page, '/tools/new');
       await unchecked(button(page, 'Add tool'));
       await submit(page, button(page, 'Add tool'), 422);
+    },
+    'member-invalid': async page => {
+      await visit(page, '/members/new');
+      await field(page, 'Email').fill('sam at example');
+      await unchecked(button(page, 'Add member'));
+      await submit(page, button(page, 'Add member'), 422);
+      await page.locator('#member-form [role=alert]:focus').waitFor({ state: 'attached' });
+      await main(page).getByRole('link', { name: "Name can't be blank" }).click();
+      await page.locator('#member_name:focus').waitFor({ state: 'attached' });
+      assert.equal(await field(page, 'Email').inputValue(), 'sam at example', 'email kept');
+    },
+    'member-suspend-rejected': async page => {
+      await visit(page, `/members/${member.id}/edit`);
+      await tick(page, 'Suspended');
+      await submit(page, button(page, 'Save changes'), 422);
+      assert(await checkbox(page, 'Suspended').isChecked(), 'suspension kept');
     }
   };
 
@@ -650,6 +666,19 @@ async function audit(browser) {
     const take = async name => {
       await inspect(page, `${variant.id} ${name}`, variant);
       await shot(page, `${variant.id}-${name}`);
+      if (variant.phone && name === 'return-invalid') {
+        // The sticky navigation can sit just below this checkbox after a 422.
+        const repair = page.locator('#loan_needs_repair');
+        await repair.scrollIntoViewIfNeeded();
+        await repair.focus();
+        const usable = await repair.evaluate(input => {
+          const r = input.getBoundingClientRect();
+          return r.width >= 24 && r.height >= 24 &&
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === input;
+        });
+        soft(usable, 'Needs repair: native target hidden or too small on a rejected return');
+        await page.screenshot({path: path.join(OUT, `${variant.id}-return-target.png`)});
+      }
       for (const href of await page.locator('a[href^="/"]').evaluateAll(all => all.map(a => a.getAttribute('href')))) {
         links.add(href);
       }

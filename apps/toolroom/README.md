@@ -88,7 +88,7 @@ bundle exec bauplan-ui example table
 - Find the screen in `app/views/<resource>`, then its builders in `app/helpers/<resource>_helper.rb`. Some screens build their tree directly in the view.
 - Wrap signed-in pages in `desk_page`; navigation lives there too. Reuse `register_filters` for list searches, `return_link` for row actions and `problems` for linked validation errors. Sign-in has its own page tree.
 - Each controller sees `ApplicationHelper` and its own helper only (`include_all_helpers` is off).
-- Forms are `{ui: :form}` trees with explicit `name`, `id`, `value` and `error` properties. Add every new field to the controller's permitted parameters and keep typed values after a rejected submit.
+- For model editors, see `members/_form.html.erb`: a `desk_page` block wraps `bauplan_ui_form` and Rails binds each `attribute:`. Command forms use `{ui: :form}` trees with explicit names and values. Add every new field to the controller's permitted parameters and keep typed values after a rejected submit.
 - Change the theme in `bin/assets`, not in `public/assets`. Run `bin/assets` again after changing it or the library's CSS or JavaScript. Restart the server after changing library Ruby or catalog files.
 
 ## Verification

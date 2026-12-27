@@ -11,7 +11,7 @@ require "puma"
 require_relative "../../lib/bauplan_ui"
 
 scenario = ARGV.shift
-abort "Choose membership, inventory, inspections, drawings or actions" unless %w[membership inventory inspections drawings actions].include?(scenario)
+abort "Choose membership, inventory, inspections, drawings, review or actions" unless %w[membership inventory inspections drawings review actions].include?(scenario)
 root = Dir.mktmpdir("bauplan-ui-#{scenario}-")
 at_exit { FileUtils.remove_entry(root) }
 ENV["DATABASE_URL"] = "sqlite3:#{root}/test.sqlite3"
@@ -40,6 +40,10 @@ end
 
 require_relative "ui"
 require_relative scenario
+if scenario == "review"
+  require_relative "review_helper"
+  ReviewsController.helper ReviewHelper
+end
 
 turbo = File.join(Gem.loaded_specs.fetch("turbo-rails").full_gem_path, "app/assets/javascripts")
 %w[turbo.min.js turbo.min.js.map].each { |file| FileUtils.cp(File.join(turbo, file), public_dir) }

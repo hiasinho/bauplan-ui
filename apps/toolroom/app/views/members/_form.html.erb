@@ -1,19 +1,13 @@
 <%
   fields = [
-    { ui: :input, id: "member_name", name: "member[name]", label: "Name", value: member.name.to_s,
-      error: field_error(member, :name), required: true, autocomplete: "off" },
-    { ui: :input, id: "member_email", name: "member[email]", label: "Email", type: :email, required: true, value: member.email.to_s,
-      error: field_error(member, :email), autocomplete: "off" },
-    { ui: :input, id: "member_phone", name: "member[phone]", label: "Phone", type: :tel, value: member.phone.to_s,
-      error: field_error(member, :phone), autocomplete: "off" },
-    { ui: :textarea, id: "member_notes", name: "member[notes]", label: "Notes", rows: 5, value: member.notes.to_s,
-      error: field_error(member, :notes) }
+    { ui: :input, attribute: :name, autocomplete: "off" },
+    { ui: :input, attribute: :email, type: :email, autocomplete: "off" },
+    { ui: :input, attribute: :phone, type: :tel, autocomplete: "off" },
+    { ui: :textarea, attribute: :notes, rows: 5 }
   ]
 
   if current_operator.manager?
-    fields << { ui: :checkbox, id: "member_suspended", name: "member[suspended]", label: "Suspended",
-                hint: "Suspended members can't borrow tools.", checked: member.suspended?,
-                error: field_error(member, :suspended) }
+    fields << { ui: :checkbox, attribute: :suspended, hint: "Suspended members can't borrow tools." }
   end
 
   fields << { ui: :cluster, align: :center, children: [
@@ -21,13 +15,9 @@
     { ui: :link, label: "Cancel", href: cancel_path }
   ] }
 %>
-<%= desk_page(
-  title: title,
-  description: description,
-  children: [
-    *problems(member),
-    { ui: :form, id: "member-form", url: url, method: method,
-      children: [{ ui: :stack, children: fields.map(&:compact) }] }
-  ],
-  width: :form
-) %>
+<%= desk_page(title: title, description: description, width: :form) do %>
+  <%= bauplan_ui_form({ ui: :stack, gap: :lg, children: [
+    { ui: :error_summary, title: "Not saved", focus: true },
+    { ui: :stack, children: fields }
+  ] }, model: member, id: "member-form", scope: "member-form") %>
+<% end %>

@@ -7,32 +7,35 @@ module BauplanUI
     node = props if node.nil? && !props.empty?
     issues = diagnose(node)
     return issues unless issues.empty?
-    begin
-      require 'nokogiri'
-    rescue LoadError
-      fail_at('$', 'HTML lint requires the optional nokogiri gem. Add it to the development bundle.')
-    end
     tree = normalize(node)
-    Semantics.new(tree, document).issues
+    Semantics.new(View.new(tree).call, document, tree: tree).issues
+  end
+
+  # Check the final response across Rails helpers, partials and independent renders.
+  # There is no authored tree to evaluate or to supply source paths here.
+  def self.lint_html(html, document: true)
+    fail_at('$', 'expected a rendered HTML string') unless html.is_a?(String)
+    Semantics.new(html, document).issues
   end
 
   class Semantics
-    REFERENCES = %w[for list popovertarget commandfor aria-controls aria-labelledby aria-describedby
-      aria-errormessage aria-activedescendant aria-details aria-owns headers form data-bpu-dialog].freeze
+    MAX_PARSE_ERRORS = 1_000
+    SINGLE_REFERENCES = %w[list popovertarget commandfor aria-activedescendant form data-bpu-dialog].freeze
+    REFERENCES = (SINGLE_REFERENCES + %w[for aria-controls aria-labelledby aria-describedby
+      aria-errormessage aria-details aria-owns headers]).freeze
     LABELABLE = %w[button input meter output progress select textarea].freeze
     attr_reader :issues
 
-    def initialize(tree, document)
+    def initialize(html, document, tree: nil)
       @issues, @document, @paths = [], document, Hash.new { |hash, key| hash[key] = [] }
-      index_sources(tree)
-      fragment = Nokogiri::HTML5.fragment(View.new(tree).call, max_tree_depth: -1, max_errors: 100)
-      # HTML5 repairs nested anchors/buttons into siblings before CSS can see them.
-      fragment.errors.each do |error|
-        next unless error.message.match?(/Start tag '(button|a)' isn't allowed here/)
-        issue('nested_control', nil, nil, error.message.lines.first.strip,
-          'Move the inner control outside its interactive wrapper.')
-      end
-      @targets = fragment.css('[id]').group_by { |el| el['id'] }
+      index_sources(tree) if tree
+      # A component always renders a fragment, even when checking all its references.
+      root = parse(html, full_document: document && !tree)
+      check_repairs(root.errors)
+      # Nokogiri exposes inert template contents as descendants. The template's
+      # own ID is live, but its contents (e.g. a Turbo Stream) aren't in the page.
+      root.css('template').each { |template| template.children.remove }
+      @targets = root.css('[id]').group_by { |el| el['id'] }
       @targets.each do |id, nodes|
         paths = @paths[['id', id]]
         nodes.drop(1).each_with_index do |_, i|
@@ -40,17 +43,17 @@ module BauplanUI
             'Assign a unique id and update the references to it.', related_path: paths.first || '$')
         end
       end
-      fragment.css(REFERENCES.map { |attr| "[#{attr}]" }.join(',')).each do |el|
+      root.css(REFERENCES.map { |attr| "[#{attr}]" }.join(',')).each do |el|
         (el.keys & REFERENCES).each do |attr|
-          el[attr].split.each { |id| check(el, attr, id) }
+          reference_ids(attr, el[attr], el.name).each { |id| check(el, attr, id) }
         end
       end
       # Ordinary fragment links may refer to another route's state. Error links
       # specifically promise to move focus to a field on this page.
-      fragment.css('.bpu-error-summary a[href^="#"]').each { |el| check(el, 'field', el['href'][1..]) }
-      fragment.css('fieldset.bpu-conditional[data-bpu-source][data-bpu-equals]').each { |el| check_condition(el) }
-      fragment.css('button, a[href]').each do |el|
-        next unless el.at_css('a[href], button, select, textarea, input:not([type=hidden])')
+      root.css('.bpu-error-summary a[href^="#"]').each { |el| check(el, 'field', el['href'][1..]) }
+      root.css('fieldset.bpu-conditional[data-bpu-source][data-bpu-equals]').each { |el| check_condition(el) }
+      root.css('button, a[href]').each do |el|
+        next if el.css('a[href], button, select, textarea, input').all? { |child| hidden_input?(child) }
         issue('nested_control', @paths[['id', el['id']]].first, el['id'], 'An interactive wrapper contains a control.',
           'Use sibling controls or a separate primary action.')
       end
@@ -58,14 +61,68 @@ module BauplanUI
 
     private
 
+    def parse(html, full_document:)
+      require 'nokogiri'
+      # Request one extra diagnostic to distinguish a full budget from overflow.
+      options = {max_tree_depth: -1, max_errors: MAX_PARSE_ERRORS + 1}
+      full_document ? Nokogiri::HTML5.parse(html, **options) : Nokogiri::HTML5.fragment(html, **options)
+    rescue LoadError
+      BauplanUI.fail_at('$', 'HTML lint requires the optional nokogiri gem. Add it to the development bundle.')
+    end
+
+    # HTML5 drops nested form start tags and splits nested buttons/links into
+    # siblings. Match the diagnostic only, never the source excerpt below it.
+    def check_repairs(errors)
+      table_form = false
+      errors.first(MAX_PARSE_ERRORS).each do |error|
+        message = error.message.each_line.first.strip
+        repair = message.match(/(Start|End) tag '(button|a|form)' isn't allowed here\. Currently open tags: (.+)\.\z/)
+        next unless repair
+        kind, tag, stack = repair.captures
+        open_tags = stack.split(', ')
+        next if open_tags.include?('template') || open_tags.include?('select')
+        if tag == 'form'
+          # In table mode the parser reports a repair, inserts the form and
+          # immediately pops it. Its form pointer persists until a repaired end tag.
+          if kind == 'End'
+            table_form = false
+          elsif open_tags.include?('form') || table_form
+            issue('nested_form', nil, nil, message, 'Use sibling forms for independent actions.')
+          elsif open_tags.include?('table')
+            table_form = true
+          end
+        elsif kind == 'Start' && open_tags.include?(tag)
+          issue('nested_control', nil, nil, message, 'Move the inner control outside its interactive wrapper.')
+        end
+      end
+      if errors.size > MAX_PARSE_ERRORS
+        issue('parse_error_limit', nil, nil, "HTML repair checks stopped after #{MAX_PARSE_ERRORS} parser errors.",
+          'Fix earlier HTML errors and lint the response again.')
+      end
+    end
+
+    def hidden_input?(element)
+      element.name == 'input' && element['type']&.casecmp?('hidden')
+    end
+
+    def reference_ids(attr, value, element_name = nil)
+      # Empty ARIA values mean unset. An explicit empty form owner is broken.
+      return [] if attr.start_with?('aria-') && value.empty?
+      # A label targets one exact ID. An output's for attribute is an ID list.
+      return [value] if SINGLE_REFERENCES.include?(attr) || (attr == 'for' && element_name == 'label')
+      value.split(/[\t\n\f\r ]+/).reject(&:empty?)
+    end
+
     def index_sources(value)
       case value
       when Array then value.each { |item| index_sources(item) }
       when Hash
         if (path = value.instance_variable_get(:@bauplan_ui_path))
           %i[id for form].each { |key| @paths[[key.to_s, value[key]]] << "#{path}.#{key}" if value[key] }
+          @paths[['aria-describedby', value[:described_by]]] << "#{path}.described_by" if value[:described_by]
           value[:aria]&.each do |key, refs|
-            refs.to_s.split.each { |id| @paths[["aria-#{key}", id]] << "#{path}.aria.#{key}" }
+            attr = "aria-#{key}"
+            reference_ids(attr, refs.to_s).each { |id| @paths[[attr, id]] << "#{path}.aria.#{key}" }
           end
           if value[:ui] == 'error_summary'
             value[:errors].each_with_index { |e, i| @paths[['field', e[:field]]] << "#{path}.errors[#{i}].field" }
@@ -128,14 +185,14 @@ module BauplanUI
 
     def check(el, attr, id)
       path = @paths[[attr, id]].shift
-      target = @targets[id]&.first
+      target = @targets[id]&.first unless id.empty?
       unless target
         return issue('missing_reference', path, id, "#{attr} points to missing id #{id.inspect}.",
           'Render the target or correct its id. For a fragment, check the enclosing document.',
           severity: @document ? 'error' : 'warning')
       end
       valid = case attr
-              when 'for' then el.name != 'label' || (LABELABLE.include?(target.name) && target['type'] != 'hidden')
+              when 'for' then el.name != 'label' || (LABELABLE.include?(target.name) && !hidden_input?(target))
               when 'list' then target.name == 'datalist'
               when 'form' then target.name == 'form'
               when 'popovertarget' then target.key?('popover')

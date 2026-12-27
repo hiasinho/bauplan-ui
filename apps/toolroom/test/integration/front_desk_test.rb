@@ -63,6 +63,67 @@ class FrontDeskTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", member_path(@member), count: 0
   end
 
+  test "the member form binds to the record inside the shared shell" do
+    sign_in
+    get new_member_path
+    assert_member_form action: members_path, submit: "Add member", cancel: members_path
+    assert_select "#member-form input[name=_method]", count: 0
+    assert_select "[role=alert]", count: 0
+    assert_select "[name='member[suspended]']", count: 0
+
+    notes = "Side <gate> & bell\n\nAsk for \"Jo\" &amp; wait"
+    @member.update!(name: "Jo & <Birch>", notes: notes, suspended: true)
+    get edit_member_path(@member)
+    assert_member_form action: member_path(@member), submit: "Save changes", cancel: member_path(@member)
+    assert_select "#member-form input[name=_method][value=patch]", count: 1
+    assert_select "#member_name[value=?]", @member.name
+    assert_select "#member_email[type=email][value=?]", @member.email
+    assert_select "#member_phone[type=tel][value=?]", @member.phone
+    assert_equal notes, css_select("#member_notes").text.delete_prefix("\n")
+    assert_select "[name='member[suspended]']", count: 0
+
+    delete session_path
+    sign_in @manager
+    get edit_member_path(@member)
+    assert_select "input[type=hidden][name='member[suspended]'][value='0']", count: 1
+    assert_select "#member_suspended[type=checkbox][value='1'][checked]", count: 1
+    get new_member_path
+    assert_select "#member_suspended:not([checked])", count: 1
+  end
+
+  test "a rejected member keeps what was typed and links each error to its field" do
+    sign_in
+    draft = { name: "  ", email: "Sam at example", phone: "555-0102", notes: "Rings <first>" }
+    assert_no_difference("Member.count") { post members_path, params: { member: draft } }
+    assert_response 422
+    assert_member_form action: members_path, submit: "Add member", cancel: members_path
+    assert_select "#member-form input[name=_method]", count: 0
+    assert_select "#member_email[value=?]", draft[:email]
+    assert_select "#member_phone[value=?]:not([aria-invalid])", draft[:phone]
+    assert_equal draft[:notes], css_select("#member_notes").text.delete_prefix("\n")
+    assert_member_errors name: [ "Name can't be blank", "Can't be blank" ], email: [ "Email is invalid", "Is invalid" ]
+
+    # The heading keeps the saved name while the field shows the rejected one.
+    patch member_path(@member), params: { member: { name: "" } }
+    assert_response 422
+    assert_member_form action: member_path(@member), submit: "Save changes", cancel: member_path(@member)
+    assert_select "#member-form input[name=_method][value=patch]", count: 1
+    assert_select ".bpu-page-header", text: /Jo Birch/
+    assert_member_errors name: [ "Name can't be blank", "Can't be blank" ]
+  end
+
+  test "a rejected suspension stays ticked and explains why" do
+    sign_in @manager
+    check_out
+    patch member_path(@member), params: { member: { name: "Jo B.", suspended: "1" } }
+    assert_response 422
+    assert_select "#member_name[value='Jo B.']"
+    assert_select "#member_suspended[checked]", count: 1
+    reason = "can't be set while this member has a tool on loan"
+    assert_member_errors suspended: [ "Suspended #{reason}", reason.upcase_first ]
+    assert_not @member.reload.suspended?
+  end
+
   test "staff cannot manage tools or open and complete standalone repairs" do
     repair = Repair.create!(tool: @tool, operator: @manager, opened_on: Date.current, issue: "Loose blade")
     sign_in
@@ -289,6 +350,37 @@ class FrontDeskTest < ActionDispatch::IntegrationTest
   def sign_in(operator = @staff)
     post session_path, params: { session: { email: operator.email, password: PASSWORD } }
     assert_response 303
+  end
+
+  def assert_member_form(action:, submit:, cancel:)
+    assert_select "main", count: 1
+    assert_select "h1", count: 1
+    assert_select "nav a[aria-current=page][href=?]", members_path
+    assert_select "main form#member-form[action=?][method=post]", action, count: 1 do
+      assert_select "#member_name[name='member[name]'][required]", count: 1
+      assert_select "#member_email[name='member[email]'][required]", count: 1
+      assert_select "#member_phone[name='member[phone]']:not([required])", count: 1
+      assert_select "#member_notes[name='member[notes]']:not([required])", count: 1
+      assert_select "button[type=submit]", text: submit, count: 1
+      assert_select "a[href=?]", cancel, text: "Cancel", count: 1
+    end
+    ids = css_select("[id]").map { |node| node["id"] }
+    assert_equal ids.uniq, ids
+  end
+
+  # Each attribute maps to its summary message and the text beside the field.
+  def assert_member_errors(**errors)
+    assert_select "[role=alert]", count: 1 do
+      assert_select "h2", text: "Not saved"
+      assert_select "a", count: errors.size
+      errors.each { |attribute, (summary, _)| assert_select "a[href=?]", "#member_#{attribute}", text: summary }
+    end
+    assert_select "#member-form [aria-invalid=true]", count: errors.size
+    errors.each do |attribute, (_, message)|
+      described = css_select("#member_#{attribute}[aria-invalid=true]").first["aria-describedby"].split
+      assert_includes described, "member_#{attribute}-error"
+      assert_select "#member_#{attribute}-error", text: message
+    end
   end
 
   def check_out(**changes)

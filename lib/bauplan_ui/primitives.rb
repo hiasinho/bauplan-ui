@@ -5,17 +5,31 @@ module BauplanUI
   TONES = %w[neutral accent positive warning danger].freeze
   GAP = %w[none xs sm md lg xl].freeze
 
+  # WCAG 2.5.3: speech input activates a control by its visible words, so a longer
+  # accessible name must still contain them. Case and spacing do not matter.
+  def self.label_in_name?(label, name)
+    label, name = [label, name].map { |text| text.split(/[[:space:]]+/).reject(&:empty?).join(" ").downcase(:fold) }
+    name.include?(label)
+  end
+
   register :button, kind: :action, required: {label: :text},
-    optional: CONTROL.merge(INTERACTION).merge(variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
+    optional: CONTROL.merge(INTERACTION).merge(accessible_label: :text, described_by: :id,
+      variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
       icon: :icon, icon_only: :bool, trailing: :icon, loading: :bool, type: %w[button submit reset],
       value: :string, form: :id, formaction: :href, formnovalidate: :bool, full: :bool, close: :bool, pressed: :bool),
-    rules: [{when: {icon_only: true}, require: :icon, exclude: :trailing},
+    rules: [{when: {icon_only: true}, require: :icon, exclude: %i[trailing accessible_label]},
             {when: {close: true, type: "submit"}, exclude: :close}, {when: {close: true, type: "reset"}, exclude: :close}] do |n|
     if n.key?(:formnovalidate) && n[:type] != "submit"
       BauplanUI.fail_at("button.formnovalidate", "requires type submit")
     end
+    if n[:accessible_label] && !BauplanUI.label_in_name?(n[:label], n[:accessible_label])
+      BauplanUI.fail_at("button.accessible_label", "must contain the visible label #{n[:label].inspect}")
+    end
+    # A surrounding tooltip describes its trigger too; keep both references.
+    described = [n[:described_by], n.dig(:aria, "describedby")].compact.uniq.join(" ")
     action_tag(n, **attrs(n), commandfor: n[:commandfor], command: n[:command], value: n[:value],
       form: n[:form], formaction: n[:formaction], formnovalidate: n[:formnovalidate],
+      aria_label: n[:accessible_label], aria_describedby: described.empty? ? nil : described,
       class: "bpu-btn", data_variant: n.fetch(:variant, "outline"), data_size: n.fetch(:size, "md"),
       data_square: n[:icon_only], data_full: n[:full],
       data_bpu_close: n[:close], aria_pressed: n[:pressed]&.to_s,

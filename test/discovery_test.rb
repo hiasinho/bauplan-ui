@@ -61,6 +61,13 @@ class DiscoveryTest < Minitest::Test
     assert_includes JSON.parse(err)["detail"], "before the command"
   end
 
+  def test_rails_initializer_reports_why_it_needs_the_host
+    out, err, status = cli("list", extension: "Rails.application.config.to_prepare { }")
+    refute status.success?
+    assert_empty out
+    assert_includes JSON.parse(err)["detail"], "BauplanUI.contract in the running Rails app"
+  end
+
   def test_compact_contract
     out, err, status = cli("contract", "discovery_note", "--compact")
     assert status.success?, err

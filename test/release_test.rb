@@ -16,7 +16,7 @@ class ReleaseTest < Minitest::Test
     assert_includes gemspec.files, "lib/bauplan_ui/en.json"
     assert_empty gemspec.files.grep(%r{\A(?:rubocop|apps)/})
     %w[lib/bauplan_ui/phlex_integration.rb assets/component-tokens.json stylelint/package.json stylelint/index.mjs stylelint/tokens.json
-       tools/preview.mjs examples/revision_board.rb examples/revision_board.css
+       tools/preview.mjs examples/decision_dialog.rb assets/theme.js examples/revision_board.rb examples/revision_board.css
        examples/revision_board.states.mjs docs/COMPONENTS.md].each { |file| assert_includes gemspec.files, file }
     plugin = JSON.parse(File.read(File.join(BauplanUI::ROOT, "stylelint/package.json")))
     assert_equal BauplanUI::VERSION, plugin.fetch("version")
@@ -33,6 +33,36 @@ class ReleaseTest < Minitest::Test
       end
     end
     refute_match(/timbre|\btmb\b/i, BauplanUI.contract.to_json)
+  end
+
+  def test_doctor_checks_installed_files_without_repairing_or_booting_the_app
+    require "open3"
+    cli = File.join(BauplanUI::ROOT, "bin/bauplan-ui")
+    Dir.mktmpdir do |root|
+      run = ->(*arguments) { Open3.capture2e(RbConfig.ruby, cli, *arguments, chdir: root) }
+      default = "public/bauplan-ui"
+      output, status = run.call("doctor")
+      refute status.success?
+      assert_equal ["missing"], JSON.parse(output).fetch("assets").values.uniq
+      refute Dir.exist?(File.join(root, default))
+      [[], ["local assets"]].each do |args|
+        assert run.call("install", *args).last.success?
+        directory = File.join(root, args.first || default)
+        assert_equal File.binread(File.join(BauplanUI::ROOT, "assets/theme.js")), File.binread(File.join(directory, "theme.js"))
+        report, ok = run.call("doctor", *args)
+        assert ok.success?, report
+        assert_equal BauplanUI::VERSION, JSON.parse(report)["version"]
+        File.unlink(File.join(directory, "bauplan-ui.css"))
+        script = File.join(directory, "bauplan-ui.js")
+        File.write(script, "old")
+        report, ok = run.call("doctor", *args)
+        refute ok.success?
+        assert_equal({"bauplan-ui.css" => "missing", "bauplan-ui.js" => "different", "theme.js" => "ok"},
+                     JSON.parse(report).fetch("assets"))
+        assert_equal "old", File.read(script)
+      end
+      refute run.call("install", "--typo").last.success?
+    end
   end
 
   def test_reference_jobs_and_live_examples

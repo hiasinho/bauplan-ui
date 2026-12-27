@@ -136,4 +136,98 @@ assert.deepEqual(shorthand.map(w => w.text.match(/var\(--bpu-([\w-]+)\)/)?.[1]),
 const [typo] = await lint('.x { color: var(--bpu-unk); }');
 assert.equal(typo.column, 17);
 assert.match(typo.text, /--bpu-unk/);
-console.log('Stylelint: project styles clean, ' + rejected.length + ' drifts detected; geometry and exceptions accepted');
+
+// @font-face descriptors (weights, styles, family, metrics) are font metadata,
+// not component token sites, whether top-level or inside conditional at-rules.
+assert.deepEqual(await lint(`
+  @font-face {
+    font-family: "Bauplan Studio";
+    src: local("Crimson Pro"), url("/fonts/studio.woff2") format("woff2") tech(variations);
+    font-weight: 100 900;
+    font-style: normal;
+    font-stretch: 75% 125%;
+    font-display: swap;
+    font-variant: normal;
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: "wght" 500;
+    font-named-instance: "Regular";
+    unicode-range: U+0000-00FF, U+0131;
+    ascent-override: 92%;
+    descent-override: 22%;
+    line-gap-override: 0%;
+    size-adjust: 102%;
+  }
+  @FONT-FACE {
+    font-family: Crimson;
+    font-weight: bold;
+    font-style: oblique 0deg 14deg;
+    font-width: condensed;
+    src: url("/fonts/studio-bold.woff2") format("woff2");
+  }
+  @layer app {
+    @supports (font-variation-settings: normal) {
+      @media screen {
+        @font-face {
+          font-family: 'Studio Mono';
+          font-weight: 400;
+          font-style: italic;
+          src: url("/fonts/mono.woff2") format("woff2");
+        }
+      }
+    }
+  }
+`), []);
+
+// Meaningful token warnings still apply inside @font-face, and normal rules in
+// other contexts keep flagging literal typography and color values.
+const fontFaceWarnings = `@font-face {
+  --bpu-font: "Studio";
+  --font: "Studio";
+  font-family: var(--bpu-typo);
+  font-weight: var(--paper);
+}
+@layer app {
+  @font-face {
+    font-family: "Studio";
+    font-weight: 400 700;
+    font-style: italic;
+  }
+  .studio-title {
+    font-family: "Studio";
+    font-weight: 600;
+    @media (min-width: 40rem) {
+      font-weight: bold;
+    }
+  }
+}
+@keyframes pulse {
+  from { color: #c00; }
+}`;
+const fontFaceResults = await lint(fontFaceWarnings);
+const fontFaceSpans = fontFaceResults.map(({line, column, endColumn}) =>
+  [line, fontFaceWarnings.split('\n')[line - 1].slice(column - 1, endColumn - 1)]);
+assert.deepEqual(fontFaceSpans, [
+  [2, '--bpu-font'],
+  [3, '--font'],
+  [4, '--bpu-typo'],
+  [5, '--paper'],
+  [14, '"Studio"'],
+  [15, '600'],
+  [17, 'bold'],
+  [22, '#c00']
+]);
+assert.match(fontFaceResults[0].text, /Do not set "--bpu-font"/);
+assert.match(fontFaceResults[1].text, /Do not set "--font"/);
+assert.match(fontFaceResults[2].text, /Unknown BauplanUI token "--bpu-typo"/);
+assert.match(fontFaceResults[3].text, /Use var\(--bpu-paper\) instead of the theme input "--paper"/);
+assert.match(fontFaceResults[4].text, /Replace "Studio" in font-family/);
+assert.match(fontFaceResults[5].text, /Replace "600" in font-weight/);
+assert.match(fontFaceResults[6].text, /Replace "bold" in font-weight/);
+assert.match(fontFaceResults[7].text, /Replace "#c00" in color/);
+
+// Declarations only: valid tokens on element selectors are not flagged with
+// selector heuristics, while literal values on them still warn.
+assert.deepEqual(await lint('button { padding: var(--bpu-space-sm); color: var(--bpu-ink); }'), []);
+assert.equal((await lint('button { color: red; }')).length, 1);
+
+console.log('Stylelint: project styles clean, ' + rejected.length + ' drifts detected; geometry, @font-face and exceptions accepted');

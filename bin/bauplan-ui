@@ -19,6 +19,9 @@ begin
     require File.expand_path(file)
   rescue BauplanUI::Invalid
     raise
+  rescue NameError => error
+    hint = error.name == :Rails ? " Load a standalone registration, or call BauplanUI.contract in the running Rails app." : ""
+    BauplanUI.fail_at("$", "loading #{file}: #{error.message}#{hint}")
   rescue ArgumentError => error
     BauplanUI.fail_at("$", "loading #{file}: #{error.message}")
   end
@@ -30,7 +33,26 @@ begin
     contract = BauplanUI.contract(args.shift, compact: compact)
     puts compact ? JSON.generate(contract) : JSON.pretty_generate(contract)
   when "list"
-    puts JSON.generate(args.delete("--details") ? BauplanUI.summaries : BauplanUI.registry.transform_values { |spec| spec[:kind] })
+    details = args.delete("--details")
+    kinds = BauplanUI.registry.transform_values { |spec| spec[:kind] }
+    unless args.empty?
+      unless args.size == 2 && args.first == "--kind" && !args.last.empty?
+        BauplanUI.fail_at("$", "expected list [--details] [--kind screen,layout,group]")
+      end
+      filter = args.last.split(",", -1)
+      known = kinds.values.map(&:to_s).uniq
+      filter.each { |kind| BauplanUI.unknown("--kind", kind, known) unless known.include?(kind) }
+      kinds.select! { |_, kind| filter.include?(kind.to_s) }
+    end
+    if details
+      entries = BauplanUI.summaries.slice(*kinds.keys)
+      puts "{", entries.map { |name, entry| "  #{JSON.generate(name)}: #{JSON.generate(entry)}" }.join(",\n"), "}"
+    else
+      puts JSON.generate(kinds)
+    end
+  when "guide"
+    require_relative "../lib/bauplan_ui/guides"
+    puts JSON.pretty_generate(BauplanUI::Guides.fetch(*args))
   when "example"
     puts JSON.pretty_generate(BauplanUI.example(args.shift))
   when "tokens"
@@ -88,13 +110,32 @@ begin
     else
       puts BauplanUI.render(tree)
     end
-  when "install"
+  when "install", "doctor"
     dest = args.shift || "public/bauplan-ui"
-    FileUtils.mkdir_p(dest)
-    %w[css js].each { |kind| File.write(File.join(dest,"bauplan-ui.#{kind}"), BauplanUI.asset(kind)) }
-    puts "Installed bauplan-ui.css and bauplan-ui.js in #{dest}"
+    BauplanUI.fail_at("$", "expected #{cmd} [directory]") if args.any? || dest.empty? || dest.start_with?("-")
+    files = {"bauplan-ui.css" => BauplanUI.asset("css"), "bauplan-ui.js" => BauplanUI.asset("js"),
+             "theme.js" => File.binread(File.join(BauplanUI::ROOT, "assets/theme.js"))}
+    if cmd == "install"
+      FileUtils.mkdir_p(dest)
+      files.each { |name, content| File.binwrite(File.join(dest, name), content) }
+      puts "Installed #{files.keys.join(', ')} in #{dest}"
+    else
+      checks = files.to_h do |name, content|
+        path = File.join(dest, name)
+        state = if !File.file?(path) then "missing"
+                elsif File.binread(path) != content.b then "different"
+                else "ok"
+                end
+        [name, state]
+      end
+      valid = checks.values.all?("ok")
+      report = {valid:, version: BauplanUI::VERSION, directory: dest, assets: checks}
+      report[:suggestion] = "Review local changes, then run bauplan-ui install with the same destination." unless valid
+      puts JSON.generate(report)
+      exit 1 unless valid
+    end
   else
-    abort "Usage: bauplan-ui [-r extension.rb] list [--details] | contract [node [--compact]] | example node | tokens | preview [--json | --css FILE --out DIR --states FILE] | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory]"
+    abort "Usage: bauplan-ui [-r extension.rb] list [--details] [--kind screen,layout,group] | guide screens|forms|overlays|actions | contract [node [--compact]] | example node | tokens | preview [--json | --css FILE --out DIR --states FILE] | theme [--contract|config.json] | verify | schema [node] | check [--all] [input.json] | lint [--document] [input.json] | render [input.json] | install [directory] | doctor [directory]"
   end
 rescue BauplanUI::Invalid, JSON::ParserError, SystemCallError, LoadError => e
   if report

@@ -24,9 +24,13 @@ assert.equal(history[0].version,JSON.parse(text('contract.json')).version);
 for(const ext of ['html','json'])assert(text('llms.txt').includes('/changelog.'+ext));
 const prompt=text('install.txt').trimEnd();
 assert(prompt.includes('gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v'+JSON.parse(text('contract.json')).version+'"'));
-for(const step of ['bundle install','bundle exec bauplan-ui install',skill,'BauplanUI::Helper','/bauplan-ui/bauplan-ui.css','/bauplan-ui/bauplan-ui.js','bundle exec bauplan-ui verify','<%= bauplan_ui('])assert(prompt.includes(step),step);
+for(const step of ['bundle install','bundle exec bauplan-ui install',skill,'BauplanUI::Helper','/bauplan-ui/bauplan-ui.css','/bauplan-ui/bauplan-ui.js','bundle exec bauplan-ui doctor','bundle exec bauplan-ui verify','<%= bauplan_ui('])assert(prompt.includes(step),step);
 assert(text('en.yml').includes('bauplan_ui:') && text('en.yml').includes('jump_unread:'));
 assert(text('verify.html').includes('plugins: [rubocop-bauplan_ui]'));
+for(const phrase of ['guide screens', '--kind screen,layout,group','id="rails-layouts"','ui: :app_shell','examples/decision_dialog.rb'])
+  assert(text('docs.html').includes(phrase), phrase);
+assert(text('verify.html').includes('BauplanUI.lint_html(response.body)'));
+assert(text('themes.html').includes('BauplanUITheme.compile(settings)'));
 const tokens=JSON.parse(text('tokens.json'));
 assert.deepEqual(tokens,JSON.parse(text('contract.json')).component_tokens);
 assert(!JSON.parse(text('contract.json')).components.revision_board);

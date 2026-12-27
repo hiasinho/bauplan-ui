@@ -41,7 +41,7 @@ module Site
 
     3. Include BauplanUI::Helper in ApplicationHelper. In the layout head, load /bauplan-ui/bauplan-ui.css and defer /bauplan-ui/bauplan-ui.js once. Wrap only BauplanUI content in an element with class="bpu".
 
-    4. Run `bundle exec bauplan-ui verify` and relevant app tests. In a temporary Rails view, try:
+    4. Run `bundle exec bauplan-ui doctor` for installed files, `bundle exec bauplan-ui verify` for the registry and relevant app tests. In a temporary Rails view, try:
        <div class="bpu"><%= bauplan_ui(ui: :button, label: "Preview") %></div>
        Check styling and both asset requests in a local browser. Remove temporary code.
 
@@ -50,7 +50,7 @@ module Site
   # Served as written. AGENT.md and README.md come along because the playbook links to them.
   SOURCES = [PLAYBOOK, SKILL, 'AGENT.md', 'README.md', 'lib/bauplan_ui/en.json', 'rubocop/README.md',
              'docs/COMPONENTS.md', 'stylelint/README.md', 'examples/revision_board.rb',
-             'examples/revision_board.css', 'examples/revision_board.states.mjs']
+             'examples/revision_board.css', 'examples/revision_board.states.mjs', 'examples/decision_dialog.rb']
   def h(obj) = CGI.escapeHTML(obj.to_s)
   def slug(id) = id.tr('_','-')
   def title(id) = {'input_otp'=>'Input OTP','kbd'=>'Kbd','menubar'=>'Menubar','textarea'=>'Textarea','combobox'=>'Combobox','index'=>'Index screen'}.fetch(id){ id.tr('_',' ').capitalize }
@@ -288,9 +288,9 @@ module Site
       FileUtils.cp(file,"#{OUT}/#{file}")
     end
     write('install.txt',INSTALL_PROMPT+"\n")
-    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Changelog](#{URL}/changelog.html) and [release data](#{URL}/changelog.json): additions, changes, fixes and removals by version.\n- [Project components](#{URL}/docs/COMPONENTS.md): composition, Stylelint and preview checks.\n- [CSS tokens](#{URL}/tokens.json): public properties for project CSS.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
+    start="## New Rails application\n\n- [Install prompt](#{URL}/install.txt): install BauplanUI in a Rails app.\n- [Rails layouts](#{URL}/docs.html#rails-layouts): shared shell and independent editors.\n- [Rails response checks](#{URL}/verify.html#response): lint the assembled page.\n- [Changelog](#{URL}/changelog.html) and [release data](#{URL}/changelog.json): additions, changes, fixes and removals by version.\n- [Project components](#{URL}/docs/COMPONENTS.md): composition, Stylelint and preview checks.\n- [CSS tokens](#{URL}/tokens.json): public properties for project CSS.\n- [Translation keys](#{URL}/en.yml): English defaults and placeholders.\n- [Optional RuboCop checks](#{URL}/verify.html#rubocop): literal Ruby nodes.\n- [Application playbook](#{URL}/#{PLAYBOOK}): job, permissions, states, design criteria and proof before components.\n- [Agent skill](#{URL}/#{SKILL}): the same method as a reusable skill."
     write('llms.txt',"# BauplanUI v#{BauplanUI::VERSION}\n\n#{start}\n\n#{File.read('AGENT.md')}\n\n## Components\n"+NAMES.map { |id| "- [#{title(id)}](#{URL}/contract/#{slug(id)}.json): #{CATALOG[id]['description']}" }.join("\n"))
-    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL,'RuboCop'=>'verify.html#rubocop','Component tokens'=>'themes.html#tokens','Stylelint and project previews'=>'themes.html#project','Inline text'=>'docs.html#inline','Custom openers'=>'docs.html#openers','Phlex components'=>'docs.html#phlex','Turbo drafts and Action Cable'=>'forms.html#drafts','Translations'=>'docs.html#translations').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
+    search=PAGES.merge('Adaptive layouts'=>'layouts.html','Rails forms'=>'forms.html','Actions'=>'actions.html','Icons'=>'icons.html','BauplanUI Verify'=>'verify.html').merge('Install prompt'=>'docs.html#install-prompt','Rails layouts and workflow guides'=>'docs.html#rails-layouts','Check a Rails response'=>'verify.html#response','Live theme preferences'=>'themes.html#preferences','New app playbook'=>PLAYBOOK,'Agent skill'=>SKILL,'RuboCop'=>'verify.html#rubocop','Component tokens'=>'themes.html#tokens','Stylelint and project previews'=>'themes.html#project','Inline text'=>'docs.html#inline','Custom openers'=>'docs.html#openers','Phlex components'=>'docs.html#phlex','Turbo drafts and Action Cable'=>'forms.html#drafts','Translations'=>'docs.html#translations').map { |name,url| [name,url,'Guide'] }+NAMES.map { |k| [title(k),link(k),CATEGORIES.key(CATEGORIES.values.find { |ids| ids.include?(k) })] }
     search.concat(release_search)
     write('search.js',"window.BauplanUIIndex=#{search.to_json};")
     home

@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.5.1"
+  VERSION = "2.6.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -126,7 +126,12 @@ module BauplanUI
         entry = ProjectLeaf.describe(spec.except(:metadata)).merge(enhanced: ENHANCED.include?(name), interactions: interaction_paths(spec))
         [name, entry.merge(metadata(name))]
       end
-      return {name: component, **definitions[component].transform_keys(&:to_sym)} if compact
+      if compact
+        entry = {name: component, **definitions[component].transform_keys(&:to_sym)}
+        hints = Constraints.describe(component, selected.fetch(component))
+        entry[:constraints] = hints unless hints.empty?
+        return entry
+      end
       {version: VERSION, form_binding: FORM_CONTRACT, interaction: ACTION_CONTRACT, events: EVENTS, theme: theme_contract, component_tokens: component_tokens, discriminator: "ui", reserved: RESERVED, icons: icons.keys.sort, components: definitions,
        types: {integer: "integer, optionally bounded by [min, max]", href: "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
                action: "Stimulus controller#method (click)", row: "array of cells or interaction record with label and cells",
@@ -353,7 +358,8 @@ module BauplanUI
 
   module Helper
     # Let Rails produce the route, method override, Turbo options and authenticity field.
-    def bauplan_ui_form(node, scope: nil, form_scope: nil, **form_options)
+    def bauplan_ui_form(node, scope: nil, form_scope: nil, **form_options, &block)
+      BauplanUI.fail_at("$", "bauplan_ui_form takes no block; pass child nodes or use form_with") if block
       form_with(scope: form_scope, **form_options) do |builder|
         html = FormContext.new(builder).render(node, scope: scope, rails_view: self)
         # Custom Phlex leaves may render native file inputs outside the registry's
@@ -363,11 +369,15 @@ module BauplanUI
       end
     end
 
-    def bauplan_ui(node = nil, scope: nil, **props)
+    # A block fills the default slot of the nodes in RAILS_BODIES with template output.
+    def bauplan_ui(node = nil, scope: nil, **props, &block)
+      BauplanUI.fail_at("$", "pass a positional node or component keyword props, not both") unless node.nil? || props.empty?
+      node = props if node.nil?
       @_bauplan_ui_sequence = @_bauplan_ui_sequence.to_i + 1
       @_bauplan_ui_fragment ||= SecureRandom.hex(6)
       scope ||= "view-#{@_bauplan_ui_fragment}-#{@_bauplan_ui_sequence}"
-      View.new(BauplanUI.normalize(node || props), scope: scope, rails_view: self).call.html_safe
+      return BodyView.render(node, scope: scope, rails_view: self, &block).html_safe if block
+      View.new(BauplanUI.normalize(node), scope: scope, rails_view: self).call.html_safe
     end
   end
 
@@ -492,10 +502,12 @@ require_relative "bauplan_ui/previews"
 require_relative "bauplan_ui/actions"
 require_relative "bauplan_ui/inline"
 require_relative "bauplan_ui/phlex_integration"
+require_relative "bauplan_ui/rails_body"
 require_relative "bauplan_ui/primitives"
 require_relative "bauplan_ui/components"
 require_relative "bauplan_ui/media"
 Dir[File.join(__dir__, "bauplan_ui/modules/*.rb")].sort.each { |file| require file }
 require_relative "bauplan_ui/schema"
+require_relative "bauplan_ui/constraints"
 require_relative "bauplan_ui/diagnostics"
 require_relative "bauplan_ui/semantics"

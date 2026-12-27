@@ -1,5 +1,5 @@
 {
-  "version": "2.5.1",
+  "version": "2.6.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.5.1",
+    "version": "2.6.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -838,6 +838,8 @@
           "_top"
         ],
         "rel": "text",
+        "accessible_label": "text",
+        "described_by": "id",
         "variant": [
           "primary",
           "solid",
@@ -873,7 +875,10 @@
             "icon_only": true
           },
           "require": "icon",
-          "exclude": "trailing"
+          "exclude": [
+            "trailing",
+            "accessible_label"
+          ]
         },
         {
           "when": {
@@ -905,7 +910,7 @@
         ]
       },
       "description": "Trigger an action, submit a form, or dismiss a dialog.",
-      "notes": "Use one primary action per region. The label also names icon-only buttons. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Use formnovalidate: true on a submit button to skip the browser's checks for that action only. Keep destructive operations in separate forms. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
+      "notes": "Use one primary action per region. The label also names icon-only buttons. For a repeated text button, include its label in accessible_label to name the specific action. described_by references one existing description ID. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Use formnovalidate: true on a submit button to skip the browser's checks for that action only. Keep destructive operations in separate forms. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
       "example": {
         "ui": "button",
         "label": "Publish project",

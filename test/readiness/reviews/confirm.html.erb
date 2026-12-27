@@ -1,0 +1,10 @@
+<% content_for :title, archive_confirmation_title %>
+<% if turbo_frame_request_id == "archive_editor" %>
+  <%= turbo_frame_tag "archive_editor" do %>
+    <%= bauplan_ui ui: :dialog, title: archive_confirmation_title, open: true,
+          children: archive_confirmation_content(in_dialog: true) %>
+  <% end %>
+<% else %>
+  <%= bauplan_ui ui: :page_header, title: archive_confirmation_title %>
+  <%= bauplan_ui ui: :card, children: archive_confirmation_content(in_dialog: false) %>
+<% end %>

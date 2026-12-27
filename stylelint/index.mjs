@@ -59,8 +59,8 @@ function mathTerms(nodes) {
 
 // Track the immediate value context, not the cascade or the computed type of
 // project variables. Use an explicit stack for nested functions and fallbacks.
-function inspect(prop, value, warn) {
-  const categoryHint = category(prop);
+function inspect(prop, value, warn, descriptor = false) {
+  const categoryHint = descriptor ? undefined : category(prop);
   const pending = [];
   function push(nodes, hint, paint, math) {
     // A font shorthand's optional line height follows the slash. Keep the
@@ -72,8 +72,8 @@ function inspect(prop, value, warn) {
       pending.push({node, hint: node === leading ? 'leading-body' : hint, paint, math});
     }
   }
-  push(parse(value).nodes, categoryHint, colorProp.test(prop) || prop === 'background-image' ||
-    categoryHint === 'panel-shadow' || prop.startsWith('--'));
+  push(parse(value).nodes, categoryHint, !descriptor && (colorProp.test(prop) || prop === 'background-image' ||
+    categoryHint === 'panel-shadow' || prop.startsWith('--')));
   while (pending.length) {
     const {node, hint, paint, math} = pending.pop();
     const word = node.value;
@@ -90,14 +90,14 @@ function inspect(prop, value, warn) {
         }
         const comma = args.findIndex(n => n.type === 'div' && n.value === ',');
         if (comma !== -1) push(args.slice(comma + 1), hint, paint, math);
-      } else if (colorFn.test(fn) || colorContext.test(fn)) {
+      } else if (!descriptor && (colorFn.test(fn) || colorContext.test(fn))) {
         // Relative colors derive from their origin. Inspect that origin and
         // nested references, but don't treat channels or stops as lengths.
         const first = args.find(n => n.type !== 'space' && n.type !== 'comment');
         if (colorFn.test(fn) && first?.value.toLowerCase() !== 'from')
           warn(node, messages.literal(word + '(…)', prop, 'ink'));
         push(args, undefined, true);
-      } else if (fn === 'drop-shadow') {
+      } else if (!descriptor && fn === 'drop-shadow') {
         push(args, 'panel-shadow', true);
       } else if (mathFn.test(fn) || (math && !fn)) {
         const terms = mathTerms(args);
@@ -152,8 +152,11 @@ const rule = enabled => (root, result) => {
     const warn = (message, index, endIndex) => report({ruleName, result, node: decl, message, index, endIndex});
     if (prop.startsWith('--bpu-') || internal.has(prop)) return warn(messages.reserved(prop), 0, prop.length);
     const offset = prop.length + (decl.raws.between ?? ':').length;
+    // @font-face declares font descriptors rather than component styles;
+    // var() tokens are invalid there, though reserved or bad token names still warn.
+    const descriptor = decl.parent?.type === 'atrule' && decl.parent.name.toLowerCase() === 'font-face';
     inspect(prop.toLowerCase(), decl.raws.value?.raw ?? value, (node, message) =>
-      warn(message, offset + node.sourceIndex, offset + node.sourceEndIndex));
+      warn(message, offset + node.sourceIndex, offset + node.sourceEndIndex), descriptor);
   });
 };
 rule.ruleName = ruleName;

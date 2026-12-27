@@ -7,6 +7,8 @@ group :test do
   gem "turbo-rails", "~> 2.0"
   gem "puma", ">= 6"
   gem "minitest"
+  gem "capybara", "~> 3.40", require: false
+  gem "selenium-webdriver", "~> 4.0", require: false
   gem "nokogiri"
   gem "hegeltest", "= 0.5.8", require: false
   gem "rubyzip", "~> 3.0"

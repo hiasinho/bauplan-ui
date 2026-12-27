@@ -308,10 +308,14 @@
     .bpu .bpu-radio-group[data-variant=card] .bpu-choice {
       padding: calc(var(--unit) * 3.5) calc(var(--unit) * 4);
     }
-    .bpu .bpu-choice[data-kind=switch] .bpu-indicator {
-      width: 40px;
-      height: 24px;
-      padding: 3px;
+    /* Keep a native 24px target inside the larger touch label, even next to an
+       error link or sticky navigation. The visible mark stays at its usual size. */
+    @media (forced-colors:none) {
+      .bpu .bpu-choice input { min-width: 24px; min-height: 24px }
+    }
+    .bpu .bpu-choice[data-kind=switch] {
+      --choice-width: 40px;
+      --choice-height: 24px;
     }
     .bpu .bpu-choice[data-kind=switch] .bpu-indicator::after {
       width: 18px;

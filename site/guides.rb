@@ -14,20 +14,22 @@ module Site
     page('docs.html','Getting started','Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Documentation · v#{BauplanUI::VERSION}</div><h1>Getting started</h1><p>Pass a Ruby hash or JSON object to a Rails view. BauplanUI renders the HTML on the server. You can use the JavaScript file without a build step.</p></div>
-      <nav class="guide-nav"><a href="#install-prompt">Install prompt</a><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="#inline">Inline text</a><a href="#translations">Translations</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
+      <nav class="guide-nav"><a href="#install-prompt">Install prompt</a><a href="#new-app">New app</a><a href="#install">Install</a><a href="#render">Render</a><a href="#rails-layouts">Rails layouts</a><a href="#inline">Inline text</a><a href="#translations">Translations</a><a href="layouts.html">Layouts</a><a href="actions.html">Actions</a><a href="icons.html">Icons</a><a href="forms.html">Rails forms</a><a href="#agents">Agent setup</a><a href="verify.html">Verify</a><a href="#extend">Extend</a></nav>
       <h2 id="install-prompt">Install with a coding agent</h2>
       <p>Paste this prompt into your agent with the Rails project open. <a href="install.txt">Plain text</a> · <a href="#install">Manual install</a></p>
       #{code(INSTALL_PROMPT,'Install prompt')}
       <h2 id="new-app">Start a new application</h2><p>Write down the job, permissions, states and small-screen criteria before you choose components. The <a href="#{PLAYBOOK}">application playbook</a> works through an example from the first note to the handoff. The <a href="#{SKILL}">BauplanUI skill</a> gives your agent the same method.</p>
       <h2 id="install">1. Install in Rails</h2><p>Add this release to your Gemfile. BauplanUI uses Phlex to render components in your ERB views.</p>
       #{code(GEM_LINE,'Gemfile')}
-      #{code("bundle install\nbundle exec bauplan-ui install",'Terminal')}
-      <p>The installer copies the stylesheet and script into <code>public/bauplan-ui</code>. Load both files in your application layout and include the helper in <code>ApplicationHelper</code>.</p>
+      #{code("bundle install\nbundle exec bauplan-ui install\nbundle exec bauplan-ui doctor",'Terminal')}
+      <p>The installer copies the stylesheet, script and optional <a href="themes.html#preferences">theme compiler</a> into <code>public/bauplan-ui</code>. The doctor command compares the three files with the installed gem. Load the stylesheet and main script in your application layout and include the helper in <code>ApplicationHelper</code>.</p>
       #{code(%(<link rel="stylesheet" href="/bauplan-ui/bauplan-ui.css">\n<script defer src="/bauplan-ui/bauplan-ui.js"></script>),'Layout head')}
       #{code("module ApplicationHelper\n  include BauplanUI::Helper\nend",'app/helpers/application_helper.rb')}
       <h2 id="render">2. Render a component</h2><p>Wrap the components in an element with <code>class="bpu"</code> to apply the theme. Phlex escapes text and attribute values.</p>
       #{code(%(<main class="bpu" data-theme="light">\n  <%= bauplan_ui(ui: :button, label: "New project", icon: :plus,\n             variant: :primary, href: new_project_path) %>\n</main>),'ERB')}
       <p>The <a href="components.html">catalog</a> shows each example in Ruby and JSON. The installer skips sample images. Replace <code>/art/</code> and <code>/people/</code> with your own paths or copy those folders from <code>studio/</code> into <code>public/</code>.</p><p>To change the theme, export CSS from the <a href="themes.html">theme editor</a> and load it after <code>bauplan-ui.css</code>.</p>
+      <h2 id="rails-layouts">Rails layouts</h2>
+      #{readme("Rails layouts").sub("#{REPO}/blob/main/examples/decision_dialog.rb","examples/decision_dialog.rb")}
       <h2 id="inline">Inline text</h2>
       #{readme("Inline text")}
       <h3>Translated sentences</h3>
@@ -39,8 +41,8 @@ module Site
       <p>Set <code>type: :submit</code> on the save button. The default button does not submit the form. For file inputs, the helper enables multipart encoding.</p><p>Give fields stable IDs so the error summary can link to them. By default, Rails helpers generate a new scope for each render. To keep IDs stable across Turbo morphs or cached fragments, pass a unique scope such as <code>scope: dom_id(@user)</code>.</p>
       <h2 id="agents">4. Set up your agent</h2><p>Give your agent the <a href="llms.txt">authoring instructions</a> and the <a href="#{SKILL}">BauplanUI skill</a>. The gem ships the skill. For Claude Code, copy it into your app:</p>
       #{code(%(mkdir -p .claude/skills/bauplan-ui\ncp "$(bundle show bauplan_ui)/#{SKILL}" .claude/skills/bauplan-ui/),'Terminal')}
-      <p>Discover one component at a time. <code>list --details</code> summarizes every node and <code>--compact</code> returns one entry without the shared reference. The full <a href="contract.json">component contract</a> has everything.</p>
-      #{code("bundle exec bauplan-ui list --details\nbundle exec bauplan-ui contract dialog --compact\nbundle exec bauplan-ui example dialog > dialog.json\nbundle exec bauplan-ui check dialog.json\nbundle exec bauplan-ui render dialog.json",'Terminal')}
+      <p>Start with a workflow: <code>guide screens</code>, <code>guide forms</code>, <code>guide overlays</code> or <code>guide actions</code>. Filter by component kind and look up the constraints on one component. The full <a href="contract.json">component contract</a> has everything.</p>
+      #{code("bundle exec bauplan-ui guide screens\nbundle exec bauplan-ui list --details --kind screen,layout,group\nbundle exec bauplan-ui contract dialog --compact\nbundle exec bauplan-ui example dialog > dialog.json\nbundle exec bauplan-ui check dialog.json\nbundle exec bauplan-ui render dialog.json",'Terminal')}
       <p><a href="verify.html">BauplanUI Verify</a> reports the path to each invalid property. Your agent can fix that property and run the check again.</p><p>Only render trees that your app defines. Never accept a tree from a request. Keep business rules and database writes in Rails.</p>
       <h2 id="extend">5. Register a recipe</h2><p>A recipe combines existing components under a new name. Register it once when Rails starts. Each required slot needs at least one component of an allowed kind. The recipe must return the kind it declares.</p><p>Add <code>description:</code> and <code>example:</code>, and your node appears in <code>list</code>, <code>contract</code>, <code>schema</code> and <code>example</code> like a built-in one. The example must render outside Rails. For your own content inside a library overlay button, use <a href="#{REPO}/blob/main/AGENT.md#project-components"><code>register_opener</code></a>.</p>
       #{code(File.read('examples/extension.rb'),'Ruby')}
@@ -82,6 +84,10 @@ module Site
       <<~HTML
       <div class="wrap"><div class="page-head"><div class="eyebrow">Themes</div><h1>Customize your theme</h1><p>Preview changes across all components. Your browser saves the six settings. Export the CSS to use both light and dark modes in your app.</p></div>
       <div class="theming">#{controls}<div class="theme-output"><div class="theme-demo">#{render(sample_card)}#{render(example('metric'))}</div>#{code('/* Live theme */','CSS')}</div></div>
+      <section id="preferences" class="project-guide prose">
+        <h2>Live theme preferences</h2>
+        #{readme("Live theme preferences")}
+      </section>
       <section id="project" class="project-guide">
         <div class="eyebrow">Project component</div>
         <h2>Drawing review board</h2>

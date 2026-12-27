@@ -100,7 +100,7 @@ module Site
         ]) %>
       ERB
       <h2 id="errors">Validation and translations</h2><p>BauplanUI marks fields as required when the model has an unconditional presence validator. Use <code>required: false</code> to remove the browser check. Always validate on the server. If validation fails, render the same object so users can see their entries and errors. BauplanUI leaves password and file inputs blank.</p>
-      <p>Errors appear next to controls. The optional summary links to Rails field IDs. When overriding an ID, pass a corresponding mapping such as <code>f.error_summary fields: { name: "custom_name" }</code>. Use a summary inside each nested builder for child errors.</p>
+      <p>Inline errors omit the attribute name. The optional summary uses full messages and links to Rails field IDs. Text inputs show the rejected value before type casting when the model exposes it. When overriding an ID, pass a corresponding mapping such as <code>f.error_summary fields: { name: "custom_name" }</code>. Use a summary inside each nested builder for child errors.</p>
       #{code(<<~YAML, 'config/locales/en.yml')}
         en:
           helpers:
@@ -152,7 +152,7 @@ module Site
       #{code("import * as ActiveStorage from \"@rails/activestorage\"\nActiveStorage.start()", 'For direct uploads · application.js')}
       #{code('<%= f.file_upload :cover, direct_upload: true, accept: "image/*" %>', 'ERB')}
       <p>For direct uploads, install Active Storage and load its JavaScript once. After a validation error, a signed ID lets the user keep a stored file. If a file never reached storage, the user must select it again. Your app must authorize attachments and remove abandoned blobs.</p>
-      <h2 id="turbo">Turbo Frames and Streams</h2><p>Render the form in a frame with a stable ID. A failed submit should return the same frame and a 422 status. On success, redirect with 303 or send a Turbo Stream replacing the form. Keep <code>csrf_meta_tags</code> in the layout and load Turbo and bauplan-ui.js once.</p>
+      <h2 id="turbo">Turbo Frames and Streams</h2><p>Render the form in a frame with a stable ID. A failed submit should return the same frame and a 422 status. A 303 updates only the matching frame. Send Turbo Stream updates for changes outside it, such as a new name in a list. Keep <code>csrf_meta_tags</code> in the layout and load Turbo and bauplan-ui.js once.</p>
       #{code(<<~ERB, 'app/views/projects/edit.html.erb')}
         <%= turbo_frame_tag "project_editor" do %>
           <%= render "form" %>
@@ -173,7 +173,7 @@ module Site
       <h2 id="drafts">Turbo drafts</h2>
       #{readme('Turbo drafts')}
       <h2>Open an editor from the server</h2>
-      <p>Return a sheet, dialog or drawer with <code>open: true</code> instead of a local trigger. If validation fails, return status 422 and render the same frame with the invalid object and <code>open: true</code>. Without JavaScript, the dialog remains visible but non-modal. Provide a normal navigation link back.</p>
+      <p>Return a sheet, dialog or drawer with <code>open: true</code> instead of a local trigger. If validation fails, return status 422 and render the same frame with the invalid object and <code>open: true</code>. Only return the sheet for a frame request. For a direct URL or a browser without JavaScript, render a regular edit form and a link back. After a successful frame save, replace the changed row, clear the editor and return focus to the edit link.</p>
       #{code(<<~ERB, 'Inside a Turbo Frame')}
         <%= bauplan_ui_form({
           ui: :sheet, open: true, title: "Edit project",

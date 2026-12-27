@@ -11,6 +11,7 @@ bundle exec ruby test/readiness/server.rb inspections
 bundle exec ruby test/readiness/server.rb drawings
 ```
 
+- [Drawing desk](review.cjs). Run `bundle exec ruby test/readiness/server.rb review`. Choose Changes requested, open A-502 and edit its reviewer. Clear the name, try a save, then correct it and check the updated result. Open Settings, change the reviewer name without saving it, and submit an invalid Studio email. Check that the reviewer draft survives the other form’s response. Try a direct editor URL and the archive confirmation without JavaScript.
 - [Live drawing review](live/README.md). Run `node test/readiness/live/check.cjs` to check two independent sessions editing the same record over Action Cable.
 - [Drawing register](drawings.cjs). Switch between English and German. Check the word order, follow the reviewer link and archive a drawing from the menu. Without JavaScript, use the confirmation page and its native form.
 - [Glass pavilion](inspections.cjs). Open Inspection, try the temporary checks and edit the inspection. Hold the sill for repair without assigning a trade, recover from the error and save. Release it and check that the server ignores the inactive trade even without JavaScript. The card renders an authorized Ruby object with a project component; the actions use a project icon.

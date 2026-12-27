@@ -1,0 +1,12 @@
+<% content_for :title, "Settings" %>
+<%= bauplan_ui ui: :page_header, title: "Settings" %>
+
+<%= turbo_frame_tag "studio_settings" do %>
+  <%= bauplan_ui_form studio_settings, model: @studio, url: studio_path(@studio, @context),
+        scope: [:settings, @studio], html: {novalidate: true} %>
+<% end %>
+
+<%= turbo_frame_tag "reviewer_settings" do %>
+  <%= bauplan_ui_form reviewer_editor(:settings), model: @reviewer, url: reviewer_path(@reviewer, @context),
+        scope: [:settings, @reviewer], html: {novalidate: true} %>
+<% end %>

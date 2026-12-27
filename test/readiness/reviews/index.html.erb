@@ -1,0 +1,20 @@
+<% content_for :title, "Review queue" %>
+<% unless turbo_frame_request_id == "reviewer_editor" %>
+  <%= bauplan_ui ui: :page_header, id: "drawings", title: "Review queue",
+      description: "#{@studio.name} · #{pluralize(@reviews.size, "drawing")}",
+      actions: @review ? [{ui: :button, variant: :ghost, icon: "arrow-down", label: "View #{@review.number}", href: "#drawing"}] : [] %>
+  <% if (feedback = archive_feedback) %>
+    <%= bauplan_ui feedback %>
+  <% end %>
+  <%= bauplan_ui review_filters %>
+  <%= bauplan_ui review_results %>
+  <%= turbo_frame_tag "archive_editor", data: {archive_queue: root_path(@context)} %>
+<% end %>
+
+<%= turbo_frame_tag "reviewer_editor" do %>
+  <% if turbo_frame_request_id == "reviewer_editor" && @review %>
+    <%= turbo_stream.replace "drawing" do %>
+      <%= bauplan_ui drawing_detail %>
+    <% end %>
+  <% end %>
+<% end %>

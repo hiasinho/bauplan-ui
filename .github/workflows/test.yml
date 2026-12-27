@@ -39,8 +39,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: bundle exec ruby bin/bauplan-ui verify
       - run: bundle exec ruby -e 'Dir["test/**/*_test.rb"].sort.each { |f| require_relative f }'
+      - name: Select native choices in Capybara
+        run: bundle exec ruby test/choice_capybara.rb
       - name: Render with the optional Phlex Rails adapter
-        run: BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/phlex_integration_test.rb
+        run: |
+          BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/phlex_integration_test.rb
+          BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/rails_body_test.rb
       - name: Check optional RuboCop plugin
         run: |
           bundle exec ruby -e 'Dir["rubocop/test/**/*_test.rb"].sort.each { |f| require_relative f }; abort "Plugin tests missing" unless defined?(Minitest)'
@@ -63,7 +67,7 @@ jobs:
       # Render both revisions on this runner, with the same fonts and browser.
       - uses: actions/checkout@v4
         with:
-          ref: 8734f4758531318405de925dc2d715b36ec966e6 # approved v1.4.0, built with its own tools
+          ref: 99d6243373f6c911e016f8f48e5590c8052e27dc # approved v2.5.1, built with its own tools
           path: build/baseline
           persist-credentials: false
       - name: Compare with the approved release
@@ -125,11 +129,14 @@ jobs:
           SHOTS: '1'
         run: |
           for engine in firefox webkit; do
+            CHOICE_ENGINE="$engine" node test/modules/choice_targets.cjs
+            BUTTON_ENGINE="$engine" node test/modules/button_context.cjs
             HINT_ENGINE="$engine" node test/modules/inline_hints.cjs
             OPENER_ENGINE="$engine" node test/modules/project_opener.cjs
             OVERLAY_ENGINE="$engine" node test/modules/overlays.cjs
             READINESS_ENGINE="$engine" node test/modules/stream_drafts.cjs
             READINESS_ENGINE="$engine" node test/readiness/drawings.cjs
+            READINESS_ENGINE="$engine" node test/readiness/review.cjs
             READINESS_ENGINE="$engine" node test/readiness/live/check.cjs
           done
       - run: npm run adaptive

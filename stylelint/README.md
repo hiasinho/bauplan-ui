@@ -44,7 +44,7 @@ Run `npx stylelint "app/assets/stylesheets/components/**/*.css"` in CI. Do not l
 
 The rule flags literal colors, font sizes and weights, spacing, corners, shadow lengths, border widths and motion durations. It also checks the spelling of `--bpu-*` references and reserves those names for the library. Discover tokens with `bundle exec bauplan-ui tokens`. Use a project prefix such as `--floor-*` for local aliases.
 
-Grid tracks, positions, dimensions, path geometry and transforms belong to the component. Zero, inherited values, system colors and token-based calculations are useful too. For a fixed color sample or another deliberate exception, keep the reason next to the declaration:
+Grid tracks, positions, dimensions, path geometry, transforms and `@font-face` descriptors (`font-family`, `font-weight`, `font-style`, `font-stretch`, `src` and font metrics) belong to the component; `@font-face` still warns on reserved or invalid token names. Zero, inherited values, system colors and token-based calculations are useful too. For a fixed color sample or another deliberate exception, keep the reason next to the declaration:
 
 ```css
 .bpu-proof {
@@ -53,4 +53,18 @@ Grid tracks, positions, dimensions, path geometry and transforms belong to the c
 }
 ```
 
-There is no autofix. The rule cannot infer meaning, follow arbitrary variables across files, check contrast or prove that a token is appropriate for its use. Review the rendered result in both schemes.
+## Scope selectors to elements you own
+
+BauplanUI defines its built-in styles inside `@layer bauplan_ui.*`. In CSS Cascade Layers, any unlayered rule overrides layered rules regardless of specificity. An unlayered element selector can use valid tokens, pass `bauplan-ui/use-tokens` and still break built-in controls inside `.bpu`:
+
+```css
+/* Collides with layered BauplanUI buttons even though the tokens are valid. */
+button { padding: var(--bpu-space-sm); color: var(--bpu-ink); }
+
+/* Isolates styles to markup the application owns. */
+.floor-key-toggle { padding: var(--bpu-space-sm); color: var(--bpu-ink); }
+```
+
+The same applies to descendant element selectors on containers that hold BauplanUI slots (such as `.bpu-floor-key button`): they reach into nested library components. Attach scoped project classes to the elements your renderer owns, and never target BauplanUI's internal classes or DOM structure.
+
+There is no autofix. The rule intentionally checks declarations only instead of policing selectors with brittle heuristics, and it cannot infer meaning, follow arbitrary variables across files, check contrast or prove that a token is appropriate for its use. Review the rendered result in both schemes.

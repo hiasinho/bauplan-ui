@@ -1,7 +1,9 @@
 module ApplicationHelper
   include BauplanUI::Helper
 
-  def desk_page(title:, children:, description: nil, actions: [], width: :wide)
+  # Pass node trees as children:, or a block for template output such as a
+  # model-bound form. Both share the shell, heading and flash messages.
+  def desk_page(title:, children: [], description: nil, actions: [], width: :wide, &body)
     content_for :title, title
     heading = {ui: :page_header, title:, description:, actions: actions.presence}.compact
     navigation = [
@@ -13,7 +15,7 @@ module ApplicationHelper
     ].map do |controller, label, href, icon|
       {label:, href:, icon:, primary: true, current: controller_name == controller}
     end
-    bauplan_ui({
+    shell = {
       ui: :app_shell, id: "toolroom", label: "navigation", width:,
       brand: {title: "Toolroom", detail: "Northbank Tool Library", icon: :package, href: root_path},
       header: [{ui: :text, role: :caption, text: Date.current.strftime("%A, %-d %B %Y")}],
@@ -23,9 +25,14 @@ module ApplicationHelper
         {ui: :form, url: session_path, method: :delete, children: [
           {ui: :button, type: :submit, label: "Sign out", icon: "log-out", variant: :ghost, size: :sm}
         ]}
-      ],
-      main: [heading, *messages, *children]
-    }, scope: controller_name)
+      ]
+    }
+    main = [heading, *messages, *children]
+    return bauplan_ui(shell.merge(main:), scope: controller_name) unless body
+
+    bauplan_ui(shell, scope: controller_name) do
+      safe_join([*main.map { |node| bauplan_ui(node) }, capture(&body)])
+    end
   end
 
   # All four registers use real GET forms. Loan views use links with counts;

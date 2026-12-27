@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <%= csrf_meta_tags %>
+    <title><%= yield :title %> · Drawing desk</title>
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/turbo.min.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body class="bpu" data-theme="<%= params[:theme] == "dark" ? "dark" : "light" %>">
+    <%= bauplan_ui(review_workspace) do %>
+      <%= yield %>
+    <% end %>
+  </body>
+</html>
