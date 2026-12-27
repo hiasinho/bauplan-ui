@@ -73,8 +73,8 @@ module BauplanUI
       fields.each do |key, type|
         props[key.to_s] = if group && type == :children
           array({"$ref" => "#/$defs/#{group}"}, 0)
-        elsif name && type == :attrs && RESERVED.key?(key)
-          attributes(key)
+        elsif name && type == :attrs && (space = BauplanUI.attribute_spaces(name)[key])
+          attributes(space)
         else
           value(type)
         end

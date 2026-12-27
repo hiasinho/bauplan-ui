@@ -24,6 +24,8 @@
   .bpu .bpu-modal:not([open]),.bpu-float:not(:popover-open),.bpu-toast:not(:popover-open),
   .bpu-menu-item[hidden],.bpu-command-empty[hidden] { display:none }
   .bpu .bpu-modal { width:min(420px,92vw); max-height:90dvh; padding:var(--pad) }
+  /* Leave room for the whole focus ring when Tab scrolls a long editor. */
+  .bpu :is(.bpu-modal,.bpu-dialog > dialog) { scroll-padding-block:24px }
   .bpu .bpu-modal::backdrop { background:rgb(8 9 10 / .36); backdrop-filter:blur(4px) }
   /* A server-opened modal paints in its final place before the script promotes it. */
   .bpu :is(.bpu-modal,.bpu-dialog > dialog)[open]:not(:modal) { position:fixed; z-index:1000 }

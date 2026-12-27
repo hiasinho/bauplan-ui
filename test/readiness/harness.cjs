@@ -29,6 +29,7 @@ async function audit(page, {scripts = true} = {}) {
   // A 422 can replace an already-open sheet. Measure the replacement's resting
   // contrast, not a frame of its entrance. Leave persistent animations alone.
   await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].every(dialog =>
+    getComputedStyle(dialog).opacity === '1' &&
     dialog.getAnimations().every(animation => animation.playState !== 'running' ||
       !Number.isFinite(animation.effect?.getComputedTiming().endTime))));
   if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});

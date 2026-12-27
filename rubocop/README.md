@@ -1,12 +1,12 @@
 # rubocop-bauplan_ui
 
-Optional RuboCop plugin for Ruby code that authors BauplanUI nodes. Version 2.6.0 uses the `bauplan_ui` 2.6.0 registry and RuboCop `>= 1.72, < 2`. The core gem does not install RuboCop.
+Optional RuboCop plugin for Ruby code that authors BauplanUI nodes. Version 2.7.0 uses the `bauplan_ui` 2.7.0 registry and RuboCop `>= 1.72, < 2`. The core gem does not install RuboCop.
 
 Use the same Git tag for both gems in the application's `Gemfile`. Keep the core entry only once, then run `bundle install`:
 
 ```ruby
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.6.0"
-gem "rubocop-bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.6.0",
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.7.0"
+gem "rubocop-bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.7.0",
     group: :development, require: false
 ```
 

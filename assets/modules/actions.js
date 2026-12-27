@@ -6,7 +6,7 @@
   document[key] = true;
   // window.BauplanUI.config.confirm may be set before or after this file loads.
   (window.BauplanUI ??= {}).config ??= {};
-  const interactive = 'a,button,input,select,textarea,label,summary,details,dialog,[popover],audio,video,[contenteditable],[tabindex],[role=button],[role=link],[role=checkbox],[aria-disabled=true],[data-action]';
+  const interactive = 'a,button,form,input,select,textarea,label,summary,details,dialog,[popover],audio,video,[contenteditable],[tabindex],[role=button],[role=link],[role=checkbox],[aria-disabled=true],[data-action]';
   function surface(event) {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
     const host = event.target.closest('.bpu [data-bpu-surface]');

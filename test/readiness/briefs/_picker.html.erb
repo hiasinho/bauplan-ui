@@ -1,0 +1,7 @@
+<%= bauplan_ui ui: :stack, id: "contact_picker" do %>
+  <%= fields_for :brief, @brief, builder: BauplanUI::FormBuilder do |f| %>
+    <%= f.bauplan_ui ui: :native_select, attribute: :contact_id, label: "Site contact", required: true,
+          placeholder: "Choose a contact", autofocus: @contact.persisted?,
+          options: @contacts.map { |c| {value: c.id.to_s, label: "#{c.name} · #{c.email}"} } %>
+  <% end %>
+<% end %>

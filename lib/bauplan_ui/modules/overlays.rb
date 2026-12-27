@@ -124,11 +124,11 @@ module BauplanUI
   %i[drawer sheet].each do |kind|
     register kind, kind: :action,
       required: {title: :text, children: OVERLAY_BODY},
-      optional: BASE.merge(OVERLAY_OPEN).merge(description: :text, footer: ACTIONS,
+      optional: BASE.merge(OVERLAY_OPEN).merge(description: :text, footer: ACTIONS, dialog_data: :attrs,
                            **(kind == :sheet ? {side: %w[start end]} : {})), rules: OVERLAY_OPEN_RULES do |n|
       overlay(n) do |key|
         # A bare open attribute is the no-script fallback. The script promotes it to a modal.
-        dialog(id: key, class: "bpu-panel bpu-modal bpu-#{kind}", open: n[:open],
+        dialog(**attrs(data: n[:dialog_data]), id: key, class: "bpu-panel bpu-modal bpu-#{kind}", open: n[:open],
                aria_labelledby: part_id(key, "title"),
                aria_describedby: n[:description] && part_id(key, "description"),
                data_bpu_side: kind == :sheet ? n.fetch(:side, "end") : nil) do

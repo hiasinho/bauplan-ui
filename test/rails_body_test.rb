@@ -44,10 +44,13 @@ class RailsBodyTest < Minitest::Test
   end
 
   def test_supported_bodies_name_a_default_slot_of_a_shipped_node
-    assert_equal({"app_shell" => :main, "sidebar" => :children}, BauplanUI::RAILS_BODIES)
+    assert_equal({"app_shell" => :main, "sidebar" => :children, "page" => :main,
+                  "card" => :children, "dialog" => :children, "sheet" => :children, "stack" => :children,
+                  "cluster" => :children, "split" => :children, "grid" => :children}, BauplanUI::RAILS_BODIES)
     assert_predicate BauplanUI::RAILS_BODIES, :frozen?
     BauplanUI::RAILS_BODIES.each do |name, slot|
-      assert_includes BauplanUI.registry.fetch(name)[:required].fetch(slot)[:slot], :layout
+      type = BauplanUI.registry.fetch(name)[:required].fetch(slot)
+      assert type == :children || type[:slot].include?(:layout), name
     end
   end
 
@@ -101,6 +104,22 @@ class RailsBodyTest < Minitest::Test
     before = Marshal.load(Marshal.dump(node))
     assert_includes erb("<%= bauplan_ui(node) do %><p>Plan</p><% end %>", node: node), "<p>Plan</p>"
     assert_equal before, node
+  end
+
+  def test_capture_honors_the_current_safety_of_the_return_value
+    body = " <em>Study & model</em> ".html_safe
+    body.strip!
+    refute_predicate body, :html_safe?
+    doc = parse(@view.bauplan_ui(ui: :card) { body })
+    assert_empty doc.css("em")
+    assert_equal body.to_s, doc.at_css("section").text
+  end
+
+  def test_bad_arguments_in_blocks_keep_the_ordinary_diagnostic_path
+    invalid("$.ui", "expected a component name, got Array") { @view.bauplan_ui(ui: [Drawing.new]) { "x" } }
+    invalid("scope", "expected letters") do
+      @view.bauplan_ui(ui: :stack) { @view.bauplan_ui(ui: :card, scope: "a b") { "x" } }
+    end
   end
 
   def test_plain_output_is_escaped_by_rails
@@ -184,7 +203,7 @@ class RailsBodyTest < Minitest::Test
   def test_rejections_happen_before_the_block_runs
     ran = false
     body = proc { ran = true; "x" }
-    invalid("$", "button takes no block; only app_shell and sidebar do") { @view.bauplan_ui(ui: :button, label: "Save", &body) }
+    invalid("$", "button takes no block; only app_shell, sidebar, page, card, dialog, sheet, stack, cluster, split and grid do") { @view.bauplan_ui(ui: :button, label: "Save", &body) }
     invalid("$.ui", "Try app_shell") { @view.bauplan_ui(ui: :app_shel, &body) }
     invalid("$", "expected object with ui") { @view.bauplan_ui("app_shell", &body) }
     invalid("$", "keys must be names") { @view.bauplan_ui({1 => 2}, &body) }

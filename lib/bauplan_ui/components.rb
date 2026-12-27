@@ -94,14 +94,15 @@ module BauplanUI
   end
 
   register :dialog, kind: :action, required: {title: :text, children: BODY},
-    optional: BASE.merge(trigger: {node: [:action]}, open: :bool, description: :text, footer: ACTIONS),
+    optional: BASE.merge(trigger: {node: [:action]}, open: :bool, description: :text, footer: ACTIONS, dialog_data: :attrs),
     rules: [{opener: :trigger}, {any: %i[trigger open]}] do |n|
     key = next_id
     close = {ui: "button", icon: "x", label: ui_t("dialog.close"), variant: "ghost", icon_only: true, close: true, commandfor: key, command: "close"}
     div(**attrs(n), class: "bpu-dialog") do
       draw(n[:trigger].merge(commandfor: key, command: "show-modal")) if n[:trigger]
       # A bare open attribute is the no-script fallback. The overlays script promotes it to a modal.
-      dialog(id: key, class: "bpu-panel", open: n[:open], aria_labelledby: part_id(key, "title"),
+      dialog(**attrs(data: n[:dialog_data]), id: key, class: "bpu-panel", open: n[:open],
+             aria_labelledby: part_id(key, "title"),
              aria_describedby: n[:description] && part_id(key, "description")) do
         div(class: "bpu-panel-head") do
           div do

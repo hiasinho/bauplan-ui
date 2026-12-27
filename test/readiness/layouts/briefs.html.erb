@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Site briefs" %> · Studio desk</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tags %>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/turbo.min.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body class="bpu" data-bpu-fields data-theme="<%= params[:theme] == "dark" ? "dark" : "light" %>">
+    <main><%= yield %></main>
+  </body>
+</html>

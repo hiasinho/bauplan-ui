@@ -6,12 +6,19 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.6.0"
+  VERSION = "2.7.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
   ICONS = JSON.parse(File.read(File.join(__dir__, "bauplan_ui/icons.json"))).freeze
   RESERVED = {data: %w[ui ratio variant size square full tone error kind role gap align justify columns density theme state bpu], aria: %w[busy invalid describedby label hidden pressed]}.freeze
+  # Maps component props to the attribute namespace on the receiving element.
+  ATTRIBUTE_SPACES = {data: :data, aria: :aria}.freeze
+  MODAL_SPACES = ATTRIBUTE_SPACES.merge(dialog_data: :data).freeze
+  def self.attribute_spaces(name)
+    %w[dialog sheet drawer].include?(name) ? MODAL_SPACES : ATTRIBUTE_SPACES
+  end
+
   ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
     tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar app_shell
     combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
@@ -209,9 +216,9 @@ module BauplanUI
         next unless h.key?(k)
         out[k] = check(h[k], prop_type(name, h, k, type, allowed), "#{path}.#{k}", form: form)
       end
-      RESERVED.each do |namespace, keys|
+      attribute_spaces(name).each do |namespace, space|
         out[namespace]&.each_key do |k|
-          if keys.include?(k) || k.start_with?("bpu-")
+          if RESERVED.fetch(space).include?(k) || k.start_with?("bpu-")
             fail_at("#{path}.#{namespace}.#{k}", "reserved by BauplanUI; use a component prop instead")
           end
         end
@@ -440,6 +447,8 @@ module BauplanUI
         owner = value[:id] || value.object_id if value[:ui] == "form"
         if value[:ui] == "button" && value[:formaction]
           (@alternate_forms ||= {})[value[:form] || owner] = true
+        elsif value[:ui] == "input" && value[:type] == "file" && value[:form]
+          (@upload_forms ||= {})[value[:form]] = true
         end
         value.each_value { |item| reserve_ids(item, owner) }
       when Array
@@ -469,7 +478,7 @@ module BauplanUI
     def draw(node)
       send("draw_#{node.fetch(:ui)}", node)
     rescue Invalid => e
-      raise if e.path.start_with?("$")
+      raise if e.path.start_with?("$") || e.path == "scope"
       origin = node.instance_variable_get(:@bauplan_ui_path) || "$"
       path = origin + e.path.delete_prefix(node[:ui].to_s)
       raise Invalid.new(path, "#{e.path}: #{e.detail}")

@@ -38,6 +38,10 @@ assert(text('llms.txt').includes('/tokens.json') && text('llms.txt').includes('/
 for(const key of Object.keys(tokens))assert(text('themes.html').includes('<code>'+key+'</code>'),key);
 assert(text('forms.html').includes('turbo_stream_action_tag'));
 assert(text('forms.html').includes('Action Cable'));
+assert(text('verify.html').includes('checkFocus(page)'));
+assert(text('docs.html').includes('dialog_data:'));
+assert(prompt.includes('data-bpu-fields'));
+assert(text('llms.txt').includes('forms.html#native'));
 for (const part of ['id="openers"', 'appearance: :bare', 'render_phlex PlanCard.new', 'numbering guide'])
   assert(text('docs.html').includes(part), part);
 for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','contract/form.json','contract/conditional.json'])assert(text('llms.txt').includes('https://hiasinho.github.io/bauplan-ui/'+link),'llms.txt misses '+link);
@@ -215,6 +219,20 @@ for(const link of [playbook,skill,'install.txt','en.yml','verify.html#rubocop','
     assert(await p.locator('#preview .bpu-data-steps').evaluate(n=>n.firstElementChild.offsetTop===n.lastElementChild.offsetTop&&n.offsetWidth<100));
     await p.setViewportSize({width:1280,height:800});
     await p.goto(origin+'forms.html');
+    const visitName = p.locator('#visit_name');
+    const fieldHeight = () => visitName.evaluate(input=>input.offsetHeight);
+    const styled = await fieldHeight();
+    await visitName.fill('Roof garden');
+    await p.selectOption('#visit_zone',{label:'Edinburgh'});
+    assert.equal(await p.locator('#visit-value').textContent(),'Europe/London');
+    await p.locator('#field-style').press('Space');
+    assert(await fieldHeight()<styled);
+    assert.equal(await visitName.inputValue(),'Roof garden');
+    assert.equal(await p.locator('#visit_zone').evaluate(select=>select.selectedOptions[0].text),'Edinburgh');
+    await p.selectOption('#visit_zone',{label:'Tokyo'});
+    assert.equal(await p.locator('#visit-value').textContent(),'Asia/Tokyo');
+    await p.locator('#field-style').press('Space');
+    assert.equal(await fieldHeight(),styled);
     await p.fill('#project_name','Atrium <east>');
     await p.locator('#project_public').press('Space');
     await p.click('#project_tag_ids-trigger');

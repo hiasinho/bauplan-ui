@@ -16,7 +16,7 @@ class ReleaseTest < Minitest::Test
     assert_includes gemspec.files, "lib/bauplan_ui/en.json"
     assert_empty gemspec.files.grep(%r{\A(?:rubocop|apps)/})
     %w[lib/bauplan_ui/phlex_integration.rb assets/component-tokens.json stylelint/package.json stylelint/index.mjs stylelint/tokens.json
-       tools/preview.mjs examples/decision_dialog.rb assets/theme.js examples/revision_board.rb examples/revision_board.css
+       tools/preview.mjs tools/focus.mjs assets/modules/native_fields.css examples/decision_dialog.rb assets/theme.js examples/revision_board.rb examples/revision_board.css
        examples/revision_board.states.mjs docs/COMPONENTS.md].each { |file| assert_includes gemspec.files, file }
     plugin = JSON.parse(File.read(File.join(BauplanUI::ROOT, "stylelint/package.json")))
     assert_equal BauplanUI::VERSION, plugin.fetch("version")

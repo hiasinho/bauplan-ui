@@ -192,8 +192,8 @@
   }
   function rail(root, collapsed) {
     root.dataset.bpuCollapsed = String(collapsed);
-    root.querySelector('[data-bpu-toggle=rail]')?.setAttribute('aria-expanded', String(!collapsed));
-    for (const link of root.querySelectorAll('.bpu-sidebar-panel :is(li > .bpu-nav-link,summary)')) {
+    toggles(root)[1]?.setAttribute('aria-expanded', String(!collapsed));
+    for (const link of root.querySelectorAll(':scope > .bpu-sidebar-frame > .bpu-sidebar-panel > nav .bpu-nav-link')) {
       if (collapsed) link.title = link.querySelector('.bpu-nav-label').textContent;
       else link.removeAttribute('title');
     }
@@ -298,7 +298,7 @@
       const root = toggle.closest('.bpu-sidebar');
       return rail(root, root.dataset.bpuCollapsed !== 'true');
     }
-    const summary = within(event, '.bpu-sidebar-panel summary');
+    const summary = within(event, '.bpu-sidebar-panel > nav summary.bpu-nav-link');
     const root = summary?.closest('.bpu-sidebar');
     if (root?.dataset.bpuCollapsed === 'true' && inline(root)) {
       event.preventDefault();

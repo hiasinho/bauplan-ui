@@ -22,8 +22,12 @@ The detailed list is one JSON object, not JSON Lines. Parse the whole output or 
 | Need | Use |
 | --- | --- |
 | Edit a record | `bauplan_ui_form(tree, model: record)`, controls bound with `attribute:` |
-| Edit a record in ERB | `form_with model: record, builder: BauplanUI::FormBuilder` |
+| Edit a record in ERB | `form_with model: record, builder: BauplanUI::FormBuilder` (`f.input`, `f.textarea`, etc.) |
+| Style ordinary Rails form helpers (`select_tag`/`options_for_select`, time zone aliases) | `<body class="bpu" data-bpu-fields>` once in layout, `data: {bpu_fields: true}` per form, or opt out with `data-bpu-fields="false"` |
+| Wrap Rails partials or forms in a container or overlay | `bauplan_ui` block on `app_shell`/`page` (`main:`) or `sidebar`, `card`, `stack` (no dividers), `cluster`, `grid`, `split`, `sheet`, `dialog` (`children:`) |
 | A form inside a larger tree, such as filters | `{ui: :form, url:, method:, id:, children:}`, controls with `name:` |
+| Submit fields to a sibling form without nesting | `form: :id` on `input`, `textarea`, `native_select` or `button` |
+| Attach Stimulus hooks to the native `<dialog>` | `dialog_data:` on `dialog`, `sheet`, `drawer` (`data:` stays on the wrapper) |
 | Fields that depend on one control | `{ui: :conditional, source:, checked:}` or `equals:` |
 | Keep input during a background Turbo morph | `data: {preserve_draft: true}` on the Rails form |
 | A pattern used twice | A helper returning a tree, or `BauplanUI.compose` for a typed, discoverable node |
@@ -36,7 +40,7 @@ The detailed list is one JSON object, not JSON Lines. Parse the whole output or 
 | A project glyph | `BauplanUI.register_icon` |
 | A renderer for an application object | `register` with `{ruby: NamedClass}`; Ruby only, portable data first |
 
-- **`form`:** `method` is required: `get`, `post`, `put`, `patch` or `delete`. It also takes `data` and `aria`. Never nest forms, or put a `form` node inside `bauplan_ui_form`. Rails rendering supplies CSRF; standalone output is illustration only. Put `formnovalidate: true` on a submit button that should skip browser validation. The server still validates.
+- **`form`:** `method` is required: `get`, `post`, `put`, `patch` or `delete`. It also takes `data` and `aria`. Never nest forms, or put a `form` node inside `bauplan_ui_form`. Typed `input`, `textarea`, `native_select` and `button` accept `form: :id` to submit and validate with a sibling form instead of an enclosing one (file inputs need multipart on the owning form). Rails rendering supplies CSRF; standalone output is illustration only. Put `formnovalidate: true` on a submit button that should skip browser validation. The server still validates.
 - **`conditional`:** `source` is the rendered ID of one checkbox, switch, select, input or radio group. Read it from the HTML rather than guessing. Inactive fields sit in a hidden, disabled fieldset, so they are not submitted. Without JavaScript they stay reachable and may arrive anyway. Enforce the rule on the server both ways. `legend:` is optional.
 
 Try composing built-ins without CSS first. Copy [`examples/decision_dialog.rb`](../examples/decision_dialog.rb) for a reusable overlay with its own form. Register recipes once at boot with a description and runnable example. See the [project component guide](COMPONENTS.md) before adding a custom renderer or CSS.
@@ -102,8 +106,8 @@ Fix the criteria and pass marks before drawing anything. Score 0 (fails), 1 (hes
 | Orientation | Project, task and save state are readable as text on every screen |
 | Small screen | At 390×844, room and summary are visible without scrolling; no sideways page scroll |
 | Recovery | No failure loses typed input |
-| Keyboard | The job completes without a pointer, with visible focus |
-| Touch | Targets are about 44 px in a coarse-pointer context |
+| Keyboard | The job completes without a pointer, with visible focus never covered by sticky bars, footers or overlays |
+| Touch | Native mobile density in a coarse-pointer context (~44 px targets, readable spacing) |
 
 Outline two layouts as short lists of regions in reading order. Score both on what an outline can show, pick one and note why. Score the built screen again from evidence, not intent.
 
@@ -123,7 +127,7 @@ Outline two layouts as short lists of regions in reading order. Score both on wh
 
 Include `BauplanUI::Helper` in `ApplicationHelper`. Run `bundle exec bauplan-ui install`: by default it writes `bauplan-ui.css`, `bauplan-ui.js` and `theme.js` into `public/bauplan-ui`. Load the CSS and defer `bauplan-ui.js`; load `theme.js` only if you use the theme API in the browser. Run `bundle exec bauplan-ui doctor` (or `doctor DIRECTORY`) to compare installed file bytes with the current gem. It does not inspect Rails or the browser.
 
-Put this in `app/views/layouts/application.html.erb`, inside `<body class="bpu">`. Include `csrf_meta_tags` in the head.
+Put this in `app/views/layouts/application.html.erb`, on `<body class="bpu" data-bpu-fields>`. Include `csrf_meta_tags` in the head.
 
 ```html+erb
 <%= bauplan_ui ui: :app_shell, brand: {title: "West studio", href: "/"},
@@ -132,7 +136,9 @@ Put this in `app/views/layouts/application.html.erb`, inside `<body class="bpu">
 <% end %>
 ```
 
-The shell already owns the `<main>` landmark. Only the Rails `bauplan_ui` helper takes a block: `app_shell` uses it instead of `main:`, and `sidebar` instead of `children:`. Never supply the explicit slot and a block together. Use ERB to place partials and independent forms; use helpers that return node hashes for composition within a tree. A rendered fragment or arbitrary HTML string is not a node.
+Opting in once with `<body class="bpu" data-bpu-fields>` styles ordinary Rails form helpers (`form_with`, `text_field`, `select_tag`/`options_for_select`, checkboxes, submit buttons) without changing labels, error rendering or submitted values. You can instead opt in per form with `data: {bpu_fields: true}`, or opt a subtree out with `data-bpu-fields="false"`. Do **not** set `BauplanUI::FormBuilder` as Rails' global default form builder; pass `builder: BauplanUI::FormBuilder` per form when you want bound BauplanUI helpers.
+
+The shell already owns the `<main>` landmark. Only `BauplanUI::Helper#bauplan_ui` takes a block, replacing the body slot in `RAILS_BODIES`: `main:` on `app_shell` and `page`, and `children:` on `sidebar`, `card`, `stack` (without `dividers: true`), `cluster`, `grid`, `split`, `sheet` and `dialog`. Use a plain card without a primary action for an editor. Nested `bauplan_ui` blocks are accepted; never pass both the explicit slot and a block, render nonblank content, and never nest `<form>` elements. Other slots (`header:`, `aside:`, `actions:`, `trigger:`, `footer:`) stay typed nodes — e.g. a `sheet` or `dialog` `footer:` submit `button` with `form:` pointing to a Rails form inside the block. Use helpers that return node hashes for typed composition within a tree; a rendered fragment or arbitrary HTML string is not a node.
 
 ### Bind the review form to its model
 
@@ -157,6 +163,8 @@ The shell already owns the `<main>` landmark. Only the Rails `bauplan_ui` helper
 ```
 
 Collections are authorized before they reach the tree. Trees and method names never come from request params.
+
+On model forms, prefer `bauplan_ui_form` (`attribute:`) or `form_with model: record, builder: BauplanUI::FormBuilder` (`f.input`, `f.textarea`, `f.switch`, `f.select`, `f.error_summary`) so Rails wires scoped names, IDs, labels, values and errors — do not hand-wire ordinary fields with raw Rails helpers. Reserve raw Rails helpers (styled via `data-bpu-fields`) for plain Rails needs such as `select_tag`/`options_for_select` with time zone alias values (where multiple labels map to one value, which typed `native_select` rejects). Give forms and referenced controls explicit stable IDs (and stable `scope:` values on refreshed fragments) whenever `form:`, `conditional`, `dialog:` or Turbo morphs target them.
 
 On autosave, update just the status and other read-only views when possible. A Turbo Stream that replaces the form can overwrite input typed while the save was in flight. Test slow saves and out-of-order responses separately.
 
@@ -199,6 +207,8 @@ Load Turbo and give the index an empty `<%= turbo_frame_tag "review_editor" %>` 
 
 On invalid update, `render :edit, formats: [:html], status: 422` with the invalid model. This renders the same branch again and keeps the sheet open for frame requests. On success, branch on `turbo_frame_request?` in the update action: return a Turbo Stream that morphs the changed list row (`replace` with `method: :morph`, targeting a stable ID such as `dom_id(review)`) and replaces the editor with a fresh empty frame. Morphing the row preserves an unchanged edit link so focus can return there. A 303 inside the frame only updates that frame, leaving stale list text. For a non-frame save, use a 303 redirect to the list. Verify the changed row without a reload, and test direct edit validation, Save and Cancel separately.
 
+To share one ERB form partial (`form_with model: @review, id: form_id, builder: BauplanUI::FormBuilder`) across both branches, pass a block to `bauplan_ui(ui: :sheet, ..., footer: ...)` (or `dialog`) and give the typed `footer:` submit button `form: form_id`, with `form_id = dom_id(@review, :sheet)`. On `dialog`, `sheet` and `drawer`, ordinary `data:` attaches to the outer wrapper; use `dialog_data:` to put Stimulus actions or targets on the native `<dialog>` element itself. See `bundle exec bauplan-ui guide overlays` for the full snippet.
+
 Use a typed action for each target: `href:` for navigation, `action: "controller#method"` for a Stimulus click, or a local `href:` with `method:` for an enhanced mutation. Use a native form when a save must work without JavaScript. Do not mix bindings. A button with visible text may use `accessible_label:` (text) only if it includes that visible label; `described_by:` takes the ID of separate supporting text.
 
 ## 6. Prove it
@@ -210,8 +220,8 @@ Run the app with disposable records, never real ones.
 1. **Request tests:** each permission row, each status code, a foreign `room_id`, `visit_on` sent with `needs_visit=0`, and the exact permitted params.
 2. **Rendered HTML and system tests:** with Nokogiri in the test bundle, assert `BauplanUI.lint_html(response.body, document: true)` reports no errors on the complete Rails response. It catches issues across separate renders, such as duplicate IDs or missing label targets. In system tests use Capybara `check` for checkboxes and switches and `choose` for radios by visible label, then assert submitted values and invalid redisplay.
 3. **Browser:** empty, filled, invalid, saving, failed and long-content states. Wide and 390×844, light and dark. Open the screenshots and look at them.
-4. **Keyboard:** tab order, visible focus, the switch and conditional fields, focus on the error summary.
-5. **Touch:** a coarse-pointer context, not just a narrow window.
+4. **Keyboard:** tab order, visible focus, real focus occlusion checks (verify sticky headers, footers, bottom navigation and overlays do not cover `document.activeElement`, e.g. with `tools/focus.mjs` / `elementFromPoint`), the switch and conditional fields, and focus on the error summary.
+5. **Touch:** a real coarse-pointer context (390×844 touch, not just a narrow window), checking native mobile density (~44 px targets and readable spacing without cramped overrides).
 6. **JavaScript off:** complete the job.
 7. **Navigation:** Back, Turbo return, reload, and the draft rules above.
 

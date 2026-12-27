@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 # Form controls. Every control here is a native form element first: values live in the DOM,
-# submit with the surrounding form and announce through the bubbling `input`/`change` events.
+# submit with their form owner and announce through the bubbling `input`/`change` events.
 # forms.js only adds what the platform lacks (combobox list, OTP slots, slider fill).
 module BauplanUI
   FORM_SIZES = %w[sm md lg].freeze
@@ -104,7 +104,7 @@ module BauplanUI
 
   register :input, kind: :control, required: {label: :text},
     optional: FORM_FIELD.merge(
-      type: %w[text search email password number url tel date time datetime-local month week color file],
+      form: :id, type: %w[text search email password number url tel date time datetime-local month week color file],
       value: :string, placeholder: :string, autocomplete: :text, autofocus: :bool, inputmode: FORM_INPUT_MODES, icon: :icon,
       size: FORM_SIZES, readonly: :bool, min: :text, max: :text, step: :text, minlength: {integer: [0, 10_000]},
       maxlength: {integer: [1, 10_000]}, pattern: :text, suggestions: :labels, count: :bool, accept: :text, multiple: :bool),
@@ -119,7 +119,7 @@ module BauplanUI
     forms_field(n, key, count: n[:count] && n[:maxlength]) do
       div(class: "bpu-input", data_type: type) do
         glyph(n[:icon]) if n[:icon]
-        input(**forms_control(n, key), type: type, value: n[:value], placeholder: n[:placeholder],
+        input(**forms_control(n, key), form: n[:form], type: type, value: n[:value], placeholder: n[:placeholder],
               autocomplete: n[:autocomplete], inputmode: n[:inputmode], readonly: n[:readonly], min: n[:min], max: n[:max],
               step: n[:step], minlength: n[:minlength], maxlength: n[:maxlength], pattern: n[:pattern],
               accept: n[:accept], multiple: n[:multiple], list: n[:suggestions] ? part_id(key, "list") : nil)
@@ -131,14 +131,14 @@ module BauplanUI
   end
 
   register :textarea, kind: :control, required: {label: :text},
-    optional: FORM_FIELD.merge(value: :string, placeholder: :string, rows: {integer: [2, 24]}, readonly: :bool,
+    optional: FORM_FIELD.merge(form: :id, value: :string, placeholder: :string, rows: {integer: [2, 24]}, readonly: :bool,
       minlength: {integer: [0, 100_000]}, maxlength: {integer: [1, 100_000]}, count: :bool,
       resize: %w[none vertical auto], autocomplete: :text, autofocus: :bool),
     rules: [{when: {count: true}, require: :maxlength}] do |n|
     forms_fail(n, :value, "longer than maxlength") if n[:maxlength] && !n[:error] && n[:value].to_s.length > n[:maxlength]
     key = n.fetch(:id) { next_id }
     forms_field(n, key, count: n[:count] && n[:maxlength]) do
-      textarea(**forms_control(n, key), class: "bpu-textarea", rows: n.fetch(:rows, 4), placeholder: n[:placeholder],
+      textarea(**forms_control(n, key), form: n[:form], class: "bpu-textarea", rows: n.fetch(:rows, 4), placeholder: n[:placeholder],
                readonly: n[:readonly], minlength: n[:minlength], maxlength: n[:maxlength], autocomplete: n[:autocomplete],
                data_resize: n.fetch(:resize, "vertical")) {
                  # The HTML parser strips a single initial line break from a textarea.
@@ -152,7 +152,7 @@ module BauplanUI
   # An option with value "" is a choice like any other, and value: "" selects it. The placeholder is the
   # prompt and submits "" too, so a node has one or the other. Without value nothing is marked as chosen.
   register :native_select, kind: :control, required: {label: :text, options: {list: FORM_SELECT_OPTION, min: 0}},
-    optional: FORM_FIELD.merge(value: :string, placeholder: :text, empty: :text, size: FORM_SIZES, autocomplete: :text, autofocus: :bool) do |n|
+    optional: FORM_FIELD.merge(form: :id, value: :string, placeholder: :text, empty: :text, size: FORM_SIZES, autocomplete: :text, autofocus: :bool) do |n|
     forms_unique(n, n[:options])
     blank = n[:options].index { |o| o[:value] == "" }
     forms_fail(n, :placeholder, 'submits "" like the option with value ""; keep one of them') if blank && n[:placeholder]
@@ -172,7 +172,7 @@ module BauplanUI
     draw_option = ->(o) { option(value: o[:value], selected: o[:value] == n[:value], disabled: o[:disabled]) { plain o[:label] } }
     forms_field(n, key) do
       div(class: "bpu-input") do
-        select(**control, autocomplete: n[:autocomplete]) do
+        select(**control, form: n[:form], autocomplete: n[:autocomplete]) do
           if empty
             # Disable an empty select so submitting the form does not silently clear an existing value.
             option(value: "", selected: true, disabled: true) { plain n.fetch(:empty) { n[:placeholder] || ui_t("native_select.no_options") } }

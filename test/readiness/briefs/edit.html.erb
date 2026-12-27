@@ -1,0 +1,15 @@
+<% content_for :title, "Edit brief" %>
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "brief_editor" do %>
+    <% form_id = dom_id(@brief, :sheet) %>
+    <%= bauplan_ui ui: :sheet, title: "Edit brief", open: true, scope: [:editor, @brief],
+          footer: [{ui: :button, label: "Cancel", close: true},
+                   {ui: :button, type: :submit, form: form_id, variant: :primary, label: "Save brief"}] do %>
+      <%= render "form", form_id: form_id %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= bauplan_ui ui: :page, width: :form, padding: :lg, header: [{ui: :page_header, title: "Edit brief"}] do %>
+    <%= render "form", form_id: nil %>
+  <% end %>
+<% end %>

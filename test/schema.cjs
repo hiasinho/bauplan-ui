@@ -39,6 +39,9 @@ assert.ok(!recipe({...card, actions: []}))
 const menu = props => ({ui:'dropdown_menu', trigger:button, items:[{label:'Details', ...props}]})
 const survey = {ui:'survey_label'}
 const valid = [
+  ...['dialog','sheet','drawer'].map(ui => ({ui, title:'Review', open:true, children:[text], dialog_data:{action:'close->editor#cancel'}})),
+  {ui:'input',label:'Name',form:'contact'}, {ui:'textarea',label:'Note',form:'contact'},
+  {ui:'native_select',label:'Level',options:[],form:'contact'},
   {...text, hidden:true, text:''}, {ui:'stack', hidden:true, children:[text]},
   {...button, icon:'section-mark'}, {ui:'card', children:[wrap(survey)]},
   menu({checked:false, action:'map#show', data:{'map-id':'A'}}), menu({dialog:'review'}),
@@ -57,6 +60,9 @@ const invalid = [
   {...text, text:''}, {...text, hidden:true, role:'title', text:''}, {...text, hidden:true, text:' '},
   {...survey, survey:{}}, {ui:'card', children:[], actions:[survey]}, {ui:'survey_map', survey:'id'},
   menu({checked:true, href:'/edit'}), menu({checked:false, dialog:'review'}),
+  ...['dialog','sheet','drawer'].map(ui => ({ui, title:'Review', open:true, children:[text], dialog_data:{'bpu-close':'yes'}})),
+  {ui:'sheet',title:'Review',open:true,children:[text],dialog_data:{state:'open'}},
+  {ui:'input',label:'Name',form:'not an id'},
   menu({dialog:'review', data:{action:'map#show'}}), menu({data:{'bpu-dialog':'edit'}}),
   menu({dialog:'review', href:'/edit'}), menu({dialog:'review', action:'map#show'}),
   {ui:'dialog',title:'Save',children:[text]}, {ui:'drawer',title:'Save',children:[text]},

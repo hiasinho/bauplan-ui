@@ -1,0 +1,25 @@
+<%= bauplan_ui ui: :stack do %>
+  <%= form_with model: @brief, id: form_id, builder: BauplanUI::FormBuilder, html: {novalidate: true} do |f| %>
+    <%= bauplan_ui ui: :stack do %>
+      <%= f.error_summary focus: true %>
+      <%= f.input :name, label: "Brief name", autofocus: @brief.errors.empty? %>
+      <%= bauplan_ui ui: :stack, gap: :xs do %>
+        <%= f.label :time_zone, "Time zone" %>
+        <%= select_tag f.field_name(:time_zone), options_for_select(@time_zones, @brief.time_zone),
+              id: f.field_id(:time_zone), required: true, aria: {invalid: @brief.errors[:time_zone].any?} %>
+      <% end %>
+      <%= f.textarea :notes, label: "Notes", rows: 4 %>
+      <%= render "picker" %>
+      <%= f.switch :send_copy, label: "Send a copy to the site contact" %>
+      <% unless form_id %>
+        <%= bauplan_ui ui: :link, label: "Add site contact (opens in a new tab)",
+              href: new_brief_contact_path(@brief), target: "_blank" %>
+        <%= bauplan_ui ui: :cluster do %>
+          <%= f.submit "Save brief", variant: :primary %>
+          <%= bauplan_ui ui: :link, label: "Cancel", href: root_path %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render "contact", contact: @contact if form_id %>
+<% end %>

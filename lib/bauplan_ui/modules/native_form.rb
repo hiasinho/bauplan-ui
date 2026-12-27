@@ -2,7 +2,7 @@
 
 module BauplanUI
   register :form, kind: :group,
-    required: {url: :href, method: INTERACTION.fetch(:method), children: BODY}, optional: BASE do |n|
+    required: {url: :href, method: INTERACTION.fetch(:method), children: BODY}, optional: BASE.merge(multipart: :bool) do |n|
     BauplanUI.fail_at("form.url", "expected a site-local path starting with /") unless n[:url].start_with?("/")
     BauplanUI.fail_at("form", "forms cannot be nested") if @in_native_form
 
@@ -14,7 +14,9 @@ module BauplanUI
     ensure
       @in_native_form = false
     end
-    multipart = body.include?(' type="file"')
+    # The file input may appear before or after its form. A file rendered
+    # separately (another partial or Turbo Frame) needs an explicit opt-in.
+    multipart = n[:multipart] || @upload_forms&.key?(n[:id]) || body.include?(' type="file"')
     if rails_view
       # A per-action token is invalid at an alternate destination. Use Rails'
       # multi-action token only for forms with a declared local alternate submitter.

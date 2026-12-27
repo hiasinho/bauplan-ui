@@ -72,6 +72,16 @@ class NativeFormTest < Minitest::Test
     end
   end
 
+  def test_external_file_uploads_enable_multipart_on_the_actual_owner
+    field = {ui: :input, type: :file, name: "drawing", label: "Drawing", form: "upload"}
+    owner = @form.merge(id: "upload")
+    [[field, owner], [owner, field], [owner.merge(multipart: true)]].each do |parts|
+      both(ui: :stack, children: [@form, *parts]).each do |doc|
+        assert_equal [nil, "multipart/form-data"], doc.css("form").map { |f| f["enctype"] }
+      end
+    end
+  end
+
   def test_local_paths_explicit_method_and_resolved_children_are_required
     ["//remote.test", "/\\remote.test", "https://remote.test", "mailto:a@b", "?q=a", "#here", "plans"].each do |url|
       error = assert_raises(BauplanUI::Invalid) { BauplanUI.validate(@form.merge(url: url)) }

@@ -1,0 +1,9 @@
+<% content_for :title, "Add site contact" %>
+<%= bauplan_ui ui: :page, width: :form, padding: :lg,
+      header: [{ui: :page_header, title: "Add site contact", description: @brief.name}] do %>
+  <% if notice %>
+    <%= bauplan_ui ui: :text, text: "#{notice}. Save any edits in the original tab, then reopen the brief to select the contact." %>
+  <% end %>
+  <%= render "contact", contact: @contact %>
+  <%= bauplan_ui ui: :link, label: "Site briefs", href: root_path %>
+<% end %>

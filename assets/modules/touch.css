@@ -85,7 +85,7 @@
     .bpu .bpu-sidebar-bar {
       min-height: calc(max(var(--bpu-tap), var(--control)) + 16px);
     }
-    .bpu .bpu-sidebar-panel ul {
+    .bpu .bpu-sidebar-panel > nav ul {
       gap: 4px;
     }
     .bpu .bpu-nav-link,
@@ -482,8 +482,9 @@
       touch-action: manipulation;
     }
     .bpu .bpu-viz-data summary {
-      display: inline-flex;
-      align-items: center;
+      display: list-item;
+      list-style-position: inside;
+      padding-block: 10px;
       min-height: var(--bpu-tap);
       padding-inline: 8px;
       margin-inline-start: -8px;

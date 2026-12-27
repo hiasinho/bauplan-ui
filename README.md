@@ -15,7 +15,7 @@ For a complete Rails application, see [Toolroom](https://github.com/hiasinho/bau
 Requires Ruby 3.2 or later. The Rails integration is tested on Rails 8.1. Add the tagged source to the host app's Gemfile:
 
 ```ruby
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.6.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.7.0"
 ```
 
 Run `bundle install`, then `bundle exec bauplan-ui install` from the Rails root. This writes `bauplan-ui.css`, `bauplan-ui.js` and the optional browser compiler `theme.js` into `public/bauplan-ui/`. Run `bundle exec bauplan-ui doctor` to check all three files against the installed gem. This checks file contents, not whether the application loads them. Alternatively, feed `BauplanUI.asset('css')` and `BauplanUI.asset('js')` into your own asset pipeline. Serve Inter separately if required; otherwise system fonts fall back automatically.
@@ -50,7 +50,7 @@ Use standard Rails routes and strong params. `bauplan_ui_form` delegates routing
 Use one shell for the application. In a Rails layout, the block supplies `main` for `app_shell` or `children` for `sidebar`. Keep navigation and actions typed. Put the shell on the body’s `.bpu` canvas, not inside another main landmark.
 
 ```erb
-<body class="bpu">
+<body class="bpu" data-bpu-fields>
   <%= bauplan_ui ui: :app_shell, mode: :page, scope: "studio",
         brand: {title: "Workshop"}, label: "Workspace",
         groups: [{links: [{label: "Reviews", href: reviews_path}]}] do %>
@@ -75,6 +75,23 @@ Each view can now render a page heading and two sibling forms. Rails binds each 
 }, model: @reviewer, scope: @reviewer) %>
 ```
 
+Use a block for an ERB partial, not for markup stored in a string. `app_shell` and `page` fill `main:`. A sidebar, card, stack, cluster, split, grid, dialog or sheet fills `children:`. Use a plain card for form content. A stack with `dividers: true` needs individual nodes, not a block. Keep headers, triggers, footers and actions typed.
+
+```erb
+<%= bauplan_ui ui: :dialog, title: "Edit drawing", scope: [:edit, @drawing],
+      trigger: {ui: :button, label: "Edit drawing"},
+      open: @drawing.errors.any?,
+      footer: [{ui: :button, label: "Save", type: :submit, variant: :primary,
+                form: dom_id(@drawing, :editor)}] do %>
+  <%= form_with model: @drawing, id: dom_id(@drawing, :editor),
+        builder: BauplanUI::FormBuilder do |f| %>
+    <%= f.input :title %>
+  <% end %>
+<% end %>
+```
+
+The footer button submits the form by ID. A form or frame is one child, so put a `stack` block inside it for spacing. For native events on a dialog, sheet or drawer, use `dialog_data: {action: "close->editor#restore"}` with your Stimulus controller. `data:` stays on the wrapper.
+
 Only `bauplan_ui` in Action View accepts this block. Render nonblank content and omit the body slot. Rails renders a layout’s yield separately: the outer scope does not assign IDs inside it. Use distinct field IDs or Rails namespaces for repeated editors of the same model. Keep business logic in Rails and return nodes from helpers for repeated patterns. The [decision dialog recipe](examples/decision_dialog.rb) shows how to share a typed command form. Don’t turn rendered markup into a node.
 
 ## Adaptive layouts
@@ -94,6 +111,8 @@ Only `bauplan_ui` in Action View accepts this block. Render nonblank content and
 - **Preserve comparisons:** `table` and `data_table` scroll by default. Choose `presentation: :adaptive` for labeled rows in narrow spaces. Set header/column `priority` to primary, secondary or detail for emphasis, not hiding.
 
 ## Independent forms and dependent fields
+
+Use `form: "new_contact"` on `input`, `textarea`, `native_select` or a submit button to associate it with a separate `<form id="new_contact">` in the same document. Put each form’s CSRF token and method override inside its own form. The referenced form owns validation and submission even when a field is visually inside another editor. Set `multipart: true` on the receiving form for uploads. Never nest forms.
 
 Use sibling `form` nodes in a card or layout when actions submit independently. Use a model-bound helper instead when Rails should resolve field names and errors. Do not nest the two.
 
@@ -135,23 +154,45 @@ A `native_select` option can submit an empty string and still have a visible lab
 {ui: :text, id: "save_status", hidden: true, text: ""}
 ```
 
+## Style ordinary Rails fields
+
+Set `<body class="bpu" data-bpu-fields>` once in the layout. To opt in for just one form inside `.bpu`, use `data: {bpu_fields: true}` as below. Keep the default Rails builder. No initializer or JavaScript is needed. Browsers without CSS `@scope` keep the native appearance.
+
+```erb
+<%= form_with model: @project, data: {bpu_fields: true} do |f| %>
+  <%= bauplan_ui ui: :stack do %>
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true %>
+    <%= f.label :time_zone %>
+    <%= f.select :time_zone, @zones %>
+    <%= f.submit "Save project" %>
+  <% end %>
+<% end %>
+```
+
+This styles native text fields, dates, file inputs, selects, textareas, checkboxes, radios and submit buttons. The same styles apply to tag helpers such as `select_tag`. Rails still owns names, IDs, hidden fields and submitted values. Provide labels and accessible error messages yourself, or use `BauplanUI::FormBuilder` on a model form for automatic labels and errors. Set `data-bpu-fields="false"` around a custom widget to opt out.
+
+A Ruby list such as `@zones = ActiveSupport::TimeZone.all.map { |zone| [zone.to_s, zone.tzinfo.name] }` keeps every city label. Use a Rails select for repeated values. Edinburgh and London can both submit `Europe/London`; the server cannot reconstruct the chosen city from that value. Store distinct keys if the city matters. Typed `native_select` options require unique values.
+
 ## Model-bound forms
 
 Inside a `.bpu` wrapper, use the builder without an initializer or global configuration:
 
 ```erb
-<%= form_with model: @project, builder: BauplanUI::FormBuilder, class: "bpu-stack" do |f| %>
-  <%= f.error_summary focus: true %>
-  <%= f.input :name %>
-  <%= f.textarea :description %>
-  <%= f.switch :public %>
-  <%= f.select :status, options: Project.statuses.keys %>
-  <%= f.multi_select :tag_ids, options: @tags %>
-  <%= f.file_upload :cover, accept: "image/*" %>
-  <%= f.fields_for :rooms do |room| %>
-    <%= room.input :title %>
+<%= form_with model: @project, builder: BauplanUI::FormBuilder do |f| %>
+  <%= bauplan_ui ui: :stack do %>
+    <%= f.error_summary focus: true %>
+    <%= f.input :name %>
+    <%= f.textarea :description %>
+    <%= f.switch :public %>
+    <%= f.select :status, options: Project.statuses.keys %>
+    <%= f.multi_select :tag_ids, options: @tags %>
+    <%= f.file_upload :cover, accept: "image/*" %>
+    <%= f.fields_for :rooms do |room| %>
+      <%= room.input :title %>
+    <% end %>
+    <%= f.submit "Save project", variant: :primary %>
   <% end %>
-  <%= f.submit "Save project", variant: :primary %>
 <% end %>
 ```
 
@@ -173,7 +214,7 @@ With `BauplanUI::Helper`, bind an agent-authored tree to the same model:
 
 Rails supplies names, namespaces, nested indices and hidden IDs. Use `accepts_nested_attributes_for :rooms` and permit the corresponding `rooms_attributes: [:id, :title]`. Supply authorized collections and permit `tag_ids: []`. Bound controls infer values, errors, translations (`helpers.label.project.name`, `helpers.hint.project.name`) and unconditional presence validations. Explicit props win. Use `namespace:` to distinguish copies of a form, `form_scope:` to change the parameter root in `bauplan_ui_form`, and `scope:` for generated fragment IDs.
 
-For Active Storage, use `file_upload` to retain or remove saved files. For direct uploads, also start Rails' Active Storage JS and set `direct_upload: true`. A Turbo Frame failure should return the same frame and invalid model with status 422. A 303 in a frame updates only that frame. To refresh other records on the page, send Turbo Stream updates as well. [Full guide and interactive preview](https://hiasinho.github.io/bauplan-ui/forms.html) · [Runnable Rails test app](https://github.com/hiasinho/bauplan-ui/blob/v2.6.0/test/rails/server.rb).
+For Active Storage, use `file_upload` to retain or remove saved files. For direct uploads, also start Rails' Active Storage JS and set `direct_upload: true`. A Turbo Frame failure should return the same frame and invalid model with status 422. A 303 in a frame updates only that frame. To refresh other records on the page, send Turbo Stream updates as well. [Full guide and interactive preview](https://hiasinho.github.io/bauplan-ui/forms.html) · [Runnable Rails test app](https://github.com/hiasinho/bauplan-ui/blob/v2.7.0/test/rails/server.rb).
 
 ### Server-open editors
 
@@ -195,7 +236,7 @@ For generated IDs, `bauplan_ui`, `bauplan_ui_form` and `f.bauplan_ui` accept a s
 
 ### Turbo drafts
 
-For an unrelated **morph refresh**, opt in on the Rails form with `data: {preserve_draft: true}`, or on a `form` node with `data: {"preserve-draft" => "true"}`. Enable Turbo's morph refresh method. Give each form a stable ID and action, especially when several forms post to the same URL. Keep the enclosing frame ID stable too.
+For an unrelated **morph refresh**, opt in on the Rails form with `data: {preserve_draft: true}`, or on a `form` node with `data: {"preserve-draft" => "true"}`. Enable Turbo's morph refresh method. Give each form a stable ID and action, especially when several forms post to the same URL. Keep the enclosing frame ID stable too. Keep editable fields inside that form when possible. A `form:` attribute associates an external control for submission, but it does not protect a separate frame or stream target from replacement.
 
 - A clean form takes the server values. An edited form keeps its controls, including hidden fields such as `lock_version`. Handle stale writes in Rails. This is not a conflict resolver.
 - A 422 response can replace the form. Use `error_summary` or `aria-invalid="true"` so the rejected values survive the next background refresh. Navigation and unmarked streams still take effect.
@@ -217,11 +258,11 @@ broadcast_replace_to board, target: dom_id(card), partial: "cards/card",
 
 With turbo-rails 2.0.23, `turbo_stream.replace(..., data: ...)` drops the stream attribute. Check the rendered tag. Do not mark validation or save responses. Removal, a missing or ambiguous editor, changed identity and incoming validation errors let the server win. Multiple targets and custom asynchronous renderers are outside this guarantee. A kept editor retains its old lock version, so return fresh markup on save and handle conflicts.
 
-The application chooses when to save. The [live drawing review](https://github.com/hiasinho/bauplan-ui/tree/v2.6.0/test/readiness/live) tests both blur and popover close in two independent Rails sessions. A save broadcasts a Turbo refresh over Action Cable. The other session updates its saved title but keeps any unsent edit and its original lock version. Rails rejects stale writes and shows both titles for comparison. When editing can continue during a save, update the saved summary and lock version on success rather than replacing the entire form.
+The application chooses when to save. The [live drawing review](https://github.com/hiasinho/bauplan-ui/tree/v2.7.0/test/readiness/live) tests both blur and popover close in two independent Rails sessions. A save broadcasts a Turbo refresh over Action Cable. The other session updates its saved title but keeps any unsent edit and its original lock version. Rails rejects stale writes and shows both titles for comparison. When editing can continue during a save, update the saved summary and lock version on success rather than replacing the entire form.
 
 Serialize writes per editor. A click on Save can also blur the field. A Turbo refresh can interrupt a pending request, so show the unsaved state and let the user compare before retrying. Do not rely on one page refresh per broadcast: Turbo can skip a refresh while a visit is in progress.
 
-Draft protection needs bauplan-ui.js and covers Turbo morphs only. It does not store drafts across reload, Back, navigation, tab close or a deleted record. See the [Rails examples](https://github.com/hiasinho/bauplan-ui/tree/v2.6.0/test/rails/objectives/) and [refresh tests](https://github.com/hiasinho/bauplan-ui/blob/v2.6.0/test/modules/adaptive_rails.cjs).
+Draft protection needs bauplan-ui.js and covers Turbo morphs only. It does not store drafts across reload, Back, navigation, tab close or a deleted record. See the [Rails examples](https://github.com/hiasinho/bauplan-ui/tree/v2.7.0/test/rails/objectives/) and [refresh tests](https://github.com/hiasinho/bauplan-ui/blob/v2.7.0/test/modules/adaptive_rails.cjs).
 
 ## Actions and links
 
@@ -468,7 +509,7 @@ curl -fsSL --create-dirs -o .claude/skills/bauplan-ui/SKILL.md \
 
 ### Extensions
 
-Load the [sample extension](https://github.com/hiasinho/bauplan-ui/blob/v2.6.0/examples/extension.rb) once in a Rails initializer to register `release_card`; no core edits:
+Load the [sample extension](https://github.com/hiasinho/bauplan-ui/blob/v2.7.0/examples/extension.rb) once in a Rails initializer to register `release_card`; no core edits:
 
 ```sh
 bin/bauplan-ui -r examples/extension.rb list --details
@@ -520,7 +561,7 @@ BauplanUI.register_icon "section-mark",
   path: "M12 6a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M2 13h20 M8.5 7 12 2l3.5 5"
 ```
 
-The name is kebab-case and cannot replace an existing icon. `path:` is SVG path data on a 24×24 grid, not markup. It is drawn as a monochrome stroke in the text color, without fill. The [icon example](https://github.com/hiasinho/bauplan-ui/blob/v2.6.0/examples/project_icon.rb) also composes a node that uses it.
+The name is kebab-case and cannot replace an existing icon. `path:` is SVG path data on a 24×24 grid, not markup. It is drawn as a monochrome stroke in the text color, without fill. The [icon example](https://github.com/hiasinho/bauplan-ui/blob/v2.7.0/examples/project_icon.rb) also composes a node that uses it.
 
 #### Application objects
 
@@ -587,13 +628,29 @@ assert_empty BauplanUI.lint_html(response.body)
 
 Use `document: false` for fragments such as a Turbo Frame whose targets can live elsewhere. Rendered HTML diagnostics use `$` because the response has no Ruby paths. If you see `parse_error_limit`, fix the earlier markup errors and run the check again. Check the original response as well as the live page: a browser can silently repair nested forms. These checks do not prove which parameters were saved. Test invalid input, correction and reload with real Rails requests.
 
+### Check keyboard focus
+
+Tab through the real page, especially the last input above a sticky footer. Assert the intended field is focused, then check whether its center is exposed. With Playwright in a test project, point the import at `tools/focus.mjs` under `bundle show bauplan_ui`.
+
+```js
+import assert from "node:assert/strict";
+import { checkFocus } from "./tools/focus.mjs";
+
+await page.keyboard.press("Tab");
+assert.ok(await page.getByLabel("Note").evaluate(el => el === document.activeElement));
+const result = await checkFocus(page);
+assert.ok(result.ok, JSON.stringify(result));
+```
+
+Pass a locator instead of the page to require focus inside a region. The check never scrolls or changes focus. It reports missing, out-of-scope, clipped or covered focus. Inspect screenshots too: hit testing cannot prove a visible focus ring or detect a pointer-transparent overlay. Check frames and shadow trees separately.
+
 ### RuboCop
 
 For optional checks while writing Ruby, add this line alongside the matching `bauplan_ui` Git pin, run `bundle install`, and add `plugins: [rubocop-bauplan_ui]` to `.rubocop.yml` (or append to your plugins list).
 
 ```ruby
 gem "rubocop-bauplan_ui", github: "hiasinho/bauplan-ui",
-    tag: "v2.6.0", group: :development, require: false
+    tag: "v2.7.0", group: :development, require: false
 ```
 
 Run `bundle exec rubocop --only BauplanUI app`. The plugin checks literal component names, properties, enum values and booleans at rendering and validation calls without booting Rails. List project components in `BauplanUI/UnknownComponent: AllowedComponents`. It skips dynamic trees and does not parse ERB or autocorrect. See [configuration and examples](rubocop/README.md). Keep view tests and document lint.
@@ -624,7 +681,7 @@ BOMBADIL=/path/to/bombadil npm run explore -- --time 20s
 3. **Review pixels.** CI captures the approved v2.5.1 baseline, built with its own tools, and the candidate on the same machine and uploads an advisory comparison. For a strict local comparison use clean capture directories, the same browser, fonts and clock, and the command above. Exit 1 means differences; 2 means invalid input. Inspect `build/visual-diff/index.html`, including additions and resizing. Never approve a baseline by regenerating it from the candidate. Keep visual review a human release decision.
 4. **Explore separately.** Nightly and manual workflows run larger rotating cases and [Bombadil 0.9.0](https://github.com/antithesishq/bombadil/releases/tag/v0.9.0). The runner verifies the binary digest, accepts only the local targets `forms`, `declarative`, `docs`, and starts fresh fixtures. Use no production data, credentials or services. 422 is expected only for a rejected project edit with errors. See `build/bombadil/summary.json`, logs and traces; exit 2 is a violation, 1 is a runner failure. Replay is best-effort. Minimize confirmed findings and add deterministic tests before treating them as release blockers. Exploratory failures never veto a release on their own.
 
-The [paired authoring benchmark](https://github.com/hiasinho/bauplan-ui/blob/v2.6.0/test/benchmark/README.md) provides 12 assignments with follow-up edits and independent review criteria for BauplanUI and RubyUI + Tailwind. It is an evaluation protocol, not a claim that one stack wins. Keep the two Rails starters and reviewer observations separate from library CI.
+The [paired authoring benchmark](https://github.com/hiasinho/bauplan-ui/blob/v2.7.0/test/benchmark/README.md) provides 12 assignments with follow-up edits and independent review criteria for BauplanUI and RubyUI + Tailwind. It is an evaluation protocol, not a claim that one stack wins. Keep the two Rails starters and reviewer observations separate from library CI.
 
 ## Build and verify
 
@@ -638,7 +695,7 @@ The [paired authoring benchmark](https://github.com/hiasinho/bauplan-ui/blob/v2.
 
 ## Scope
 
-[Design decisions](https://github.com/hiasinho/bauplan-ui/blob/v2.6.0/DESIGN.md) · [Changelog](https://hiasinho.github.io/bauplan-ui/changelog.html) · [Coverage checklist](https://github.com/hiasinho/bauplan-ui/blob/v2.6.0/test/reference.json)
+[Design decisions](https://github.com/hiasinho/bauplan-ui/blob/v2.7.0/DESIGN.md) · [Changelog](https://hiasinho.github.io/bauplan-ui/changelog.html) · [Coverage checklist](https://github.com/hiasinho/bauplan-ui/blob/v2.7.0/test/reference.json)
 
 This is an independent Rails implementation covering the 66 jobs in the referenced shadcn component index, not a React port or an API-compatible replacement. The 32 additional primitives and patterns support layout, media and full screens. Use server-side paging for large data sets. Calendar text is English unless [translated](#translations); a range can span blocked days. Automated browser coverage targets Chromium and does not replace full assistive-technology testing. The documentation site adds its own sample actions, not server-side persistence.
 

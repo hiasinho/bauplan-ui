@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.7.0",
+    "date": "2026-12-27",
+    "title": "Rails fields and ERB panels",
+    "changes": {
+      "added": [
+        "Set `data-bpu-fields` on a BauplanUI layout or form to style ordinary Rails fields without changing the builder or submitted values.",
+        "Render a Rails partial or form inside a page, card, layout group, dialog or sheet with a `bauplan_ui` block.",
+        "Use `form:` on input, textarea and native_select to submit fields to a separate form without nesting forms.",
+        "Attach Stimulus actions to the native dialog in a dialog, sheet or drawer with `dialog_data:`.",
+        "Check whether a sticky footer covers keyboard focus with the Playwright helper in `tools/focus.mjs`."
+      ],
+      "fixed": [
+        "Native details in the main content of a sidebar keep their disclosure arrows.",
+        "Tab can reach a field immediately after opening a disclosure. Long dialogs and sheets leave room for the focused field in WebKit.",
+        "Rails block rendering respects the current HTML safety of the captured buffer. Clicking inside a form no longer activates an enclosing card."
+      ]
+    }
+  },
+  {
     "version": "2.6.0",
     "date": "2026-12-27",
     "title": "Rails layouts and workflow guides",

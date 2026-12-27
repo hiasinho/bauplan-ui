@@ -1,0 +1,11 @@
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "brief_editor" do %>
+    <%= turbo_stream.replace "brief_list", partial: "briefs/list", method: :morph %>
+    <%= turbo_stream.replace "brief_editor" do %>
+      <%= turbo_frame_tag "brief_editor" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render "list" %>
+  <%= turbo_frame_tag "brief_editor" %>
+<% end %>

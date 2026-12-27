@@ -170,12 +170,13 @@ module BauplanUI
             out[k] = BROKEN
           end
         end
-        RESERVED.each_key do |space|
+        spaces = attribute_spaces(name).keys
+        spaces.each do |space|
           next unless out[space].is_a?(Hash)
           out[space].each { |k, v| stage.call("reserved_attribute", {space => {k => v}}) }
         end
         validate_interaction(out.merge(ui: name), path) if props[:action] == :action
-        spec[:rules].each { |rule| check_rule(rule, out, stage, path) }
+        spec[:rules].each { |rule| check_rule(rule, out, stage, path, spaces) }
         return BROKEN if @issues.size > before
         return stage.call("rule_violation", out) unless spec[:recipe]
         # Expansion re-checks the authored children in their final place.
@@ -200,12 +201,12 @@ module BauplanUI
       end
 
       # One requirement at a time, skipping those that read a missing or broken field.
-      def check_rule(rule, out, stage, path)
+      def check_rule(rule, out, stage, path, spaces)
         parts = %i[require exclude].flat_map { |verb| Array(rule[verb]).map { |k| [rule.slice(:when).merge(verb => k), [k]] } }
         rest = rule.except(:require, :exclude)
         parts << [rest, [*rest[:any], *rest.values_at(:opener, :columns, :choice), (:headers if rest[:columns]), (:options if rest[:choice])]] unless (rest.keys - [:when]).empty?
         # Attribute maps have their own stage; here they would only mask the rule.
-        usable = out.except(*RESERVED.keys).reject { |_, v| v.equal?(BROKEN) }
+        usable = out.except(*spaces).reject { |_, v| v.equal?(BROKEN) }
         parts.each do |part, reads|
           next if [*rule[:when]&.keys, *reads].any? { |k| out[k].equal?(BROKEN) }
           values = usable

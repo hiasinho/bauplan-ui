@@ -1,0 +1,4 @@
+<% if @contact.persisted? %>
+  <%= turbo_stream.replace "contact_picker", partial: "briefs/picker" %>
+<% end %>
+<%= turbo_stream.replace "site_contact", partial: "briefs/contact", locals: {contact: @new_contact || @contact} %>

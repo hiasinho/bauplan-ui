@@ -1,0 +1,24 @@
+<%= bauplan_ui ui: :page, id: "brief_list", width: :wide, padding: :lg,
+      header: [{ui: :page_header, title: "Site briefs"}] do %>
+  <% if notice %>
+    <%= bauplan_ui ui: :text, text: notice, aria: {live: "polite"} %>
+  <% end %>
+  <%= bauplan_ui ui: :table, label: "Site briefs", hidden_label: true, presentation: :adaptive,
+        headers: [{label: "Project"}, {label: "Site contact"}, {label: "Time zone"}, {label: "Notes"},
+                  {label: "Actions", hidden_label: true}],
+        message: "No site briefs yet.",
+        rows: @briefs.map { |brief|
+          [
+            {ui: :text, text: brief.name},
+            {ui: :stack, gap: :xs, children: [
+              {ui: :text, text: brief.contact.name},
+              {ui: :text, role: :muted, text: brief.contact.email},
+              {ui: :text, role: :caption, text: brief.send_copy? ? "Copy requested" : "No copy"}
+            ]},
+            {ui: :text, text: brief.time_zone},
+            {ui: :text, text: brief.notes.presence || "No notes"},
+            {ui: :button, id: dom_id(brief, :edit), label: "Edit brief",
+             accessible_label: "Edit brief: #{brief.name}", href: edit_brief_path(brief), frame: "brief_editor"}
+          ]
+        } %>
+<% end %>

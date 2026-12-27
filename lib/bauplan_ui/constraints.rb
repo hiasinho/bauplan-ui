@@ -25,7 +25,8 @@ module BauplanUI
 
     def describe(name, spec)
       props = spec[:required].merge(spec[:optional])
-      paths, action_conflicts, turbo_conflicts = attribute_paths(spec)
+      spaces = BauplanUI.attribute_spaces(name)
+      paths, action_conflicts, turbo_conflicts = attribute_paths(spec, spaces)
       hints = {}
       unless paths.empty?
         hints[:reserved] = paths.to_h do |space, locations|
@@ -39,6 +40,7 @@ module BauplanUI
       hints[:data_action_conflicts] = action_conflicts unless action_conflicts.empty?
       hints[:data_turbo_conflicts] = turbo_conflicts unless turbo_conflicts.empty?
       targets = attribute_targets(name, spec, props)
+      targets[:dialog_data] = :dialog if props[:dialog_data] == :attrs && spaces.key?(:dialog_data)
       hints[:attribute_targets] = targets unless targets.empty?
       # Only these renderers call forms_unique; project option lists need not.
       if %w[native_select combobox radio_group toggle_group multi_select].include?(name)
@@ -49,6 +51,7 @@ module BauplanUI
       rails[:model_errors] = "In a bound form: #{FORM_CONTRACT.fetch(:error_summary)}" if name == "error_summary"
       if (slot = RAILS_BODIES[name])
         rails[:body_slot] = slot
+        rails[:body_excludes] = {dividers: true} if name == "stack"
       end
       hints[:rails] = rails unless rails.empty?
       hints
@@ -64,15 +67,15 @@ module BauplanUI
       BASE.slice(:id, :data).filter_map { |key, type| [key, target] if props[key] == type }.to_h
     end
 
-    def attribute_paths(spec)
+    def attribute_paths(spec, spaces)
       reserved = {}
       conflicts = {}
       turbo = {}
       each_record(spec) do |record, props, path|
-        RESERVED.each_key do |space|
-          next unless props[space] == :attrs
-          next unless path == "$" || (space == :data && record[:menu_item])
-          (reserved[space] ||= []) << "#{path}.#{space}"
+        spaces.each do |prop, space|
+          next unless props[prop] == :attrs
+          next unless path == "$" || (prop == :data && record[:menu_item])
+          (reserved[space] ||= []) << "#{path}.#{prop}"
         end
         next unless props[:data] == :attrs && props[:action] == :action
         bindings = props.keys & %i[href action]

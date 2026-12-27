@@ -3,6 +3,7 @@ require "minitest/autorun"
 require "active_model"
 require "action_view"
 require "action_view/helpers"
+require "action_view/testing/resolvers"
 require "nokogiri"
 require "open3"
 require "rbconfig"
@@ -61,6 +62,9 @@ class WorkflowGuidesTest < Minitest::Test
       assert_operator out.bytesize, :<=, 4096, topic
       guide = JSON.parse(out)
       assert_equal topic, guide.fetch("workflow")
+      if topic == "screens"
+        assert_equal BauplanUI::RAILS_BODIES.transform_values(&:to_s), guide.dig("rails", "body_slots")
+      end
       assert_includes guide.fetch("checks").join, "Capybara"
       names = guide.fetch("jobs").values.flatten.uniq
       refute_empty names
@@ -92,7 +96,9 @@ class WorkflowGuidesTest < Minitest::Test
     view.define_singleton_method(:protect_against_forgery?) { false }
     room = Room.new(id: 7, name: "West")
     room.errors.add(:name, "already taken")
-    view.assign(room: room, rooms: [])
+    view.assign(room: room, rooms: [], time_zones: [
+      ["Eastern Time (US & Canada)", "America/New_York"], ["New York", "America/New_York"]
+    ])
     render = ->(source) { Nokogiri::HTML5.fragment(view.render(inline: source, locals: {room: room})) }
 
     screens, forms, overlays, actions = %w[screens forms overlays actions].map do |topic|
@@ -100,6 +106,8 @@ class WorkflowGuidesTest < Minitest::Test
       view.singleton_class.class_eval(snippets["helper"]) if snippets.key?("helper")
       snippets
     end
+    resolver = ActionView::FixtureResolver.new("rooms/_form.html.erb" => overlays.fetch("form"))
+    view.lookup_context.prepend_view_paths([resolver])
     screen = render.call(screens["layout"].sub("<%= yield %>", screens["view"]))
     assert_includes screen.at_css("main").text, "No rooms yet"
     view.assign(rooms: [room])
@@ -107,9 +115,20 @@ class WorkflowGuidesTest < Minitest::Test
     %w[builder model].each do |key|
       form = render.call(forms[key])
       assert_equal 1, form.css("form").size
-      assert_equal "West", form.at_css('input[aria-invalid=true]')["value"]
+      input = form.at_css('input[aria-invalid=true]')
+      assert_equal "West", input["value"]
+      assert_equal "#{room.model_name.param_key}[name]", input["name"]
+      assert form.at_css('button[type="submit"]')
     end
-    assert render.call(forms["native"]).at_css('form[method="get"] input[name="q"]')
+    assert_includes forms.fetch("opt_in"), '<body class="bpu" data-bpu-fields>'
+    native = render.call(forms.fetch("external") + forms.fetch("native"))
+    assert native.at_css('form#room-filters[method="get"][action="/rooms"] label[for="time_zone"]')
+    assert_equal ["Eastern Time (US & Canada)", "New York"], native.css('form#room-filters select#time_zone[name="time_zone"] option[value="America/New_York"]').map(&:text)
+    assert native.at_css('form#room-filters input[type="submit"]')
+    input = native.at_css('input[name="q"][form="room-filters"]')
+    assert input
+    assert_empty input.ancestors("form")
+    assert_empty BauplanUI.lint_html(native.to_html, document: true)
     index = render.call(overlays["index"] + overlays["target_outside_list"])
     assert_equal "editor", index.at_css("a")["data-turbo-frame"]
     assert_equal "/rooms/7/edit", index.at_css("a")["href"]
@@ -125,14 +144,34 @@ class WorkflowGuidesTest < Minitest::Test
 
     frame_request = true
     sheet = render.call(overlays.fetch("edit"))
-    assert_equal "West", sheet.at_css("turbo-frame#editor dialog[open] input[aria-invalid=true]")["value"]
-    assert_includes sheet.text, "already taken"
-    assert sheet.at_css('turbo-frame#editor dialog[open] button[type="submit"]')
+    assert_overlay_editor(sheet, "turbo-frame#editor dialog[open]", view.dom_id(room, :sheet))
+    dialog = render.call(overlays.fetch("dialog"))
+    assert_empty dialog.css("turbo-frame, dialog[open]")
+    assert_overlay_editor(dialog, "dialog", view.dom_id(room, :dialog))
+    panel = dialog.at_css("dialog")
+    assert dialog.at_css(%(button[type="button"][command="show-modal"][commandfor="#{panel['id']}"]))
     controls = render.call(%w[navigate stimulus mutate help submit].map { |key| "<%= #{actions.fetch(key)} %>" }.join)
     assert controls.at_css("#save-note")
     assert controls.at_css('a[href="/rooms"]')
     assert controls.at_css('button[aria-label="Edit West room"]')
     assert controls.at_css('button[data-bpu-method="patch"]')
     assert controls.at_css('button[type="submit"][aria-describedby="save-note"]')
+  end
+
+  private
+
+  def assert_overlay_editor(fragment, selector, form_id)
+    panel = fragment.at_css(selector)
+    assert panel, selector
+    assert_equal 1, fragment.css("form").size
+    form = panel.at_css(%(form##{form_id}[method="post"][action="/rooms/7"]))
+    assert form
+    assert form.at_css('input[name="_method"][value="patch"]')
+    assert_equal "West", form.at_css("input[aria-invalid=true]")["value"]
+    assert_includes form.text, "already taken"
+    submit = panel.at_css(%(button[type="submit"][form="#{form_id}"]))
+    assert_equal "Save room", submit.text
+    assert_empty submit.ancestors("form")
+    assert_empty BauplanUI.lint_html(fragment.to_html, document: true)
   end
 end

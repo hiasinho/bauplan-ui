@@ -29,6 +29,33 @@ module Site
     ERB
   end
 
+  # These are ordinary Rails tag helpers. The two London options deliberately
+  # share a value; the live example changes styling, never the controls.
+  def native_preview
+    view = ActionView::Base.with_empty_template_cache.empty
+    view.extend(BauplanUI::Helper)
+    view.render(inline: <<~ERB)
+      <%= bauplan_ui ui: :card, title: "Site visit", scope: "visit",
+            actions: [{ui: :switch, id: "field-style", label: "Style fields", checked: true}] do %>
+        <form id="visit-preview" method="dialog" data-bpu-fields aria-label="Site visit">
+          <%= bauplan_ui ui: :grid, columns: 2, min_cell: :compact, scope: "visit-fields" do %>
+            <div>
+              <%= label_tag "visit_name", "Site name" %>
+              <%= text_field_tag "visit[name]", "West studio" %>
+            </div>
+            <div>
+              <%= label_tag "visit_zone", "Time zone" %>
+              <%= select_tag "visit[zone]", options_for_select([
+                ["London", "Europe/London"], ["Edinburgh", "Europe/London"], ["Tokyo", "Asia/Tokyo"]
+              ]) %>
+            </div>
+          <% end %>
+        </form>
+        <output for="visit_zone" id="visit-value">Europe/London</output>
+      <% end %>
+    ERB
+  end
+
   # Guide prose that already lives in the README, so it has one source.
   def readme(heading)
     body = File.read('README.md')[/^##+ #{Regexp.escape(heading)}\n(.*?)(?=^##+ |\z)/m, 1] or raise "README section missing: #{heading}"
@@ -47,22 +74,27 @@ module Site
     page('forms.html', 'Rails forms', 'Docs') do
       <<~HTML
       <article class="wrap guide prose"><div class="page-head"><div class="eyebrow">Rails · FormBuilder</div><h1>Rails forms</h1><p>Bind a control to a model attribute to display its value, label, hint and validation errors. Use the Rails form builder or describe the form in Ruby or JSON.</p></div>
-      <nav class="guide-nav"><a href="#builder">FormBuilder</a><a href="#tree">Agent trees</a><a href="#independent">Independent forms</a><a href="#errors">Validation</a><a href="#nested">Associations</a><a href="#uploads">Uploads</a><a href="#turbo">Turbo</a><a href="#drafts">Drafts</a></nav>
+      <nav class="guide-nav"><a href="#native">Native fields</a><a href="#builder">FormBuilder</a><a href="#tree">Agent trees</a><a href="#independent">Independent forms</a><a href="#errors">Validation</a><a href="#nested">Associations</a><a href="#uploads">Uploads</a><a href="#turbo">Turbo</a><a href="#drafts">Drafts</a></nav>
       <p>Planning a whole screen? Start with the <a href="#{PLAYBOOK}">application playbook</a>.</p>
       <h2>Try a submission</h2><p>Edit the project to see which parameters Rails would receive. This preview keeps your edits in the browser.</p>
       <section class="form-lab" aria-label="Form preview">#{project_preview}<div class="params" role="status" aria-live="polite">#{code('{}', 'params[:project]')}</div></section>
+      <h2 id="native">Style ordinary Rails fields</h2>
+      <p>Switch the styling on and off without replacing a field. Choose London or Edinburgh to see the same submitted time zone.</p>
+      #{native_preview}
+      #{readme('Style ordinary Rails fields')}
       <h2 id="builder">Use the Rails builder</h2><p><a href="docs.html#install">Install BauplanUI</a> and wrap the view in <code>.bpu</code>. You can keep your current default form builder. Rails supplies the route, method override, authenticity token and nested field names.</p>
       #{code(<<~ERB, 'app/views/projects/_form.html.erb')}
-        <%= form_with model: @project, builder: BauplanUI::FormBuilder,
-                      class: "bpu-stack" do |f| %>
-          <%= f.error_summary focus: true %>
-          <%= f.input :name %>
-          <%= f.textarea :description, rows: 4 %>
-          <%= f.select :status, options: Project.statuses.keys %>
-          <%= f.multi_select :tag_ids, options: @tags %>
-          <%= f.switch :public %>
-          <%= f.file_upload :cover, accept: "image/*" %>
-          <%= f.submit "Save project", variant: :primary %>
+        <%= form_with model: @project, builder: BauplanUI::FormBuilder do |f| %>
+          <%= bauplan_ui ui: :stack do %>
+            <%= f.error_summary focus: true %>
+            <%= f.input :name %>
+            <%= f.textarea :description, rows: 4 %>
+            <%= f.select :status, options: Project.statuses.keys %>
+            <%= f.multi_select :tag_ids, options: @tags %>
+            <%= f.switch :public %>
+            <%= f.file_upload :cover, accept: "image/*" %>
+            <%= f.submit "Save project", variant: :primary %>
+          <% end %>
         <% end %>
       ERB
       <p>Pass <code>options:</code> to render a BauplanUI select. Rails still handles positional choices, <code>f.text_area</code> and <code>f.check_box</code>. Inside a form, use <code>f.bauplan_ui(tree)</code> to render more bound fields without nesting forms.</p>

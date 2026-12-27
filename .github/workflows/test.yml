@@ -45,6 +45,7 @@ jobs:
         run: |
           BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/phlex_integration_test.rb
           BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/rails_body_test.rb
+          BAUPLAN_UI_PHLEX_RAILS=1 bundle exec ruby test/rails_panel_test.rb
       - name: Check optional RuboCop plugin
         run: |
           bundle exec ruby -e 'Dir["rubocop/test/**/*_test.rb"].sort.each { |f| require_relative f }; abort "Plugin tests missing" unless defined?(Minitest)'
@@ -67,7 +68,7 @@ jobs:
       # Render both revisions on this runner, with the same fonts and browser.
       - uses: actions/checkout@v4
         with:
-          ref: 99d6243373f6c911e016f8f48e5590c8052e27dc # approved v2.5.1, built with its own tools
+          ref: e0fa38d34c08d4f67ce45877ecc471b6eabfd2a3 # approved v2.6.0, built with its own tools
           path: build/baseline
           persist-credentials: false
       - name: Compare with the approved release
@@ -87,6 +88,7 @@ jobs:
           name: verification-evidence
           path: |
             build/visual-diff
+            build/27-*
             build/bauplan-ui-previews
             build/adaptive
             build/workspace
@@ -129,6 +131,10 @@ jobs:
           SHOTS: '1'
         run: |
           for engine in firefox webkit; do
+            for check in test/focus.cjs test/modules/{native_fields,external_form,dialog_data,sidebar_isolation}.cjs; do
+              ENGINE="$engine" node "$check"
+            done
+            READINESS_ENGINE="$engine" node test/readiness/briefs.cjs
             CHOICE_ENGINE="$engine" node test/modules/choice_targets.cjs
             BUTTON_ENGINE="$engine" node test/modules/button_context.cjs
             HINT_ENGINE="$engine" node test/modules/inline_hints.cjs
@@ -149,6 +155,7 @@ jobs:
           name: browser-matrix
           path: |
             build/engines
+            build/27-*
             build/25-inline-browser
             build/readiness
             build/25-live

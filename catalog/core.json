@@ -770,7 +770,7 @@
         }
       ]
     },
-    "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the dialog, omit it to close. Open dialogs close before Turbo caches a page.",
+    "notes": "Escape closes the modal and returns focus to the opener. Set close: true on a non-submit button for dismissal. Set open: true to render it open from the server, for example to redisplay a form with errors after a 422 or to give a task its own URL. The trigger is optional then; when one is rendered, focus returns to it. A Turbo morph follows the server: render open: true again to keep the dialog, omit it to close. Open dialogs close before Turbo caches a page. Use dialog_data for data attributes on the native dialog, such as a Stimulus close action. data stays on the wrapper.",
     "variants": {},
     "defaults": {"open": false}
   },

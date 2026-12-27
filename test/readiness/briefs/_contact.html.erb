@@ -1,0 +1,11 @@
+<% fields = {ui: :stack, children: [
+     {ui: :error_summary, focus: true},
+     {ui: :input, attribute: :name, label: "Contact name", autocomplete: "name"},
+     {ui: :input, attribute: :email, label: "Email", type: :email, autocomplete: "email"},
+     {ui: :cluster, children: [{ui: :button, type: :submit, label: "Add contact"}]}
+   ]} %>
+<% if turbo_frame_request? %>
+  <% fields = {ui: :collapsible, label: "Add site contact", open: contact.errors.any?, children: [fields]} %>
+<% end %>
+<%= bauplan_ui_form(fields, model: contact, url: brief_contacts_path(@brief), id: "site_contact",
+      html: {novalidate: true}, data: {turbo: turbo_frame_request?}, scope: [:site, @brief]) %>

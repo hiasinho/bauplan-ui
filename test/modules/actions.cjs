@@ -49,6 +49,18 @@ const html = execFileSync('bundle',['exec','ruby','-e',`
     await p.locator('#play').press('Enter');
     await p.locator('.bpu-crumbs button').first().press('Space');
     await p.getByText('Main',{exact:true}).click();
+    // A card can contain an independent Rails form. Hint text and whitespace
+    // inside that form must not navigate away from the editor.
+    await p.evaluate(() => {
+      const card = document.querySelector('[data-bpu-surface]').cloneNode(true);
+      card.id = 'editor-card';
+      const form = document.createElement('form');
+      form.innerHTML = '<label>Notes<input></label><p>Visible to the team</p>';
+      card.append(form);
+      document.body.append(card);
+    });
+    await p.getByText('Visible to the team').click();
+    await p.locator('#editor-card').evaluate(el => el.remove());
     await p.getByText('Disabled item').click();
     await p.getByText('Disabled file').click();
     await p.locator('.bpu-item .bpu-crumbs button').click();

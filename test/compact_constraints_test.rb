@@ -112,7 +112,9 @@ class CompactConstraintsTest < Minitest::Test
       app_shell: [:sidebar_shell, ".bpu-sidebar", :sidebar_shell, ".bpu-sidebar"]
     }
     targets.each do |name, (id_target, id_selector, data_target, data_selector)|
-      assert_equal({id: id_target, data: data_target}, constraints(name).fetch(:attribute_targets), name.to_s)
+      expected = {id: id_target, data: data_target}
+      expected[:dialog_data] = :dialog if name == :dialog
+      assert_equal expected, constraints(name).fetch(:attribute_targets), name.to_s
       tree = BauplanUI.example(name).merge("id" => "chosen", "data" => {"marker" => "yes"})
       doc = Nokogiri::HTML5.fragment(BauplanUI.render(tree))
       assert doc.at_css("#{id_selector}#chosen"), name.to_s
@@ -120,14 +122,34 @@ class CompactConstraintsTest < Minitest::Test
     end
   end
 
+  def test_dialog_data_is_reserved_and_targets_only_the_native_dialog
+    %w[dialog sheet drawer].each do |name|
+      compact = cli("contract", name, "--compact")
+      assert_equal "attrs", compact.dig("optional", "dialog_data")
+      assert_equal({"id" => "overlay_wrapper", "data" => "overlay_wrapper", "dialog_data" => "dialog"},
+        compact.dig("constraints", "attribute_targets"))
+      assert_equal ["$.data", "$.dialog_data"], compact.dig("constraints", "reserved", "data", "paths")
+      tree = BauplanUI.example(name).merge("data" => {"marker" => "wrapper"}, "dialog_data" => {"marker" => "panel"})
+      doc = Nokogiri::HTML5.fragment(BauplanUI.render(tree))
+      assert doc.at_css('[data-marker="wrapper"] dialog[data-marker="panel"]'), name
+      assert_nil doc.at_css('dialog[data-marker="wrapper"]'), name
+      error = assert_raises(BauplanUI::Invalid) { BauplanUI.validate(tree.merge("dialog_data" => {"bpu-hidden" => "true"})) }
+      assert_equal "$.dialog_data.bpu-hidden", error.path
+    end
+  end
+
   def test_rails_hints_are_only_for_supported_nodes
+    bodies = BauplanUI.registry.keys.filter_map do |name|
+      slot = BauplanUI.contract(name, compact: true).dig(:constraints, :rails, :body_slot)
+      [name, slot] if slot
+    end.to_h
+    assert_equal BauplanUI::RAILS_BODIES, bodies
+    assert_equal({dividers: true}, constraints(:stack).dig(:rails, :body_excludes))
     BauplanUI::FORM_CONTROLS.each do |name|
       assert_equal({property: "attribute", replaces: :name}, constraints(name).dig(:rails, :binding), name)
       refute BauplanUI.registry.fetch(name).fetch(:optional).key?(:attribute)
     end
-    assert_equal :children, constraints(:sidebar).dig(:rails, :body_slot)
-    assert_equal :main, constraints(:app_shell).dig(:rails, :body_slot)
-    %i[calendar dialog form slider].each { |name| refute constraints(name).key?(:rails), name.to_s }
+    %i[calendar drawer form slider].each { |name| refute constraints(name).key?(:rails), name.to_s }
     assert_equal ["$.data"], constraints(:hidden_field).dig(:reserved, :data, :paths)
     refute constraints(:hidden_field).fetch(:reserved).key?(:aria)
   end
@@ -136,7 +158,7 @@ class CompactConstraintsTest < Minitest::Test
     Tempfile.create(["compact-constraints", ".rb"]) do |file|
       file.write <<~RUBY
         BauplanUI.register :compact_custom, kind: :control, optional: {
-          data: :attrs, options: {list: {record: {value: :text, label: :text}}},
+          data: :attrs, dialog_data: :attrs, options: {list: {record: {value: :text, label: :text}}},
           items: {list: {record: {label: :text}, optional: {action: :action, data: :attrs}}}
         } do |n|
           div(**attrs(n)) { plain 'Project control' }
