@@ -125,6 +125,7 @@ run('inventory', async ({browser, url, shot, audit}) => {
     assert.equal(await panel.getByLabel('On hand').getAttribute('aria-invalid'), 'true');
     assert.equal(await panel.getByLabel('Storage note').inputValue(), 'Shelf 4, keep upright');
     await audit(page);
+    assert.equal(await panel.evaluate(el => getComputedStyle(el).opacity), '1', 'audit the new 422 sheet after its entrance');
     await page.screenshot({path: 'build/readiness/inventory-invalid.png', animations: 'disabled'});
 
     // A refresh now must not replace the rejected values with the stored record.
@@ -285,8 +286,9 @@ run('inventory', async ({browser, url, shot, audit}) => {
     await button(page, 'Apply').click();
     await link(page, 'MS-0211').click();
     await page.waitForURL('**/items/MS-0211/edit?*');
-    await opened(page);
-    await page.screenshot({path: 'build/readiness/inventory-no-js.png'});
+    // Firefox cannot resolve animation.finished in a script-disabled document.
+    await sheet(page).waitFor();
+    await page.screenshot({path: 'build/readiness/inventory-no-js.png', animations: 'disabled'});
     await page.getByLabel('Reorder at').waitFor();
     await page.getByLabel('On hand').fill('10');
     await button(page, 'Save changes').click();

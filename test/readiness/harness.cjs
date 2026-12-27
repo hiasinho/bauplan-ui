@@ -26,6 +26,11 @@ async function audit(page, {scripts = true} = {}) {
   assert.deepEqual(issues, {overflow: 0, duplicates: []});
   // axe needs page scripts. Always check the canvas, geometry and IDs.
   if (!scripts) return;
+  // A 422 can replace an already-open sheet. Measure the replacement's resting
+  // contrast, not a frame of its entrance. Leave persistent animations alone.
+  await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].every(dialog =>
+    dialog.getAnimations().every(animation => animation.playState !== 'running' ||
+      !Number.isFinite(animation.effect?.getComputedTiming().endTime))));
   if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
   const violations = await page.evaluate(async () => (await axe.run(document, {
     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}
