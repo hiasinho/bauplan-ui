@@ -4,6 +4,8 @@ For agents building a new Rails application. [Install the library](../README.md#
 
 BauplanUI renders and validates interface trees. Your application owns routes, permissions, persistence, autosave and the words on screen. A valid tree says nothing about whether someone can do their job with it.
 
+**Match the job, not an old interface.** Build complete tasks with interaction equivalence using native BauplanUI components before custom renderers, rather than reproducing legacy CSS or old chrome.
+
 Work in this order: discover, specify the job, set usability criteria, design, build, prove, hand off.
 
 ## 1. Discover the public surface
@@ -28,9 +30,12 @@ The detailed list is one JSON object, not JSON Lines. Parse the whole output or 
 | A form inside a larger tree, such as filters | `{ui: :form, url:, method:, id:, children:}`, controls with `name:` |
 | Submit fields to a sibling form without nesting | `form: :id` on `input`, `textarea`, `native_select` or `button` |
 | Attach Stimulus hooks to the native `<dialog>` | `dialog_data:` on `dialog`, `sheet`, `drawer` (`data:` stays on the wrapper) |
+| Keep sheet actions clear while scrolling | Typed `footer:` on `sheet` (pins below a scrolling body automatically; scrolls with the sheet when tight) |
+| Attach Stimulus/Turbo hooks to a bound `item`'s link or button | `primary_data:` on `item` with `href:` or `action:` (`data:` stays on the row root) |
+| Tune local table search vs query the database | `data_table` column `searchable: false`, cell `search_text:` exact override; server GET `form` + `search: false` (or `table`) for full datasets |
 | Fields that depend on one control | `{ui: :conditional, source:, checked:}` or `equals:` |
 | Keep input during a background Turbo morph | `data: {preserve_draft: true}` on the Rails form |
-| A pattern used twice | A helper returning a tree, or `BauplanUI.compose` for a typed, discoverable node |
+| A reusable decision workflow or repeated pattern | A helper returning a tree, or `BauplanUI.compose` (see [`examples/decision_dialog.rb`](../examples/decision_dialog.rb)) instead of private markup |
 | A project component with its own markup | [Project component guide](COMPONENTS.md), `bauplan-ui tokens` and `preview` |
 | A toggle or separate dialog from a menu | Menu item `checked:` or `dialog:` |
 | Confirm a menu choice first | Menu item `dialog:` naming an [`alert_dialog`](../README.md#menu-confirmations) |
@@ -43,7 +48,7 @@ The detailed list is one JSON object, not JSON Lines. Parse the whole output or 
 - **`form`:** `method` is required: `get`, `post`, `put`, `patch` or `delete`. It also takes `data` and `aria`. Never nest forms, or put a `form` node inside `bauplan_ui_form`. Typed `input`, `textarea`, `native_select` and `button` accept `form: :id` to submit and validate with a sibling form instead of an enclosing one (file inputs need multipart on the owning form). Rails rendering supplies CSRF; standalone output is illustration only. Put `formnovalidate: true` on a submit button that should skip browser validation. The server still validates.
 - **`conditional`:** `source` is the rendered ID of one checkbox, switch, select, input or radio group. Read it from the HTML rather than guessing. Inactive fields sit in a hidden, disabled fieldset, so they are not submitted. Without JavaScript they stay reachable and may arrive anyway. Enforce the rule on the server both ways. `legend:` is optional.
 
-Try composing built-ins without CSS first. Copy [`examples/decision_dialog.rb`](../examples/decision_dialog.rb) for a reusable overlay with its own form. Register recipes once at boot with a description and runnable example. See the [project component guide](COMPONENTS.md) before adding a custom renderer or CSS.
+Use native components first, then compose built-ins without CSS. For a reusable decision workflow with its own form, start from [`examples/decision_dialog.rb`](../examples/decision_dialog.rb) rather than private markup. See the [project component guide](COMPONENTS.md) before adding a custom renderer or CSS.
 
 ## 2. Specify the job
 
@@ -94,7 +99,9 @@ params.expect(review: [:room_id, :summary, :needs_visit, :visit_on, :lock_versio
 
 **Without JavaScript.** Links navigate, Save posts, errors redisplay, the date field is reachable. There is no autosave and no draft keeping, so keep the explicit Save.
 
-**Navigation and drafts.** The list links to new and edit. "Cancel" is an ordinary link to the list. The new form [protects unsaved input during background Turbo morphs](../README.md#turbo-drafts). That protection does not persist data across visits. State what must survive Back, Turbo navigation, reload and tab close, and what must be gone after a successful save or sign-out. Test each. If the draft policy does not cover one, say so or build it; do not assume it.
+**Carry edits through review.** In the [site issues example](https://github.com/hiasinho/bauplan-ui/blob/v2.8.0/test/readiness/issues.rb), Review and Back submit the same fields as Confirm but never write. Rails validates the draft and renders the next step. Use a form object or ordinary attributes: assigning association IDs on a persisted model can write immediately. Hidden fields carry the draft back, not permission to save it. Recheck permissions, allowed options and whether someone else finished the task. The [review form](https://github.com/hiasinho/bauplan-ui/blob/v2.8.0/test/readiness/issues/review.html.erb) uses `data: {turbo: false}` for a normal HTML response to a top-level PATCH. With Turbo Drive, use a matching frame or redirect after success instead.
+
+**Navigation, drafts, queue state and focus.** Specify the complete task end-to-end: list/queue to editor or decision, then back to the updated queue. The list links to new and edit; "Cancel" is an ordinary link to the list. Revalidate affected rows from the server after saves or concurrent changes so stale queue entries (409 or already-removed records) are surfaced cleanly. The new form [protects unsaved input during background Turbo morphs](../README.md#turbo-drafts), which does not persist across visits or steps. Across steps, routes or tabs, either save and transfer an authorized draft in Rails before navigating or clearly disclose that unsaved edits will not carry over. State where keyboard focus restores after closing an overlay, saving or removing a row (the trigger/edit link or the next logical row/heading). Test every case; do not assume it.
 
 ## 3. Set usability criteria, then score designs
 
@@ -113,11 +120,13 @@ Outline two layouts as short lists of regions in reading order. Score both on wh
 
 ## 4. Design with restraint
 
+- **Match the job, not an old interface.** Deliver interaction equivalence (keyboard, submission, validation, recovery) with native components rather than reproducing legacy CSS, private markup or old chrome.
 - One primary action per region, named for the result: "Save review".
 - Order by the job: context, the fields in the order people think, then actions.
 - Start with a single column at `width: :form`. Add an aside only for something read while typing.
 - Use a card to group a decision, not to decorate. No metrics, icons or badges without a question they answer.
-- Use `person` for a compact identity when truncation is acceptable. For a full address or legal name, compose `avatar` and wrapping `text`. Test with the longest real format.
+- Use `data_table` local search only for loaded rows: mark non-searchable columns `searchable: false` and use per-cell `search_text:` when an exact string should override cell text and value (`""` excludes that cell). For shareable, paginated or database-wide search, query in Rails with a GET `form` and use `table` (or `search: false` on `data_table`).
+- Use `person` with `label:` for the full name and `detail:` for the email address. Both wrap in narrow table cells. Check the longest address beside real actions.
 - Use a visible link in a table cell when opening the record has to work without JavaScript. A clickable row alone depends on the enhancement script.
 - Show help where mistakes happen. Delete text that repeats the label.
 
@@ -205,9 +214,9 @@ Load Turbo and give the index an empty `<%= turbo_frame_tag "review_editor" %>` 
 <% end %>
 ```
 
-On invalid update, `render :edit, formats: [:html], status: 422` with the invalid model. This renders the same branch again and keeps the sheet open for frame requests. On success, branch on `turbo_frame_request?` in the update action: return a Turbo Stream that morphs the changed list row (`replace` with `method: :morph`, targeting a stable ID such as `dom_id(review)`) and replaces the editor with a fresh empty frame. Morphing the row preserves an unchanged edit link so focus can return there. A 303 inside the frame only updates that frame, leaving stale list text. For a non-frame save, use a 303 redirect to the list. Verify the changed row without a reload, and test direct edit validation, Save and Cancel separately.
+On invalid update, `render :edit, formats: [:html], status: 422` with the invalid model. For `error_summary focus: true`, replace the frame rather than morphing the form: Turbo can leave focus in the input that submitted on Enter. Background updates should not steal focus. This renders the same branch again and keeps the sheet open for frame requests. On success, branch on `turbo_frame_request?` in the update action: return a Turbo Stream that morphs/revalidates the changed list row (`replace` with `method: :morph`, targeting `dom_id(review)`) and replaces the editor with a fresh empty frame. If another user changed or removed the record, return 409 or revalidate the queue from the server instead of leaving stale rows behind. Morphing an unchanged row preserves the edit link so focus returns there; if the row disappears or moves, restore keyboard focus to the next logical row or section heading. A 303 inside the frame only updates that frame, leaving stale list text. For a non-frame save, use a 303 redirect to the list.
 
-To share one ERB form partial (`form_with model: @review, id: form_id, builder: BauplanUI::FormBuilder`) across both branches, pass a block to `bauplan_ui(ui: :sheet, ..., footer: ...)` (or `dialog`) and give the typed `footer:` submit button `form: form_id`, with `form_id = dom_id(@review, :sheet)`. On `dialog`, `sheet` and `drawer`, ordinary `data:` attaches to the outer wrapper; use `dialog_data:` to put Stimulus actions or targets on the native `<dialog>` element itself. See `bundle exec bauplan-ui guide overlays` for the full snippet.
+Keep sheet actions in the typed `footer:` slot: BauplanUI automatically keeps the footer pinned below a scrolling body when space allows, and falls back to scrolling the whole sheet in short viewports or when long footer labels wrap (no custom sticky CSS). To share one ERB form partial (`form_with model: @review, id: form_id, builder: BauplanUI::FormBuilder`) across both branches, pass a block to `bauplan_ui(ui: :sheet, ..., footer: ...)` (or `dialog`) and give the typed `footer:` submit button `form: form_id`, with `form_id = dom_id(@review, :sheet)`. On `dialog`, `sheet` and `drawer`, ordinary `data:` attaches to the outer wrapper; use `dialog_data:` for Stimulus hooks on the native `<dialog>` element. On a bound `item` (`href:` or `action:`), `data:` stays on the row root; use `primary_data:` to put `data-*` hooks on the primary link or button itself (even when trailing controls or a badge move it inside the row). See `bundle exec bauplan-ui guide overlays` and `guide actions` for runnable snippets.
 
 Use a typed action for each target: `href:` for navigation, `action: "controller#method"` for a Stimulus click, or a local `href:` with `method:` for an enhanced mutation. Use a native form when a save must work without JavaScript. Do not mix bindings. A button with visible text may use `accessible_label:` (text) only if it includes that visible label; `described_by:` takes the ID of separate supporting text.
 
@@ -217,13 +226,14 @@ For project components, follow [the preview steps](COMPONENTS.md#4-preview-every
 
 Run the app with disposable records, never real ones.
 
-1. **Request tests:** each permission row, each status code, a foreign `room_id`, `visit_on` sent with `needs_visit=0`, and the exact permitted params.
-2. **Rendered HTML and system tests:** with Nokogiri in the test bundle, assert `BauplanUI.lint_html(response.body, document: true)` reports no errors on the complete Rails response. It catches issues across separate renders, such as duplicate IDs or missing label targets. In system tests use Capybara `check` for checkboxes and switches and `choose` for radios by visible label, then assert submitted values and invalid redisplay.
-3. **Browser:** empty, filled, invalid, saving, failed and long-content states. Wide and 390×844, light and dark. Open the screenshots and look at them.
-4. **Keyboard:** tab order, visible focus, real focus occlusion checks (verify sticky headers, footers, bottom navigation and overlays do not cover `document.activeElement`, e.g. with `tools/focus.mjs` / `elementFromPoint`), the switch and conditional fields, and focus on the error summary.
+1. **Request tests:** each permission row, each status code (including 409/stale conflicts), a foreign `room_id`, `visit_on` sent with `needs_visit=0`, and the exact permitted params.
+2. **Rendered HTML and system tests:** with Nokogiri in the test bundle, assert `BauplanUI.lint_html(response.body, document: true)` reports no errors on the complete Rails response. In system tests use Capybara `check` for checkboxes and switches and `choose` for radios by visible label, then verify complete tasks end-to-end: saved data, invalid redisplay, stale queue revalidation without reload, and direct edit/Cancel without a frame.
+3. **Browser:** empty, filled, invalid, saving, failed and long-content states (including long `sheet` footer labels at 390×844). Wide and 390×844, light and dark. Open the screenshots and look at them.
+4. **Keyboard:** tab order, visible focus, real focus occlusion checks (verify sticky headers, footers, bottom navigation and overlays do not cover `document.activeElement`, e.g. with `tools/focus.mjs` / `elementFromPoint`), focus restoration after Escape, save or row removal, the switch and conditional fields, and focus on the error summary.
 5. **Touch:** a real coarse-pointer context (390×844 touch, not just a narrow window), checking native mobile density (~44 px targets and readable spacing without cramped overrides).
 6. **JavaScript off:** complete the job.
-7. **Navigation:** Back, Turbo return, reload, and the draft rules above.
+7. **Navigation and drafts:** Back, Turbo return, reload, and whether unsaved edits transfer across steps (saved in Rails) or are disclosed before leaving.
+8. **Re-check tests against intended outcomes:** verify that tests prove the user outcome (record persisted, queue revalidated, edits preserved or disclosed, focus restored), not only passing assertions or matching old markup.
 
 `bauplan-ui check --all` and `lint` help with resolved JSON trees. `lint` also flags an `equals:` that no option of its radio group or select has. They do not replace these steps. Automated checks do not replace a screen reader or a person doing the job.
 

@@ -2559,7 +2559,7 @@
           "items": {
             "$ref": "#/$defs/Date"
           },
-          "minItems": 1
+          "minItems": 0
         },
         "disabled_weekdays": {
           "type": "array",
@@ -2568,7 +2568,7 @@
             "minimum": 0,
             "maximum": 6
           },
-          "minItems": 1
+          "minItems": 0
         },
         "dropdowns": {
           "type": "boolean"
@@ -2612,7 +2612,7 @@
             ],
             "additionalProperties": false
           },
-          "minItems": 1
+          "minItems": 0
         },
         "events": {
           "type": "array",
@@ -2644,7 +2644,7 @@
             ],
             "additionalProperties": false
           },
-          "minItems": 1
+          "minItems": 0
         }
       },
       "required": [
@@ -2701,7 +2701,7 @@
           "items": {
             "$ref": "#/$defs/Date"
           },
-          "minItems": 1
+          "minItems": 0
         },
         "disabled_weekdays": {
           "type": "array",
@@ -2710,7 +2710,7 @@
             "minimum": 0,
             "maximum": 6
           },
-          "minItems": 1
+          "minItems": 0
         },
         "dropdowns": {
           "type": "boolean"
@@ -2754,7 +2754,7 @@
             ],
             "additionalProperties": false
           },
-          "minItems": 1
+          "minItems": 0
         },
         "hint": {
           "$ref": "#/$defs/Inline"
@@ -6771,6 +6771,9 @@
               "filter": {
                 "type": "boolean"
               },
+              "searchable": {
+                "type": "boolean"
+              },
               "hidden": {
                 "type": "boolean"
               },
@@ -6807,6 +6810,9 @@
                     },
                     "content": {
                       "$ref": "#/$defs/Nodes-action-content-control-layout"
+                    },
+                    "search_text": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -6832,6 +6838,9 @@
                         },
                         "content": {
                           "$ref": "#/$defs/Nodes-action-content-control-layout"
+                        },
+                        "search_text": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -9380,6 +9389,9 @@
         },
         "selected": {
           "type": "boolean"
+        },
+        "primary_data": {
+          "$ref": "#/$defs/Data"
         }
       },
       "required": [
@@ -9390,6 +9402,68 @@
       "allOf": [
         {
           "$ref": "#/$defs/Interaction"
+        },
+        {
+          "dependentSchemas": {
+            "primary_data": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "href": true
+                  },
+                  "required": [
+                    "href"
+                  ]
+                },
+                {
+                  "properties": {
+                    "action": true
+                  },
+                  "required": [
+                    "action"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "href"
+            ],
+            "properties": {
+              "method": {
+                "const": "get"
+              },
+              "frame": false
+            }
+          },
+          "then": {
+            "properties": {
+              "primary_data": {
+                "type": "object",
+                "properties": {
+                  "action": false,
+                  "turbo-method": false,
+                  "turbo-confirm": false
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "primary_data": {
+                "type": "object",
+                "properties": {
+                  "action": false,
+                  "turbo-method": false,
+                  "turbo-confirm": false,
+                  "turbo-frame": false
+                }
+              }
+            }
+          }
         }
       ]
     },

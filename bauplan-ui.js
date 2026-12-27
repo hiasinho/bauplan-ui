@@ -312,16 +312,39 @@
   };
   const cellOf = (row, index) => row.querySelector(`:scope > [data-bpu-col="${index}"]`);
 
+  // Read only the cell's contents, not its visibility: filtering and pagination
+  // hide whole rows, and opening a dialog must not change what a row matches.
+  function searchContent(parent) {
+    let text = '';
+    for (const child of parent.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) text += child.data;
+      else if (child.nodeType === Node.ELEMENT_NODE && !child.matches(
+        ':is(a,button):not(.bpu-inline-link,.bpu-item,.bpu-item-link,.bpu-attachment-name,.bpu-media-row), ' +
+        'dialog, [popover], [hidden], [aria-hidden=true], .bpu-sr, [data-bpu-data], ' +
+        'label:not(.bpu-progress-label), fieldset, textarea, datalist, option:not(:checked), .bpu-form-help, script, style'
+      )) {
+        const part = searchContent(child);
+        // Keep inline runs in one word, but separate adjacent name and detail blocks.
+        text += child.matches('em, strong, .bpu-inline-link') ? part : ' ' + part + ' ';
+      }
+    }
+    return text;
+  }
+
+  // A cell or action can open a dialog containing another independent table.
+  const tableParts = (root, selector) => all(root, selector).filter(el => el.closest('[data-bpu-data]') === root);
+
   function refreshTable(root) {
-    const body = root.querySelector('[data-bpu-rows]');
+    const part = selector => tableParts(root, selector)[0];
+    const body = part('[data-bpu-rows]');
     if (!body) return;
-    const rows = [...body.rows], heads = all(root, 'thead [data-bpu-col]');
+    const rows = [...body.rows], heads = tableParts(root, 'thead [data-bpu-col]');
     let next = Math.max(-1, ...rows.map(row => Number(row.dataset.bpuIndex ?? -1)));
     rows.forEach(row => { if (row.dataset.bpuIndex === undefined) row.dataset.bpuIndex = ++next; });
-    all(root, '[data-bpu-live]').forEach(el => flag(el, 'hidden', false));
+    tableParts(root, '[data-bpu-live]').forEach(el => flag(el, 'hidden', false));
 
     // Columns
-    const toggles = all(root, '[data-bpu-column]');
+    const toggles = tableParts(root, '[data-bpu-column]');
     const shown = toggles.filter(box => box.checked);
     toggles.forEach(box => {
       box.disabled = shown.length === 1 && box.checked;
@@ -352,36 +375,38 @@
     }
 
     // Filter
-    const search = root.querySelector('[data-bpu-search]');
+    const search = part('[data-bpu-search]');
     const terms = (search?.value ?? '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const filters = all(root, '[data-bpu-filter]').filter(el => el.value);
+    const filters = tableParts(root, '[data-bpu-filter]').filter(el => el.value);
     const matches = order.filter(row => {
       if (filters.some(el => cellOf(row, el.dataset.bpuFilter)?.dataset.bpuValue !== el.value)) return false;
       if (!terms.length) return true;
-      const text = all(row, '[data-bpu-col]').map(td => `${td.dataset.bpuValue} ${td.textContent}`).join(' ').toLocaleLowerCase();
+      const text = [...row.cells].filter(td => td.hasAttribute('data-bpu-col'))
+        .map(td => td.dataset.bpuSearchText ?? `${td.dataset.bpuValue} ${searchContent(td)}`)
+        .join(' ').toLocaleLowerCase();
       return terms.every(term => text.includes(term));
     });
 
     // Paginate
-    const size = Number(root.querySelector('[data-bpu-size]:is(select)')?.value) || 10;
+    const size = Number(part('[data-bpu-size]:is(select)')?.value) || 10;
     const pages = Math.max(1, Math.ceil(matches.length / size));
     const page = Math.min(pages, Math.max(1, Number(root.dataset.bpuData) || 1));
     set(root, 'data-bpu-data', page);
     const visible = new Set(matches.slice((page - 1) * size, page * size));
     rows.forEach(row => flag(row, 'hidden', !visible.has(row)));
-    const none = root.querySelector('[data-bpu-none]');
+    const none = part('[data-bpu-none]');
     if (none) flag(none, 'hidden', matches.length > 0);
     const narrowed = terms.length > 0 || filters.length > 0;
-    const reset = root.querySelector('[data-bpu-reset]');
+    const reset = part('[data-bpu-reset]');
     if (reset) {
       if (!narrowed && document.activeElement === reset) search?.focus();
       flag(reset, 'hidden', !narrowed);
     }
     const from = matches.length ? (page - 1) * size + 1 : 0;
-    write(root.querySelector('[data-bpu-status]'),
+    write(part('[data-bpu-status]'),
       say(root, narrowed ? 'status_filtered' : 'status', {from, to: Math.min(page * size, matches.length), total: matches.length, all: rows.length}));
-    write(root.querySelector('[data-bpu-pages]'), say(root, 'pages', {page, pages}));
-    const steps = all(root, '[data-bpu-page]');
+    write(part('[data-bpu-pages]'), say(root, 'pages', {page, pages}));
+    const steps = tableParts(root, '[data-bpu-page]');
     steps.forEach(button => {
       const off = button.dataset.bpuPage < 0 ? page <= 1 : page >= pages;
       const moved = off && document.activeElement === button;
@@ -390,9 +415,9 @@
     });
 
     // Selection survives sorting, filtering and paging.
-    const picks = rows.map(row => row.querySelector('[data-bpu-pick]')).filter(Boolean);
+    const picks = tableParts(root, '[data-bpu-pick]');
     const here = picks.filter(box => visible.has(box.closest('tr')));
-    const everyone = root.querySelector('[data-bpu-all]');
+    const everyone = part('[data-bpu-all]');
     if (everyone) {
       const on = here.filter(box => box.checked).length;
       everyone.checked = here.length > 0 && on === here.length;
@@ -401,19 +426,19 @@
     }
     picks.forEach(box => set(box.closest('tr'), 'data-bpu-picked', box.checked ? '' : null));
     const chosen = picks.filter(box => box.checked).length;
-    const bulk = root.querySelector('[data-bpu-bulk]');
+    const bulk = part('[data-bpu-bulk]');
     if (bulk) flag(bulk, 'hidden', chosen === 0);
-    write(root.querySelector('[data-bpu-selected]'), say(root, 'selected', {count: chosen}));
+    write(part('[data-bpu-selected]'), say(root, 'selected', {count: chosen}));
   }
 
   function tableChanged(root, page) {
     if (page) root.dataset.bpuData = page;
     refreshTable(root);
-    const head = root.querySelector('thead [aria-sort]');
+    const [head] = tableParts(root, 'thead [aria-sort]');
     announce(root, {
-      page: Number(root.dataset.bpuData), search: root.querySelector('[data-bpu-search]')?.value ?? '',
+      page: Number(root.dataset.bpuData), search: tableParts(root, '[data-bpu-search]')[0]?.value ?? '',
       sort: head?.querySelector('button')?.textContent.trim() ?? null, direction: head?.getAttribute('aria-sort') ?? null,
-      selected: all(root, '[data-bpu-pick]:checked').map(box => box.value)
+      selected: tableParts(root, '[data-bpu-pick]:checked').map(box => box.value)
     });
   }
 
@@ -621,13 +646,13 @@
       const sort = hit('[data-bpu-sort]'), step = hit('[data-bpu-page]');
       if (sort) {
         const head = sort.closest('th'), was = head.getAttribute('aria-sort');
-        all(root, 'thead [aria-sort]').forEach(th => th.removeAttribute('aria-sort'));
+        tableParts(root, 'thead [aria-sort]').forEach(th => th.removeAttribute('aria-sort'));
         if (was !== 'descending') head.setAttribute('aria-sort', was ? 'descending' : 'ascending');
         return tableChanged(root, 1);
       }
       if (step) return tableChanged(root, Number(root.dataset.bpuData) + Number(step.dataset.bpuPage));
       if (hit('[data-bpu-reset]')) {
-        all(root, '[data-bpu-search], [data-bpu-filter]').forEach(el => { el.value = ''; });
+        tableParts(root, '[data-bpu-search], [data-bpu-filter]').forEach(el => { el.value = ''; });
         return tableChanged(root, 1);
       }
     }
@@ -657,7 +682,9 @@
       if (el.matches('[data-bpu-filter], [data-bpu-size]')) return tableChanged(root, 1);
       if (el.matches('[data-bpu-column], [data-bpu-pick]')) return tableChanged(root);
       if (el.matches('[data-bpu-all]')) {
-        all(root, '[data-bpu-rows] > tr:not([hidden]) [data-bpu-pick]').forEach(box => { box.checked = el.checked; });
+        tableParts(root, '[data-bpu-pick]').forEach(box => {
+          if (!box.closest('tr').hidden) box.checked = el.checked;
+        });
         return tableChanged(root);
       }
     }
@@ -751,13 +778,17 @@
     }).observe(document.documentElement, {childList: true, subtree: true});
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
-  // A morphing stream can put hidden back on the served toolbar and footer
-  // without replacing any rows or dispatching a page-level turbo:morph.
+  // Streams can morph a cell in place or restore hidden on the toolbar without
+  // replacing rows or firing turbo:morph. Refresh once per table after the morph.
+  const morphing = new Set();
   document.addEventListener('turbo:morph-element', ({target}) => {
-    if (!target.matches?.('[data-bpu-live][hidden]')) return;
+    if (!target.closest?.('[data-bpu-rows], [data-bpu-live][hidden]')) return;
     const table = target.closest('.bpu [data-bpu-data]');
+    if (!table || morphing.has(table)) return;
+    morphing.add(table);
     queueMicrotask(() => {
-      if (table?.isConnected && target.hidden && table.contains(target)) refreshTable(table);
+      morphing.delete(table);
+      if (table.isConnected) refreshTable(table);
     });
   });
   ['turbo:morph', 'turbo:frame-render'].forEach(name => document.addEventListener(name, () => enhance(document)));
@@ -2468,6 +2499,61 @@
       else target.removeAttribute('tabindex');
     }
   });
+  // CSS keeps a sheet's footer in view. One that takes more than a quarter of the sheet, with stacked
+  // or enlarged labels, scrolls with the content instead. Whenever the layout changes, a focused control
+  // that was in view stays in view. If the reader had scrolled away from it, the position stays.
+  const views = new WeakMap();
+  const sheets = new ResizeObserver(entries => {
+    const changed = new Set();
+    for (const {target} of entries) {
+      const box = target.closest('.bpu-sheet');
+      if (box?.isConnected && box.open) changed.add(box);
+      else sheets.unobserve(target);
+    }
+    requestAnimationFrame(() => changed.forEach(fit));
+  });
+  function scrollerOf(box) {
+    const body = box.querySelector(':scope > .bpu-sheet-body');
+    return body && getComputedStyle(body).overflowY === 'auto' ? body : box;
+  }
+  function track(box) {
+    const view = views.get(box), scroller = scrollerOf(box);
+    // A region that just stopped scrolling reports its reset, not a move by the reader.
+    if (!view || scroller !== view.scroller || scroller.scrollTop === view.top) return;
+    const {scrollTop: top, scrollHeight: height} = scroller, adjusted = height !== view.height;
+    Object.assign(view, {top, height});
+    if (adjusted) return; // The browser anchored or clamped content that changed its size.
+    const el = document.activeElement, rect = el.getBoundingClientRect();
+    const port = (scroller.contains(el) ? scroller : box).getBoundingClientRect();
+    view.shown = rect.bottom > port.top && rect.top < port.bottom;
+  }
+  function fit(box) {
+    const view = views.get(box);
+    if (!view || !box.open) return;
+    const foot = box.querySelector(':scope > .bpu-sheet-body + .bpu-panel-foot');
+    box.toggleAttribute('data-bpu-flow', !!foot && foot.offsetHeight * 4 > box.clientHeight);
+    const scroller = scrollerOf(box);
+    if (view.scroller && view.scroller !== scroller) scroller.scrollTop = view.top;
+    const el = document.activeElement;
+    if (view.shown && el.closest('[popover],dialog') === box) el.scrollIntoView({block: 'nearest'});
+    Object.assign(view, {scroller, top: scroller.scrollTop, height: scroller.scrollHeight});
+  }
+  // The content is observed too: text can grow while the sheet and its footer keep their size.
+  function watch(box) {
+    const body = box.querySelector(':scope > .bpu-sheet-body');
+    for (const el of [box, ...box.children, ...body?.children || []]) sheets.observe(el, {box: 'border-box'});
+    fit(box);
+  }
+  function openSheet(box) {
+    const body = box.querySelector(':scope > .bpu-sheet-body');
+    // Chromium can start on the scrolling body instead of the first control in it.
+    if (body && document.activeElement === body) body.querySelector('[data-bpu-overlay-dismiss]').focus();
+    views.set(box, {shown: true});
+    watch(box);
+  }
+  on('scroll', ({target}) => {
+    if (target.matches?.('.bpu .bpu-sheet, .bpu .bpu-sheet-body')) track(target.closest('.bpu-sheet'));
+  }, true);
   function showModal(box) {
     if (box.matches('[role=alertdialog]')) {
       // WebKit can otherwise focus the dialog itself on a second opening
@@ -2769,6 +2855,8 @@
       e.preventDefault();
       return el.close();
     }
+    // The server cannot know the measured footer mode.
+    if (name === 'data-bpu-flow') return e.preventDefault();
     // The server never renders a float open, so its place and its trigger's state are ours to keep.
     const float = name === 'style' ? el : name === 'aria-expanded' && document.getElementById(el.getAttribute('aria-controls'));
     if (float && float.matches('[popover]:popover-open')) e.preventDefault();
@@ -2820,6 +2908,8 @@
   }
   on('focusin', e => {
     outside(e.target);
+    const view = views.get(e.target.closest('.bpu-sheet'));
+    if (view) view.shown = true;
     const toast = e.target.closest('.bpu .bpu-toast');
     if (toast) timeNotice(toast, true);
     if (!e.target.matches(opener)) return;
@@ -2932,6 +3022,7 @@
   // A morph changes the attribute on a live element instead of inserting one.
   function settle(box) {
     if (!box.matches('.bpu .bpu-modal, .bpu .bpu-dialog > dialog')) return;
+    if (box.matches('.bpu-sheet:modal')) openSheet(box);
     if (box.hasAttribute('open')) return promote(box);
     if (box.matches('.bpu-modal')) expanded(owner(box), false);
     if (!box.matches(':modal')) return;
@@ -2952,7 +3043,12 @@
     }));
     changes.forEach(change => {
       if (change.type === 'attributes') settle(change.target);
-      else change.addedNodes.forEach(mount);
+      else {
+        change.addedNodes.forEach(mount);
+        // A morph can add, remove or replace the footer and the body around the content.
+        const box = change.target.closest?.('.bpu-sheet');
+        if (views.has(box) && [box, box.firstElementChild].includes(change.target)) watch(box);
+      }
     });
     if (orphan && lost() && !document.querySelector(':modal')) orphan.focus({ preventScroll: true });
     orphan = null;

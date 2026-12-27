@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.7.0",
+    "version": "2.8.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -874,7 +874,8 @@
           "sm",
           "md"
         ],
-        "selected": "bool"
+        "selected": "bool",
+        "primary_data": "attrs"
       },
       "rules": [],
       "enhanced": false,
@@ -892,7 +893,7 @@
         ]
       },
       "description": "Show a file, drawing or setting in a row with an icon and actions.",
-      "notes": "Use href for a link or action for a button. You can also set method, confirm, frame, target and rel. If the row contains other controls, clicking the row activates the title. Each control still works independently. A disabled item renders a disabled button without a link or action.\n\ndescription also takes strong, em and link runs, as described for text. A link there keeps its own destination; in a linked or actionable row, the title then activates the row. Disabled items show the link label as text.",
+      "notes": "Use href for a link or action for a button. Non-GET methods render a button. With a badge, leading content, trailing actions or a link in the description, only the title is the primary control; clicking the row outside other controls activates it. Each nested control works independently. A disabled bound item has a disabled title button without a link or action. Disable trailing controls separately if needed.\n\nid, data and aria go on the outer row. Use primary_data for data-* attributes on the primary link or button itself, such as a Stimulus target or Turbo opt-out. It requires href or action and follows the same reserved names and interaction rules as data: use action, method and confirm rather than data-action, data-turbo-method or data-turbo-confirm. On a GET link, turbo-frame is allowed without the frame prop. For a non-GET action, these hooks address the button, not its temporary submission form. In a simple enabled row, both data maps land on the same element and must have distinct keys. When the title control is separate, the outer row and title control can use the same key.\n\ndescription also takes strong, em and link runs, as described for text. An inline link keeps its own destination; disabled items show its label as text.",
       "example": {
         "ui": "item",
         "variant": "outline",

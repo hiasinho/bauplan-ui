@@ -145,9 +145,12 @@
   .bpu-panel-head p { font-size:13px; font-weight:420; letter-spacing:-.01em; margin-top:5px; color:var(--muted) }
   .bpu-panel-foot { margin:auto calc(-1 * var(--pad)) calc(-1 * var(--pad)); border-top:1px solid var(--line); padding:calc(var(--unit) * 3) var(--pad) }
   .bpu-panel-foot:not([data-justify]) { justify-content:flex-end }
-  .bpu-person { display:flex; align-items:center; min-width:0; gap:11px }
-  .bpu-person > div:first-of-type:not(.bpu-field) { flex:1; min-width:0 }
-  .bpu-person strong,.bpu-person small { display:block; font-size:13.5px; font-weight:570; line-height:1.5; letter-spacing:-.014em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .bpu-person { position:relative; display:flex; align-items:center; min-width:0; max-width:100%; gap:calc(var(--unit)*2) 11px }
+  .bpu-person:has(> .bpu-avatar + div + *) { flex-wrap:wrap }
+  .bpu-person > :not(.bpu-avatar,.bpu-sr) { min-width:0; max-width:100% }
+  .bpu-person > .bpu-avatar + div { flex:1 1 0; min-width:0 }
+  .bpu-person:has(> .bpu-avatar + div + *) > .bpu-avatar + div { flex:1 1 min(calc(100% - 46px),7.5rem) }
+  .bpu-person strong,.bpu-person small { display:block; font-size:13.5px; font-weight:570; line-height:1.5; letter-spacing:-.014em; white-space:normal; overflow-wrap:anywhere }
   .bpu-person small { font-size:12px; color:var(--muted); font-weight:420 }
   .bpu-person .bpu-input select,.bpu-panel-head .bpu-input select { height:calc(var(--control) - 7px); padding-inline:9px 28px; font-size:12px; border-radius:calc(var(--corner)*.82) }
   .bpu-person .bpu-input select { box-shadow:none; border-color:transparent; color:var(--muted) }
@@ -167,7 +170,7 @@
   .bpu-index :is(th,td) { text-align:start; padding:calc(3 * var(--unit)) var(--pad); white-space:nowrap; border-block-start:1px solid var(--line) }
   .bpu-index th { color:var(--muted); font-size:12px; font-weight:540; background:var(--canvas); padding-block:calc(var(--unit)*2) }
   .bpu-index tr:hover td { background:var(--subtle) }
-  .bpu-index td .bpu-person { min-width:max-content }
+  .bpu-index td .bpu-person { min-width:12rem }
   .bpu-index td:last-child,.bpu-index th:last-child { text-align:end }
   .bpu-index:not(:has(.bpu-panel-foot)) { padding-bottom:var(--unit) }
   .bpu-state { padding:calc(var(--pad)*2); display:grid; justify-items:center; text-align:center; gap:10px; color:var(--muted); --icon:26px }
@@ -243,6 +246,14 @@
   .bpu-table :is(th,td)[data-align=center] { text-align:center }
   .bpu-table :is(th,td)[data-align=end] { text-align:end }
   .bpu-table [data-align=end] > :is(.bpu-cluster,.bpu-person) { justify-content:flex-end }
+  .bpu-table [data-align=center] > .bpu-person { justify-content:center }
+  .bpu-table :is([data-align=end],[data-align=center]) > .bpu-person:not(:has(> .bpu-avatar + div + *)) > .bpu-avatar + div { flex:0 1 auto }
+  .bpu-table:not([data-bpu-presentation=adaptive]) :is(td,th) > .bpu-person { min-width:12rem }
+  /* Preserve a readable native choice beside flexible identity columns. */
+  .bpu-table :is(td,th) > .bpu-field:has(> .bpu-input > select) { min-width:9.5rem }
+  @container (max-width:640px) {
+    .bpu-table[data-bpu-presentation=adaptive] :is(td,th) > .bpu-field:has(> .bpu-input > select) { min-width:min(100%,9.5rem) }
+  }
   .bpu-table thead th { position:sticky; top:0; z-index:1; background:var(--canvas); color:var(--muted); font-size:12px; font-weight:540; height:var(--control); padding-block:0; border-bottom:1px solid var(--line) }
   .bpu-table caption:not(.bpu-sr) + thead th { border-top:1px solid var(--line) }
   .bpu-table tbody tr + tr > * { border-top:1px solid var(--line) }
@@ -268,6 +279,14 @@
   .bpu-table[data-bpu-presentation=adaptive] tbody tr:has(> [data-bpu-priority=primary] ~ [data-bpu-priority=primary]) > [data-bpu-priority=primary] {
     min-width:min(12rem,20cqi);
   }
+  .bpu-table[data-bpu-presentation=adaptive] tbody :is(td,th):has(> .bpu-person) {
+    white-space:normal; overflow-wrap:anywhere;
+  }
+  @container (width > 640px) {
+    .bpu-table[data-bpu-presentation=adaptive] tbody :is(td,th):has(> .bpu-person) {
+      min-width:min(12rem,20cqi);
+    }
+  }
   /* Reflow the existing rows in a narrow pane. Keep the header controls, the
      original reading order and every authored value, including summaries. */
   @container (max-width:640px) {
@@ -292,9 +311,25 @@
           display:grid; grid-template-columns:max(64px,32%) minmax(0,1fr); gap:calc(var(--unit)*2); align-items:center; justify-items:start;
           @container (max-width:276px) { grid-template-columns:minmax(0,1fr); gap:0 }
         }
+        &:has(> [data-bpu-cell-label]):has(> .bpu-person) {
+          align-items:start;
+          @container (max-width:420px) { grid-template-columns:minmax(0,1fr); gap:var(--unit) }
+        }
+        & > .bpu-person { width:100% }
         &[data-align=end] { justify-items:end }
         &[data-align=center] { justify-items:center }
-        @container (max-width:276px) { &[data-align] { justify-items:start; text-align:start } }
+        @container (max-width:420px) {
+          &:has(> [data-bpu-cell-label]):has(> .bpu-person)[data-align] {
+            justify-items:start; text-align:start;
+            & > .bpu-person { justify-content:flex-start }
+            & > .bpu-person:not(:has(> .bpu-avatar + div + *)) > .bpu-avatar + div { flex:1 1 0 }
+          }
+        }
+        @container (max-width:276px) {
+          &[data-align] { justify-items:start; text-align:start }
+          &[data-align] > .bpu-person { justify-content:flex-start }
+          &[data-align] > .bpu-person:not(:has(> .bpu-avatar + div + *)) > .bpu-avatar + div { flex:1 1 0 }
+        }
         &[data-bpu-priority=detail] { color:var(--muted); font-size:12px }
         /* When the Columns menu hides the title, emphasize the first visible
            value without overwriting authored priorities or moving any cells. */
@@ -661,7 +696,8 @@
     background: color-mix(in srgb, var(--accent) 9%, var(--paper));
     border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
   }
-  .bpu-item[data-state="disabled"] {
+  .bpu-item[data-state="disabled"][aria-disabled="true"],
+  .bpu-item[data-state="disabled"]:not([aria-disabled]) .bpu-item-link:disabled {
     opacity: 0.56;
     cursor: not-allowed;
   }
@@ -2782,13 +2818,34 @@
   }
   .bpu .bpu-sheet[data-bpu-side=start] { inset-inline:0 auto }
   .bpu .bpu-sheet {
-    padding-block:calc(var(--pad) + env(safe-area-inset-top,0px)) calc(var(--pad) + env(safe-area-inset-bottom,0px))
+    --sheet-top:calc(var(--pad) + env(safe-area-inset-top,0px));
+    --sheet-bottom:env(safe-area-inset-bottom,0px); --sheet-left:var(--pad); --sheet-right:var(--pad);
+    padding:var(--sheet-top) var(--sheet-right) calc(var(--pad) + var(--sheet-bottom)) var(--sheet-left)
   }
   .bpu .bpu-sheet:is([data-bpu-side=end]:dir(ltr),[data-bpu-side=start]:dir(rtl)) {
-    padding-right:calc(var(--pad) + env(safe-area-inset-right,0px))
+    --sheet-right:calc(var(--pad) + env(safe-area-inset-right,0px))
   }
   .bpu .bpu-sheet:is([data-bpu-side=start]:dir(ltr),[data-bpu-side=end]:dir(rtl)) {
-    padding-left:calc(var(--pad) + env(safe-area-inset-left,0px))
+    --sheet-left:calc(var(--pad) + env(safe-area-inset-left,0px))
+  }
+  /* A footer stays below its own scrolling body. In a short viewport, or when the script finds
+     the footer too tall (data-bpu-flow), the whole sheet scrolls instead. Never both. */
+  .bpu .bpu-sheet:has(> .bpu-sheet-body) { padding:0; gap:0 }
+  .bpu .bpu-sheet-body {
+    position:relative; flex:1 0 auto; border:0; border-radius:0; box-shadow:none;
+    padding:var(--sheet-top) var(--sheet-right) calc(4 * var(--unit)) var(--sheet-left)
+  }
+  .bpu .bpu-sheet > .bpu-sheet-body + .bpu-panel-foot {
+    flex:none; margin:0;
+    padding-left:var(--sheet-left); padding-right:var(--sheet-right);
+    padding-bottom:calc(var(--unit) * 3 + var(--sheet-bottom))
+  }
+  @media (min-height:30rem) {
+    /* A server-open sheet without enhancement cannot transfer the reading
+       position between scrollers on rotation. Keep the dialog as its scroller. */
+    .bpu .bpu-sheet:modal:not([data-bpu-flow]) > .bpu-sheet-body {
+      flex:1 1 0; min-height:10rem; overflow:auto; overscroll-behavior:contain; scroll-padding-block:24px
+    }
   }
   .bpu .bpu-drawer {
     margin:0 auto; inset:auto 0 0; width:min(560px,100vw); max-width:100vw;
@@ -2805,10 +2862,10 @@
     content:""; display:block; margin:auto; height:4px; width:42px; border-radius:4px; background:var(--edge)
   }
   .bpu-drawer-handle:active { cursor:grabbing }
-  .bpu .bpu-modal > .bpu-split > .bpu-text { flex:1 }
-  .bpu .bpu-modal > .bpu-split + .bpu-text[data-role=muted] { margin-top:calc(-3 * var(--unit)) }
+  .bpu :is(.bpu-modal,.bpu-sheet-body) > .bpu-split > .bpu-text { flex:1 }
+  .bpu :is(.bpu-modal,.bpu-sheet-body) > .bpu-split + .bpu-text[data-role=muted] { margin-top:calc(-3 * var(--unit)) }
   .bpu-modal > .bpu-badge,.bpu-popover > .bpu-badge { align-self:flex-start }
-  .bpu-modal > .bpu-art,.bpu-popover > .bpu-art { border-radius:var(--corner); overflow:hidden; margin:0 }
+  :is(.bpu-modal,.bpu-sheet-body,.bpu-popover) > .bpu-art { border-radius:var(--corner); overflow:hidden; margin:0 }
 
   .bpu-float,.bpu-toast { position:fixed; inset:auto; margin:0; padding:calc(var(--unit) * 4) }
   .bpu-popover { width:310px; outline-offset:-3px }

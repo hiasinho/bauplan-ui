@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.7.0",
+    "version": "2.8.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -831,6 +831,7 @@
               ],
               "sortable": "bool",
               "filter": "bool",
+              "searchable": "bool",
               "hidden": "bool",
               "hidden_label": "bool",
               "priority": [
@@ -856,7 +857,8 @@
                     "control",
                     "layout"
                   ]
-                }
+                },
+                "search_text": "string"
               }
             }
           }
@@ -924,7 +926,7 @@
         ]
       },
       "description": "Let users search, filter, sort and select records in the browser.",
-      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nBauplanUI uses value to sort, filter and select records. Search also checks the visible text. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The bauplan-ui:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
+      "notes": "Keep the default scrolling table to compare columns. Set presentation to adaptive to show labels on each row in narrow spaces. Only adaptive tables accept priority. Use primary for key values, secondary for ordinary values and detail for supporting text. The first visible column defaults to primary. Priority changes emphasis without hiding or reordering cells.\n\nEach row accepts an array of cells with a value and optional content. For a clickable row, pass an object with cells, a descriptive label and either href or action. The row action follows the first visible cell. Checkboxes and other controls work independently.\n\nSearch checks the cell value and display text, including item titles, attachment names and selected native options. It skips dialogs, standalone links and action buttons. If the value is an ID and a link displays the name, put the name in search_text. Set searchable to false on a column to exclude it. On a searchable cell, search_text replaces both value and content for search. Use an empty string to exclude that cell.\n\nSorting, filters and row selection still use value. Number and date columns validate and format the value. Sorting cycles through ascending, descending and original order. Blank values always come last.\n\nSelections persist across pages and submit as checkboxes. The bauplan-ui:change event bubbles with page, sort, search and selected. Turbo Streams can update rows, but filter choices stay as the server rendered them. Replacing the whole table can reset local state.\n\nThe browser loads all rows, even without JavaScript. For more than a few hundred records, use table with Turbo and filter on the server.",
       "example": {
         "ui": "data_table",
         "label": "Projects",
@@ -947,18 +949,21 @@
           {
             "key": "views",
             "label": "Views",
-            "type": "number"
+            "type": "number",
+            "searchable": false
           },
           {
             "key": "updated",
             "label": "Issued",
-            "type": "date"
+            "type": "date",
+            "searchable": false
           }
         ],
         "rows": [
           [
             {
-              "value": "Garden court"
+              "value": "Garden court",
+              "search_text": "Garden court courtyard"
             },
             {
               "value": "Maya Chen"

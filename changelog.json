@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.8.0",
+    "date": "2026-12-27",
+    "title": "Table search and long editors",
+    "changes": {
+      "added": [
+        "Choose which data table columns to search with `searchable:` and override a cell’s search terms with `search_text:`.",
+        "Attach hooks to an item’s main link or button with `primary_data:`, even when the row also contains badges or other controls."
+      ],
+      "fixed": [
+        "Table searches no longer match unselected options or text inside confirmation dialogs. A table inside a dialog has its own search, filters and pagination.",
+        "Long names and email addresses wrap in narrow identity cells.",
+        "Disabling an item’s primary action no longer announces its independent trailing actions as disabled.",
+        "Sheets keep footer actions in view when space allows without covering the focused field.",
+        "Calendars and date pickers accept empty lists for disabled dates, weekdays and presets. Calendars also accept an empty schedule."
+      ]
+    }
+  },
+  {
     "version": "2.7.0",
     "date": "2026-12-27",
     "title": "Rails fields and ERB panels",

@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -171,7 +171,7 @@
     }
   },
   "theme": {
-    "version": "2.7.0",
+    "version": "2.8.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -829,7 +829,8 @@
           "monday"
         ],
         "disabled_dates": {
-          "list": "date"
+          "list": "date",
+          "min": 0
         },
         "disabled_weekdays": {
           "list": {
@@ -837,7 +838,8 @@
               0,
               6
             ]
-          }
+          },
+          "min": 0
         },
         "dropdowns": "bool",
         "clearable": "bool",
@@ -847,6 +849,7 @@
         "value": "date",
         "value_end": "date",
         "presets": {
+          "min": 0,
           "list": {
             "record": {
               "label": "text",
@@ -866,7 +869,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Enter a date or date range by typing or using a calendar.",
-      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and bauplan-ui:change events bubble to it.",
+      "notes": "A native date input handles typing, local date formats, mobile pickers and validation with required, min and max. These work without JavaScript. The browser also reports an error if you type a disabled date. Empty presets, disabled_dates and disabled_weekdays lists are allowed.\n\nPress Alt+Down or the calendar button to open the calendar. Select a date, press Escape or click outside to close it and return focus. Firefox may also show its own picker. The wrapper receives data and aria attributes. The input, change and bauplan-ui:change events bubble to it.",
       "example": {
         "ui": "date_picker",
         "label": "Issue date",
