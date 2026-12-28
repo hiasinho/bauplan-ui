@@ -46,6 +46,8 @@ class ReviewsController < ActionController::Base
               hint: ['Read ', {label: 'delivery notes', href: '#delivery'}] %>
         <%= f.radio_group :wing, label: 'Wing', variant: :card,
               options: [{value: 'west', label: 'West studio'}, {value: 'east', label: 'East studio'}] %>
+        <%= f.bauplan_ui ui: :segments, name: 'review[quality]', label: 'Drawing quality',
+              value: 'draft', options: {'draft' => 'Draft', 'print' => 'Print'} %>
         <%= f.checkbox :archive, label: 'Archive plans', disabled: true %>
         <%= f.submit 'Save review' %>
       <% end %>
@@ -54,7 +56,7 @@ class ReviewsController < ActionController::Base
   end
 
   def create
-    render plain: params.require(:review).values_at(:share, :notify, :wing).join('/')
+    render plain: params.require(:review).values_at(:share, :notify, :wing, :quality).join('/')
   end
 end
 
@@ -80,6 +82,10 @@ class ChoiceCapybaraTest < Minitest::Test
     check 'Notify reviewers'
     choose 'West studio'
     choose 'East studio'
+    assert_checked_field 'Draft'
+    choose 'Print'
+    assert_unchecked_field 'Draft'
+    assert_checked_field 'Print'
     click_link 'sharing policy'
     assert_current_path %r{/reviews/new#sharing\z}, url: true
     click_link 'delivery notes'
@@ -91,6 +97,6 @@ class ChoiceCapybaraTest < Minitest::Test
     assert_unchecked_field 'Archive plans', disabled: true
     uncheck 'Notify reviewers'
     click_button 'Save review'
-    assert_text '1/0/east'
+    assert_text '1/0/east/print'
   end
 end

@@ -15,10 +15,18 @@ const children = [
   {ui: 'data_table', label: 'Drawings', search: false, columns: [{key: 'sheet', label: 'Sheet'}],
     rows: [[{value: 'A1'}], [{value: 'A2'}]], select_name: 'sheets[]', row_key: 'sheet'}
 ];
+const segments = [
+  {ui: 'segments', label: 'Drawing quality', name: 'quality', value: 'draft', options: {draft: 'Draft', print: 'Print',
+    review: 'For review by the architectural team'}},
+  {ui: 'segments', label: 'Studio', name: 'studio', value: 'west', disabled: true,
+    options: {west: 'West', east: 'EastStudioWithAnUnusuallyLongUnbrokenLabel'}},
+  {ui: 'segments', label: 'Floor', name: 'floor', value: 'a', options: {a: 'A', b: 'B', c: 'C', d: 'D', e: 'E', f: 'F', g: 'G'}}
+];
 const data = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
   require_relative 'lib/bauplan_ui'
-  puts JSON.generate(html: BauplanUI.render(JSON.parse(STDIN.read)), css: BauplanUI.asset('css'), js: BauplanUI.asset('js'))
-`], {cwd: root, input: JSON.stringify({ui: 'stack', children}), maxBuffer: 8 * 1024 * 1024}));
+  html, segments = JSON.parse(STDIN.read).map { |nodes| BauplanUI.render(ui: :stack, children: nodes) }
+  puts JSON.generate(html: html, segments: segments, css: BauplanUI.asset('css'), js: BauplanUI.asset('js'))
+`], {cwd: root, input: JSON.stringify([children, segments]), maxBuffer: 8 * 1024 * 1024}));
 
 // Playwright's visibility check alone accepts opacity:0. Check the real click target too.
 async function checkTargets(scope) {
@@ -49,9 +57,40 @@ async function exercise(browser, touch, theme) {
   const activate = locator => touch ? locator.tap() : locator.click();
   const shot = state => page.screenshot({path: path.join(root, 'build/26-choice', engine,
     `${touch ? 'phone' : 'desktop'}-${theme}-${state}.png`), fullPage: true, animations: 'disabled'});
-  await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+  const show = html => page.setContent(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
     <style>${data.css} main{max-width:500px;margin:auto;padding:16px}</style>
-    <body class="bpu" data-theme="${theme}"><main>${data.html}</main></body>`);
+    <body class="bpu" data-theme="${theme}"><main>${html}</main></body>`);
+
+  // Native selection must work without the enhancement script or a label-click fallback.
+  await show(data.segments);
+  const draft = page.getByRole('radio', {name: 'Draft'});
+  const print = page.getByRole('radio', {name: 'Print'});
+  assert(await draft.isChecked());
+  await page.keyboard.press('Tab');
+  assert(await draft.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
+  await print.check();
+  assert(!await draft.isChecked());
+  await print.press('ArrowRight');
+  const review = page.getByRole('radio', {name: /For review/});
+  assert(await review.isChecked());
+  assert(await review.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== 'none'));
+  assert(await page.getByRole('radio', {name: 'West'}).isDisabled());
+  await shot('segments');
+  await activate(draft);
+  assert(await draft.isChecked());
+  for (const zoom of [1, 2]) {
+    await page.evaluate(scale => { document.body.style.zoom = scale; }, zoom);
+    assert(await page.getByRole('radio').evaluateAll(radios => radios.every(input => {
+      const rect = input.getBoundingClientRect();
+      const label = input.labels[0].getBoundingClientRect();
+      const fieldset = input.closest('fieldset');
+      const min = matchMedia('(pointer:coarse)').matches ? 44 : 24;
+      return getComputedStyle(input).opacity === '1' && rect.width >= min && rect.height >= min &&
+        Math.abs(rect.width - label.width) < 1 && Math.abs(rect.height - label.height) < 1 &&
+        fieldset.scrollWidth <= fieldset.clientWidth + 1;
+    })));
+  }
+  await show(data.html);
   await page.addScriptTag({content: data.js});
   assert.equal(await page.evaluate(() => matchMedia('(pointer:coarse)').matches), touch);
   await page.keyboard.press('Tab');
@@ -90,6 +129,11 @@ async function exercise(browser, touch, theme) {
     await shot('forced');
     await activate(page.locator('#share'));
     assert(!await page.locator('#share').isChecked());
+    await show(data.segments);
+    await print.check();
+    assert(await print.evaluate(el => getComputedStyle(el).borderStyle === 'solid'));
+    assert(await draft.evaluate(el => getComputedStyle(el).borderStyle === 'none'));
+    await shot('segments-forced');
   }
   await page.close();
 }
@@ -100,5 +144,5 @@ async function exercise(browser, touch, theme) {
   try {
     for (const touch of [false, true]) for (const theme of ['light', 'dark']) await exercise(browser, touch, theme);
   } finally { await browser.close(); }
-  console.log(`PASS: ${engine} choice targets, focus, touch, RTL, mixed selection and open options`);
+  console.log(`PASS: ${engine} choice targets, native segments, focus, touch, RTL, mixed selection and open options`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

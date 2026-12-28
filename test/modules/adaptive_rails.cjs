@@ -154,6 +154,24 @@ async function save(page, status, touch, enter = false) {
   return response;
 }
 
+// A regular Turbo Stream replace destroys the opener before the sheet closes.
+async function replaceRow(browser, url) {
+  const page = await open(browser, url, '/objectives?replace_row=1');
+  const link = page.locator('#edit_objective_1');
+  await link.evaluate(el => { el.original = true; });
+  await link.press('Enter');
+  await assertOpen(page, 'row replacement');
+  await page.fill('#objective_title', 'One day to first release');
+  await save(page, 200, false, true);
+  await page.locator('#result').getByText('Saved One day to first release').waitFor();
+  assert.equal(await sheet(page).count(), 0);
+  assert.equal(await link.evaluate(el => !!el.original), false, 'new edit link, same record');
+  await expectFocus(page, link, 'regular stream replacement restores the record’s edit link');
+  await shot(page, 'row-replaced');
+  await reset(page.context(), url);
+  await page.context().close();
+}
+
 // Index -> frame-loaded sheet -> rejected save -> corrected save, with a mouse and keyboard.
 async function frameFlow(browser, url, { morph, theme }) {
   const query = '?' + new URLSearchParams({ ...(morph && { morph: 1 }), ...(theme && { theme }) });
@@ -719,6 +737,7 @@ async function withoutScript(browser, url) {
       scope: () => scopeStability(browser, url),
       frame: () => frameFlow(browser, url, {}),
       morph: () => frameFlow(browser, url, { morph: true, theme: 'dark' }),
+      replaceRow: () => replaceRow(browser, url),
       direct: () => directVisit(browser, url),
       refresh: () => refreshFlow(browser, url),
       draftFrame: () => draftFlow(browser, url, { route: '/objectives', matches: inFrame }),

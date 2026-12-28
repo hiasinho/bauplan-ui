@@ -131,12 +131,9 @@
       say(root, narrowed ? 'status_filtered' : 'status', {from, to: Math.min(page * size, matches.length), total: matches.length, all: rows.length}));
     write(part('[data-bpu-pages]'), say(root, 'pages', {page, pages}));
     const steps = tableParts(root, '[data-bpu-page]');
-    steps.forEach(button => {
-      const off = button.dataset.bpuPage < 0 ? page <= 1 : page >= pages;
-      const moved = off && document.activeElement === button;
-      flag(button, 'disabled', off);
-      if (moved) steps.find(other => other !== button && !(other.dataset.bpuPage < 0 ? page <= 1 : page >= pages))?.focus();
-    });
+    const focused = document.activeElement;
+    steps.forEach(button => flag(button, 'disabled', button.dataset.bpuPage < 0 ? page <= 1 : page >= pages));
+    if (steps.includes(focused) && focused.disabled) steps.find(button => !button.disabled)?.focus();
 
     // Selection survives sorting, filtering and paging.
     const picks = tableParts(root, '[data-bpu-pick]');
@@ -375,8 +372,14 @@
         return tableChanged(root, 1);
       }
       if (step) return tableChanged(root, Number(root.dataset.bpuData) + Number(step.dataset.bpuPage));
-      if (hit('[data-bpu-reset]')) {
-        tableParts(root, '[data-bpu-search], [data-bpu-filter]').forEach(el => { el.value = ''; });
+      const reset = hit('[data-bpu-reset]');
+      if (reset) {
+        const controls = tableParts(root, '[data-bpu-search], [data-bpu-filter]');
+        // Remember the first applied filter before clearing it. refreshTable still prefers search when present.
+        const fallback = document.activeElement === reset && !controls.some(el => el.hasAttribute('data-bpu-search'))
+          ? controls.find(el => el.value) : null;
+        controls.forEach(el => { el.value = ''; });
+        fallback?.focus();
         return tableChanged(root, 1);
       }
     }

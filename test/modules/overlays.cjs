@@ -484,6 +484,50 @@ async function serverOpened(browser, engine) {
     await page.close();
   }
 
+  // A row replacement must not move focus to an unrelated or ambiguous action.
+  for (const scenario of ['same', 'dismiss', 'elsewhere', 'duplicate', 'changed', 'disabled', 'navigation', 'button', 'autofocus']) {
+    const page = await load('closed');
+    if (scenario === 'autofocus') await page.addScriptTag({path: require.resolve('@hotwired/turbo/dist/turbo.es2017-umd.js')});
+    await page.evaluate(({html, scenario}) => {
+      const row = document.querySelector('#refresh');
+      row.insertAdjacentHTML('beforebegin', scenario === 'button' ? '<button id="edit:7">Edit</button>' :
+        '<a id="edit:7" href="/tracks/7/edit">Edit</a>');
+      row.previousElementSibling.focus();
+      row.insertAdjacentHTML('afterend', '<section id="editor">' + html + '</section>');
+    }, {html: piece('sheet'), scenario});
+    await page.locator('#editor dialog:modal').waitFor();
+    await page.evaluate(scenario => {
+      const link = document.getElementById('edit:7');
+      if (scenario === 'autofocus') {
+        Turbo.renderStreamMessage(`
+          <turbo-stream target="edit:7" action="replace"><template>${link.outerHTML}</template></turbo-stream>
+          <turbo-stream target="editor" action="update"><template><input id="next-field" autofocus></template></turbo-stream>`);
+        return;
+      }
+      const replacement = link.cloneNode(true);
+      replacement.textContent = 'Edit again';
+      if (scenario === 'button') replacement.dataset.bpuMethod = 'delete';
+      if (scenario === 'changed') replacement.href = '/tracks/8/edit';
+      if (scenario === 'disabled') replacement.setAttribute('aria-disabled', 'true');
+      if (scenario === 'duplicate') link.after(replacement.cloneNode(true));
+      link.replaceWith(replacement);
+      if (scenario === 'dismiss') return;
+      if (scenario === 'navigation') {
+        const body = document.createElement('body');
+        body.append(replacement);
+        document.body.replaceWith(body);
+        return;
+      }
+      document.querySelector('#editor').remove();
+      if (scenario === 'elsewhere') document.querySelector('#refresh').focus();
+    }, scenario);
+    if (scenario === 'dismiss') await page.keyboard.press('Escape');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await focusIs(page, scenario === 'autofocus' ? 'next-field' : ['same', 'dismiss'].includes(scenario) ? 'Edit again' :
+      scenario === 'elsewhere' ? 'Refresh' : 'body', scenario);
+    await page.close();
+  }
+
   // A late script finds focus already inside the bare dialog. Escape still returns it to the trigger.
   {
     const page = await load('autofocus');

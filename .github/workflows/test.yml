@@ -68,7 +68,7 @@ jobs:
       # Render both revisions on this runner, with the same fonts and browser.
       - uses: actions/checkout@v4
         with:
-          ref: 6c3c46e6945af58fc4d65353dd0ce2f28374bee2 # approved v2.8.0, built with its own tools
+          ref: 56fcbeb48e31446554754ba3f7c03d63742c9a54 # approved v2.9.0, built with its own tools
           path: build/baseline
           persist-credentials: false
       - name: Compare with the approved release
@@ -133,7 +133,7 @@ jobs:
           SHOTS: '1'
         run: |
           for engine in firefox webkit; do
-            for check in test/focus.cjs test/modules/{native_fields,external_form,dialog_data,sidebar_isolation,table_search,nested_table,person_fit,item_action,sheet_footer,form_steps,stale_choice,nested_focus,overlay_alignment,rejection}.cjs; do
+            for check in test/focus.cjs test/modules/{native_fields,external_form,dialog_data,sidebar_isolation,action_focus,table_search,table_focus,nested_table,person_fit,item_action,sheet_footer,form_steps,stale_choice,nested_focus,overlay_alignment,rejection}.cjs; do
               ENGINE="$engine" node "$check"
             done
             READINESS_ENGINE="$engine" node test/readiness/briefs.cjs

@@ -22,6 +22,20 @@
   // The control that asked for a server-opened modal, and the one a removed modal leaves behind.
   const returns = new WeakMap();
   let orphan;
+  const origin = element => ({ element, body: document.body });
+  function returnTarget(source) {
+    if (!source) return;
+    const { element, body } = source;
+    if (element.isConnected) return element;
+    // A Turbo Stream can replace the record's row before clearing its editor.
+    // Follow only a unique, stable opener in the same page, never a row index.
+    if (body !== document.body || !element.id || !element.matches('a[href]')) return;
+    const matches = body.querySelectorAll('#' + CSS.escape(element.id));
+    const next = matches[0];
+    if (matches.length === 1 && next.localName === element.localName &&
+        next.getAttribute('href') === element.getAttribute('href') &&
+        !next.matches(':disabled,[aria-disabled=true]')) return next;
+  }
   const lost = () => !document.activeElement || document.activeElement === document.body;
   const reveal = new ResizeObserver(entries => entries.forEach(entry => promote(entry.target)));
   // Keep the question readable in a short viewport. The text area only
@@ -106,7 +120,7 @@
     if (!box.getClientRects().length || box.checkVisibility?.() === false) return reveal.observe(box);
     reveal.unobserve(box);
     // Autofocus may already be inside, and a redisplay drops focus with the old modal.
-    const from = lost() || box.contains(document.activeElement) ? orphan : document.activeElement;
+    const from = lost() || box.contains(document.activeElement) ? orphan : origin(document.activeElement);
     if (from) returns.set(box, from);
     box.removeAttribute('open');
     showModal(box);
@@ -115,7 +129,7 @@
   // The browser returns focus only to an element it saw before the modal opened
   // and that still exists. Otherwise use the remembered opener, then the trigger.
   function refocus(box) {
-    const from = returns.get(box);
+    const from = returnTarget(returns.get(box));
     returns.delete(box);
     if (!box.isConnected || document.querySelector(':modal')) return;
     // With nothing to return to, some engines leave focus on a control inside the closed panel.
@@ -357,7 +371,7 @@
           break;
         }
       }
-      returns.set(dialog, from);
+      returns.set(dialog, origin(from));
       expanded(target, true);
       return showModal(dialog);
     }
@@ -592,8 +606,15 @@
         if (views.has(box) && [box, box.firstElementChild].includes(change.target)) watch(box);
       }
     });
-    if (orphan && lost() && !document.querySelector(':modal')) orphan.focus({ preventScroll: true });
+    const source = orphan;
     orphan = null;
+    if (source && lost() && !document.querySelector(':modal')) {
+      // Turbo applies a stream's explicit autofocus at its next repaint.
+      // Let that destination win before falling back to the edit link.
+      requestAnimationFrame(() => {
+        if (lost() && !document.querySelector(':modal')) returnTarget(source)?.focus();
+      });
+    }
   });
   function start() {
     observer.observe(document.documentElement, {subtree: true, childList: true, attributeFilter: ['open']});

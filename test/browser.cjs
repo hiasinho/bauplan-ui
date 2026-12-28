@@ -40,13 +40,13 @@ const fs=require('node:fs');
     await p.fill('[name=invite]','sam@example.org');await click('[data-example=share] form button');assert.equal(await p.locator('#gallery .bpu-person').count(),4);
     await p.selectOption('#gallery .bpu-person:last-child select','remove');assert.equal(await p.locator('#gallery .bpu-person').count(),3);
     await cmd('custom');await p.fill('#accent','#ffee00');await p.fill('#radius','0');await p.selectOption('#surface','cool');
-    await click('#custom [name=density][value=compact]+span');
+    await p.check('#custom [name=density][value=compact]');
     assert.equal(await p.locator('#gallery .bpu-panel').first().evaluate(el=>getComputedStyle(el).borderRadius),'0px');
     const [theme]=await Promise.all([p.waitForEvent('download'),cmd('theme-export')]);
     assert.match(fs.readFileSync(await theme.path(),'utf8'),/--control:32px/);
     await cmd('theme-reset');await click('#custom [data-cmd=close]');
     const exported=async(format)=>{
-      await click(`[data-example=export] [name=format][value=${format}]+span`);
+      await p.check(`[data-example=export] [name=format][value=${format}]`);
       const [file]=await Promise.all([p.waitForEvent('download'),cmd('export')]);
       return {name:file.suggestedFilename(),text:fs.readFileSync(await file.path(),'utf8')};
     };

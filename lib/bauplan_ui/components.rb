@@ -124,7 +124,7 @@ module BauplanUI
       div do
         n[:options].each do |key, value|
           label do
-            input(class: "bpu-sr", type: "radio", value: key, name: n[:name], checked: key == n[:value])
+            input(type: "radio", value: key, name: n[:name], checked: key == n[:value])
             span { plain value }
           end
         end

@@ -114,7 +114,8 @@ class ObjectivesController < ActionController::Base
         format.html { redirect_to objectives_path(options), status: :see_other }
         format.turbo_stream do
           render turbo_stream: [
-            turbo_stream.replace(@objective, partial: "objective", locals: { objective: @objective }, method: :morph),
+            turbo_stream.replace(@objective, partial: "objective", locals: { objective: @objective },
+                                 method: (:morph unless params[:replace_row])),
             # A fresh frame forgets its src. An emptied one would load the sheet again on the next refresh.
             turbo_stream.replace("sheet", helpers.turbo_frame_tag("sheet", **frame_options)),
             turbo_stream.update("result", "Saved #{@objective.title}")
@@ -136,7 +137,7 @@ class ObjectivesController < ActionController::Base
 
   private
 
-  def options = params.permit(:theme, :morph, :scope, :draft, :plain, :anonymous).to_h.symbolize_keys
+  def options = params.permit(:theme, :morph, :scope, :draft, :plain, :anonymous, :replace_row).to_h.symbolize_keys
   def draft_data = params[:draft] ? { preserve_draft: true } : {}
   def frame_options = params[:plain] ? {} : { refresh: "morph" }
 

@@ -15,7 +15,7 @@ For a complete Rails application, see [Toolroom](https://github.com/hiasinho/bau
 Requires Ruby 3.2 or later. The Rails integration is tested on Rails 8.1. Add the tagged source to the host app's Gemfile:
 
 ```ruby
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.9.0"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.9.1"
 ```
 
 Run `bundle install`, then `bundle exec bauplan-ui install` from the Rails root. This writes `bauplan-ui.css`, `bauplan-ui.js` and the optional browser compiler `theme.js` into `public/bauplan-ui/`. Run `bundle exec bauplan-ui doctor` to check all three files against the installed gem. This checks file contents, not whether the application loads them. Alternatively, feed `BauplanUI.asset('css')` and `BauplanUI.asset('js')` into your own asset pipeline. Serve Inter separately if required; otherwise system fonts fall back automatically.
@@ -217,7 +217,7 @@ With `BauplanUI::Helper`, bind an agent-authored tree to the same model:
 
 Rails supplies names, namespaces, nested indices and hidden IDs. Use `accepts_nested_attributes_for :rooms` and permit the corresponding `rooms_attributes: [:id, :title]`. Supply authorized collections and permit `tag_ids: []`. Bound controls infer values, errors, translations (`helpers.label.project.name`, `helpers.hint.project.name`) and unconditional presence validations. Explicit props win. Use `namespace:` to distinguish copies of a form, `form_scope:` to change the parameter root in `bauplan_ui_form`, and `scope:` for generated fragment IDs.
 
-For Active Storage, use `file_upload` to retain or remove saved files. For direct uploads, also start Rails' Active Storage JS and set `direct_upload: true`. A Turbo Frame failure should return the same frame and invalid model with status 422. A 303 in a frame updates only that frame. To refresh other records on the page, send Turbo Stream updates as well. [Full guide and interactive preview](https://hiasinho.github.io/bauplan-ui/forms.html) · [Runnable Rails test app](https://github.com/hiasinho/bauplan-ui/blob/v2.9.0/test/rails/server.rb).
+For Active Storage, use `file_upload` to retain or remove saved files. For direct uploads, also start Rails' Active Storage JS and set `direct_upload: true`. A Turbo Frame failure should return the same frame and invalid model with status 422. A 303 in a frame updates only that frame. To refresh other records on the page, send Turbo Stream updates as well. [Full guide and interactive preview](https://hiasinho.github.io/bauplan-ui/forms.html) · [Runnable Rails test app](https://github.com/hiasinho/bauplan-ui/blob/v2.9.1/test/rails/server.rb).
 
 ### Multi-step forms
 
@@ -247,11 +247,11 @@ Use `form_steps` for one decision with one final submission. Put the error summa
 
 Give the group a stable ID. A Turbo morph that reuses it keeps the visible step unless `current:` changes or field errors arrive. On the final step, put the intended default submitter first in `actions:`. For a required field inside `conditional`, consider `html: {novalidate: true}` on the Rails form: without JavaScript, an inactive field would otherwise block submission. Next still checks the current step. Rails must enforce the condition on save.
 
-**Across routes.** Changing steps does not save a draft. If a second task opens on another page, save the permitted inputs in an authorized draft first. On Cancel, restore the original edits. On confirmation, validate both records and commit them together. If several choices must become one, ask which to use. The [site visit example](https://github.com/hiasinho/bauplan-ui/blob/v2.9.0/test/readiness/commissions.rb) shows the Rails side. Run `bauplan-ui guide workflows` for the authoring checklist.
+**Across routes.** Changing steps does not save a draft. If a second task opens on another page, save the permitted inputs in an authorized draft first. On Cancel, restore the original edits. On confirmation, validate both records and commit them together. If several choices must become one, ask which to use. The [site visit example](https://github.com/hiasinho/bauplan-ui/blob/v2.9.1/test/readiness/commissions.rb) shows the Rails side. Run `bauplan-ui guide workflows` for the authoring checklist.
 
 ### Server-open editors
 
-Use this sheet for a frame request. For a direct edit URL, render a normal form with a link back. On success, update the row or detail and clear the editor in a Turbo Stream response. Return focus to the edit link or the next available record. Test both paths: a 303 to a list with an empty editor frame can close the sheet without updating the list.
+Use this sheet for a frame request. For a direct edit URL, render a normal form with a link back. On success, update the row or detail and clear the editor in a Turbo Stream response. Give the edit link a stable record ID such as `id: dom_id(review, :edit)`. When the server-opened sheet disappears, BauplanUI returns focus to the opener, including a replacement link with the same unique ID and URL on that page. If the record disappears, the application must choose the next row or a heading. Test both paths: a 303 to a list with an empty editor frame can close the sheet without updating the list.
 
 ```erb
 <%= turbo_frame_tag "editor" do %>
@@ -272,7 +272,7 @@ For generated IDs, `bauplan_ui`, `bauplan_ui_form` and `f.bauplan_ui` accept a s
 For an unrelated **morph refresh**, opt in on the Rails form with `data: {preserve_draft: true}`, or on a `form` node with `data: {"preserve-draft" => "true"}`. Enable Turbo's morph refresh method. Give each form a stable ID and action, especially when several forms post to the same URL. Keep the enclosing frame ID stable too. Keep editable fields inside that form when possible. A `form:` attribute associates an external control for submission, but it does not protect a separate frame or stream target from replacement.
 
 - A clean form takes the server values. An edited form keeps its controls, including hidden fields such as `lock_version`. Handle stale writes in Rails. This is not a conflict resolver.
-- A 422 response can replace the form. Use `error_summary` or `aria-invalid="true"` so the rejected values survive the next background refresh. Navigation and unmarked streams still take effect.
+- For a 422 morph, put `error_summary` or `aria-invalid="true"` inside the returned form. These markers let the rejection replace a dirty editor and protect the rejected values on the next background refresh. A plain message inside the form alone can stay hidden behind the retained draft. Navigation and unmarked streams still take effect.
 - A successful submission settles only the submitted edit. New input after Turbo captures the form stays dirty, even if the request paused before it was sent. An authoritative replacement can still overwrite those edits. For an alternate `formaction`, a redirect means saved and an in-place response means preview. Override that inference with `data: {"preserve-draft" => "true"}` (keep) or `"false"` (settle) on the submitter.
 - Closing a dialog abandons protection for the fields inside it. After saving a frame-loaded sheet, replace its frame with an empty frame without `src`; clearing the contents alone can reload the sheet.
 
@@ -291,11 +291,11 @@ broadcast_replace_to board, target: dom_id(card), partial: "cards/card",
 
 With turbo-rails 2.0.23, `turbo_stream.replace(..., data: ...)` drops the stream attribute. Check the rendered tag. Do not mark validation or save responses. Removal, a missing or ambiguous editor, changed identity and incoming validation errors let the server win. Multiple targets and custom asynchronous renderers are outside this guarantee. A kept editor retains its old lock version, so return fresh markup on save and handle conflicts.
 
-The application chooses when to save. The [live drawing review](https://github.com/hiasinho/bauplan-ui/tree/v2.9.0/test/readiness/live) tests both blur and popover close in two independent Rails sessions. A save broadcasts a Turbo refresh over Action Cable. The other session updates its saved title but keeps any unsent edit and its original lock version. Rails rejects stale writes and shows both titles for comparison. When editing can continue during a save, update the saved summary and lock version on success rather than replacing the entire form.
+The application chooses when to save. The [live drawing review](https://github.com/hiasinho/bauplan-ui/tree/v2.9.1/test/readiness/live) tests both blur and popover close in two independent Rails sessions. A save broadcasts a Turbo refresh over Action Cable. The other session updates its saved title but keeps any unsent edit and its original lock version. Rails rejects stale writes and shows both titles for comparison. When editing can continue during a save, update the saved summary and lock version on success rather than replacing the entire form.
 
 Serialize writes per editor. A click on Save can also blur the field. A Turbo refresh can interrupt a pending request, so show the unsaved state and let the user compare before retrying. Do not rely on one page refresh per broadcast: Turbo can skip a refresh while a visit is in progress.
 
-Draft protection needs bauplan-ui.js and covers Turbo morphs only. It does not store drafts across reload, Back, navigation, tab close or a deleted record. See the [Rails examples](https://github.com/hiasinho/bauplan-ui/tree/v2.9.0/test/rails/objectives/) and [refresh tests](https://github.com/hiasinho/bauplan-ui/blob/v2.9.0/test/modules/adaptive_rails.cjs).
+Draft protection needs bauplan-ui.js and covers Turbo morphs only. It does not store drafts across reload, Back, navigation, tab close or a deleted record. See the [Rails examples](https://github.com/hiasinho/bauplan-ui/tree/v2.9.1/test/rails/objectives/) and [refresh tests](https://github.com/hiasinho/bauplan-ui/blob/v2.9.1/test/modules/adaptive_rails.cjs).
 
 ## Actions and links
 
@@ -542,7 +542,7 @@ curl -fsSL --create-dirs -o .claude/skills/bauplan-ui/SKILL.md \
 
 ### Extensions
 
-Load the [sample extension](https://github.com/hiasinho/bauplan-ui/blob/v2.9.0/examples/extension.rb) once in a Rails initializer to register `release_card`; no core edits:
+Load the [sample extension](https://github.com/hiasinho/bauplan-ui/blob/v2.9.1/examples/extension.rb) once in a Rails initializer to register `release_card`; no core edits:
 
 ```sh
 bin/bauplan-ui -r examples/extension.rb list --details
@@ -594,7 +594,7 @@ BauplanUI.register_icon "section-mark",
   path: "M12 6a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M2 13h20 M8.5 7 12 2l3.5 5"
 ```
 
-The name is kebab-case and cannot replace an existing icon. `path:` is SVG path data on a 24×24 grid, not markup. It is drawn as a monochrome stroke in the text color, without fill. The [icon example](https://github.com/hiasinho/bauplan-ui/blob/v2.9.0/examples/project_icon.rb) also composes a node that uses it.
+The name is kebab-case and cannot replace an existing icon. `path:` is SVG path data on a 24×24 grid, not markup. It is drawn as a monochrome stroke in the text color, without fill. The [icon example](https://github.com/hiasinho/bauplan-ui/blob/v2.9.1/examples/project_icon.rb) also composes a node that uses it.
 
 #### Application objects
 
@@ -685,7 +685,7 @@ For optional checks while writing Ruby, add this line alongside the matching `ba
 
 ```ruby
 gem "rubocop-bauplan_ui", github: "hiasinho/bauplan-ui",
-    tag: "v2.9.0", group: :development, require: false
+    tag: "v2.9.1", group: :development, require: false
 ```
 
 Run `bundle exec rubocop --only BauplanUI app`. The plugin checks literal component names, properties, enum values and booleans at rendering and validation calls without booting Rails. List project components in `BauplanUI/UnknownComponent: AllowedComponents`. It skips dynamic trees and does not parse ERB or autocorrect. See [configuration and examples](rubocop/README.md). Keep view tests and document lint.
