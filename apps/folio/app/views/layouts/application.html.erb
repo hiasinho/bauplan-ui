@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= [content_for(:title), "Folio"].compact_blank.join(" · ") %></title>
+    <%= csrf_meta_tags %>
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+    <%= yield :head %>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/bauplan-ui/bauplan-ui.css">
+    <link rel="stylesheet" href="/bauplan-ui/theme.css">
+    <%= stylesheet_link_tag "folio" %>
+    <script defer src="/bauplan-ui/bauplan-ui.js"></script>
+    <%# Before Turbo: its Back guard has to hear popstate first. %>
+    <%= javascript_include_tag "folio", type: "module" %>
+    <%= javascript_include_tag "turbo.min", type: "module" %>
+  </head>
+  <body class="bpu" data-theme="<%= theme %>" data-bpu-fields>
+    <% if current_user %>
+      <%= bauplan_ui(**shell) do %>
+        <%= yield %>
+      <% end %>
+      <%= bauplan_ui ui: :toast, scope: "notice", tone: :positive, title: notice if notice %>
+    <% else %>
+      <main><%= yield %></main>
+    <% end %>
+  </body>
+</html>

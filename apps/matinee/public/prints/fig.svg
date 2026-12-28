@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>A Fig in Winter — a cut fig among green leaves and snow</title>
+  <defs>
+    <pattern id="pips" width="31" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(33)">
+      <path d="M6 4v7m14 7v7" stroke="#ffdf94" stroke-linecap="round" stroke-width="5"/>
+    </pattern>
+    <pattern id="snow" width="101" height="133" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="70" r="5" fill="#fbf8dc"/><circle cx="58" cy="20" r="3" fill="#fbf8dc"/>
+    </pattern>
+  </defs>
+  <path fill="#d7ec63" d="M0 0H800V450H0Z"/>
+  <path d="M0 340Q174 239 349 358T800 285V450H0Z" fill="#fff1c9"/>
+  <path d="M-50 -43Q142 88 206 90T456 77M51 40Q148 215 198 220" fill="none" stroke="#25213e" stroke-width="20"/>
+  <path d="M58 16Q300 -60 362 118 183 150 58 16ZM116 124Q155 280 0 377 -38 218 116 124ZM547 271Q571 76 871 41 836 254 547 271ZM535 335Q665 213 802 413 625 488 535 335Z" fill="#13785c"/>
+  <g fill="none" stroke="#d7ec63" stroke-width="4">
+    <path d="M66 14 330 104M112 137Q73 267 2 351M537 278Q670 155 825 86M552 341Q698 342 811 418"/>
+    <path d="M668 180 682 109M722 144 737 82M668 180 763 186M620 215 731 226M56 272 13 244M224 68 257 30"/>
+  </g>
+  <ellipse cx="371" cy="394" rx="236" ry="25" fill="#212644"/>
+  <g transform="rotate(15 384 234)">
+    <path d="M371 5H404Q400 97 482 133C633 200 584 391 441 404 257 425 178 297 259 194 313 125 374 119 371 5Z" fill="#41235a"/>
+    <path d="M390 71C386 143 289 161 279 246 259 389 496 427 536 277 559 185 422 130 390 71Z" fill="#ffe5ae"/>
+    <path fill="#f6406e" d="M393 124C377 180 300 193 300 262 300 354 444 392 501 307 563 215 417 183 393 124Z"/>
+    <path d="M393 124C377 180 300 193 300 262 300 354 444 392 501 307 563 215 417 183 393 124Z" fill="url(#pips)"/>
+    <path d="M399 204Q397 239 369 266T411 314Q463 301 438 259Z" fill="#fff0bd"/>
+  </g>
+  <path d="M0 0H800V450H0Z" fill="url(#snow)"/>
+</svg>

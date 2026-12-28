@@ -8,7 +8,7 @@ Form follows specification.
 
 A Rails-ready UI kit for agent-authored applications. An agent picks a registered node, supplies validated props and fills named slots with other nodes. A single Ruby registry powers validation, rendering and the JSON contract. No Tailwind, Node or asset compilation in production.
 
-For a complete Rails application, see [Toolroom](https://github.com/hiasinho/bauplan-ui/tree/main/apps/toolroom). Run a lending desk with two staff roles, checkouts, returns and repairs. The app uses the local checkout and has no screen-specific CSS.
+Try the [Rails applications](https://github.com/hiasinho/bauplan-ui/tree/main/apps) in this checkout. Reserve cinema seats in Matinee, price a print order in Folio, cover a radio shift in Relay or run a lending desk in Toolroom. Each app includes sample data, Rails tests and a browser walkthrough.
 
 ## Rails
 

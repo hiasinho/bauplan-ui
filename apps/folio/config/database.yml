@@ -1,0 +1,15 @@
+# Fixed private files. FOLIO_RUN is set by bin/browser and only picks a
+# disposable directory below tmp/browser; it cannot point outside the app.
+<% run = ENV["FOLIO_RUN"].to_s[/\A[a-z0-9-]+\z/] %>
+default: &default
+  adapter: sqlite3
+  pool: 5
+  timeout: 5000
+
+development:
+  <<: *default
+  database: <%= run ? "tmp/browser/#{run}/folio.sqlite3" : "storage/development.sqlite3" %>
+
+test:
+  <<: *default
+  database: storage/test.sqlite3

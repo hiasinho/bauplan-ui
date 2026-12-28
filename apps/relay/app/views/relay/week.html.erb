@@ -1,0 +1,7 @@
+<%= bauplan_ui relay_page("My week", "#{current_staffer.name} · #{week_label(@week)} · Central time",
+      eyebrow: "VOLUNTEER ROTA"), scope: "week-page" do %>
+  <%= bauplan_ui pile([
+    { ui: :columns, ratio: "1:1", first: [live_card(@live)], second: [next_shift_card(@next_shift)] },
+    personal_week(@mine)
+  ], gap: :lg), scope: "week-rota" %>
+<% end %>

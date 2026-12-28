@@ -1,0 +1,18 @@
+#!/usr/bin/env ruby
+# Safe to run again: installs assets, compiles the theme, migrates and seeds.
+require "fileutils"
+require_relative "../config/boot"
+
+Dir.chdir File.expand_path("..", __dir__)
+
+def run(*command, **options) = system(*command, **options) || abort("Failed: #{command.join(" ")}")
+
+FileUtils.mkdir_p %w[log storage tmp]
+run "bundle", "check"
+run "bundle", "exec", "bauplan-ui", "install"
+theme = IO.popen(%w[bundle exec bauplan-ui theme config/theme.json], &:read)
+abort "Could not compile config/theme.json" unless $?.success?
+File.write("public/bauplan-ui/theme.css", theme)
+run "bin/rails", "db:prepare"
+run "bin/rails", "db:seed"
+puts "Ready. Start with bin/rails server, then open http://127.0.0.1:3792"

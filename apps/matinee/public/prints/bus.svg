@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>The Night Bus to Elsewhere — coral bus crossing a violet city</title>
+  <defs>
+    <pattern id="windows" width="31" height="46" patternUnits="userSpaceOnUse">
+      <path d="M4 13h8v15H4zM21 13h5v15h-5z" fill="#b9afff"/>
+    </pattern>
+    <path id="star" d="M0 -14Q1 0 13 0 1 1 0 14 -1 1 -13 0 -1 -1 0 -14Z" fill="#ffe29a"/>
+    <path id="busWindow" d="M0 0H39V44H0Z" fill="#ffeda4"/>
+  </defs>
+  <rect width="800" height="450" fill="#4938af"/>
+  <circle cx="514" cy="187" r="154" fill="#ffdda5"/>
+  <path d="M0 147H77V111H142V236H164V181H248V202H280V139H354V220H550V147H631V215H680V88H768V150H800V408H0Z" fill="#8d74f6"/>
+  <path id="city" d="M0 218H59V133H124V291H184V233H226V300H287V189H341V323H573V240H667V173H744V217H800V398H0Z" fill="#171943"/>
+  <path d="M64 150H114V271H64ZM674 187H735V284H674ZM591 248H652V313H591ZM301 201H335V245H301Z" fill="url(#windows)"/>
+  <use href="#star" x="226" y="107"/><use href="#star" x="334" y="46"/><use href="#star" x="170" y="139"/><use href="#star" x="691" y="40"/>
+  <g stroke="#191639" fill="none">
+    <path d="M-31 16Q179 184 413 -10M-20 1Q291 183 636 -84M606 -10Q712 149 844 55" stroke-width="5"/>
+    <path d="M145 81V355M140 123H220Q257 127 257 148" stroke-width="9"/>
+  </g>
+  <path d="M234 156H277L270 144H244Z" fill="#141736"/>
+  <path d="M242 156H271L353 344H174Z" fill="#ffeead" opacity=".34"/>
+  <path d="M0 388 800 290V450H0Z" fill="#171634"/>
+  <g transform="rotate(-7 464 305)">
+    <path d="M235 334H780" stroke="#b09bff" stroke-width="7"/>
+    <path d="M288 309V211Q288 192 306 192H607Q624 192 630 213L652 304 640 317H295Z" fill="#ff6557"/>
+    <path d="M289 209H629L641 267H289Z" fill="#1e1b43"/>
+    <use href="#busWindow" x="299" y="216"/><use href="#busWindow" x="347" y="216"/><use href="#busWindow" x="395" y="216"/><use href="#busWindow" x="443" y="216"/><use href="#busWindow" x="491" y="216"/>
+    <path d="M545 216H580V312H545ZM589 216H623L634 259H589Z" fill="#ffdfa1"/>
+    <circle cx="463" cy="238" r="9" fill="#171634"/>
+    <path d="M449 261Q464 229 477 261M290 293H538M563 218V311" stroke="#171634" stroke-width="6" fill="#171634"/>
+    <g fill="#ffa469" stroke="#181538" stroke-width="14"><circle cx="359" cy="312" r="18"/><circle cx="607" cy="312" r="18"/></g>
+    <path d="M642 286 829 243V326L642 299Z" fill="#fff0a3" opacity=".65"/>
+  </g>
+  <path d="M-30 426 810 324M99 423 336 395" stroke="#8675ef" stroke-width="6"/>
+</svg>

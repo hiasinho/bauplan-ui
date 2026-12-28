@@ -1,0 +1,7 @@
+source "https://rubygems.org"
+
+gem "rails", "~> 8.1.0"
+gem "puma"
+gem "sqlite3"
+gem "turbo-rails"
+gem "bauplan_ui", ">= 2.9.1", path: "../.."

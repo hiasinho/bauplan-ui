@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export BUNDLE_GEMFILE="$PWD/Gemfile"
+bundle check
+bundle exec bauplan-ui install
+bundle exec bauplan-ui theme config/relay-theme.json > public/relay-theme.css
+bin/rails db:prepare db:seed

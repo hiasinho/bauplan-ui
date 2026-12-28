@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+bundle check
+bundle exec bauplan-ui install
+bundle exec bauplan-ui theme config/theme.json > public/matinee.css
+cp "$(bundle show turbo-rails)/app/assets/javascripts/turbo.min.js" public/turbo.js
+bin/rails db:migrate db:seed

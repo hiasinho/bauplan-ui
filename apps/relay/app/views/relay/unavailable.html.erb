@@ -1,0 +1,5 @@
+<%= bauplan_ui relay_page("Shift unavailable", nil, width: :form, eyebrow: "RELAY"), scope: "unavailable-page" do %>
+  <%= bauplan_ui({ ui: :alert, tone: :warning, title: "No changes made", description: @problem,
+    actions: [current_staffer ? link_node("Check the cover desk", offers_path) : link_node("Choose a profile", new_session_path)] },
+    scope: "unavailable-alert") %>
+<% end %>

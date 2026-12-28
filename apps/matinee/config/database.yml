@@ -1,0 +1,14 @@
+<% run = ENV["MATINEE_BROWSER_RUN"] %>
+<% raise "Invalid browser run" if run && !run.match?(/\A[0-9a-f]{24}\z/) %>
+default: &default
+  adapter: sqlite3
+  timeout: 5000
+  pool: 5
+
+development:
+  <<: *default
+  database: <%= Rails.root.join("storage/development.sqlite3") %>
+
+test:
+  <<: *default
+  database: <%= Rails.root.join("storage", run ? "browser-#{run}.sqlite3" : "test.sqlite3") %>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title><%= [content_for(:title), "Matinee · Bell Street Cinema"].compact.join(" — ") %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="turbo-cache-control" content="no-cache">
+    <%= csrf_meta_tags %>
+    <link rel="stylesheet" href="/bauplan-ui/bauplan-ui.css">
+    <link rel="stylesheet" href="/matinee.css">
+    <link rel="stylesheet" href="/seats.css">
+    <script type="module" src="/turbo.js"></script>
+    <script defer src="/bauplan-ui/bauplan-ui.js"></script>
+    <script defer src="/seats.js"></script>
+  </head>
+  <body class="bpu" data-bpu-fields>
+    <main>
+      <%= bauplan_ui ui: :page, width: content_for?(:wide) ? :wide : :form, padding: :lg,
+                     header: masthead, footer: [visiting] do %>
+        <%= yield %>
+      <% end %>
+    </main>
+  </body>
+</html>

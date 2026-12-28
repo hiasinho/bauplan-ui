@@ -1,0 +1,9 @@
+<% content_for :title, "Choose a person" %>
+<%= bauplan_ui ui: :page, scope: "session", width: :form, padding: :lg,
+      header: [{ui: :page_header, title: "Folio", description: "Estimates at Kestrel Lane Press. Choose who is at the desk."}],
+      main: [{ui: :stack, gap: :md, children: @users.map { |user|
+        {ui: :card, children: [{ui: :split, children: [
+          {ui: :person, label: user.name, detail: user.title},
+          action_form("Continue", session_path, fields: {user_id: user.id}, accessible_label: "Continue as #{user.name}", trailing: "arrow-right")
+        ]}]}
+      }}, text("Demo accounts with invented data. There are no passwords, so Folio runs only on this computer.", :muted)] %>

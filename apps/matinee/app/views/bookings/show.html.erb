@@ -1,0 +1,16 @@
+<% reserved = @booking.reserved_at? %>
+<% heading = reserved ? "Booking confirmed" : "Review booking" %>
+<% content_for :title, heading %>
+<%= bauplan_ui ui: :page_header, title: heading,
+               description: reserved ? "Pick up your tickets under your name at 16 Bell Street. No email will be sent." : "Check your details. These seats aren’t held yet." %>
+<%= bauplan_ui booking_details %>
+<% if @screening.closed? %>
+  <%= bauplan_ui ui: :alert, title: "This film has started. Booking and cancellation are closed." %>
+<% elsif reserved %>
+  <%= bauplan_ui ui: :cluster, children: [
+    { ui: :button, variant: :primary, label: "Back to program", href: root_path },
+    { ui: :button, variant: :ghost, label: "Cancel booking", href: cancel_booking_path(@booking) }
+  ] %>
+<% else %>
+  <%= bauplan_ui reserve_actions %>
+<% end %>

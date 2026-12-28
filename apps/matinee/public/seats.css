@@ -1,0 +1,72 @@
+/* Only the fixed geometry of the auditorium. */
+.bpu-matinee {
+  min-inline-size: 0;
+  inline-size: min(100%, 24rem);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+}
+.bpu-matinee legend {
+  margin: 0 auto var(--bpu-space-lg);
+  padding: var(--bpu-space-xs);
+  inline-size: 85%;
+  text-align: center;
+  font-size: var(--bpu-size-muted);
+  color: var(--bpu-muted);
+  border-block-start: var(--bpu-space-xs) solid var(--bpu-edge);
+  border-radius: 50%;
+}
+.bpu-matinee-rows {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) var(--bpu-space-sm) repeat(3, 1fr);
+  gap: var(--bpu-space-sm) calc(var(--bpu-space-xs) * .6);
+}
+.bpu-matinee label:nth-child(6n+4) {
+  grid-column: 5;
+}
+.bpu-matinee label {
+  position: relative;
+  display: grid;
+}
+.bpu-matinee input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.bpu-matinee span {
+  display: grid;
+  place-items: center;
+  min-height: max(44px, var(--bpu-control-height));
+  background: var(--bpu-paper);
+  color: var(--bpu-ink);
+  font: var(--bpu-weight-strong) var(--bpu-size-muted) var(--bpu-mono);
+  border: var(--bpu-stroke) solid var(--bpu-edge);
+  border-bottom-width: var(--bpu-space-xs);
+  border-radius: var(--bpu-radius) var(--bpu-radius) var(--bpu-corner) var(--bpu-corner);
+}
+.bpu-matinee input:hover + span {
+  border-color: var(--bpu-accent);
+}
+.bpu-matinee input:checked + span {
+  background: var(--bpu-accent);
+  color: var(--bpu-on-accent);
+  border-color: var(--bpu-accent);
+  text-decoration: underline;
+}
+.bpu-matinee input:disabled {
+  cursor: not-allowed;
+}
+.bpu-matinee input:disabled + span {
+  text-decoration: line-through;
+  color: var(--bpu-muted);
+  background: var(--bpu-subtle);
+  border: var(--bpu-stroke) dashed var(--bpu-edge);
+}
+.bpu-matinee input:focus-visible + span {
+  outline: var(--bpu-focus-ring);
+  outline-offset: var(--bpu-stroke);
+}

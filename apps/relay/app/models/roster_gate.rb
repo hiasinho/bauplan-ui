@@ -1,0 +1,2 @@
+class RosterGate < ApplicationRecord
+end

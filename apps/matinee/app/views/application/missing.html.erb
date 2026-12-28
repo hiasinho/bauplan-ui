@@ -1,0 +1,4 @@
+<% content_for :title, "Page unavailable" %>
+<%= bauplan_ui ui: :empty, title: "Page unavailable",
+               description: "Check the link. Bookings are private to the browser session that made them.",
+               actions: [{ui: :button, label: "Back to program", href: root_path, variant: :primary}] %>

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Drives the real app in Chrome against its own server and throwaway database.
+exec node "$(dirname "$0")/../test/browser/journey.mjs" "$@"

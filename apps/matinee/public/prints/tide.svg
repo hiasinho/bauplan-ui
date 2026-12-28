@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <title>Signal at Low Tide — lighthouse in a red sea</title>
+  <defs>
+    <pattern id="lines" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <path d="M0 0V10" stroke="#1b192a" stroke-width="3"/>
+    </pattern>
+    <pattern id="surf" width="154" height="19" patternUnits="userSpaceOnUse">
+      <path d="M0 3H114M20 13H92M116 13H154M0 13H8" stroke="#f44a31" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#fa4b2f"/>
+  <circle cx="436" cy="250" r="205" fill="#ffdd86"/>
+  <path d="M514 144 0 30V166Z" fill="#fff1bc"/>
+  <g fill="#19182b">
+    <path d="M440 317 479 166H538L567 317ZM462 161H553V171H462ZM478 129 508 106 538 129ZM506 85H510V121H506ZM481 130H535V161H481Z"/>
+    <path d="M0 307H800V450H0Z"/>
+    <path d="M129 366 250 320 316 311 373 280 411 288 465 251 534 271 586 262 630 286 689 302 749 339Z"/>
+    <path d="M125 199q29 -11 43 2 11 -18 44 -16 -33 6 -42 29 -15 -19 -45 -15Zm60 38q21 -9 36 2 6 -12 23 -14 -18 9 -21 24 -13 -14 -38 -12Zm86 -72q19 -14 37 -9 7 -14 27 -18 -21 12 -23 28 -19 -8 -41 -1Z"/>
+  </g>
+  <path d="M486 134H512V156H486ZM478 175H511L500 249 459 266Z" fill="#fff0bd"/>
+  <path d="M468 211 505 200 502 225 462 236Z" fill="#fa4b2f"/>
+  <path d="M65 324H0V450H800V341L656 367 518 391 384 367Z" fill="url(#surf)"/>
+  <path d="M318 324 472 251 427 292 547 272 439 330Z" fill="url(#lines)"/>
+  <path d="M35 336H229M113 345H173M628 324H792M668 332H745" stroke="#fcd98a" stroke-width="3"/>
+  <g fill="none" stroke="#19182b" stroke-width="3">
+    <path d="M551 122Q570 143 551 163M562 111Q597 141 562 174M574 99Q626 143 574 185"/>
+  </g>
+</svg>

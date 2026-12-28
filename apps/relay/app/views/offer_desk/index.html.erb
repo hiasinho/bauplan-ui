@@ -1,0 +1,7 @@
+<%= bauplan_ui relay_page("Cover desk", "Find a shift you can take. To offer one of yours, open it in My week.",
+      eyebrow: "SHIFT EXCHANGE"), scope: "cover-page" do %>
+  <%= bauplan_ui pile([
+    pile([words("Open requests", :heading), cover_list(@open_offers)], gap: :sm),
+    pile([words("Your exchange history", :heading), cover_history(@history)], gap: :sm)
+  ], gap: :xl), scope: "cover-lists" %>
+<% end %>

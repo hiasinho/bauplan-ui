@@ -1,0 +1,71 @@
+/* Geometry of the two project components in config/initializers/ui.rb. Nothing else is styled here. */
+.bpu-folio-sheet {
+  --folio-bleed: var(--bpu-space-lg);
+  --folio-mark: linear-gradient(var(--bpu-ink), var(--bpu-ink));
+  --folio-length: calc(var(--folio-bleed) - var(--bpu-unit));
+  padding: var(--folio-bleed);
+  background-image:
+    var(--folio-mark), var(--folio-mark), var(--folio-mark), var(--folio-mark),
+    var(--folio-mark), var(--folio-mark), var(--folio-mark), var(--folio-mark);
+  background-repeat: no-repeat;
+  background-size:
+    var(--folio-length) var(--bpu-stroke), var(--bpu-stroke) var(--folio-length),
+    var(--folio-length) var(--bpu-stroke), var(--bpu-stroke) var(--folio-length),
+    var(--folio-length) var(--bpu-stroke), var(--bpu-stroke) var(--folio-length),
+    var(--folio-length) var(--bpu-stroke), var(--bpu-stroke) var(--folio-length);
+  background-position:
+    left top var(--folio-bleed), left var(--folio-bleed) top,
+    right top var(--folio-bleed), right var(--folio-bleed) top,
+    left bottom var(--folio-bleed), left var(--folio-bleed) bottom,
+    right bottom var(--folio-bleed), right var(--folio-bleed) bottom;
+}
+
+.bpu-folio-paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bpu-space-xl);
+  min-width: 0;
+  padding: var(--bpu-space-xl);
+  background: var(--bpu-paper);
+}
+
+@media (width < 40rem) {
+  .bpu-folio-sheet { --folio-bleed: var(--bpu-space-md); }
+  .bpu-folio-paper { padding: var(--bpu-space-lg); }
+}
+
+/* Line editor. Phones: description on its own row, then the figures two-up. */
+.bpu-folio-ledger { container-type: inline-size; border-top: var(--bpu-stroke) solid var(--bpu-ink); }
+
+.bpu-folio-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--bpu-space-sm) var(--bpu-space-md);
+  align-items: start;
+  padding-block: var(--bpu-space-md);
+  border-bottom: var(--bpu-stroke) solid var(--bpu-edge);
+}
+
+.bpu-folio-line > * { min-width: 0; }
+.bpu-folio-description { grid-column: 1 / -1; }
+.bpu-folio-remove { justify-self: end; }
+.bpu-folio-head { display: none; }
+
+.bpu-folio-head,
+.bpu-folio-caption {
+  color: var(--bpu-muted);
+  font-size: var(--bpu-size-caption);
+  line-height: var(--bpu-leading-body);
+}
+
+@container (width >= 40rem) {
+  .bpu-folio-line {
+    grid-template-columns: minmax(0, 1fr) 7rem 9rem 7rem var(--bpu-control-height);
+  }
+
+  .bpu-folio-head { display: grid; padding-block: var(--bpu-space-sm); }
+  .bpu-folio-description { grid-column: auto; }
+  .bpu-folio-caption { display: none; }
+  .bpu-folio-amount { text-align: end; }
+  .bpu-folio-line:not(.bpu-folio-head) .bpu-folio-amount { padding-block: var(--bpu-space-sm); }
+}

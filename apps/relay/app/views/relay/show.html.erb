@@ -1,0 +1,21 @@
+<% open_offer = @shift.open_offer %>
+<% handover = @shift.claimed_offer if @mine %>
+<% back = @mine ? link_node("My week", root_path, icon: "arrow-left") :
+      link_node("Broadcast rundown", on_air_path(date: @shift.starts_at.to_date), icon: "arrow-left") %>
+<%= bauplan_ui relay_page(@shift.programme, "#{airtime(@shift)} · Central time", width: :form,
+      eyebrow: @shift.broadcast? ? "ON THE ROTA" : "STUDIO DUTY"), scope: "shift" do %>
+  <%= bauplan_ui pile([
+    back,
+    { ui: :description_list, variant: :panel, items: [
+      { term: @shift.broadcast? ? "On the desk" : "Assigned to", value: @shift.staffer.name },
+      { term: "Location", value: @shift.studio },
+      { term: "Format", value: @shift.format }
+    ] },
+    (if open_offer
+      button(@mine ? "Manage cover request" : "Review cover request", offer_path(open_offer), variant: :primary)
+    elsif @mine && @shift.upcoming?
+      button("Ask for cover", new_shift_offer_path(@shift), variant: :primary)
+    end),
+    (button("Read handover from #{handover.offered_by.name}", offer_path(handover)) if handover)
+  ].compact, align: :start), scope: "shift-details" %>
+<% end %>

@@ -1,0 +1,7 @@
+/.bundle/
+/log/
+/tmp/
+/storage/
+/public/bauplan-ui/
+/config/master.key
+/config/*.key

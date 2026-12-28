@@ -1,0 +1,19 @@
+<% content_for :title, @screening.title %>
+<% content_for :wide, "yes" %>
+<%= bauplan_ui ui: :page_header, title: @screening.title, description: @screening.schedule,
+               actions: [return_to_program] %>
+<% if @screening.closed? || @screening.full? %>
+  <%= bauplan_ui ui: :empty, title: @screening.closed? ? "This film has started" : "All seats have been taken",
+                 description: "Choose another time to book." %>
+  <% if @alternative %>
+    <%= bauplan_ui ui: :card, title: "Next showing · #{@alternative.title}",
+                   description: "#{@alternative.schedule} · $#{@alternative.price} each",
+                   children: [{ui: :text, text: "Keep your details and choose new seats for this time."}],
+                   footer: [{ui: :button, label: "Choose new seats", variant: :primary,
+                             href: screening_path(@alternative, from: @booking.id)}] %>
+  <% end %>
+<% else %>
+  <%= bauplan_ui_form purchase_form, model: @booking, id: "choose-seats",
+                      url: @booking.persisted? ? booking_path(@booking) : screening_bookings_path(@screening),
+                      data: {focus_errors: true} %>
+<% end %>

@@ -1,0 +1,9 @@
+<% content_for :title, "Cancel booking?" %>
+<%= bauplan_ui ui: :page_header, title: "Cancel booking?", description: "All seats will be released immediately. This can’t be undone." %>
+<%= bauplan_ui booking_details %>
+<%= bauplan_ui ui: :form, method: :delete, url: booking_path(@booking), children: [
+  { ui: :cluster, children: [
+    { ui: :button, label: "Keep booking", variant: :outline, href: booking_path(@booking) },
+    { ui: :button, label: "Yes, cancel booking", variant: :danger, type: :submit }
+  ] }
+] %>

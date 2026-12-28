@@ -1,0 +1,14 @@
+<%= bauplan_ui relay_page("Choose your profile", "Relay is the volunteer rota for 103.7 FM community radio.",
+      width: :form, eyebrow: "RELAY  /  THE VOLUNTEER DESK").merge(padding: :lg), scope: "profile" do %>
+  <%= bauplan_ui pile([
+    { ui: :alert, tone: :accent, title: "Local demo", description: "These are invented accounts. No password is needed." },
+    *@staffers.map do |staffer|
+      { ui: :card, title: staffer.name, description: staffer.role, children: [
+        { ui: :form, url: session_path, method: :post, children: [
+          button("Continue as #{staffer.name}", nil, type: :submit, name: "staffer", value: staffer.slug,
+            variant: current_staffer == staffer ? :outline : :primary)
+        ] }
+      ] }
+    end
+  ]), scope: "profile-picker" %>
+<% end %>

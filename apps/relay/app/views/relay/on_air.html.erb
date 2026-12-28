@@ -1,0 +1,12 @@
+<% live = @broadcasts.find { |shift| live?(shift) } %>
+<%= bauplan_ui relay_page("On air", live ? "Live now: #{live.programme} with #{live.staffer.name} · Until #{broadcast_time(live.ends_at)}" :
+      "Studio A · 103.7 FM · Central time", width: :prose, eyebrow: "BROADCAST RUNDOWN / CENTRAL TIME"),
+      scope: "rundown-page" do %>
+  <%= bauplan_ui pile([
+    { ui: :split, align: :center, children: [
+      words("#{@day == StationClock.today ? 'Today · ' : ''}#{local_day(@day)}, #{@day.year}", :heading),
+      schedule_controls(@day)
+    ] },
+    day_rundown(@broadcasts)
+  ]), scope: "rundown" %>
+<% end %>

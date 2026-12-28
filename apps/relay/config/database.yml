@@ -1,0 +1,20 @@
+<%
+  run = ENV["RELAY_BROWSER_RUN"]
+  if run
+    raise "Invalid Relay browser database" unless Rails.env.development? && /\Abrowser-[A-Za-z0-9_-]+\z/.match?(run)
+    browser_dir = Rails.root.join("tmp", run)
+    raise "Missing Relay browser sandbox" unless browser_dir.directory? && !browser_dir.symlink?
+  end
+%>
+default: &default
+  adapter: sqlite3
+  pool: 8
+  timeout: 5000
+
+development:
+  <<: *default
+  database: <%= (run ? browser_dir.join("relay.sqlite3") : Rails.root.join("storage/development.sqlite3")).to_s.inspect %>
+
+test:
+  <<: *default
+  database: <%= Rails.root.join("storage/test.sqlite3").to_s.inspect %>

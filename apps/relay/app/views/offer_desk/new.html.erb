@@ -1,0 +1,17 @@
+<%= bauplan_ui relay_page("Ask for cover", "#{@shift.programme} · #{airtime(@shift)}", width: :form,
+      eyebrow: "SHIFT EXCHANGE"), scope: "new-cover-page" do %>
+  <%= bauplan_ui_form(pile([
+    { ui: :error_summary, focus: true },
+    words([{ strong: "You stay on the rota" }, " until someone takes the shift. You can withdraw the request while it’s open."], :muted),
+    { ui: :textarea, attribute: :note, label: "Handover note", hint: "What should the next host know before they go on air?",
+      rows: 4, maxlength: 500, required: true, count: true },
+    { ui: :collapsible, label: "What goes in a handover?", children: [
+      words("Mention arrival time, where to find the running order, and anything unusual about the desk. Don’t include contact details or access codes.", :muted)
+    ] },
+    { ui: :cluster, children: [
+      button("Post cover request", nil, type: :submit, variant: :primary),
+      link_node("Cancel", shift_path(@shift))
+    ] }
+  ]), model: @offer, url: shift_offer_path(@shift), id: "cover_request_form", data: { focus_errors: true },
+     scope: [:post_cover, @shift]) %>
+<% end %>

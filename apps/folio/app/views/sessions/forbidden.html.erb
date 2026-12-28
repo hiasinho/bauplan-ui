@@ -1,0 +1,4 @@
+<% content_for :title, "Not allowed" %>
+<%= bauplan_ui ui: :empty, scope: "forbidden", icon: "lock", title: "#{current_user.name} cannot do that",
+      description: "Clerks prepare and send their own estimates. Managers approve or decline them. Nothing was changed.",
+      actions: [{ui: :button, label: "Back to estimates", href: estimates_path}] %>

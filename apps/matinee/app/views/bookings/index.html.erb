@@ -1,0 +1,8 @@
+<% content_for :title, "My bookings" %>
+<%= bauplan_ui ui: :page_header, title: "My bookings", description: "Reservations made in this browser session." %>
+<% if @bookings.empty? %>
+  <%= bauplan_ui ui: :empty, title: "No bookings yet",
+                 actions: [{ ui: :button, variant: :primary, label: "Choose a film", href: root_path }] %>
+<% else %>
+  <%= bauplan_ui ui: :stack, children: @bookings.map { |booking| booking_link(booking) } %>
+<% end %>

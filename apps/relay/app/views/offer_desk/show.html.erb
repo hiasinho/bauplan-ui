@@ -1,0 +1,38 @@
+<% shift = @offer.shift %>
+<% own = @offer.offered_by_id == current_staffer.id %>
+<% claimed = @offer.status == "claimed" %>
+<% label = @offer.open? ? "Cover needed" : (claimed ? "Claimed" : "Withdrawn") %>
+<% tone = @offer.open? ? :warning : (claimed ? :positive : :neutral) %>
+<%= bauplan_ui relay_page(shift.programme, "#{airtime(shift)} · #{shift.studio} · Central time", width: :form,
+      eyebrow: "HANDOVER  /  COVER DESK"), scope: "handover-page" do %>
+  <%= bauplan_ui pile([
+    link_node("Cover desk", offers_path, icon: "arrow-left"),
+    ({ ui: :alert, tone: :positive, title: flash[:notice] } if flash[:notice]),
+    ({ ui: :alert, tone: :warning, title: "You’re already on the rota then",
+      description: "#{@conflict.programme} · #{airtime(@conflict)}. You can’t take both shifts.",
+      actions: [link_node("View conflicting shift", shift_path(@conflict))] } if @conflict),
+    { ui: :card, title: "From #{@offer.offered_by.name}", label: "Handover note", children: [
+      { ui: :cluster, children: [status_badge(label, tone)] },
+      *@offer.note.lines.filter_map { |line| words(line.strip) if line.present? }
+    ] },
+    (if @offer.open? && shift.upcoming?
+      if own
+        pile([words("You’re still listed as the host. Withdrawing takes this off the cover desk."),
+          { ui: :form, url: withdraw_offer_path(@offer), method: :post, children: [
+            button("Withdraw cover request", nil, type: :submit) ] }], gap: :sm)
+      elsif !@conflict
+        pile([words("Claiming this shift puts you on the rota in place of #{@offer.offered_by.name}."),
+          { ui: :form, url: claim_offer_path(@offer), method: :post, children: [
+            button("Claim this shift", nil, type: :submit, variant: :primary) ] }], gap: :sm)
+      end
+    elsif claimed
+      { ui: :alert, tone: :positive, title: "#{shift.staffer.name} is on the rota",
+        description: ("This request was claimed by #{@offer.claimed_by.name}." if shift.staffer_id != @offer.claimed_by_id),
+        actions: shift.broadcast? || shift.staffer_id == current_staffer.id ? [link_node("View shift", shift_path(shift))] : [] }.compact
+    elsif @offer.open?
+      { ui: :alert, tone: :neutral, title: "The shift has already started." }
+    else
+      words("This request was taken off the cover desk. The shift didn’t change hands.")
+    end)
+  ].compact), scope: [:handover, @offer] %>
+<% end %>

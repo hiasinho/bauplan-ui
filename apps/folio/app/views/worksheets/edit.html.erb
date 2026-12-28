@@ -1,0 +1,11 @@
+<% content_for :title, @worksheet.estimate ? "Edit #{@worksheet.heading}" : "New estimate" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<%= bauplan_ui ui: :page, scope: "editor", width: :wide,
+      header: [{ui: :page_header, title: @worksheet.estimate ? "Edit #{@worksheet.heading}" : "New estimate"},
+               *moved_alert, *(outdated_alert(@worksheet) unless @moved || @unsaved)] do %>
+  <%= bauplan_ui_form editor_tree(@preview, @worksheet), model: @preview, url: worksheet_path(@worksheet), method: :patch,
+        id: "worksheet_form", scope: "worksheet",
+        data: {focus_errors: true, folio_unsaved: @unsaved}.compact %>
+  <%= bauplan_ui ui: :form, id: "discard_worksheet", scope: "discard", url: worksheet_path(@worksheet), method: :delete,
+        data: {"turbo-confirm" => "Discard everything in this worksheet? The saved estimate stays as it is."}, children: [edition_field(@unsaved ? params[:edition] : @worksheet.edition)] %>
+<% end %>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="turbo-cache-control" content="no-cache">
+    <title><%= content_for(:title) || "Relay · 103.7 FM" %></title>
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag "/bauplan-ui/bauplan-ui.css", "/relay-theme.css" %>
+    <%= javascript_include_tag "turbo.min", type: "module" %>
+    <%= javascript_include_tag "/bauplan-ui/bauplan-ui.js", defer: true %>
+  </head>
+  <body class="bpu" data-bpu-fields>
+    <% if current_staffer %>
+      <%= bauplan_ui relay_navigation, scope: "relay-shell" do %>
+        <%= yield %>
+      <% end %>
+    <% else %>
+      <main>
+        <%= yield %>
+      </main>
+    <% end %>
+  </body>
+</html>
