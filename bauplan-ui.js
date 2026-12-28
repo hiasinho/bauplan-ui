@@ -89,6 +89,12 @@
   const report = error => (window.reportError || console.error)(error);
   const asking = new Map();
   const pending = new Map();
+  // Focus can return to the body even after the user has moved on. Observe
+  // intent in capture, including clicks on non-focusable content and Tab.
+  let intent = 0;
+  for (const type of ['focusin', 'pointerdown', 'keydown', 'click', 'turbo:visit', 'turbo:before-cache', 'pagehide', 'pageshow', 'popstate']) {
+    window.addEventListener(type, () => intent++, true);
+  }
   // Allow menu selection cancellation and host click handlers to run first.
   window.addEventListener('click', event => {
     const button = event.target.closest?.('.bpu button[data-bpu-method]');
@@ -108,7 +114,9 @@
     if (target) form.dataset.turboFrame = target;
     if (button.closest('[data-turbo]')?.dataset.turbo === 'false') form.dataset.turbo = 'false';
     if (method !== 'post') field(form, '_method', method);
-    if (!question) return send(button, form);
+    const sameAction = () => button.dataset.bpuMethod === method && button.dataset.bpuUrl === url &&
+      button.dataset.bpuFrame === frame && button.dataset.bpuQuestion === question && button.closest('turbo-frame') === owner;
+    if (!question) return send(button, form, sameAction);
 
     // One open question per request, even if the button is replaced meanwhile.
     // A new page body abandons its questions, so a late answer sends nothing.
@@ -121,7 +129,7 @@
       if (asking.get(request) !== ticket) return;
       asking.delete(request);
       // The page may have disabled the action in the meantime.
-      if (answer && document.body === page && !button.matches(':disabled')) send(button, form);
+      if (answer && document.body === page && !button.matches(':disabled')) send(button, form, sameAction);
     };
     // A failed question is never consent. Report it and allow another attempt.
     const fail = error => { settle(false); report(error); };
@@ -130,17 +138,35 @@
     if (typeof answer?.then === 'function') Promise.resolve(answer).then(settle).catch(fail);
     else settle(answer);
   });
-  function send(button, form) {
+  async function restoreFocus(button, ticket, sameAction, response) {
+    if (ticket !== intent || !response || response.redirected) return;
+    if (response.statusCode !== 204) {
+      if (!response.contentType?.startsWith('text/vnd.turbo-stream.html')) return;
+      // submit-end can precede even the stream body. Let Turbo render it and
+      // honor autofocus before checking the original node, never a lookalike.
+      try { await response.responseHTML; } catch { return; }
+      await new Promise(requestAnimationFrame);
+    }
+    requestAnimationFrame(() => {
+      if (ticket !== intent || document.activeElement !== document.body || !button.isConnected || !sameAction()) return;
+      if (!button.matches('.bpu button:enabled') || button.closest('[inert],[hidden],[aria-hidden=true],[aria-disabled=true],dialog:not([open]),[popover]:not(:popover-open)')) return;
+      button.focus({preventScroll: true});
+    });
+  }
+  function send(button, form, sameAction) {
     // The token may have rotated while the question was open.
     const token = document.querySelector('meta[name=csrf-token]')?.content;
     if (token) field(form, document.querySelector('meta[name=csrf-param]')?.content || 'authenticity_token', token);
     document.body.append(form);
     // Lock just this activation, not surrounding forms or sibling controls.
+    const ticket = document.activeElement === button ? intent : null;
     button.disabled = true;
-    const finish = () => {
+    const finish = event => {
       if (!pending.delete(form)) return;
+      const lost = button.disabled && document.activeElement === document.body;
       button.disabled = false;
       form.remove();
+      if (lost) restoreFocus(button, ticket, sameAction, event?.detail?.fetchResponse);
     };
     pending.set(form, finish);
     let managed = false, submission;
@@ -407,12 +433,9 @@
       say(root, narrowed ? 'status_filtered' : 'status', {from, to: Math.min(page * size, matches.length), total: matches.length, all: rows.length}));
     write(part('[data-bpu-pages]'), say(root, 'pages', {page, pages}));
     const steps = tableParts(root, '[data-bpu-page]');
-    steps.forEach(button => {
-      const off = button.dataset.bpuPage < 0 ? page <= 1 : page >= pages;
-      const moved = off && document.activeElement === button;
-      flag(button, 'disabled', off);
-      if (moved) steps.find(other => other !== button && !(other.dataset.bpuPage < 0 ? page <= 1 : page >= pages))?.focus();
-    });
+    const focused = document.activeElement;
+    steps.forEach(button => flag(button, 'disabled', button.dataset.bpuPage < 0 ? page <= 1 : page >= pages));
+    if (steps.includes(focused) && focused.disabled) steps.find(button => !button.disabled)?.focus();
 
     // Selection survives sorting, filtering and paging.
     const picks = tableParts(root, '[data-bpu-pick]');
@@ -651,8 +674,14 @@
         return tableChanged(root, 1);
       }
       if (step) return tableChanged(root, Number(root.dataset.bpuData) + Number(step.dataset.bpuPage));
-      if (hit('[data-bpu-reset]')) {
-        tableParts(root, '[data-bpu-search], [data-bpu-filter]').forEach(el => { el.value = ''; });
+      const reset = hit('[data-bpu-reset]');
+      if (reset) {
+        const controls = tableParts(root, '[data-bpu-search], [data-bpu-filter]');
+        // Remember the first applied filter before clearing it. refreshTable still prefers search when present.
+        const fallback = document.activeElement === reset && !controls.some(el => el.hasAttribute('data-bpu-search'))
+          ? controls.find(el => el.value) : null;
+        controls.forEach(el => { el.value = ''; });
+        fallback?.focus();
         return tableChanged(root, 1);
       }
     }
@@ -2648,6 +2677,20 @@
   // The control that asked for a server-opened modal, and the one a removed modal leaves behind.
   const returns = new WeakMap();
   let orphan;
+  const origin = element => ({ element, body: document.body });
+  function returnTarget(source) {
+    if (!source) return;
+    const { element, body } = source;
+    if (element.isConnected) return element;
+    // A Turbo Stream can replace the record's row before clearing its editor.
+    // Follow only a unique, stable opener in the same page, never a row index.
+    if (body !== document.body || !element.id || !element.matches('a[href]')) return;
+    const matches = body.querySelectorAll('#' + CSS.escape(element.id));
+    const next = matches[0];
+    if (matches.length === 1 && next.localName === element.localName &&
+        next.getAttribute('href') === element.getAttribute('href') &&
+        !next.matches(':disabled,[aria-disabled=true]')) return next;
+  }
   const lost = () => !document.activeElement || document.activeElement === document.body;
   const reveal = new ResizeObserver(entries => entries.forEach(entry => promote(entry.target)));
   // Keep the question readable in a short viewport. The text area only
@@ -2732,7 +2775,7 @@
     if (!box.getClientRects().length || box.checkVisibility?.() === false) return reveal.observe(box);
     reveal.unobserve(box);
     // Autofocus may already be inside, and a redisplay drops focus with the old modal.
-    const from = lost() || box.contains(document.activeElement) ? orphan : document.activeElement;
+    const from = lost() || box.contains(document.activeElement) ? orphan : origin(document.activeElement);
     if (from) returns.set(box, from);
     box.removeAttribute('open');
     showModal(box);
@@ -2741,7 +2784,7 @@
   // The browser returns focus only to an element it saw before the modal opened
   // and that still exists. Otherwise use the remembered opener, then the trigger.
   function refocus(box) {
-    const from = returns.get(box);
+    const from = returnTarget(returns.get(box));
     returns.delete(box);
     if (!box.isConnected || document.querySelector(':modal')) return;
     // With nothing to return to, some engines leave focus on a control inside the closed panel.
@@ -2983,7 +3026,7 @@
           break;
         }
       }
-      returns.set(dialog, from);
+      returns.set(dialog, origin(from));
       expanded(target, true);
       return showModal(dialog);
     }
@@ -3218,8 +3261,15 @@
         if (views.has(box) && [box, box.firstElementChild].includes(change.target)) watch(box);
       }
     });
-    if (orphan && lost() && !document.querySelector(':modal')) orphan.focus({ preventScroll: true });
+    const source = orphan;
     orphan = null;
+    if (source && lost() && !document.querySelector(':modal')) {
+      // Turbo applies a stream's explicit autofocus at its next repaint.
+      // Let that destination win before falling back to the edit link.
+      requestAnimationFrame(() => {
+        if (lost() && !document.querySelector(':modal')) returnTarget(source)?.focus();
+      });
+    }
   });
   function start() {
     observer.observe(document.documentElement, {subtree: true, childList: true, attributeFilter: ['open']});

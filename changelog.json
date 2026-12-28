@@ -1,5 +1,18 @@
 [
   {
+    "version": "2.9.1",
+    "date": "2026-12-28",
+    "title": "Keyboard focus and segmented controls",
+    "changes": {
+      "fixed": [
+        "Each segment has a full-size native radio target. Capybara and Playwright can select options directly by label.",
+        "After a Turbo Stream replaces a row and clears its editor, focus returns to the matching edit link.",
+        "Resetting filters without a search box and paging through a two-page table keep keyboard focus on a usable control.",
+        "A focused method button regains focus after a Turbo Stream or 204 response if the action is unchanged and you have not moved on."
+      ]
+    }
+  },
+  {
     "version": "2.9.0",
     "date": "2026-12-27",
     "title": "Multi-step forms and validation recovery",

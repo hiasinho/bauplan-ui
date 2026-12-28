@@ -177,12 +177,18 @@
   .bpu-state > .bpu-spinner { position:static }
   .bpu-state[role=alert] { color:var(--bad) }
   .bpu-segments { border:0; padding:0; margin:0; min-width:0 }
-  .bpu-segments legend { padding:0; font-size:13px; font-weight:550; margin-bottom:6px }
+  .bpu-segments legend { overflow-wrap:anywhere; padding:0; font-size:13px; font-weight:550; margin-bottom:6px }
   .bpu-segments > div { background:var(--subtle); padding:3px; border-radius:var(--corner); display:flex; flex-wrap:wrap; gap:2px }
-  .bpu-segments label { flex:1; border-radius:calc(var(--corner)*.78); position:relative; cursor:pointer }
-  .bpu-segments span { display:grid; place-items:center; font-size:12.5px; font-weight:550; min-height:calc(var(--control) - 6px); color:var(--muted); padding:4px 10px; border-radius:inherit }
+  .bpu-segments label { flex:1; max-width:100%; border-radius:calc(var(--corner)*.78); position:relative }
+  .bpu-segments input { position:absolute; inset:0; width:100%; height:100%; appearance:none; background:none; border-radius:inherit }
+  .bpu-segments input:enabled { cursor:pointer }
+  /* WebKit moves radio focus on Arrow keys without matching :focus-visible. */
+  .bpu-segments input:focus { outline:2px solid var(--focus); outline-offset:1px }
+  .bpu-segments span { display:block; height:100%; min-width:var(--bpu-tap,24px); align-content:center; text-align:center; overflow-wrap:break-word; font-size:12.5px; font-weight:550; min-height:calc(var(--control) - 6px); color:var(--muted); padding:4px 10px; border-radius:inherit }
   .bpu-segments input:checked + span { background:var(--paper); color:var(--ink); box-shadow:0 0 0 1px var(--line),var(--lift) }
-  .bpu-segments input:focus-visible + span { outline:2px solid var(--focus); outline-offset:1px }
+  @media (forced-colors:active) {
+    .bpu-segments input:checked { border:2px solid Highlight }
+  }
   .bpu-segments:disabled { opacity:.62 }
   .bpu-metric { gap:calc(2 * var(--unit)) }
   .bpu-metric .bpu-panel-head h2 { font-size:14px; letter-spacing:-.015em; font-weight:530; color:var(--muted) }
