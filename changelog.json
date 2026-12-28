@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.9.2",
+    "date": "2026-12-28",
+    "title": "Native toggles and questionnaire choices",
+    "changes": {
+      "fixed": [
+        "Toggles and toggle groups expose full-size native checkbox and radio targets. Select them directly by label, including icon-only controls.",
+        "Questionnaires expose visible radio buttons and checkboxes to browser drivers. Selected answers remain distinguishable in forced-colors mode."
+      ]
+    }
+  },
+  {
     "version": "2.9.1",
     "date": "2026-12-28",
     "title": "Keyboard focus and segmented controls",
