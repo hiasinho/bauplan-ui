@@ -49,6 +49,15 @@ class ReviewsController < ActionController::Base
         <%= f.bauplan_ui ui: :segments, name: 'review[quality]', label: 'Drawing quality',
               value: 'draft', options: {'draft' => 'Draft', 'print' => 'Print'} %>
         <%= f.checkbox :archive, label: 'Archive plans', disabled: true %>
+        <%= f.bauplan_ui ui: :toggle, name: 'review[pin]', label: 'Pin plan', icon: 'pin', icon_only: true %>
+        <%= f.bauplan_ui ui: :toggle_group, name: 'review[side]', label: 'Elevation', value: 'n',
+              options: [{value: 'n', label: 'North'}, {value: 's', label: 'South'}] %>
+        <%= f.bauplan_ui ui: :toggle_group, name: 'review[layers][]', label: 'Layers', type: :multiple,
+              options: [{value: 'a', label: 'Axes'}, {value: 'b', label: 'Beams'}] %>
+        <%= f.bauplan_ui ui: :questionnaire, name: 'survey', title: 'Site check', mode: :list,
+              questions: [{id: 'phase', prompt: 'Phase', options: {'c' => 'Concept', 'd' => 'Detail'}},
+                          {id: 'trade', prompt: 'Trades', multiple: true,
+                           options: {'g' => 'Glazing', 't' => 'Timber'}}] %>
         <%= f.submit 'Save review' %>
       <% end %>
       </body>
@@ -56,7 +65,10 @@ class ReviewsController < ActionController::Base
   end
 
   def create
-    render plain: params.require(:review).values_at(:share, :notify, :wing, :quality).join('/')
+    fields = params.require(:review)
+    render plain: [fields.values_at(:share, :notify, :wing, :quality).join('/'),
+                   fields.values_at(:pin, :side, :layers).join('/'),
+                   params.fetch(:survey, {}).values_at(:phase, :trade).join('/')].join(' ')
   end
 end
 
@@ -72,6 +84,29 @@ Capybara.default_driver = :choice_chrome
 class ChoiceCapybaraTest < Minitest::Test
   include Capybara::DSL
   include Capybara::Minitest::Assertions
+
+  def test_toggles_submit_through_the_native_controls
+    visit '/reviews/new'
+    check 'Pin plan'
+    choose 'South'
+    assert_unchecked_field 'North'
+    check 'Axes'
+    check 'Beams'
+    uncheck 'Axes'
+    click_button 'Save review'
+    assert_text '1/s/b'
+  end
+
+  def test_questionnaire_answers_are_visible_form_controls
+    visit '/reviews/new'
+    choose 'Concept'
+    choose 'Detail'
+    assert_unchecked_field 'Concept'
+    check 'Glazing'
+    check 'Timber'
+    click_button 'Save review'
+    assert_text 'd/g/t'
+  end
 
   def test_native_choices_by_visible_label
     visit '/reviews/new'

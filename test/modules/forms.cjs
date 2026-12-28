@@ -26,7 +26,8 @@ const markup = execFileSync('bundle', ['exec', 'ruby', '-e', `
   puts BauplanUI.render(ui: :input_group, id: "secret", label: "API key", name: "secret", type: "password", value: "hunter2", reveal: true, scope: "kit-f")
   puts BauplanUI.render(ui: :toggle, id: "solo", label: "Solo", name: "solo", scope: "kit-g")
   puts BauplanUI.render(ui: :toggle_group, id: "stems", label: "Stems", name: "stems[]", type: "multiple", values: ["drums"], scope: "kit-h",
-    options: [{value: "drums", label: "Drums"}, {value: "bass", label: "Bass", disabled: true}, {value: "keys", label: "Keys"}])
+    options: [{value: "drums", label: "Drums"}, {value: "bass", label: "Bass", disabled: true},
+              {value: "keys", label: "Keys"}, {value: "guitar", label: "Guitar"}])
   puts BauplanUI.render(ui: :toggle_group, id: "view", label: "View", name: "view", value: "grid", scope: "kit-i",
     options: [{value: "grid", label: "Grid"}, {value: "list", label: "List"}])
   puts BauplanUI.render(ui: :radio_group, id: "format", label: "Format", name: "format", value: "wav", scope: "kit-j",
@@ -136,18 +137,22 @@ const js = read('assets/modules/forms.js');
     await seen();
 
     // Toggle and groups: native state, keyboard
-    await page.locator('#solo').focus();
-    await page.keyboard.press('Space');
+    await page.locator('#solo').check();
     assert(await page.isChecked('#solo'));
     assert.deepEqual(await seen(), ['change:solo:1']);
     await page.locator('#stems input[value=drums]').focus();
     await page.keyboard.press('ArrowRight'); // skips the disabled option
     assert.equal(await page.evaluate(() => document.activeElement.value), 'keys');
     await page.keyboard.press('Space');
+    await page.keyboard.press('End');
+    assert.equal(await page.evaluate(() => document.activeElement.value), 'guitar');
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.evaluate(() => document.activeElement.value), 'drums');
-    await page.keyboard.press('End');
-    assert.equal(await page.evaluate(() => document.activeElement.value), 'keys');
+    await page.locator('#stems').evaluate(el => { el.dir = 'rtl'; });
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => document.activeElement.value), 'guitar');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.evaluate(() => document.activeElement.value), 'drums');
     await page.locator('#view input[value=grid]').focus();
     await page.keyboard.press('ArrowRight');
     assert(await page.isChecked('#view input[value=list]'));

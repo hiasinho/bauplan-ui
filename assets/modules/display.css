@@ -1014,10 +1014,26 @@
   }
   .bpu-q-option:has(input:disabled) { cursor: not-allowed; }
   .bpu-q-option input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    cursor: inherit;
+  }
+  /* The native input is the hit target over its painted mark. The flex label
+     supplies the static position, so it follows long labels and RTL. */
+  @media (forced-colors: none) {
+    .bpu-q-option input {
+      position: absolute;
+      appearance: none;
+      background: none;
+      border: 0;
+    }
+    .bpu-q-option input:focus { outline: 0; }
+    .bpu-q-mark { pointer-events: none; }
+  }
+  @media (forced-colors: none) and (pointer: coarse) {
+    .bpu-q-option input { min-width: 24px; min-height: 24px; }
   }
   .bpu-q-mark {
     width: 17px;
@@ -1033,7 +1049,8 @@
   }
   .bpu-q-mark[data-kind="radio"] { border-radius: 50%; }
   .bpu-q-mark[data-kind="checkbox"] { border-radius: min(5px, var(--corner)); }
-  .bpu-q-option input:focus-visible + .bpu-q-mark {
+  /* WebKit moves radio focus on Arrow keys without matching :focus-visible. */
+  .bpu-q-option input:is(:focus-visible, [type="radio"]:focus) + .bpu-q-mark {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
@@ -1047,7 +1064,14 @@
     background: var(--accent);
     color: var(--on-accent);
   }
-  .bpu-q-label { overflow-wrap: anywhere; }
+  /* Painted backgrounds and shadows are dropped here: show the native control. */
+  @media (forced-colors: active) {
+    .bpu-q-mark { display: none; }
+    .bpu-q-option input { width: 18px; height: 18px; }
+    .bpu-q-option input:is(:focus-visible, [type="radio"]:focus) { outline: 2px solid Highlight; outline-offset: 3px; }
+    .bpu-q-option:has(input:checked) { border-color: Highlight; }
+  }
+  .bpu-q-label { min-width: 0; overflow-wrap: anywhere; }
   .bpu-q-other { margin-top: calc(var(--unit) * 1); }
   .bpu-q-foot [hidden] { display: none; }
 

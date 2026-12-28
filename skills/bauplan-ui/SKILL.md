@@ -33,7 +33,7 @@ Without the gem: https://hiasinho.github.io/bauplan-ui/llms.txt links one JSON c
 
 ```ruby
 # Gemfile
-gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.9.1"
+gem "bauplan_ui", github: "hiasinho/bauplan-ui", tag: "v2.9.2"
 ```
 
 Run `bundle install` and `bundle exec bauplan-ui install`. Include `BauplanUI::Helper` in `ApplicationHelper`. Load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js`; opt in once on `<body class="bpu" data-bpu-fields>` to style ordinary Rails form helpers (CSS only; keep Rails' default builder and opt out subtrees with `data-bpu-fields="false"`). Load `/bauplan-ui/theme.js` only for browser theme generation. `bundle exec bauplan-ui doctor` checks installed file bytes only.

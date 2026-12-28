@@ -73,9 +73,9 @@ module BauplanUI
     def forms_number(value) = value.is_a?(Float) && value == value.to_i ? value.to_i : value
 
     def forms_toggle(input, n, size:, variant:, icon_only:)
-      label(class: "bpu-toggle") do
-        input(class: "bpu-sr", **input)
-        span(class: "bpu-btn", data_variant: variant, data_size: size, data_square: icon_only, title: icon_only ? n[:label] : nil) do
+      label(class: "bpu-toggle", title: icon_only ? n[:label] : nil) do
+        input(**input)
+        span(class: "bpu-btn", data_variant: variant, data_size: size, data_square: icon_only) do
           span(class: "bpu-btn-body") do
             glyph(n[:icon]) if n[:icon]
             span(class: icon_only ? "bpu-sr" : nil) { plain n[:label] }
