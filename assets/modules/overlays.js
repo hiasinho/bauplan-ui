@@ -313,6 +313,9 @@
     const item = e.target.closest('.bpu .bpu-menu-item, .bpu [data-bpu-confirm]');
     if (!item || e.defaultPrevented) return;
     const root = owner(item);
+    // Enter in a field clicks its form's first submitter, even one in a closed menu.
+    // Nobody chose that item: leave the native submission alone and announce no selection.
+    if (root && item.matches('.bpu-menu-item[type=submit]') && !panel(root).matches(':popover-open')) return;
     const allowed = root && !item.hasAttribute('aria-disabled') &&
       (item.hasAttribute('data-bpu-confirm') ? emit(root, 'confirm') : select(root, item));
     if (!allowed) {
@@ -453,8 +456,20 @@
       if (toast && !toast.contains(e.relatedTarget)) timeNotice(toast, enter);
     });
   }
+  // A native drawer or panel can close independently of a manual menu inside.
+  on('beforetoggle', e => {
+    if (e.newState === 'closed' && e.target.matches('.bpu :is(.bpu-sidebar-panel,.bpu-popover)[popover=auto]')) {
+      floats.forEach((_, root) => { if (e.target.contains(root)) hide(root); });
+    }
+  }, true);
   on('focusin', e => {
     outside(e.target);
+    // Auto popovers light-dismiss on pointer input but not when Tab leaves.
+    // Keep a pointer click on the native invoker from toggling it back open.
+    for (const box of document.querySelectorAll('.bpu .bpu-popover[popover=auto]:popover-open')) {
+      if (box.contains(e.target) || (e.target.popoverTargetElement === box && !e.target.matches(':focus-visible'))) continue;
+      box.hidePopover();
+    }
     const view = views.get(e.target.closest('.bpu-sheet'));
     if (view) view.shown = true;
     const toast = e.target.closest('.bpu .bpu-toast');

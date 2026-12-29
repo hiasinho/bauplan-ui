@@ -1,5 +1,5 @@
 {
-  "version": "2.9.2",
+  "version": "2.10.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -108,8 +108,8 @@
     "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
     "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
     "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
-    "menu": "Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
-    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "menu": "Use current for a GET destination, form to submit by ID, checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action (except on button and link GET anchors). Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
@@ -183,7 +183,7 @@
     }
   },
   "theme": {
-    "version": "2.9.2",
+    "version": "2.10.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -259,6 +259,11 @@
       "group": "color",
       "value": "var(--subtle)",
       "description": "Recessed and grouped surfaces."
+    },
+    "--bpu-inset": {
+      "group": "color",
+      "value": "color-mix(in srgb,var(--subtle),var(--ink) 6%)",
+      "description": "Deeper recessed surface for plots and inset panels. Pair with ink for text."
     },
     "--bpu-hover": {
       "group": "color",
@@ -349,6 +354,56 @@
       "group": "color",
       "value": "var(--on-solid)",
       "description": "Text on a solid neutral fill."
+    },
+    "--bpu-status-neutral": {
+      "group": "status",
+      "value": "var(--muted)",
+      "description": "Neutral status text on its paired surface, or a labelled chart mark for an inactive state."
+    },
+    "--bpu-status-neutral-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-neutral) 8%,var(--paper))",
+      "description": "Soft surface for neutral status text."
+    },
+    "--bpu-status-accent": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--accent),var(--ink) 14%)",
+      "description": "Accent status text on its paired surface, or a labelled chart mark for emphasis."
+    },
+    "--bpu-status-accent-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-accent) 8%,var(--paper))",
+      "description": "Soft surface for accent status text."
+    },
+    "--bpu-status-positive": {
+      "group": "status",
+      "value": "var(--good)",
+      "description": "Positive status text on its paired surface, or a labelled chart mark for success."
+    },
+    "--bpu-status-positive-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-positive) 8%,var(--paper))",
+      "description": "Soft surface for positive status text."
+    },
+    "--bpu-status-warning": {
+      "group": "status",
+      "value": "var(--warn)",
+      "description": "Warning status text on its paired surface, or a labelled chart mark for attention."
+    },
+    "--bpu-status-warning-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-warning) 8%,var(--paper))",
+      "description": "Soft surface for warning status text."
+    },
+    "--bpu-status-danger": {
+      "group": "status",
+      "value": "var(--bad)",
+      "description": "Danger status text on its paired surface, or a labelled chart mark for failure."
+    },
+    "--bpu-status-danger-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-danger) 8%,var(--paper))",
+      "description": "Soft surface for danger status text."
     },
     "--bpu-chart-1": {
       "group": "chart",
@@ -867,6 +922,31 @@
         "icon": "icon",
         "icon_only": "bool",
         "trailing": "icon",
+        "detail": "text",
+        "badge": {
+          "data_hooks": "badge",
+          "record": {
+            "label": "text"
+          },
+          "optional": {
+            "tone": [
+              "neutral",
+              "accent",
+              "positive",
+              "warning",
+              "danger"
+            ],
+            "icon": "icon",
+            "dot": "bool",
+            "data": "attrs"
+          }
+        },
+        "popover_target": "id",
+        "popover_action": [
+          "toggle",
+          "show",
+          "hide"
+        ],
         "loading": "bool",
         "type": [
           "button",
@@ -889,6 +969,7 @@
           "require": "icon",
           "exclude": [
             "trailing",
+            "detail",
             "accessible_label"
           ]
         },
@@ -922,7 +1003,7 @@
         ]
       },
       "description": "Trigger an action, submit a form, or dismiss a dialog.",
-      "notes": "Use one primary action per region. The label also names icon-only buttons. For a repeated text button, include its label in accessible_label to name the specific action. described_by references one existing description ID. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Use formnovalidate: true on a submit button to skip the browser's checks for that action only. Keep destructive operations in separate forms. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
+      "notes": "Use one primary action per region. Add secondary text with detail and a count with badge. For a native popover_panel use popover_target on a standalone button, not on a menu trigger. The label also names icon-only buttons. For a repeated text button, include its label in accessible_label to name the specific action. described_by references one existing description ID. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Use formnovalidate: true on a submit button to skip the browser's checks for that action only. Keep destructive operations in separate forms. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
       "example": {
         "ui": "button",
         "label": "Publish project",
@@ -3460,13 +3541,19 @@
         "size": [
           "sm",
           "md"
-        ]
+        ],
+        "level": {
+          "integer": [
+            2,
+            6
+          ]
+        }
       },
       "rules": [],
       "enhanced": false,
       "interactions": {},
       "description": "Explain why a list has no results and suggest what to do next.",
-      "notes": "The server decides when to show this section. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
+      "notes": "The server decides when to show this section. Set level (an integer from 2 to 6) to fit the surrounding heading hierarchy without changing the appearance. For example, use level=2 immediately under a page_header if there is no intervening section heading. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
       "example": {
         "ui": "empty",
         "icon": "folder-open",
@@ -3485,6 +3572,9 @@
             "variant": "ghost"
           }
         ]
+      },
+      "defaults": {
+        "level": 3
       }
     },
     "item": {
@@ -4816,6 +4906,96 @@
             "description": "Imported nine survey drawings from the autumn site visit."
           }
         ]
+      }
+    },
+    "dock": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "main": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media",
+            "screen"
+          ],
+          "min": 1
+        },
+        "panel": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group",
+            "media"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs",
+        "open": "bool",
+        "icon": "icon",
+        "panel_data": "attrs"
+      },
+      "rules": [],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Keep a collapsible conversation or inspector beside the work without blocking it.",
+      "notes": "Use label for the panel title. Set open to choose the initial state. Put a Stimulus toggle action in panel_data on the native details element to remember changes in your application. Closing the panel does not disable form controls.",
+      "example": {
+        "ui": "dock",
+        "label": "Drawing review",
+        "icon": "messages-square",
+        "main": [
+          {
+            "ui": "card",
+            "title": "West studio · Entrance",
+            "description": "Ground floor plan · WS-A-101",
+            "children": [
+              {
+                "ui": "textarea",
+                "label": "Revision notes",
+                "name": "drawing[notes]",
+                "rows": 5,
+                "value": "Widen the entrance to 1.2 m and move the coat rail to the opposite wall."
+              }
+            ]
+          }
+        ],
+        "panel": [
+          {
+            "ui": "message",
+            "author": "Maya Lin",
+            "timestamp": "14:18",
+            "text": "Can we leave more turning space by the front door?"
+          },
+          {
+            "ui": "message",
+            "author": "Jon Bell",
+            "timestamp": "14:24",
+            "text": "Yes, the west wall has room for the coat rail."
+          }
+        ]
+      },
+      "defaults": {
+        "open": true
+      },
+      "behavior": "The native disclosure works without JavaScript. Closing it keeps the panel mounted and gives the work more space. With bauplan-ui.js, a focused field stays in view when the panel stacks.",
+      "adaptive": {
+        "basis": "container",
+        "order": [
+          "panel",
+          "main"
+        ],
+        "narrow": "Disclosure above the work",
+        "wide": "Side by side from 48rem when open"
       }
     },
     "label": {
@@ -6186,7 +6366,7 @@
         "items": {
           "list": {
             "record": {
-              "title": "text",
+              "title": "inline_label",
               "children": {
                 "slot": [
                   "layout",
@@ -6202,6 +6382,24 @@
             "optional": {
               "detail": "text",
               "icon": "icon",
+              "badge": {
+                "data_hooks": "badge",
+                "record": {
+                  "label": "text"
+                },
+                "optional": {
+                  "tone": [
+                    "neutral",
+                    "accent",
+                    "positive",
+                    "warning",
+                    "danger"
+                  ],
+                  "icon": "icon",
+                  "dot": "bool",
+                  "data": "attrs"
+                }
+              },
               "open": "bool",
               "disabled": "bool"
             }
@@ -6227,7 +6425,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Organize answers under headings that readers can expand.",
-      "notes": "The browser can find text in a closed section and open it without JavaScript. By default, the details elements share a name, so only one section opens at a time. Set multiple to true to allow several open sections. Press Tab to move between headings and Enter or Space to toggle a section. Disabled sections show only the heading as plain text. Turbo preserves open sections across morphs.",
+      "notes": "The browser can find text in a closed section and open it without JavaScript. By default, the details elements share a name, so only one section opens at a time. Set multiple to true to allow several open sections. Press Tab to move between headings and Enter or Space to toggle a section. Titles allow strong or em runs but not links. An item badge is noninteractive and can carry its own data hooks. Disabled sections show the heading and any status but omit the body. Turbo preserves open sections across morphs.",
       "example": {
         "ui": "accordion",
         "items": [
@@ -6312,7 +6510,7 @@
     "collapsible": {
       "kind": "group",
       "required": {
-        "label": "text",
+        "label": "inline_label",
         "children": {
           "slot": [
             "layout",
@@ -6329,9 +6527,27 @@
         "id": "id",
         "data": "attrs",
         "aria": "attrs",
-        "open_label": "text",
+        "open_label": "inline_label",
         "detail": "text",
         "icon": "icon",
+        "badge": {
+          "data_hooks": "badge",
+          "record": {
+            "label": "text"
+          },
+          "optional": {
+            "tone": [
+              "neutral",
+              "accent",
+              "positive",
+              "warning",
+              "danger"
+            ],
+            "icon": "icon",
+            "dot": "bool",
+            "data": "attrs"
+          }
+        },
         "open": "bool",
         "disabled": "bool",
         "preview": {
@@ -6350,7 +6566,7 @@
       "enhanced": false,
       "interactions": {},
       "description": "Hide optional details or advanced settings until the user asks for them.",
-      "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
+      "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Both labels allow strong or em runs but not links. A badge can show status beside the trigger without adding a control. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
       "example": {
         "ui": "collapsible",
         "label": "Show 2 more projects",
@@ -6395,6 +6611,7 @@
       "required": {
         "items": {
           "list": {
+            "data_hooks": "crumb",
             "record": {
               "label": "text"
             },
@@ -6419,7 +6636,9 @@
               ],
               "rel": "text",
               "disabled": "bool",
-              "icon": "icon"
+              "icon": "icon",
+              "data": "attrs",
+              "current": "bool"
             }
           }
         }
@@ -6452,7 +6671,7 @@
         ]
       },
       "description": "Show where a page sits in the site and link to its parent pages.",
-      "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href or action render as text. Each destination takes href or action, plus method, confirm, frame, target, rel and disabled as described in the interaction contract.",
+      "notes": "An ordered list inside a labelled nav landmark. The last item is current by default. Set current to true on one item to mark a different level, or set current to false on the last item to leave the trail unmarked. When there are more items than max (default 4), levels after the first collapse into a native popover that closes with Escape or an outside press. A collapsed item keeps its current state and data hooks. An unbound item renders as text; data attaches to the actual anchor, button or text span, not the list item. Each destination takes href or action, plus method, confirm, frame, target, rel and disabled as described in the interaction contract.",
       "example": {
         "ui": "breadcrumb",
         "max": 4,
@@ -6958,6 +7177,12 @@
                     "current": "bool",
                     "open": "bool",
                     "primary": "bool",
+                    "trailing": {
+                      "node": [
+                        "action",
+                        "group"
+                      ]
+                    },
                     "links": {
                       "list": {
                         "record": {
@@ -7024,6 +7249,12 @@
           "compact"
         ],
         "collapsed": "bool",
+        "switcher": {
+          "node": [
+            "action",
+            "group"
+          ]
+        },
         "header": {
           "slot": [
             "layout",
@@ -7081,7 +7312,7 @@
         ]
       },
       "description": "Show navigation beside the page when space allows and in a drawer on narrow screens.",
-      "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.",
+      "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse switcher for one control above the links, such as a dropdown_menu of portfolios. Mark the open one with current. A top-level link with its own destination also accepts trailing: one action or group beside it, usually a small ghost icon button with a menu. Name the record in its label, for example Actions for West studio. The bottom bar shows the link without trailing. The collapsed rail hides switcher and trailing until the reader expands it, so keep an action that must always be reachable in the page too.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.",
       "example": {
         "ui": "sidebar",
         "mode": "embedded",
@@ -8280,7 +8511,8 @@
           "start",
           "center",
           "end"
-        ]
+        ],
+        "popover_data": "attrs"
       },
       "rules": [
         {
@@ -8290,7 +8522,7 @@
       "enhanced": true,
       "interactions": {},
       "description": "Place a small group of interactive controls beside the button that opens them.",
-      "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll.",
+      "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll. Set popover_data for data attributes on the native popover, for example to listen for its toggle event. The event does not bubble to the wrapper, where id, data and aria stay.",
       "example": {
         "ui": "popover",
         "trigger": {
@@ -8476,7 +8708,9 @@
               "detail": "text",
               "data": "attrs",
               "checked": "bool",
-              "dialog": "id"
+              "current": "bool",
+              "dialog": "id",
+              "form": "id"
             }
           }
         }
@@ -8489,7 +8723,8 @@
           "start",
           "center",
           "end"
-        ]
+        ],
+        "popover_data": "attrs"
       },
       "rules": [
         {
@@ -8510,11 +8745,13 @@
           "disabled",
           "data",
           "checked",
-          "dialog"
+          "dialog",
+          "current",
+          "form"
         ]
       },
       "description": "Group related navigation links or app actions behind one menu button.",
-      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
+      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href. Set current: true on the one GET link that opens the page being shown. Set popover_data for data attributes on the native popover, for example to listen for its toggle event. The event does not bubble to the wrapper, where id, data and aria stay.",
       "example": {
         "ui": "dropdown_menu",
         "trigger": {
@@ -8591,7 +8828,9 @@
               "detail": "text",
               "data": "attrs",
               "checked": "bool",
-              "dialog": "id"
+              "current": "bool",
+              "dialog": "id",
+              "form": "id"
             }
           }
         }
@@ -8604,7 +8843,8 @@
           "start",
           "center",
           "end"
-        ]
+        ],
+        "popover_data": "attrs"
       },
       "rules": [
         {
@@ -8625,11 +8865,13 @@
           "disabled",
           "data",
           "checked",
-          "dialog"
+          "dialog",
+          "current",
+          "form"
         ]
       },
       "description": "Right-click to open the menu or use the visible button with a keyboard or touch screen.",
-      "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation. Items take the same data, checked and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior.",
+      "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation. Items take the same data, checked, current and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. popover_data sets data attributes on the native popover.",
       "example": {
         "ui": "context_menu",
         "trigger": {
@@ -8700,7 +8942,9 @@
                     "detail": "text",
                     "data": "attrs",
                     "checked": "bool",
-                    "dialog": "id"
+                    "current": "bool",
+                    "dialog": "id",
+                    "form": "id"
                   }
                 }
               }
@@ -8728,11 +8972,13 @@
           "disabled",
           "data",
           "checked",
-          "dialog"
+          "dialog",
+          "current",
+          "form"
         ]
       },
       "description": "Keep several related application menus in one keyboard tab stop.",
-      "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value. Items in every menu take the same data, checked and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior.",
+      "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value. Items in every menu take the same data, checked, current and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. Each menu can have one current link.",
       "example": {
         "ui": "menubar",
         "label": "Studio navigation",
@@ -8993,6 +9239,126 @@
       "defaults": {
         "tone": "neutral",
         "duration": 6000
+      }
+    },
+    "popover_panel": {
+      "kind": "group",
+      "required": {
+        "id": "id",
+        "label": "text",
+        "children": {
+          "slot": [
+            "layout",
+            "action",
+            "control",
+            "content",
+            "group"
+          ],
+          "min": 1
+        }
+      },
+      "optional": {
+        "data": "attrs",
+        "aria": "attrs"
+      },
+      "rules": [],
+      "enhanced": true,
+      "interactions": {},
+      "description": "Open one nonmodal panel from separate buttons, even without JavaScript.",
+      "notes": "Give the panel a unique id and use that id as popover_target on one or more buttons. The default popover_action is toggle. Use show to open only, or hide on a close button inside the panel. The label names the region for assistive technology; add a heading for a visible title.\n\nPut data on the panel itself to listen for native events, for example data: {action: \"toggle->review#changed\"}. Inside a dialog, put both the button and the panel in its body. Use popover instead for a single attached trigger or dialog when the task needs modal focus.",
+      "example": {
+        "ui": "popover_panel",
+        "id": "west-review",
+        "label": "West studio review",
+        "children": [
+          {
+            "ui": "text",
+            "role": "heading",
+            "text": "West studio review"
+          },
+          {
+            "ui": "text",
+            "text": "Check the stair landing on drawing S-211 before issuing the set."
+          },
+          {
+            "ui": "button",
+            "label": "Close notes",
+            "popover_target": "west-review",
+            "popover_action": "hide"
+          }
+        ]
+      },
+      "behavior": "Native popover. Escape or a press outside dismisses it. Tab from the opening button enters the panel. Focus is not trapped. With bauplan-ui.js, tabbing out dismisses the panel.",
+      "adaptive": {
+        "basis": "viewport",
+        "narrow": "Content scrolls within the viewport.",
+        "wide": "The panel stays centered at a reading width."
+      }
+    },
+    "segment_nav": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "items": {
+          "min": 2,
+          "list": {
+            "data_hooks": "link",
+            "record": {
+              "label": "text",
+              "href": "href"
+            },
+            "optional": {
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
+              "current": "bool",
+              "icon": "icon",
+              "badge": "text",
+              "data": "attrs"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs"
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Switch between shareable views or filters with a compact row of links.",
+      "notes": "Use at least two links. Build each href in Rails with the query parameters to keep, and set current from the request. For Turbo, render the navigation and results in the same frame so current updates too. Use data.turbo-action set to advance to update the URL and history. Give the navigation a descriptive label even when every link has an icon. Use segments for a form value or tabs for panels already on the page.",
+      "example": {
+        "ui": "segment_nav",
+        "label": "Drawing status",
+        "items": [
+          {
+            "label": "All",
+            "href": "?status=all#preview"
+          },
+          {
+            "label": "In review",
+            "href": "?status=review#preview",
+            "badge": "4",
+            "current": true
+          },
+          {
+            "label": "Issued",
+            "href": "?status=issued#preview"
+          }
+        ]
+      },
+      "behavior": "Native GET links work without JavaScript. Mark at most one destination current to announce it as the current page.",
+      "adaptive": {
+        "basis": "container",
+        "narrow": "Links wrap to new rows.",
+        "wide": "Links share the row."
       }
     },
     "columns": {
@@ -9648,6 +10014,12 @@
                     "current": "bool",
                     "open": "bool",
                     "primary": "bool",
+                    "trailing": {
+                      "node": [
+                        "action",
+                        "group"
+                      ]
+                    },
                     "links": {
                       "list": {
                         "record": {
@@ -9714,6 +10086,12 @@
           "compact"
         ],
         "collapsed": "bool",
+        "switcher": {
+          "node": [
+            "action",
+            "group"
+          ]
+        },
         "header": {
           "slot": [
             "layout",

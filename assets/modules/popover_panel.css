@@ -1,0 +1,4 @@
+@layer bauplan_ui.patterns {
+  /* A shared panel can have several invokers. Center it independently of their positions. */
+  .bpu-popover[popover=auto] { inset:0; margin:auto; width:24rem; scroll-padding-block:var(--pad) }
+}

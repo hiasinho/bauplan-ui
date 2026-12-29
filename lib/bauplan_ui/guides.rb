@@ -14,11 +14,13 @@ module BauplanUI
       "screens" => {
         jobs: {
           application_navigation: %w[app_shell sidebar],
-          existing_main: %w[page page_header],
+          existing_main: %w[page],
           record_list_with_states: %w[index],
           compare_loaded_records: %w[data_table],
-          grouped_preferences: %w[settings settings_layout],
-          simultaneous_list_and_record: %w[master_detail]
+          grouped_preferences: %w[settings],
+          simultaneous_list_and_record: %w[master_detail],
+          inspector_beside_work: %w[dock],
+          shareable_views: %w[segment_nav]
         },
         rails: {
           helper: 'def rooms_screen(rooms); rows = rooms.map { |r| [{ui: :link, label: r.name, href: edit_room_path(r)}] }; {ui: :index, title: "Rooms", headers: ["Room"], rows: rows.presence, message: "No rooms yet"}.compact; end',
@@ -29,14 +31,14 @@ module BauplanUI
               columns: [{key: "name", label: "Name"}, {key: "role", label: "Role", searchable: false}, {key: "actions", label: "Actions", searchable: false, sortable: false}],
               rows: [[{value: "Lee", search_text: "Amina Lee", content: {ui: :link, label: "Amina Lee (pending)", href: "/members/7"}}, {value: "Owner"}, {value: "", content: {ui: :link, label: "Edit member", href: "/members/7/edit"}}]] %>
           ERB
-          choose_search: "Local search needs JS and checks loaded rows. search_text: replaces a cell's searchable text, not the match rule. For shareable or database-wide results, query in Rails with a GET form (guide forms) before paging; set search: false.",
+          choose_search: "Local search checks loaded rows; search_text: replaces a cell's match text. For database-wide or shareable search use a GET form (guide forms) in Rails; set search: false.",
           body_slots: RAILS_BODIES,
-          composition: "Blocks replace the listed slot with nonblank output (stack without dividers). Other slots stay typed. Use grid for equal panels, columns for unequal regions; group controls with stack, cluster or split.",
-          reuse: "Register typed recipes once with BauplanUI.compose, description: and example:."
+          composition: "A nonblank block replaces the listed slot (stack without dividers). Other slots stay typed. Dock keeps a panel alongside work; segment_nav uses GET links, not tabs for in-page panels.",
+          reuse: "Register BauplanUI.compose once with description: and example:."
         },
         checks: [
-          "Use app_shell with navigation, page inside an existing main. Shell mode: :embedded avoids a second main.",
-          "Test loading, empty and error states, narrow master_detail order and long labels. Check keyboard focus and scope repeated links in Capybara."
+          "Use page within an existing main; use mode: :embedded for a nested shell.",
+          "Test empty, error and narrow open states; check focus and long labels in Capybara."
         ]
       },
       "forms" => {
@@ -82,7 +84,7 @@ module BauplanUI
         jobs: {
           edit_in_context: %w[sheet drawer dialog],
           confirm: %w[alert_dialog],
-          nearby_controls: %w[popover],
+          nearby_controls: %w[popover popover_panel],
           route_or_trigger: %w[link button]
         },
         rails: {
@@ -124,11 +126,12 @@ module BauplanUI
           ERB
           invalid: 'render :edit, formats: [:html], status: 422',
           success: 'if turbo_frame_request?; render turbo_stream: [turbo_stream.replace(helpers.dom_id(@room), method: :morph, partial: "rooms/room", locals: {room: @room}), turbo_stream.replace("editor", html: helpers.turbo_frame_tag("editor"))]; else; redirect_to rooms_path, status: 303; end',
-          choice: 'Use a sheet for routed edits in context, a dialog for a short task, a page for multiple steps. Footer submitters reference the form ID. On dialog, sheet and drawer, dialog_data: {action: "close->editor#restore"} targets the native dialog; data: targets the wrapper.'
+          choice: 'Use a sheet for edits in context; footer submitters target the form ID. Use dialog_data: on the native dialog, popover_data: on popover and dropdown/context menus.',
+          separate_triggers: 'For no-JS controls use a labeled popover_panel with a unique id and standalone buttons with popover_target: that ID.'
         },
         checks: [
-          "Load Turbo and bauplan-ui.js. Give each rooms/_room root dom_id(room). On 422 render the same branch with the invalid model. A frame redirect leaves the list stale.",
-          "Use one primary footer action and a clear Cancel. Check long sheet footer labels and keyboard focus at phone widths. In Capybara verify 422, retained input, focus after Escape or save, the changed row without reload, and direct edit and Cancel."
+          "For routed sheets load Turbo and bauplan-ui.js; key rows by dom_id(room). On 422 render the same branch.",
+          "In Capybara verify retained input, focus restoration, row updates and direct edit. Check long footer labels on phones."
         ]
       },
       "actions" => {
@@ -140,20 +143,22 @@ module BauplanUI
           contextual_help: %w[text]
         },
         rails: {
-          interaction: ACTION_CONTRACT.slice(:activation, :navigation, :mutation, :conflicts, :menu),
+          interaction: ACTION_CONTRACT.slice(:activation, :navigation, :mutation, :conflicts).merge(
+            menu: 'Use current: true on one GET link per menu, checked: for a toggle, dialog: for a separate dialog or form: to submit an external form by ID.'
+          ),
           navigate: 'bauplan_ui(ui: :link, label: "Rooms", href: rooms_path)',
           stimulus: 'bauplan_ui(ui: :button, label: "Edit", accessible_label: "Edit #{room.name} room", action: "rooms#edit", params: {id: room.id.to_s})',
           mutate: 'bauplan_ui(ui: :button, label: "Archive room", href: archive_room_path(room), method: :patch, confirm: "Archive this room?")',
           help: 'bauplan_ui(ui: :text, id: "save-note", text: "Changes apply to all drawings.")',
           submit: 'bauplan_ui(ui: :button, type: :submit, label: "Save room", described_by: "save-note")',
           bound_item: 'bauplan_ui(ui: :item, title: room.name, href: edit_room_path(room), primary_data: {"rooms-target" => "editLink"}, trailing: [{ui: :link, label: "Rooms", href: rooms_path}])',
-          item_hook: "Use primary_data: for a bound item's anchor or button, with or without trailing controls. Use data: for the row.",
+          item_hook: "On bound item, use primary_data: for the anchor or button; data: for the row.",
           reserved_aria: RESERVED.fetch(:aria),
-          context: 'Avoid reserved ARIA and bpu-* hooks. accessible_label: must contain the visible label; for icon_only: true use label: alone. described_by: references a help ID. For live status use {ui: :text, text: "Saved", aria: {live: "polite"}}.'
+          context: 'An overridden accessible_label: must contain the visible label, detail and badge text. described_by: points to separate help.'
         },
         checks: [
-          "Mount the Stimulus controller, include Rails csrf_meta_tags and authorize mutations on the server. Keep destructive actions in separate forms. A plain button does not submit.",
-          "Use Capybara click_link for GET navigation, click_button for actions. Scope repeated labels with within or set Capybara.enable_aria_label = true to match aria-label. Verify the record changed, not just the toast."
+          "Mount Stimulus, include csrf_meta_tags, and authorize mutations server-side. Keep destructive actions in separate forms.",
+          "Use Capybara click_link for GET and click_button for actions. Scope repeated labels. Verify the record changed, not just the toast."
         ]
       },
       "workflows" => {

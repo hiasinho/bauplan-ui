@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= @revision&.code || "#{@state.capitalize} revisions" %> · West Studio</title>
+  <%= csrf_meta_tags %>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/turbo.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body class="bpu" data-theme="<%= params[:theme] %>">
+  <%
+    queue = {label: "Revision queue", href: workbench_path, current: !@revision, icon: "inbox"}
+    drawings = @revisions.map do |drawing|
+      {label: drawing.code, href: revision_path(drawing), current: @revision == drawing, icon: "file-text"}
+    end
+    groups = [{links: [queue]}]
+    groups << {label: @state.capitalize, links: drawings} if drawings.any?
+    if @revision && !@revisions.include?(@revision)
+      groups << {label: "Outside this queue", links: [
+        {label: @revision.code, href: revision_path(@revision), current: true, icon: "file-text"}
+      ]}
+    end
+    role = current_reviewer.lead? ? "Review lead" : "Reviewer"
+    identity = {ui: :person, label: current_reviewer.name, detail: current_reviewer.active? ? role : "Inactive reviewer"}
+    filters = %w[open accepted].map do |state|
+      {label: state.capitalize, href: workbench_path(state: state), badge: @counts.fetch(state).to_s, current: @state == state}
+    end
+    shortcuts = groups.flat_map { |group| group.fetch(:links) }.map do |link|
+      link.merge(ui: :link, trailing: ("check" if link[:current])).compact
+    end
+    launcher = {ui: :button, label: "Quick links", detail: @revision&.code || "Revision queue",
+                variant: :ghost, trailing: "chevron-down", popover_target: "quick-links"}
+    if @revision
+      launcher[:badge] = @revision.accepted? ? {label: "Accepted", tone: :positive} : {label: "Open", tone: :accent}
+    end
+  %>
+  <%= bauplan_ui ui: :app_shell, mode: :page, width: :wide, label: "Review navigation",
+        brand: {title: "West Studio", detail: "Plan review", icon: "layers", href: workbench_path},
+        groups: groups, header: [launcher], footer: [identity] do %>
+    <%= bauplan_ui ui: :popover_panel, id: "quick-links", label: "Quick links", children: [
+          {ui: :split, align: :center, children: [
+            {ui: :text, role: :heading, text: "Quick links"},
+            {ui: :button, label: "Close", variant: :ghost, icon_only: true, icon: "x",
+             popover_target: "quick-links", popover_action: :hide}
+          ]},
+          {ui: :stack, gap: :md, align: :start, children: shortcuts}
+        ] %>
+    <%= bauplan_ui ui: :split, align: :center, children: [
+          {ui: :segment_nav, label: "Revision status", items: filters},
+          ({ui: :link, label: "Queue", icon: "list", href: workbench_path} if @revision)
+        ].compact %>
+    <% if alert %><%= bauplan_ui ui: :alert, tone: :danger, title: alert %><% end %>
+    <% if notice %><%= bauplan_ui ui: :alert, tone: :positive, title: notice %><% end %>
+    <%= yield %>
+  <% end %>
+</body>
+</html>

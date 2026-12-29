@@ -113,8 +113,7 @@ begin
   when "install", "doctor"
     dest = args.shift || "public/bauplan-ui"
     BauplanUI.fail_at("$", "expected #{cmd} [directory]") if args.any? || dest.empty? || dest.start_with?("-")
-    files = {"bauplan-ui.css" => BauplanUI.asset("css"), "bauplan-ui.js" => BauplanUI.asset("js"),
-             "theme.js" => File.binread(File.join(BauplanUI::ROOT, "assets/theme.js"))}
+    files = BauplanUI.distribution_assets
     if cmd == "install"
       FileUtils.mkdir_p(dest)
       files.each { |name, content| File.binwrite(File.join(dest, name), content) }

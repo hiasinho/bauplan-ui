@@ -1,0 +1,23 @@
+@layer bauplan_ui.patterns {
+  .bpu-sidebar-switcher { flex:none; min-width:0 }
+  .bpu-sidebar-switcher > :is(.bpu-overlay,.bpu-dialog) { width:100% }
+  .bpu-sidebar-switcher > .bpu-btn:not([data-square]),
+  .bpu-sidebar-switcher > :is(.bpu-overlay,.bpu-dialog) > .bpu-btn:not([data-square]) { width:100%; padding-inline:10px }
+  .bpu-sidebar-switcher .bpu-btn:not([data-square]) > .bpu-btn-body { width:100% }
+  .bpu-sidebar-switcher .bpu-btn:not([data-square]) > .bpu-btn-body > span { flex:1; min-width:0; text-align:start }
+  /* In a short viewport the whole panel scrolls before the links lose their room. */
+  .bpu-sidebar-panel:has(> .bpu-sidebar-switcher) { overflow-y:auto }
+  .bpu-sidebar-panel:has(> .bpu-sidebar-switcher) > nav { min-height:96px }
+
+  .bpu-sidebar-row { display:flex; align-items:center; gap:2px }
+  .bpu-sidebar-row > .bpu-nav-link { flex:1; width:auto; min-width:0 }
+  .bpu-sidebar-trailing { flex:0 1 auto; min-width:0; max-width:50% }
+
+  /* The rail has room for icons only. Its toggle brings both slots back. */
+  @container bpu-sidebar (min-width:720px) {
+    .bpu-sidebar[data-bpu-content=compact][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(.bpu-sidebar-switcher,.bpu-sidebar-trailing) { display:none }
+  }
+  @container bpu-sidebar (min-width:992px) {
+    .bpu-sidebar[data-bpu-content=wide][data-bpu-collapsed=true] > .bpu-sidebar-frame > .bpu-sidebar-panel :is(.bpu-sidebar-switcher,.bpu-sidebar-trailing) { display:none }
+  }
+}

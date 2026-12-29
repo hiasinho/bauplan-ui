@@ -1,0 +1,36 @@
+@layer bauplan_ui.patterns {
+  .bpu-dock { container:bpu-dock / inline-size; contain-intrinsic-inline-size:40rem; width:100%; min-width:0 }
+  .bpu-dock-layout { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:calc(var(--unit)*4) }
+  .bpu-dock-panel { min-width:0; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper) }
+  .bpu-dock-panel > summary {
+    display:flex; align-items:center; gap:calc(var(--unit)*2); list-style:none; cursor:pointer;
+    min-height:max(44px,var(--control)); padding:calc(var(--unit)*3) calc(var(--unit)*4); border-radius:inherit;
+    font-weight:590; letter-spacing:-.02em; overflow-wrap:anywhere
+  }
+  .bpu-dock-panel > summary::-webkit-details-marker { display:none }
+  .bpu-dock-panel > summary:hover { background:var(--subtle) }
+  .bpu-dock-panel > summary > .bpu-icon { color:var(--muted) }
+  .bpu-dock-panel > summary > .bpu-icon:last-child { margin-inline-start:auto; --icon:16px }
+  .bpu-dock-panel[open] > summary { border-end-start-radius:0; border-end-end-radius:0 }
+  .bpu-dock-panel[open] > summary > .bpu-icon:last-child { transform:rotate(180deg) }
+  .bpu-dock-panel > summary:focus-visible,.bpu-dock-body:focus-visible { outline-offset:-3px }
+  .bpu-dock-body {
+    max-height:45dvh; overflow:auto; scroll-padding-block:12px; padding:calc(var(--unit)*4); border-top:1px solid var(--line);
+    border-end-start-radius:inherit; border-end-end-radius:inherit
+  }
+  @container bpu-dock (min-width:48rem) {
+    .bpu-dock-layout { grid-template-columns:auto minmax(0,1fr) }
+    .bpu-dock-panel[open] { width:clamp(17rem,32cqi,24rem) }
+    /* Keep the same focus target in view when closing halfway down a long page. */
+    .bpu-dock-panel:not([open]) > summary {
+      writing-mode:vertical-rl; min-width:44px; max-height:min(65dvh,26rem); padding:calc(var(--unit)*3)
+    }
+    .bpu-dock-panel:not([open]) > summary > span { min-height:0 }
+    .bpu-dock-panel:not([open]) > summary > .bpu-icon:last-child { margin-inline-start:0; transform:rotate(-90deg) }
+    .bpu-dock-panel:not([open]) > summary:dir(rtl) > .bpu-icon:last-child { transform:rotate(90deg) }
+    .bpu-dock-body { max-height:65dvh }
+    @media (min-height:40rem) {
+      .bpu-dock-panel:not(dialog *) { position:sticky; top:calc(var(--unit)*4) }
+    }
+  }
+}

@@ -26,7 +26,10 @@ The detailed list is one JSON object, not JSON Lines. Parse the whole output or 
 | Edit a record | `bauplan_ui_form(tree, model: record)`, controls bound with `attribute:` |
 | Edit a record in ERB | `form_with model: record, builder: BauplanUI::FormBuilder` (`f.input`, `f.textarea`, etc.) |
 | Style ordinary Rails form helpers (`select_tag`/`options_for_select`, time zone aliases) | `<body class="bpu" data-bpu-fields>` once in layout, `data: {bpu_fields: true}` per form, or opt out with `data-bpu-fields="false"` |
-| Wrap Rails partials or forms in a container or overlay | `bauplan_ui` block on `app_shell`/`page` (`main:`) or `sidebar`, `card`, `stack` (no dividers), `cluster`, `grid`, `split`, `sheet`, `dialog` (`children:`) |
+| Put a nonmodal inspector next to the work | `dock`: typed `panel:`, typed `main:` or Rails block; panel becomes a disclosure above the work when narrow |
+| Switch between bookmarkable views or filters | `segment_nav`: GET links; set `current: true` from the request. Use `tabs` for panels already on the page, `segments` for a field value |
+| Switch workspace or add a row action in the sidebar | On `app_shell`/`sidebar`, put a menu in `switcher:` and a separate control in a top-level destination's `trailing:`. Keep essential actions on the page too; collapsed rails hide the controls |
+| Open the same nonmodal panel from separate controls without JS | `popover_panel` with `id:`, `label:` and typed `children:` or Rails block; standalone `button` with `popover_target:` matching the panel ID |
 | A form inside a larger tree, such as filters | `{ui: :form, url:, method:, id:, children:}`, controls with `name:` |
 | Submit fields to a sibling form without nesting | `form: :id` on `input`, `textarea`, `native_select` or `button` |
 | Attach Stimulus hooks to the native `<dialog>` | `dialog_data:` on `dialog`, `sheet`, `drawer` (`data:` stays on the wrapper) |
@@ -38,8 +41,7 @@ The detailed list is one JSON object, not JSON Lines. Parse the whole output or 
 | Keep input during a background Turbo morph | `data: {preserve_draft: true}` on the Rails form |
 | A reusable decision workflow or repeated pattern | A helper returning a tree, or `BauplanUI.compose` (see [`examples/decision_dialog.rb`](../examples/decision_dialog.rb)) instead of private markup |
 | A project component with its own markup | [Project component guide](COMPONENTS.md), `bauplan-ui tokens` and `preview` |
-| A toggle or separate dialog from a menu | Menu item `checked:` or `dialog:` |
-| Confirm a menu choice first | Menu item `dialog:` naming an [`alert_dialog`](../README.md#menu-confirmations) |
+| A menu choice with a specific job | GET `href:` + `current: true` for the current page; `checked:` for a toggle; `form:` to submit an external form by ID; `dialog:` to open a separate dialog (e.g. [`alert_dialog`](../README.md#menu-confirmations)) |
 | A linked field hint or emphasis inside a link | [Inline text](../README.md#inline-text); keep option hints and control labels plain |
 | A link or emphasis inside a sentence | [Inline text](../README.md#inline-text); translated sentences with `BauplanUI.inline` |
 | Library strings in another language | `bauplan_ui.` [I18n keys](../README.md#translations); English otherwise |
@@ -100,7 +102,7 @@ params.expect(review: [:room_id, :summary, :needs_visit, :visit_on, :lock_versio
 
 **Without JavaScript.** Links navigate, Save posts, errors redisplay, the date field is reachable. There is no autosave and no draft keeping, so keep the explicit Save.
 
-**Choose one form or a draft handoff.** If the job ends in one submission, keep one Rails form and group long work with `form_steps`. If someone must leave the form (for example, to pick or create a contact), inventory every field, including uncommitted choices, notes and dates. Map what travels to the next route and what must return; ask before narrowing that scope. Persist permitted fields in a Rails draft tied to the authorized record and actor, separate from the final write. Make Cancel on the detour return to the editor with its edits restored. Reauthorize the draft and its choices on return and final save, and check the record's lock version; draft IDs and hidden fields are not permission. See the [commission workflow](https://github.com/hiasinho/bauplan-ui/blob/v2.9.2/test/readiness/commissions.rb) for a greenfield example.
+**Choose one form or a draft handoff.** If the job ends in one submission, keep one Rails form and group long work with `form_steps`. If someone must leave the form (for example, to pick or create a contact), inventory every field, including uncommitted choices, notes and dates. Map what travels to the next route and what must return; ask before narrowing that scope. Persist permitted fields in a Rails draft tied to the authorized record and actor, separate from the final write. Make Cancel on the detour return to the editor with its edits restored. Reauthorize the draft and its choices on return and final save, and check the record's lock version; draft IDs and hidden fields are not permission. See the [commission workflow](https://github.com/hiasinho/bauplan-ui/blob/v2.10.0/test/readiness/commissions.rb) for a greenfield example.
 
 **Return to the updated queue.** Revalidate affected rows from the server after saves or concurrent changes (409 or removed records); check each workflow using a shared controller. Specify where keyboard focus lands after a morph, save, overlay close or list change: the triggering edit link when it survives, otherwise the next logical row or heading. [Background Turbo draft protection](../README.md#turbo-drafts) is not a handoff between forms or routes.
 
@@ -125,7 +127,8 @@ Outline two layouts as short lists of regions in reading order. Score both on wh
 - One primary action per region, named for the result: "Save review".
 - Order by the job: context, the fields in the order people think, then actions.
 - Start with a single column at `width: :form`. Add an aside only for something read while typing.
-- Use a card to group a decision, not to decorate. No metrics, icons or badges without a question they answer.
+- Use a card to group a decision, not to decorate. Buttons and disclosures can add `detail:` and a `badge: {label: "3"}` when useful. Keep `accordion` titles and `collapsible` labels link-free; put links and other controls in the body.
+- Give an `empty` state the right heading level (`level: 2` for a section immediately under the page title; default is 3). For custom renderers use public status pairs such as `--bpu-status-warning` on `--bpu-status-warning-surface`, with a readable text label so color isn't the only cue.
 - Use `data_table` local search only for loaded rows: mark non-searchable columns `searchable: false` and use per-cell `search_text:` when an exact string should override cell text and value (`""` excludes that cell). For shareable, paginated or database-wide search, query in Rails with a GET `form` and use `table` (or `search: false` on `data_table`).
 - Use `person` with `label:` for the full name and `detail:` for the email address. Both wrap in narrow table cells. Check the longest address beside real actions.
 - Use a visible link in a table cell when opening the record has to work without JavaScript. A clickable row alone depends on the enhancement script.
@@ -135,7 +138,25 @@ Outline two layouts as short lists of regions in reading order. Score both on wh
 
 ### Put the shell in the Rails layout
 
-Include `BauplanUI::Helper` in `ApplicationHelper`. Run `bundle exec bauplan-ui install`: by default it writes `bauplan-ui.css`, `bauplan-ui.js` and `theme.js` into `public/bauplan-ui`. Load the CSS and defer `bauplan-ui.js`; load `theme.js` only if you use the theme API in the browser. Run `bundle exec bauplan-ui doctor` (or `doctor DIRECTORY`) to compare installed file bytes with the current gem. It does not inspect Rails or the browser.
+Include `BauplanUI::Helper` in `ApplicationHelper`. Choose one asset setup:
+
+**Propshaft:** add the gem's public assets in `config/initializers/assets.rb`:
+
+```ruby
+Rails.application.config.assets.paths << BauplanUI.asset_path
+```
+
+In the layout head, load the library before app assets (including any theme override):
+
+```erb
+<%= stylesheet_link_tag "bauplan-ui/bauplan-ui" %>
+<%= stylesheet_link_tag :app %>
+<%= javascript_include_tag "bauplan-ui/bauplan-ui", defer: true %>
+```
+
+Add `javascript_include_tag "bauplan-ui/theme", defer: true` only for browser theme generation. Skip `bauplan-ui install` with Propshaft.
+
+**Static files:** run `bundle exec bauplan-ui install` and load `/bauplan-ui/bauplan-ui.css` and deferred `/bauplan-ui/bauplan-ui.js`. Load `/bauplan-ui/theme.js` only for browser theme generation. `bundle exec bauplan-ui doctor [DIRECTORY]` checks installer output bytes only, not Rails assets or the browser.
 
 Put this in `app/views/layouts/application.html.erb`, on `<body class="bpu" data-bpu-fields>`. Include `csrf_meta_tags` in the head.
 
@@ -148,7 +169,22 @@ Put this in `app/views/layouts/application.html.erb`, on `<body class="bpu" data
 
 Opting in once with `<body class="bpu" data-bpu-fields>` styles ordinary Rails form helpers (`form_with`, `text_field`, `select_tag`/`options_for_select`, checkboxes, submit buttons) without changing labels, error rendering or submitted values. You can instead opt in per form with `data: {bpu_fields: true}`, or opt a subtree out with `data-bpu-fields="false"`. Do **not** set `BauplanUI::FormBuilder` as Rails' global default form builder; pass `builder: BauplanUI::FormBuilder` per form when you want bound BauplanUI helpers.
 
-The shell already owns the `<main>` landmark. Only `BauplanUI::Helper#bauplan_ui` takes a block, replacing the body slot in `RAILS_BODIES`: `main:` on `app_shell` and `page`, and `children:` on `sidebar`, `card`, `stack` (without `dividers: true`), `cluster`, `grid`, `split`, `sheet` and `dialog`. Use a plain card without a primary action for an editor. Nested `bauplan_ui` blocks are accepted; never pass both the explicit slot and a block, render nonblank content, and never nest `<form>` elements. Other slots (`header:`, `aside:`, `actions:`, `trigger:`, `footer:`) stay typed nodes — e.g. a `sheet` or `dialog` `footer:` submit `button` with `form:` pointing to a Rails form inside the block. Use helpers that return node hashes for typed composition within a tree; a rendered fragment or arbitrary HTML string is not a node.
+The shell already owns the `<main>` landmark. Only `BauplanUI::Helper#bauplan_ui` takes a block, replacing the body slot in `RAILS_BODIES`: `main:` on `app_shell`, `page` and `dock`, and `children:` on `sidebar`, `card`, `stack` (without `dividers: true`), `cluster`, `grid`, `split`, `sheet`, `dialog` and `popover_panel`. Use a plain card without a primary action for an editor. Nested `bauplan_ui` blocks are accepted; never pass both the explicit slot and a block, render nonblank content, and never nest `<form>` elements. Other slots (`header:`, `aside:`, `actions:`, `trigger:`, `footer:`) stay typed nodes — e.g. a `sheet` or `dialog` `footer:` submit `button` with `form:` pointing to a Rails form inside the block. Use helpers that return node hashes for typed composition within a tree; a rendered fragment or arbitrary HTML string is not a node.
+
+### Attach a nonmodal panel to separate controls
+
+Use this for nearby information or controls, not for a modal edit or menu keyboard behavior. Keep the IDs stable and unique when the partial repeats:
+
+```erb
+<% notes_id = dom_id(@review, :notes_panel) %>
+<%= bauplan_ui ui: :button, label: "Review notes", popover_target: notes_id %>
+<%= bauplan_ui ui: :popover_panel, id: notes_id, label: "Review notes" do %>
+  <%= render "reviews/notes", review: @review %>
+  <%= bauplan_ui ui: :button, label: "Close notes", popover_target: notes_id, popover_action: :hide %>
+<% end %>
+```
+
+The browser handles toggle, Escape and light dismiss without BauplanUI JS. For enhanced menu behavior (`dropdown_menu`, `context_menu`) or `popover`, `popover_data:` hooks the native panel, not its wrapper.
 
 ### Bind the review form to its model
 
@@ -224,7 +260,7 @@ On invalid update, `render :edit, formats: [:html], status: 422` with the invali
 
 Keep sheet actions in the typed `footer:` slot: BauplanUI automatically keeps the footer pinned below a scrolling body when space allows, and falls back to scrolling the whole sheet in short viewports or when long footer labels wrap (no custom sticky CSS). To share one ERB form partial (`form_with model: @review, id: form_id, builder: BauplanUI::FormBuilder`) across both branches, pass a block to `bauplan_ui(ui: :sheet, ..., footer: ...)` (or `dialog`) and give the typed `footer:` submit button `form: form_id`, with `form_id = dom_id(@review, :sheet)`. On `dialog`, `sheet` and `drawer`, ordinary `data:` attaches to the outer wrapper; use `dialog_data:` for Stimulus hooks on the native `<dialog>` element. On a bound `item` (`href:` or `action:`), `data:` stays on the row root; use `primary_data:` to put `data-*` hooks on the primary link or button itself (even when trailing controls or a badge move it inside the row). See `bundle exec bauplan-ui guide overlays` and `guide actions` for runnable snippets.
 
-Use a typed action for each target: `href:` for navigation, `action: "controller#method"` for a Stimulus click, or a local `href:` with `method:` for an enhanced mutation. Use a native form when a save must work without JavaScript. Do not mix bindings. A button with visible text may use `accessible_label:` (text) only if it includes that visible label; `described_by:` takes the ID of separate supporting text.
+Use one typed action per target: `href:` for navigation, `action: "controller#method"` for a Stimulus click, or local `href:` with `method:` for an enhanced mutation. Only a GET `button` or `link` can combine `href:` with a raw `data: {action: "click->preview#open"}` hook: retain the normal destination as a fallback and omit typed `action:` and any mutation binding. Use a native form when a save must work without JavaScript. An overridden button `accessible_label:` must include the visible label, detail and badge text; `described_by:` references separate supporting text.
 
 ## 6. Prove it
 

@@ -8,7 +8,7 @@ system("gem", "build", "bauplan_ui.gemspec", "--output", "build/bauplan_ui-#{Bau
 Dir.chdir("rubocop") do
   system("gem", "build", "rubocop-bauplan_ui.gemspec", "--output", "../build/rubocop-bauplan_ui-#{BauplanUI::VERSION}.gem", exception: true)
 end
-files = Dir["{lib,bin,assets,examples,licenses,test,studio,site,catalog,docs,skills,rubocop}/**/*", "stylelint/{index.mjs,package.json,tokens.json,README.md}", "tools/preview*.mjs", "tools/focus.mjs", "AGENT.md", "AGENTS.md", "README.md", "DESIGN.md", "Gemfile", "Gemfile.lock", "*.gemspec", "contract.json", "package.json", "package-lock.json"].select { |p| File.file?(p) }
+files = Dir["{lib,bin,assets,examples,licenses,test,studio,site,catalog,docs,skills,rubocop}/**/*", "vendor/assets/bauplan-ui/*", "stylelint/{index.mjs,package.json,tokens.json,README.md}", "tools/preview*.mjs", "tools/focus.mjs", "AGENT.md", "AGENTS.md", "README.md", "DESIGN.md", "Gemfile", "Gemfile.lock", "*.gemspec", "contract.json", "package.json", "package-lock.json"].select { |p| File.file?(p) }
 archive = "build/bauplan-ui-#{BauplanUI::VERSION}.zip"
 File.unlink(archive) if File.exist?(archive)
 Zip::File.open(archive,create:true) do |zip|

@@ -1,0 +1,62 @@
+<%
+  accepted = @revision.accepted?
+  status = {label: accepted ? "Accepted" : "Open", tone: accepted ? :positive : :accent, dot: true}
+  context = [
+    {term: "Project", value: @revision.project},
+    {term: "Drawn by", value: @revision.author_name},
+    {term: "Submitted", value: @revision.submitted_on.strftime("%-d %B %Y")}
+  ]
+  if accepted
+    context << {term: "Accepted by", value: @revision.accepted_by.name,
+                detail: @revision.accepted_at.strftime("%-d %B %Y")}
+  end
+
+  thread = []
+
+  if current_reviewer.can_comment?
+    # The panel takes typed nodes only. Give it an independent form so accepting never submits the draft.
+    fields = []
+    errors = @comment.errors[:body]
+    if errors.any?
+      fields << {ui: :error_summary, title: "Comment not added", focus: true,
+                 errors: errors.map { |message| {field: "comment_body", message: "Comment #{message}"} }}
+    end
+    fields << {ui: :textarea, label: "Comment", name: "comment[body]", id: "comment_body", rows: 3,
+               value: @comment.body.to_s, error: errors.first, hint: "10–1,000 characters after trimming spaces."}.compact
+    fields << {ui: :button, label: "Add comment", type: :submit, formnovalidate: true, variant: :primary}
+    thread << {ui: :form, id: dom_id(@revision, :comment), url: revision_comments_path(@revision),
+               method: :post, data: {"focus-errors" => "true"}, children: fields}
+  else
+    thread << {ui: :alert, title: "Discussion is read-only", description: "Your reviewer account is inactive."}
+  end
+
+  if @comments.empty?
+    thread << {ui: :text, role: :muted, text: "No comments yet."}
+  else
+    thread << {ui: :text, role: :caption, text: "Newest first"} if @comments.size > 1
+    @comments.reverse_each do |comment|
+      author = comment.reviewer
+      thread << {ui: :message, author: author.name, text: comment.body,
+                 badge: ("Inactive" unless author.active?), timestamp: comment.created_at.strftime("%-d %b · %H:%M")}.compact
+    end
+  end
+%>
+<%= bauplan_ui ui: :page_header, title: @revision.title %>
+<%= bauplan_ui ui: :dock, label: "Discussion · #{pluralize(@revision.comments_count, 'comment')}",
+      icon: "messages-square", open: true, panel: thread do %>
+  <%= bauplan_ui ui: :stack, gap: :lg do %>
+    <%= bauplan_ui ui: :cluster, children: [
+          {ui: :text, role: :heading, text: @revision.code}, status.merge(ui: :badge)
+        ] %>
+    <%= bauplan_ui ui: :text, text: @revision.summary %>
+    <%= bauplan_ui ui: :collapsible, label: "Revision details", open: true,
+          children: [{ui: :description_list, items: context}] %>
+    <% if current_reviewer.can_accept? && !accepted %>
+      <%= bauplan_ui ui: :form, url: revision_acceptance_path(@revision), method: :post, children: [
+            {ui: :checkbox, required: true, label: "I’ve posted any comments I want to keep.",
+             hint: "Acceptance is final and discards unposted text."},
+            {ui: :cluster, children: [{ui: :button, label: "Accept revision", type: :submit, icon: "check"}]}
+          ] %>
+    <% end %>
+  <% end %>
+<% end %>

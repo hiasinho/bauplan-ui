@@ -29,6 +29,9 @@ module Site
   footer: [{ ui: :button, type: :submit, label: "Save", variant: :primary }]
 }
 bauplan_ui_form(page, model: @project, scope: [:editor, @project])})}
+      <h2>Keep tools near the work</h2>
+      <p>Use a <a href="#{link('dock')}">dock</a> for notes or an inspector. Its panel stacks above the main content on narrow screens. A sheet is modal: use one when people must finish or dismiss a task before returning to the page.</p>
+      <p>Put a project picker in the sidebar’s <code>switcher</code>. A top-level destination can have a separate <code>trailing</code> menu. Use <a href="#{link('segment_nav')}">segment_nav</a> for views with their own URLs, tabs for panels on this page and segments for a form value.</p>
       <h2>Set the width and column count</h2>
       <p>Choose a maximum width: <code>prose</code> for articles, <code>form</code> for editors or <code>wide</code> for dashboards. Use <code>full</code> to fill the container. You can also set these widths on a stack, grid, cluster or split. The <code>padding</code>, <code>indent</code> and <code>gap</code> properties share six sizes, from <code>none</code> to <code>xl</code>.</p>
       <p>For equal widths, use a <a href="#{link('grid')}">grid</a>. Set <code>columns</code> to the maximum number of columns. Choose a minimum cell width with <code>min_cell</code>: <code>compact</code> for numbers, <code>card</code> for panels or <code>wide</code> for forms.</p><p>For unequal widths, use <a href="#{link('columns')}">columns</a>. When the panels stack, the first stays above the second. The <a href="#{link('master_detail')}">master_detail</a> recipe uses this layout for a list and its selected record.</p>

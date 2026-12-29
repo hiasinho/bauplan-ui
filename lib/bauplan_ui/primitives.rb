@@ -3,6 +3,7 @@ module BauplanUI
   BASE = {id: :id, data: :attrs, aria: :attrs}.freeze
   CONTROL = BASE.merge(name: :text, disabled: :bool).freeze
   TONES = %w[neutral accent positive warning danger].freeze
+  BADGE_FACE = {data_hooks: :badge, record: {label: :text}, optional: {tone: TONES, icon: :icon, dot: :bool, data: :attrs}}.freeze
   GAP = %w[none xs sm md lg xl].freeze
 
   # WCAG 2.5.3: speech input activates a control by its visible words, so a longer
@@ -15,28 +16,51 @@ module BauplanUI
   register :button, kind: :action, required: {label: :text},
     optional: CONTROL.merge(INTERACTION).merge(accessible_label: :text, described_by: :id,
       variant: %w[primary solid outline ghost danger], size: %w[sm md lg],
-      icon: :icon, icon_only: :bool, trailing: :icon, loading: :bool, type: %w[button submit reset],
+      icon: :icon, icon_only: :bool, trailing: :icon, detail: :text, badge: BADGE_FACE,
+      popover_target: :id, popover_action: %w[toggle show hide], loading: :bool, type: %w[button submit reset],
       value: :string, form: :id, formaction: :href, formnovalidate: :bool, full: :bool, close: :bool, pressed: :bool),
-    rules: [{when: {icon_only: true}, require: :icon, exclude: %i[trailing accessible_label]},
+    rules: [{when: {icon_only: true}, require: :icon, exclude: %i[trailing detail accessible_label]},
             {when: {close: true, type: "submit"}, exclude: :close}, {when: {close: true, type: "reset"}, exclude: :close}] do |n|
     if n.key?(:formnovalidate) && n[:type] != "submit"
       BauplanUI.fail_at("button.formnovalidate", "requires type submit")
     end
-    if n[:accessible_label] && !BauplanUI.label_in_name?(n[:label], n[:accessible_label])
-      BauplanUI.fail_at("button.accessible_label", "must contain the visible label #{n[:label].inspect}")
+    if n[:popover_action] && !n[:popover_target]
+      BauplanUI.fail_at("button.popover_action", "requires popover_target")
+    end
+    if n[:popover_target] && (n.fetch(:type, "button") != "button" || n[:close] || n.keys.intersect?(%i[href action pressed form name value]))
+      BauplanUI.fail_at("button.popover_target", "use type button without href, action, pressed, close or form attributes")
+    end
+    if (name = n[:accessible_label])
+      [n[:label], n[:detail], n.dig(:badge, :label)].compact.each do |label|
+        next if BauplanUI.label_in_name?(label, name)
+        BauplanUI.fail_at("button.accessible_label", "must contain the visible label #{label.inspect}")
+      end
     end
     # A surrounding tooltip describes its trigger too; keep both references.
     described = [n[:described_by], n.dig(:aria, "describedby")].compact.uniq.join(" ")
+    target = n[:popover_target] unless n[:disabled] || n[:loading]
     action_tag(n, **attrs(n), commandfor: n[:commandfor], command: n[:command], value: n[:value],
+      popovertarget: target, popovertargetaction: target && n[:popover_action],
       form: n[:form], formaction: n[:formaction], formnovalidate: n[:formnovalidate],
       aria_label: n[:accessible_label], aria_describedby: described.empty? ? nil : described,
       class: "bpu-btn", data_variant: n.fetch(:variant, "outline"), data_size: n.fetch(:size, "md"),
-      data_square: n[:icon_only], data_full: n[:full],
+      data_square: n[:icon_only] && !n[:badge], data_full: n[:full],
       data_bpu_close: n[:close], aria_pressed: n[:pressed]&.to_s,
       aria_busy: n[:loading] ? "true" : nil, title: n[:icon_only] ? n[:label] : nil) do
       span(class: "bpu-btn-body") do
         glyph(n[:icon]) if n[:icon]
-        span(class: n[:icon_only] ? "bpu-sr" : nil) { plain n[:label] }
+        label_class = "bpu-sr" if n[:icon_only]
+        if n[:badge] || n[:detail]
+          span(class: "bpu-btn-face") do
+            span(class: label_class) do
+              plain n[:label]
+              span(class: "bpu-btn-detail") { plain n[:detail] } if n[:detail]
+            end
+            draw_badge(n[:badge]) if n[:badge]
+          end
+        else
+          span(class: label_class) { plain n[:label] }
+        end
         glyph(n[:trailing]) if n[:trailing]
       end
       span(class: "bpu-spinner") if n[:loading]

@@ -24,7 +24,7 @@ module BauplanUI
         rules = [
           block(".bpu"),
           block(".bpu [data-density]") { |group| group == "spacing" },
-          block(".bpu [data-theme=dark]") { |group| %w[color focus shadow chart].include?(group) },
+          block(".bpu [data-theme=dark]") { |group| %w[color focus shadow chart status].include?(group) },
           "  @media (prefers-reduced-motion: reduce) {\n#{block(".bpu", "reduced")}\n  }"
         ]
         "@layer #{Theme.schema.fetch('layer')} {\n#{rules.join("\n")}\n}\n".freeze

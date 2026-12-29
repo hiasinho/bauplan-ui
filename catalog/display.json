@@ -42,7 +42,8 @@
         { "ui": "button", "label": "Import from library", "variant": "ghost" }
       ]
     },
-    "notes": "The server decides when to show this section. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
+    "defaults": { "level": 3 },
+    "notes": "The server decides when to show this section. Set level (an integer from 2 to 6) to fit the surrounding heading hierarchy without changing the appearance. For example, use level=2 immediately under a page_header if there is no intervening section heading. Inside a card or dialog, use variant=plain to avoid a second border. Use tone=danger when a request fails and the user can retry.",
     "variants": {
       "Compact error": {
         "ui": "empty",

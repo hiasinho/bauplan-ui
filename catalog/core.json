@@ -16,8 +16,9 @@
       "variant": "primary",
       "icon": "upload"
     },
-    "notes": "Use one primary action per region. The label also names icon-only buttons. For a repeated text button, include its label in accessible_label to name the specific action. described_by references one existing description ID. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Use formnovalidate: true on a submit button to skip the browser's checks for that action only. Keep destructive operations in separate forms. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
+    "notes": "Use one primary action per region. Add secondary text with detail and a count with badge. For a native popover_panel use popover_target on a standalone button, not on a menu trigger. The label also names icon-only buttons. For a repeated text button, include its label in accessible_label to name the specific action. described_by references one existing description ID. Set type to submit inside a Rails form. Choose href for navigation or action for a Stimulus click. A non-GET method needs a local href and bauplan-ui.js. On a submit button, formaction sends the surrounding form to another local path. Use formnovalidate: true on a submit button to skip the browser's checks for that action only. Keep destructive operations in separate forms. Set window.BauplanUI.config.confirm to replace the browser's confirmation dialog.",
     "variants": {
+      "Review queue": {"ui":"button","label":"Open reviews","detail":"West studio","icon":"inbox","badge":{"label":"4","tone":"accent"},"href":"#preview"},
       "Name the drawing": {"ui":"button","label":"Edit","accessible_label":"Edit drawing A-101","href":"#preview"},
       "Navigate": {"ui":"button","label":"Open project","href":"#preview","trailing":"arrow-right"},
       "Stimulus": {"ui":"button","label":"Play","icon":"play","action":"player#play","params":{"walkthrough-id":"42"}},

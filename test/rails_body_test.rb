@@ -44,7 +44,7 @@ class RailsBodyTest < Minitest::Test
   end
 
   def test_supported_bodies_name_a_default_slot_of_a_shipped_node
-    assert_equal({"app_shell" => :main, "sidebar" => :children, "page" => :main,
+    assert_equal({"app_shell" => :main, "dock" => :main, "popover_panel" => :children, "sidebar" => :children, "page" => :main,
                   "card" => :children, "dialog" => :children, "sheet" => :children, "stack" => :children,
                   "cluster" => :children, "split" => :children, "grid" => :children}, BauplanUI::RAILS_BODIES)
     assert_predicate BauplanUI::RAILS_BODIES, :frozen?
@@ -203,7 +203,7 @@ class RailsBodyTest < Minitest::Test
   def test_rejections_happen_before_the_block_runs
     ran = false
     body = proc { ran = true; "x" }
-    invalid("$", "button takes no block; only app_shell, sidebar, page, card, dialog, sheet, stack, cluster, split and grid do") { @view.bauplan_ui(ui: :button, label: "Save", &body) }
+    invalid("$", "button takes no block; only app_shell, dock, popover_panel, sidebar, page, card, dialog, sheet, stack, cluster, split and grid do") { @view.bauplan_ui(ui: :button, label: "Save", &body) }
     invalid("$.ui", "Try app_shell") { @view.bauplan_ui(ui: :app_shel, &body) }
     invalid("$", "expected object with ui") { @view.bauplan_ui("app_shell", &body) }
     invalid("$", "keys must be names") { @view.bauplan_ui({1 => 2}, &body) }

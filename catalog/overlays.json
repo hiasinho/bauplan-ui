@@ -99,7 +99,7 @@
         {"ui": "checkbox", "label": "Furniture"}
       ]
     },
-    "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll.",
+    "notes": "Focus enters the nonmodal panel. Tab into its children or press Escape to return. The panel closes on outside focus or pointer press and repositions on scroll. Set popover_data for data attributes on the native popover, for example to listen for its toggle event. The event does not bubble to the wrapper, where id, data and aria stay.",
     "variants": {
       "End alignment": {
         "ui": "popover", "align": "end", "trigger": {"ui": "button", "label": "Grid settings", "icon": "layout-grid"},
@@ -157,8 +157,17 @@
         {"label": "Archive", "icon": "file-archive", "disabled": true}
       ]
     },
-    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
+    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href. Set current: true on the one GET link that opens the page being shown. Set popover_data for data attributes on the native popover, for example to listen for its toggle event. The event does not bubble to the wrapper, where id, data and aria stay.",
     "variants": {
+      "Current page": {
+        "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Garden court", "detail": "West studio", "badge": {"label": "4"}, "icon": "folder", "trailing": "chevron-down"},
+        "data": {"controller": "projects"}, "popover_data": {"projects-target": "menu", "action": "toggle->projects#toggled"},
+        "items": [
+          {"label": "Overview", "icon": "panels-top-left", "href": "#preview"},
+          {"label": "Drawings and revisions", "icon": "layers", "detail": "12", "href": "#preview", "current": true},
+          {"label": "Team", "icon": "users", "href": "#preview"}
+        ]
+      },
       "Checkable items and a dialog": {
         "ui": "cluster", "children": [
           {"ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Sheet view", "icon": "layers", "trailing": "chevron-down"}, "items": [
@@ -189,7 +198,7 @@
         {"label": "Version history", "icon": "clock", "href": "#preview"}
       ]
     },
-    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation. Items take the same data, checked and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior.",
+    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation. Items take the same data, checked, current and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. popover_data sets data attributes on the native popover.",
     "variants": {}
   },
   "menubar": {
@@ -203,8 +212,16 @@
         {"label": "Help", "items": [{"label": "Shortcuts", "icon": "command", "href": "#preview"}, {"label": "Studio guide", "icon": "library", "href": "#preview"}]}
       ]
     },
-    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value. Items in every menu take the same data, checked and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior.",
-    "variants": {}
+    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value. Items in every menu take the same data, checked, current and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. Each menu can have one current link.",
+    "variants": {
+      "Current page": {
+        "ui": "menubar", "label": "Project navigation",
+        "menus": [
+          {"label": "Project", "items": [{"label": "Overview", "icon": "folder", "href": "#preview"}, {"label": "History", "icon": "clock", "href": "#preview"}]},
+          {"label": "Drawings", "items": [{"label": "Plans", "icon": "layers", "href": "#preview", "current": true}, {"label": "Details", "icon": "pencil", "href": "#preview"}]}
+        ]
+      }
+    }
   },
   "command": {
     "defaults": {"empty": "No results"},

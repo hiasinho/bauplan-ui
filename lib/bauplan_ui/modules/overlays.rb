@@ -12,7 +12,7 @@ module BauplanUI
   OVERLAY_ITEM = INTERACTION.merge(icon: :icon, value: :text, detail: :text).freeze
   COMMAND_ITEMS = {list: {record: {label: :text}, optional: OVERLAY_ITEM}}.freeze
   OVERLAY_ITEMS = {
-    list: {menu_item: true, record: {label: :text}, optional: OVERLAY_ITEM.merge(data: :attrs, checked: :bool, dialog: :id)}
+    list: {menu_item: true, record: {label: :text}, optional: OVERLAY_ITEM.merge(data: :attrs, checked: :bool, current: :bool, dialog: :id, form: :id)}
   }.freeze
 
   OPENER_APPEARANCES = %i[button bare block].freeze
@@ -74,9 +74,10 @@ module BauplanUI
         checkbox = item.key?(:checked)
         role = command ? "option" : "menuitem"
         role = "menuitemcheckbox" if checkbox
-        dialog_id = item[:dialog] unless item[:disabled]
+        dialog_id, form = item.values_at(:dialog, :form) unless item[:disabled]
         action_tag(item, **attrs(item.slice(:data)), class: "bpu-menu-item", id: part_id(key, "item-#{index}"), tabindex: -1,
-            role: role, aria_selected: command ? "false" : nil, aria_checked: item[:checked]&.to_s,
+            type: form && "submit", form: form, role: role, aria_selected: command ? "false" : nil, aria_checked: item[:checked]&.to_s,
+            aria_current: item[:current] ? "page" : nil,
             aria_disabled: item[:disabled] ? "true" : nil, aria_haspopup: dialog_id && "dialog",
             data_bpu_dialog: dialog_id, data_bpu_value: item.fetch(:value, item[:label])) do
           span(class: "bpu-indicator") { glyph("check") } if checkbox
@@ -87,8 +88,15 @@ module BauplanUI
       end
     end
 
-    def overlay_menu(items, key, label)
-      div(id: key, class: "bpu-float bpu-menu", popover: "manual", role: "menu", aria_label: label) do
+    # A disabled current link stays marked: it still says where the reader is.
+    def overlay_menu(items, key, label, path, data: nil)
+      current = items.each_index.select { |index| items[index][:current] }
+      current.each do |index|
+        next if items[index][:href] && !BauplanUI.mutation?(items[index])
+        BauplanUI.fail_at("#{path}[#{index}].current", "requires a GET href")
+      end
+      BauplanUI.fail_at("#{path}[#{current[1]}].current", "only one item per menu may be current") if current.size > 1
+      div(**attrs(data: data), id: key, class: "bpu-float bpu-menu", popover: "manual", role: "menu", aria_label: label) do
         overlay_items(items, key)
       end
     end
@@ -154,9 +162,10 @@ module BauplanUI
   %i[popover hover_card].each do |kind|
     register kind, kind: :action,
       required: {trigger: OVERLAY_TRIGGER, children: OVERLAY_BODY},
-      optional: BASE.merge(title: :text, align: %w[start center end]), rules: OVERLAY_RULES do |n|
+      optional: BASE.merge(title: :text, align: %w[start center end],
+                           **(kind == :popover ? {popover_data: :attrs} : {})), rules: OVERLAY_RULES do |n|
       overlay(n) do |key|
-        div(id: key, class: "bpu-float bpu-popover bpu-stack", popover: "manual", tabindex: -1,
+        div(**attrs(data: n[:popover_data]), id: key, class: "bpu-float bpu-popover bpu-stack", popover: "manual", tabindex: -1,
             role: "dialog", aria_label: n.fetch(:title, n[:trigger][:label])) do
           draw_text(text: n[:title], role: "heading") if n[:title]
           nodes(n[:children])
@@ -174,8 +183,10 @@ module BauplanUI
 
   %i[dropdown_menu context_menu].each do |kind|
     register kind, kind: :action, required: {trigger: OVERLAY_TRIGGER, items: OVERLAY_ITEMS},
-      optional: BASE.merge(align: %w[start center end]), rules: OVERLAY_RULES do |n|
-      overlay(n, "menu") { |key| overlay_menu(n[:items], key, n[:trigger][:label]) }
+      optional: BASE.merge(align: %w[start center end], popover_data: :attrs), rules: OVERLAY_RULES do |n|
+      overlay(n, "menu") do |key|
+        overlay_menu(n[:items], key, n[:trigger][:label], "#{kind}.items", data: n[:popover_data])
+      end
     end
   end
 
@@ -190,7 +201,7 @@ module BauplanUI
                  aria_haspopup: "menu", aria_expanded: "false", aria_controls: key, data_bpu_opener: true) do
             plain menu[:label]
           end
-          overlay_menu(menu[:items], key, menu[:label])
+          overlay_menu(menu[:items], key, menu[:label], "menubar.menus[#{index}].items")
         end
       end
     end

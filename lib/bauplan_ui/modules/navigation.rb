@@ -32,7 +32,7 @@ module BauplanUI
     end
 
     def nav_link(item, css, **own)
-      action_tag(item, class: css, aria_current: item[:current] ? "page" : nil, **own) do
+      action_tag(item, **attrs(item), class: css, aria_current: item[:current] ? "page" : nil, **own) do
         glyph(item[:icon]) if item[:icon]
         span(class: "bpu-nav-label") { plain item[:label] }
         span(class: "bpu-nav-badge") { plain item[:badge] } if item[:badge]
@@ -93,8 +93,8 @@ module BauplanUI
   end
 
   register :accordion, kind: :group,
-    required: {items: {list: {record: {title: :text, children: NAV_BODY},
-      optional: {detail: :text, icon: :icon, open: :bool, disabled: :bool}}}},
+    required: {items: {list: {record: {title: :inline_label, children: NAV_BODY},
+      optional: {detail: :text, icon: :icon, badge: BADGE_FACE, open: :bool, disabled: :bool}}}},
     optional: BASE.merge(multiple: :bool, level: %w[2 3 4], variant: %w[panel plain]) do |n|
     if !n[:multiple] && n[:items].count { |item| item[:open] && !item[:disabled] } > 1
       nav_fail("accordion.items", "only one item may be open unless multiple is true")
@@ -103,21 +103,29 @@ module BauplanUI
     heading = "h#{n.fetch(:level, '3')}".to_sym
     div(**attrs(n), class: "bpu-accordion", data_bpu_variant: n.fetch(:variant, "panel")) do
       n[:items].each do |item|
-        face = lambda do
-          glyph(item[:icon]) if item[:icon]
-          span(class: "bpu-disclosure-face") do
-            tag(heading) { plain item[:title] }
-            small { plain item[:detail] } if item[:detail]
+        # A summary can contain one heading. Its entire face is phrasing content.
+        face = proc do
+          tag(heading, class: "bpu-disclosure-row") do
+            glyph(item[:icon]) if item[:icon]
+            span(class: "bpu-disclosure-main") do
+              span(class: "bpu-disclosure-face") do
+                span(class: "bpu-disclosure-title") { inline_text(item[:title], links: false) }
+                small { plain item[:detail] } if item[:detail]
+              end
+              draw_badge(item[:badge]) if item[:badge]
+            end
+            glyph(item[:disabled] ? "lock" : "chevron-down")
+            span(class: "bpu-sr") { plain ui_t("accordion.unavailable") } if item[:disabled]
           end
         end
         if item[:disabled]
           # <details> has no disabled state, so an unavailable section is not a control.
           div(class: "bpu-disclosure", data_bpu_disabled: true) do
-            div(class: "bpu-disclosure-head") { face.call; glyph("lock"); span(class: "bpu-sr") { plain ui_t("accordion.unavailable") } }
+            div(class: "bpu-disclosure-head", &face)
           end
         else
           details(class: "bpu-disclosure", name: n[:multiple] ? nil : group, open: item[:open]) do
-            summary(class: "bpu-disclosure-head") { face.call; glyph("chevron-down") }
+            summary(class: "bpu-disclosure-head", &face)
             div(class: "bpu-disclosure-body") { nodes(item[:children]) }
           end
         end
@@ -125,32 +133,33 @@ module BauplanUI
     end
   end
 
-  register :collapsible, kind: :group, required: {label: :text, children: NAV_BODY},
-    optional: BASE.merge(open_label: :text, detail: :text, icon: :icon, open: :bool, disabled: :bool,
-      preview: NAV_BODY) do |n|
+  register :collapsible, kind: :group, required: {label: :inline_label, children: NAV_BODY},
+    optional: BASE.merge(open_label: :inline_label, detail: :text, icon: :icon, badge: BADGE_FACE,
+      open: :bool, disabled: :bool, preview: NAV_BODY) do |n|
+    face = proc do
+      glyph(n[:icon]) if n[:icon]
+      span(class: "bpu-disclosure-main") do
+        span(class: "bpu-collapsible-face") do
+          if n[:open_label] && !n[:disabled]
+            span(data_bpu_when: "closed") { inline_text(n[:label], links: false) }
+            span(data_bpu_when: "open") { inline_text(n[:open_label], links: false) }
+          else
+            span { inline_text(n[:label], links: false) }
+          end
+          small { plain n[:detail] } if n[:detail]
+        end
+        draw_badge(n[:badge]) if n[:badge]
+      end
+      glyph(n[:disabled] ? "lock" : "chevrons-up-down")
+      span(class: "bpu-sr") { plain ui_t("collapsible.unavailable") } if n[:disabled]
+    end
     div(**attrs(n.except(:disabled)), class: "bpu-collapsible") do
       div(class: "bpu-collapsible-preview") { nodes(n[:preview]) } if n[:preview]
       if n[:disabled]
-        div(class: "bpu-collapsible-head", data_bpu_disabled: true) do
-          glyph(n[:icon]) if n[:icon]
-          span { plain n[:label] }
-          small { plain n[:detail] } if n[:detail]
-          glyph("lock")
-          span(class: "bpu-sr") { plain ui_t("collapsible.unavailable") }
-        end
+        div(class: "bpu-collapsible-head", data_bpu_disabled: true, &face)
       else
         details(open: n[:open]) do
-          summary(class: "bpu-collapsible-head") do
-            glyph(n[:icon]) if n[:icon]
-            if n[:open_label]
-              span(data_bpu_when: "closed") { plain n[:label] }
-              span(data_bpu_when: "open") { plain n[:open_label] }
-            else
-              span { plain n[:label] }
-            end
-            small { plain n[:detail] } if n[:detail]
-            glyph("chevrons-up-down")
-          end
+          summary(class: "bpu-collapsible-head", &face)
           div(class: "bpu-collapsible-body") { nodes(n[:children]) }
         end
       end
@@ -158,16 +167,22 @@ module BauplanUI
   end
 
   register :breadcrumb, kind: :content,
-    required: {items: {list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon)}}},
+    required: {items: {list: {data_hooks: :crumb, record: NAV_LINK, optional: INTERACTION.merge(icon: :icon, data: :attrs, current: :bool)}}},
     optional: BASE.merge(label: :text, max: {integer: [2, 12]}) do |n|
     items = n[:items]
+    current = items.select { |item| item[:current] }
+    nav_fail("breadcrumb.items", "only one item may be current") if current.size > 1
+    items = items[0...-1] + [items.last.merge(current: true)] if current.empty? && !items.last.key?(:current)
     limit = n.fetch(:max, 4)
     middle = items.length > limit ? items[1...(items.length - limit + 1)] : []
     crumb = lambda do |item, css|
       if BauplanUI.bound?(item)
         nav_link(item, css)
       else
-        span(class: css) { glyph(item[:icon]) if item[:icon]; span { plain item[:label] } }
+        span(**attrs(item.slice(:data)), class: css, aria_current: item[:current] ? "page" : nil) do
+          glyph(item[:icon]) if item[:icon]
+          span(class: "bpu-nav-label") { plain item[:label] }
+        end
       end
     end
     nav(**attrs(n), class: "bpu-crumbs", aria_label: n.fetch(:label) { ui_t("breadcrumb.label") }) do
@@ -185,14 +200,9 @@ module BauplanUI
             end
           end
           next if i.positive? && i <= middle.length
-          last = i == items.length - 1
           li do
-            if last && !BauplanUI.bound?(item)
-              span(class: "bpu-crumb", aria_current: "page") { glyph(item[:icon]) if item[:icon]; span { plain item[:label] } }
-            else
-              crumb.call(last ? item.merge(current: true) : item, "bpu-crumb")
-            end
-            glyph("chevron-right") unless last
+            crumb.call(item, "bpu-crumb")
+            glyph("chevron-right") unless i == items.length - 1
           end
         end
       end
@@ -319,10 +329,10 @@ module BauplanUI
 
   register :sidebar, kind: :screen,
     required: {label: :text, brand: {record: {title: :text}, optional: INTERACTION.merge(detail: :text, icon: :icon, src: :src)},
-      groups: {list: {record: {links: {list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, badge: :text, current: :bool, open: :bool, primary: :bool,
+      groups: {list: {record: {links: {list: {record: {label: :text}, optional: INTERACTION.merge(icon: :icon, badge: :text, current: :bool, open: :bool, primary: :bool, trailing: {node: %i[action group]},
         links: {list: {record: NAV_LINK, optional: INTERACTION.merge(badge: :text, current: :bool)}})}}}, optional: {label: :text}}},
       children: {slot: %i[layout action control content group media screen], min: 1}},
-    optional: BASE.merge(mode: %w[page embedded], content: %w[wide compact], collapsed: :bool, header: {slot: %i[layout action control content group]},
+    optional: BASE.merge(mode: %w[page embedded], content: %w[wide compact], collapsed: :bool, switcher: {node: %i[action group]}, header: {slot: %i[layout action control content group]},
       footer: {slot: %i[layout action control content group]}) do |n|
     page = n.fetch(:mode, "page") == "page"
     panel, main = next_id, next_id
@@ -348,16 +358,21 @@ module BauplanUI
             span(class: "bpu-nav-label") { strong { plain brand[:title] }; small { plain brand[:detail] } if brand[:detail] }
           end
           BauplanUI.bound?(brand) ? action_tag(brand, class: "bpu-sidebar-brand", &mark) : div(class: "bpu-sidebar-brand", &mark)
+          div(class: "bpu-sidebar-switcher") { draw(n[:switcher]) } if n[:switcher]
           nav(aria_label: n[:label]) do
             n[:groups].each_with_index do |group, g|
               heading = next_id if group[:label]
               p(id: heading, class: "bpu-sidebar-heading") { plain group[:label] } if heading
               ul(aria_labelledby: heading) do
                 group[:links].each_with_index do |item, i|
-                  nav_entry(item, "sidebar.groups[#{g}].links[#{i}]")
-                  li do
+                  path = "sidebar.groups[#{g}].links[#{i}]"
+                  nav_entry(item, path)
+                  nav_fail("#{path}.trailing", "requires href or action, not links") if item[:links] && item[:trailing]
+                  li(class: item[:trailing] && "bpu-sidebar-row") do
                     if !item[:links]
                       nav_link(item, "bpu-nav-link", title: collapsed ? item[:label] : nil)
+                      # A sibling, so the link and its menu keep separate names and tab stops.
+                      div(class: "bpu-sidebar-trailing") { draw(item[:trailing]) } if item[:trailing]
                     else
                       details(open: item[:open] || item[:links].any? { |link| link[:current] }) do
                         summary(class: "bpu-nav-link", title: collapsed ? item[:label] : nil) do

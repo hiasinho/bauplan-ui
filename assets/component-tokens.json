@@ -14,6 +14,11 @@
     "value": "var(--subtle)",
     "description": "Recessed and grouped surfaces."
   },
+  "--bpu-inset": {
+    "group": "color",
+    "value": "color-mix(in srgb,var(--subtle),var(--ink) 6%)",
+    "description": "Deeper recessed surface for plots and inset panels. Pair with ink for text."
+  },
   "--bpu-hover": {
     "group": "color",
     "value": "var(--hover)",
@@ -103,6 +108,56 @@
     "group": "color",
     "value": "var(--on-solid)",
     "description": "Text on a solid neutral fill."
+  },
+  "--bpu-status-neutral": {
+    "group": "status",
+    "value": "var(--muted)",
+    "description": "Neutral status text on its paired surface, or a labelled chart mark for an inactive state."
+  },
+  "--bpu-status-neutral-surface": {
+    "group": "status",
+    "value": "color-mix(in srgb,var(--bpu-status-neutral) 8%,var(--paper))",
+    "description": "Soft surface for neutral status text."
+  },
+  "--bpu-status-accent": {
+    "group": "status",
+    "value": "color-mix(in srgb,var(--accent),var(--ink) 14%)",
+    "description": "Accent status text on its paired surface, or a labelled chart mark for emphasis."
+  },
+  "--bpu-status-accent-surface": {
+    "group": "status",
+    "value": "color-mix(in srgb,var(--bpu-status-accent) 8%,var(--paper))",
+    "description": "Soft surface for accent status text."
+  },
+  "--bpu-status-positive": {
+    "group": "status",
+    "value": "var(--good)",
+    "description": "Positive status text on its paired surface, or a labelled chart mark for success."
+  },
+  "--bpu-status-positive-surface": {
+    "group": "status",
+    "value": "color-mix(in srgb,var(--bpu-status-positive) 8%,var(--paper))",
+    "description": "Soft surface for positive status text."
+  },
+  "--bpu-status-warning": {
+    "group": "status",
+    "value": "var(--warn)",
+    "description": "Warning status text on its paired surface, or a labelled chart mark for attention."
+  },
+  "--bpu-status-warning-surface": {
+    "group": "status",
+    "value": "color-mix(in srgb,var(--bpu-status-warning) 8%,var(--paper))",
+    "description": "Soft surface for warning status text."
+  },
+  "--bpu-status-danger": {
+    "group": "status",
+    "value": "var(--bad)",
+    "description": "Danger status text on its paired surface, or a labelled chart mark for failure."
+  },
+  "--bpu-status-danger-surface": {
+    "group": "status",
+    "value": "color-mix(in srgb,var(--bpu-status-danger) 8%,var(--paper))",
+    "description": "Soft surface for danger status text."
   },
   "--bpu-chart-1": {
     "group": "chart",

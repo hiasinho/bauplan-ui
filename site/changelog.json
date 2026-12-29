@@ -1,5 +1,19 @@
 [
   {
+    "version": "2.10.0",
+    "date": "2026-12-29",
+    "title": "Application shells, navigation and Rails assets",
+    "changes": {
+      "added": [
+        "Use segment_nav for URL-backed views and dock for a collapsible companion panel. Sidebar rows can have their own actions, and a switcher can sit above navigation.",
+        "Add counts and status badges to buttons, menu triggers and disclosures. Mark current destinations in menus and breadcrumbs, or submit a separate form from a menu.",
+        "Pair a native popover_panel with one or more buttons. Attach data directly to popovers and breadcrumb items. GET links and buttons can run ordered Stimulus handlers.",
+        "Serve namespaced, prebuilt assets through Propshaft. Project renderers can use an inset surface and five pairs of status colors.",
+        "Choose the heading level of an empty state to match its place on the page."
+      ]
+    }
+  },
+  {
     "version": "2.9.2",
     "date": "2026-12-28",
     "title": "Native toggles and questionnaire choices",

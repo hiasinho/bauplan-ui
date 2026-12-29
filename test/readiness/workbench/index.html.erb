@@ -1,0 +1,12 @@
+<%= bauplan_ui ui: :page_header, title: "Revision queue" %>
+<% if @revisions.empty? %>
+  <%= bauplan_ui ui: :empty, icon: "inbox", title: "No #{@state} revisions",
+        description: @state == "open" ? "All submitted revisions have been accepted." : "Accepted revisions will appear here." %>
+<% else %>
+  <%= bauplan_ui ui: :stack, gap: :sm, children: @revisions.map { |drawing|
+        {ui: :item, variant: :outline, href: revision_path(drawing),
+         title: "#{drawing.code} · #{drawing.title}",
+         description: [drawing.project, drawing.submitted_on.strftime("%-d %b %Y"),
+                       pluralize(drawing.comments_count, "comment")].join(" · ")}
+      } %>
+<% end %>

@@ -5,7 +5,7 @@ module BauplanUI
   # Containers only: the block's top-level elements become ordinary children.
   # Typed slots (header, actions, trigger, footer) always take nodes.
   RAILS_BODIES = {
-    "app_shell" => :main, "sidebar" => :children, "page" => :main,
+    "app_shell" => :main, "dock" => :main, "popover_panel" => :children, "sidebar" => :children, "page" => :main,
     "card" => :children, "dialog" => :children, "sheet" => :children,
     "stack" => :children, "cluster" => :children, "split" => :children, "grid" => :children
   }.freeze

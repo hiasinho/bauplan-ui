@@ -1,0 +1,27 @@
+{
+  "segment_nav": {
+    "description": "Switch between shareable views or filters with a compact row of links.",
+    "example": {
+      "ui": "segment_nav",
+      "label": "Drawing status",
+      "items": [
+        {"label": "All", "href": "?status=all#preview"},
+        {"label": "In review", "href": "?status=review#preview", "badge": "4", "current": true},
+        {"label": "Issued", "href": "?status=issued#preview"}
+      ]
+    },
+    "behavior": "Native GET links work without JavaScript. Mark at most one destination current to announce it as the current page.",
+    "adaptive": {"basis": "container", "narrow": "Links wrap to new rows.", "wide": "Links share the row."},
+    "notes": "Use at least two links. Build each href in Rails with the query parameters to keep, and set current from the request. For Turbo, render the navigation and results in the same frame so current updates too. Use data.turbo-action set to advance to update the URL and history. Give the navigation a descriptive label even when every link has an icon. Use segments for a form value or tabs for panels already on the page.",
+    "variants": {
+      "Drawing layout": {
+        "ui": "segment_nav",
+        "label": "Drawing layout",
+        "items": [
+          {"label": "Grid", "icon": "layout-grid", "href": "?view=grid#preview", "current": true},
+          {"label": "List", "icon": "list", "href": "?view=list#preview"}
+        ]
+      }
+    }
+  }
+}

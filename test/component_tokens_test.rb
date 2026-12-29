@@ -22,6 +22,17 @@ class ComponentTokensTest < Minitest::Test
     refute BauplanUI.contract("text", compact: true).key?(:component_tokens)
   end
 
+  def test_inset_and_paired_status_roles_use_the_same_nested_theme_boundary
+    tokens = BauplanUI.component_tokens
+    assert_equal "color", tokens.fetch("--bpu-inset").fetch("group")
+    roles = BauplanUI::TONES.flat_map { |tone| ["--bpu-status-#{tone}", "--bpu-status-#{tone}-surface"] }
+    assert_equal roles.sort, tokens.select { |_, token| token["group"] == "status" }.keys.sort
+    dark = BauplanUI::ComponentTokens.css[/\.bpu \[data-theme=dark\] \{([^}]+)\}/, 1]
+    (roles + ["--bpu-inset"]).each do |role|
+      assert_includes dark, "#{role}:#{tokens.fetch(role).fetch('value')};"
+    end
+  end
+
   def test_cli_previews_include_only_the_loaded_project
     board = File.join(BauplanUI::ROOT, "examples/revision_board.rb")
     preview = JSON.parse(output("-r", board, "preview", "--json"))

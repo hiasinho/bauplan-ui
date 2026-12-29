@@ -1,0 +1,32 @@
+@layer bauplan_ui.patterns {
+  .bpu-segment-nav {
+    display:flex;
+    flex-wrap:wrap;
+    min-width:0;
+    max-width:100%;
+    gap:2px;
+    padding:3px;
+    background:var(--subtle);
+    border-radius:var(--corner);
+  }
+  .bpu-segment-nav > .bpu-nav-link {
+    flex:1 1 var(--bpu-tap,24px);
+    width:auto;
+    max-width:100%;
+    min-height:calc(var(--control) - 6px);
+    gap:6px;
+    justify-content:center;
+    padding:4px 10px;
+    text-align:center;
+    font-size:12.5px;
+    font-weight:550;
+    border-radius:calc(var(--corner)*.78);
+    --icon:15px;
+  }
+  .bpu-segment-nav .bpu-nav-label { overflow-wrap:break-word }
+  .bpu-segment-nav .bpu-nav-badge { margin-inline-start:0; flex:none; max-width:40%; overflow-wrap:break-word }
+  .bpu-segment-nav > a:focus-visible { outline-offset:1px }
+  @media (pointer:coarse) {
+    .bpu-segment-nav { gap:4px }
+  }
+}

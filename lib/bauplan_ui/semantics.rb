@@ -135,7 +135,10 @@ module BauplanUI
           if value[:ui] == 'error_summary'
             value[:errors].each_with_index { |e, i| @paths[['field', e[:field]]] << "#{path}.errors[#{i}].field" }
           end
-          index_dialog_items(value, path)
+          if value[:popover_target] && !value[:disabled] && !value[:loading]
+            @paths[['popovertarget', value[:popover_target]]] << "#{path}.popover_target"
+          end
+          index_menu_items(value, path)
           if value[:ui] == 'conditional' && value.key?(:equals)
             # Keyed as the parsed attribute reads: HTML normalizes line breaks.
             @paths[['equals', value[:source], value[:equals].gsub(/\r\n?/, "\n")]] << "#{path}.equals"
@@ -146,7 +149,7 @@ module BauplanUI
     end
 
     # Menu items are records without a path of their own. Disabled ones render no reference.
-    def index_dialog_items(node, path)
+    def index_menu_items(node, path)
       groups = case node[:ui]
                when 'dropdown_menu', 'context_menu' then [[path, node[:items]]]
                when 'menubar' then node[:menus].each_with_index.map { |menu, i| ["#{path}.menus[#{i}]", menu[:items]] }
@@ -154,7 +157,9 @@ module BauplanUI
                end
       groups.each do |prefix, items|
         items.each_with_index do |item, i|
-          @paths[['data-bpu-dialog', item[:dialog]]] << "#{prefix}.items[#{i}].dialog" if item[:dialog] && !item[:disabled]
+          next if item[:disabled]
+          @paths[['form', item[:form]]] << "#{prefix}.items[#{i}].form" if item[:form]
+          @paths[['data-bpu-dialog', item[:dialog]]] << "#{prefix}.items[#{i}].dialog" if item[:dialog]
         end
       end
     end

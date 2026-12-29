@@ -37,7 +37,7 @@ class PlaybookTest < Minitest::Test
   end
 
   def test_application_playbook_renders_and_targets_the_bound_switch
-    template = File.read(File.expand_path("../docs/APPLICATIONS.md", __dir__))[/```erb\n(.*?)\n```/m, 1]
+    template = File.read(File.expand_path("../docs/APPLICATIONS.md", __dir__))[/### Bind the review form[^\n]*\n.*?```erb\n(.*?)\n```/m, 1]
     view = ActionView::Base.with_empty_template_cache.empty.extend(BauplanUI::Helper)
     def view.project_reviews_path(project) = "/projects/#{project.id}/reviews"
     room = Struct.new(:id, :name).new(8, "Kitchen")

@@ -1,0 +1,12 @@
+@layer bauplan_ui.controls {
+  /* Keep the outer icons beside the copy even when the badge needs another line. */
+  .bpu-btn-face { display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; text-align:start; min-width:0 }
+  .bpu-btn-detail { display:block; margin-block-start:2px; font-size:12px; font-weight:440; letter-spacing:normal }
+  /* Negative tracking can push a single digit onto a new flex line in Firefox. */
+  .bpu-btn-face > .bpu-badge { padding:2px 7px; border-radius:11px; letter-spacing:normal }
+
+  @media (forced-colors:active) {
+    .bpu-btn-face > .bpu-badge { outline:1px solid currentColor }
+    .bpu-btn-face .bpu-dot { border:3px solid currentColor }
+  }
+}

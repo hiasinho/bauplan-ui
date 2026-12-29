@@ -67,7 +67,7 @@ module BauplanUI
       {"description" => found["description"], "examples" => found["example"] && [found["example"]]}.compact
     end
 
-    def object(required, optional, name = nil, group = nil, rules = [], menu_item: false)
+    def object(required, optional, name = nil, group = nil, rules = [], menu_item: false, data_hooks: nil)
       fields = required.merge(optional)
       props = name ? {"ui" => {"const" => name}} : {}
       fields.each do |key, type|
@@ -101,13 +101,26 @@ module BauplanUI
                    "then" => {"properties" => {"primary_data" => {"type" => "object", "properties" => hooks}}},
                    "else" => {"properties" => {"primary_data" => {"type" => "object", "properties" => hooks.merge("turbo-frame" => false)}}}}
       end
-      if menu_item
+      if data_hooks || menu_item
         props["data"] = attributes(:data)
+        props["data"] = {"allOf" => [props["data"], {"type" => "object", "properties" => {"action" => false}}]} if data_hooks == :badge
+        checks << interaction(nil) if data_hooks == :link
+      end
+      if menu_item
+        checks << {"if" => {"required" => ["current"], "properties" => {"current" => {"const" => true}}},
+                   "then" => {"required" => ["href"], "properties" => {"method" => {"const" => "get"}}}}
         checks << {"dependentSchemas" => {
+          "form" => {"properties" => {"action" => false, "href" => false, "dialog" => false, "checked" => false,
+            "data" => {"type" => "object", "properties" => %w[action turbo-method turbo-confirm turbo-frame].to_h { |key| [key, false] }}}},
           "dialog" => {"properties" => {"action" => false, "href" => false, "checked" => false,
             "data" => {"type" => "object", "properties" => {"action" => false}}}},
           "checked" => {"properties" => {"href" => false}}
         }}
+      end
+      items = fields.dig(:items, :list) if fields[:items].is_a?(Hash)
+      if items.is_a?(Hash) && (items[:menu_item] || %i[crumb link].include?(items[:data_hooks]))
+        props["items"].merge!("minContains" => 0, "maxContains" => 1,
+          "contains" => {"type" => "object", "required" => ["current"], "properties" => {"current" => {"const" => true}}})
       end
       schema["allOf"] = checks unless checks.empty?
       schema
@@ -128,7 +141,7 @@ module BauplanUI
         elsif type[:ruby]
           false # No JSON value can supply a Ruby instance.
         elsif type[:record]
-          object(type[:record], type.fetch(:optional, {}), menu_item: type[:menu_item])
+          object(type[:record], type.fetch(:optional, {}), menu_item: type[:menu_item], data_hooks: type[:data_hooks])
         elsif type[:row]
           cells = {list: type[:row]}
           row = object({label: :text, cells: cells}, INTERACTION)
@@ -200,7 +213,7 @@ module BauplanUI
       reference("Opener") do
         # An action recipe can expand to a button. Ruby checks the expanded node.
         button = {"properties" => {"ui" => {"const" => "button"}, "type" => {"const" => "button"},
-          "close" => {"const" => false}, "href" => false, "action" => false}}
+          "close" => {"const" => false}, "popover_target" => false, "href" => false, "action" => false}}
         options = [button]
         extensions = BauplanUI.registry.filter_map do |name, spec|
           name if spec[:opener] || (spec[:recipe] && spec[:kind] == :action)
@@ -211,7 +224,7 @@ module BauplanUI
     end
 
     def interaction(name)
-      reference(%w[button pagination].include?(name) ? "Interaction-#{name}" : "Interaction") do
+      reference(%w[button link pagination].include?(name) ? "Interaction-#{name}" : "Interaction") do
         deps = {"params" => ["action"], "method" => ["href"], "rel" => ["href"]}
         navigation = {"frame" => ["href"], "target" => ["href"]}
         deps.merge!(navigation) unless name == "pagination"
@@ -226,7 +239,16 @@ module BauplanUI
           "then" => {"properties" => {"href" => {"type" => "string", "pattern" => "^/"}, "target" => false, "rel" => false}},
           "else" => {"properties" => {"confirm" => false}}
         }
+        if %w[button link].include?(name)
+          # Compound Stimulus descriptors on GET anchors preserve the real destination.
+          link["data"] = {"type" => "object", "properties" => {"turbo-method" => false, "turbo-confirm" => false}}
+          schema["then"]["properties"]["data"] = bound["data"]
+        end
         if name == "button"
+          deps["popover_action"] = ["popover_target"]
+          schema["dependentSchemas"]["popover_target"] = {"properties" => {
+            "type" => {"const" => "button"}, "close" => {"const" => false}, "href" => false, "action" => false,
+            "form" => false, "pressed" => false, "name" => false, "value" => false}}
           schema["dependentSchemas"]["formnovalidate"] = {"required" => ["type"], "properties" => {"type" => {"const" => "submit"}}}
           schema["dependentSchemas"]["formaction"] = {"required" => ["type"], "properties" => {
             "type" => {"const" => "submit"}, "formaction" => {"type" => "string", "pattern" => "^/"}}}

@@ -22,8 +22,8 @@ module BauplanUI
     mutation: 'post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.',
     confirmation: 'window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.',
     formaction: 'Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.',
-    menu: 'Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.',
-    conflicts: 'Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.',
+    menu: 'Use current for a GET destination, form to submit by ID, checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.',
+    conflicts: 'Do not combine with submit/reset, close, overlay triggers, or data.action (except on button and link GET anchors). Disabled/loading removes bindings.',
     row: 'Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}.'
   }.freeze
 
@@ -37,7 +37,7 @@ module BauplanUI
     paths = {}
     if props[:action] == :action
       paths[prefix] = props.keys & INTERACTION.keys
-      paths[prefix] += %i[data checked dialog] if spec[:menu_item]
+      paths[prefix] += %i[data checked dialog current form] if spec[:menu_item]
     end
     props.each do |name, type|
       next unless type.is_a?(Hash)
@@ -58,6 +58,12 @@ module BauplanUI
     if menu_item
       n[:data]&.each_key do |key|
         invalid.call("data.#{key}", 'reserved by BauplanUI') if RESERVED[:data].include?(key) || key.start_with?("bpu-")
+      end
+      if n[:form]
+        if bound?(n) || n.key?(:checked) || n[:dialog] || n[:current] ||
+           n[:data]&.keys&.intersect?(%w[action turbo-method turbo-confirm turbo-frame])
+          invalid.call(:form, 'use an external form without another menu action')
+        end
       end
       if n[:dialog]
         invalid.call(:dialog, 'cannot combine dialog with href, action, checked or data.action') if bound?(n) || n.key?(:checked) || n.dig(:data, 'action')
@@ -103,6 +109,7 @@ module BauplanUI
     maps.each do |map|
       next unless n[map]
       %w[action turbo-method turbo-confirm turbo-frame].each do |key|
+        next if key == 'action' && %w[link button].include?(n[:ui]) && n[:href] && !mutation?(n)
         next if key == 'turbo-frame' && n[:href] && !n[:frame] && !mutation?(n)
         invalid.call("#{map}.#{key}", 'conflicts with the declared interaction') if n[map].key?(key)
       end

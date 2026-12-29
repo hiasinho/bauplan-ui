@@ -193,8 +193,8 @@ async function checkDirection(page, {phone, theme, dir, shot}) {
   assert.notEqual(chartSummary.marker, 'none', `${tag}: chart summary keeps webkit marker`);
 
   // 2. BauplanUI accordion and collapsible inside main keep their own icon sizes and transforms.
-  const accClosed = await inspectStyle(page, '#main-accordion .bpu-disclosure:not([open]) > summary > .bpu-icon:last-of-type');
-  const accOpen = await inspectStyle(page, '#main-accordion .bpu-disclosure[open] > summary > .bpu-icon:last-of-type');
+  const accClosed = await inspectStyle(page, '#main-accordion .bpu-disclosure:not([open]) > summary > .bpu-disclosure-row > .bpu-icon:last-of-type');
+  const accOpen = await inspectStyle(page, '#main-accordion .bpu-disclosure[open] > summary > .bpu-disclosure-row > .bpu-icon:last-of-type');
   assert.equal(accClosed.width, '16px', `${tag}: accordion closed icon stays 16px`);
   assert.equal(accClosed.transform, 'none', `${tag}: accordion closed icon has no sidebar transform`);
   assert.equal(accOpen.width, '16px', `${tag}: accordion open icon stays 16px`);

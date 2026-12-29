@@ -1,0 +1,36 @@
+{
+  "popover_panel": {
+    "description": "Open one nonmodal panel from separate buttons, even without JavaScript.",
+    "example": {
+      "ui": "popover_panel", "id": "west-review", "label": "West studio review",
+      "children": [
+        {"ui": "text", "role": "heading", "text": "West studio review"},
+        {"ui": "text", "text": "Check the stair landing on drawing S-211 before issuing the set."},
+        {"ui": "button", "label": "Close notes", "popover_target": "west-review", "popover_action": "hide"}
+      ]
+    },
+    "behavior": "Native popover. Escape or a press outside dismisses it. Tab from the opening button enters the panel. Focus is not trapped. With bauplan-ui.js, tabbing out dismisses the panel.",
+    "adaptive": {"basis": "viewport", "narrow": "Content scrolls within the viewport.", "wide": "The panel stays centered at a reading width."},
+    "notes": "Give the panel a unique id and use that id as popover_target on one or more buttons. The default popover_action is toggle. Use show to open only, or hide on a close button inside the panel. The label names the region for assistive technology; add a heading for a visible title.\n\nPut data on the panel itself to listen for native events, for example data: {action: \"toggle->review#changed\"}. Inside a dialog, put both the button and the panel in its body. Use popover instead for a single attached trigger or dialog when the task needs modal focus.",
+    "variants": {
+      "Two buttons, one panel": {
+        "ui": "stack",
+        "children": [
+          {"ui": "split", "children": [
+            {"ui": "text", "text": "S-211 · Plan"},
+            {"ui": "button", "label": "Review plan", "popover_target": "stair-review"}
+          ]},
+          {"ui": "split", "children": [
+            {"ui": "text", "text": "S-212 · Section"},
+            {"ui": "button", "label": "Review section", "popover_target": "stair-review", "popover_action": "show"}
+          ]},
+          {"ui": "popover_panel", "id": "stair-review", "label": "Stair review", "children": [
+            {"ui": "text", "role": "heading", "text": "Stair review"},
+            {"ui": "text", "text": "Check the landing depth in plan and the headroom in section."},
+            {"ui": "button", "label": "Close review", "popover_target": "stair-review", "popover_action": "hide"}
+          ]}
+        ]
+      }
+    }
+  }
+}

@@ -17,10 +17,10 @@ module Site
   CATEGORIES = {
     'Foundations'=>%w[button link button_group badge avatar text typography kbd label separator toggle toggle_group direction],
     'Forms'=>%w[form form_steps field hidden_field fieldset conditional error_summary file_upload multi_select input input_group input_otp textarea checkbox switch select native_select combobox radio_group segments slider calendar date_picker questionnaire],
-    'Application layouts'=>%w[app_shell page page_header columns master_detail settings_layout filter_bar action_bar],
+    'Application layouts'=>%w[app_shell dock page page_header columns master_detail settings_layout filter_bar action_bar],
     'Layout'=>%w[card grid stack split cluster aspect_ratio resizable scroll_area accordion collapsible tabs carousel],
-    'Navigation'=>%w[breadcrumb navigation_menu pagination sidebar bottom_navigation toolbar menubar command],
-    'Overlays'=>%w[dialog alert_dialog drawer sheet dropdown_menu context_menu popover hover_card tooltip],
+    'Navigation'=>%w[breadcrumb segment_nav navigation_menu pagination sidebar bottom_navigation toolbar menubar command],
+    'Overlays'=>%w[dialog alert_dialog drawer sheet dropdown_menu context_menu popover popover_panel hover_card tooltip],
     'Feedback'=>%w[alert toast empty progress spinner skeleton],
     'Data & media'=>%w[table data_table description_list timeline index settings chart metric item person artwork media_row attachment code_block marker bubble message message_scroller trace]
   }
@@ -176,7 +176,10 @@ module Site
     end
   end
   def sample(node,id,compact:false)
-    if node['ui'] == 'form_steps'
+    if node['ui'] == 'popover_panel'
+      node = {'ui'=>'stack', 'align'=>'start', 'children'=>[
+        {'ui'=>'button', 'label'=>'Review notes', 'popover_target'=>node.fetch('id')}, node]}
+    elsif node['ui'] == 'form_steps'
       node = {'ui'=>'form', 'method'=>'post', 'url'=>'/visits', 'children'=>[node]}
     elsif node['ui'] == 'conditional'
       source = {'ui'=>'checkbox', 'id'=>node.fetch('source'), 'label'=>'Schedule a site visit', 'checked'=>true}
@@ -184,7 +187,7 @@ module Site
     end
     ruby=ruby_literal(node)
     json=JSON.pretty_generate(node)
-    wide=%w[app_shell page page_header columns master_detail settings_layout filter_bar action_bar bottom_navigation description_list timeline pagination grid sidebar data_table index settings table navigation_menu resizable toolbar menubar message_scroller].include?(id)
+    wide=%w[app_shell dock page page_header columns master_detail settings_layout filter_bar action_bar bottom_navigation description_list timeline pagination grid sidebar data_table index settings table navigation_menu resizable toolbar menubar message_scroller].include?(id)
     wide ||= node['ui'] == 'grid'
     slim=%w[button link badge avatar kbd switch checkbox dialog command drawer sheet toggle toggle_group tabs alert_dialog toast dropdown_menu context_menu tooltip popover hover_card spinner label text].include?(id)
     <<~HTML

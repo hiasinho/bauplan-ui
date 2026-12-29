@@ -11,7 +11,7 @@ module BauplanUI
       fieldset: %w[fieldset segments radio_group multi_select toggle_group],
       search_input: %w[combobox],
       calendar_group: %w[calendar],
-      navigation: %w[pagination],
+      navigation: %w[pagination segment_nav breadcrumb],
       button_or_link: %w[button link],
       overlay_wrapper: %w[dialog alert_dialog drawer sheet popover hover_card tooltip dropdown_menu context_menu command toast],
       sidebar_shell: %w[sidebar app_shell]
@@ -37,11 +37,18 @@ module BauplanUI
           hints[:reserved][:aria][:use_props] = replacements unless replacements.empty?
         end
       end
+      if %w[button link].include?(name)
+        action_conflicts.fetch("$.data.action").delete("$.href")
+        hints[:data_action_exception] = "GET href accepts data.action for ordered Stimulus handlers. A non-GET method conflicts with data.action."
+      end
       hints[:data_action_conflicts] = action_conflicts unless action_conflicts.empty?
       hints[:data_turbo_conflicts] = turbo_conflicts unless turbo_conflicts.empty?
       targets = attribute_targets(name, spec, props)
       targets[:dialog_data] = :dialog if props[:dialog_data] == :attrs && spaces.key?(:dialog_data)
+      targets[:popover_data] = :popover if spaces.key?(:popover_data)
+      targets[:panel_data] = :details if spaces.key?(:panel_data)
       hints[:attribute_targets] = targets unless targets.empty?
+      hints[:popover_target] = "Native button only, not a component trigger. popover_action requires popover_target." if name == "button"
       if name == "item"
         hints[:primary_data] = {
           requires_any: %i[href action],
@@ -91,12 +98,12 @@ module BauplanUI
       each_record(spec) do |record, props, path|
         spaces.each do |prop, space|
           next unless props[prop] == :attrs
-          next unless path == "$" || (prop == :data && record[:menu_item])
+          next unless path == "$" || (prop == :data && (record[:menu_item] || record[:data_hooks]))
           (reserved[space] ||= []) << "#{path}.#{prop}"
         end
-        next unless props[:action] == :action
+        next unless props[:action] == :action || record[:data_hooks] == :link
         bindings = props.keys & %i[href action]
-        keys = record[:menu_item] && props.key?(:dialog) ? bindings + [:dialog] : bindings
+        keys = record[:menu_item] && props.key?(:dialog) ? bindings + %i[dialog form] : bindings
         namespaces = [:data]
         namespaces << :primary_data if path == "$" && spaces[:primary_data] == :data
         namespaces.each do |namespace|

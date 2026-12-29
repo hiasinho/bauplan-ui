@@ -25,6 +25,10 @@ module Site
       <p>The installer copies the stylesheet, script and optional <a href="themes.html#preferences">theme compiler</a> into <code>public/bauplan-ui</code>. The doctor command compares the three files with the installed gem. Load the stylesheet and main script in your application layout and include the helper in <code>ApplicationHelper</code>.</p>
       #{code(%(<link rel="stylesheet" href="/bauplan-ui/bauplan-ui.css">\n<script defer src="/bauplan-ui/bauplan-ui.js"></script>),'Layout head')}
       #{code("module ApplicationHelper\n  include BauplanUI::Helper\nend",'app/helpers/application_helper.rb')}
+      <h3 id="propshaft">Serve assets with Propshaft</h3>
+      <p>Instead of the installer, add the prebuilt files to the asset path. Propshaft fingerprints them alongside your application assets. The optional theme compiler is <code>bauplan-ui/theme</code>.</p>
+      #{code('Rails.application.config.assets.paths << BauplanUI.asset_path','config/initializers/assets.rb')}
+      #{code(%(<%= stylesheet_link_tag "bauplan-ui/bauplan-ui", "data-turbo-track": "reload" %>\n<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>\n<%= javascript_include_tag "bauplan-ui/bauplan-ui", "data-turbo-track": "reload", defer: true %>),'ERB')}
       <h2 id="render">2. Render a component</h2><p>Wrap the components in an element with <code>class="bpu"</code> to apply the theme. Phlex escapes text and attribute values.</p>
       #{code(%(<main class="bpu" data-theme="light">\n  <%= bauplan_ui(ui: :button, label: "New project", icon: :plus,\n             variant: :primary, href: new_project_path) %>\n</main>),'ERB')}
       <p>The <a href="components.html">catalog</a> shows each example in Ruby and JSON. The installer skips sample images. Replace <code>/art/</code> and <code>/people/</code> with your own paths or copy those folders from <code>studio/</code> into <code>public/</code>.</p><p>To change the theme, export CSS from the <a href="themes.html">theme editor</a> and load it after <code>bauplan-ui.css</code>.</p>
@@ -98,6 +102,7 @@ module Site
       </section>
       <section id="tokens" class="project-guide">
         <h2>Component tokens</h2>
+        <p>Pair each status color with its matching surface. For example, use <code>--bpu-status-warning</code> on <code>--bpu-status-warning-surface</code>. Give chart marks visible labels. Use <code>--bpu-ink</code> on <code>--bpu-inset</code>.</p>
         <p>Read these properties inside <code>.bpu</code>. Use the theme settings to change their values. <a href="tokens.json">Download JSON</a></p>
         #{token_groups}
       </section></div>

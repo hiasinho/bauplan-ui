@@ -1,0 +1,28 @@
+{
+  "dock": {
+    "description": "Keep a collapsible conversation or inspector beside the work without blocking it.",
+    "defaults": {"open": true},
+    "adaptive": {
+      "basis": "container",
+      "order": ["panel", "main"],
+      "narrow": "Disclosure above the work",
+      "wide": "Side by side from 48rem when open"
+    },
+    "behavior": "The native disclosure works without JavaScript. Closing it keeps the panel mounted and gives the work more space. With bauplan-ui.js, a focused field stays in view when the panel stacks.",
+    "notes": "Use label for the panel title. Set open to choose the initial state. Put a Stimulus toggle action in panel_data on the native details element to remember changes in your application. Closing the panel does not disable form controls.",
+    "example": {
+      "ui": "dock",
+      "label": "Drawing review",
+      "icon": "messages-square",
+      "main": [
+        {"ui": "card", "title": "West studio · Entrance", "description": "Ground floor plan · WS-A-101", "children": [
+          {"ui": "textarea", "label": "Revision notes", "name": "drawing[notes]", "rows": 5, "value": "Widen the entrance to 1.2 m and move the coat rail to the opposite wall."}
+        ]}
+      ],
+      "panel": [
+        {"ui": "message", "author": "Maya Lin", "timestamp": "14:18", "text": "Can we leave more turning space by the front door?"},
+        {"ui": "message", "author": "Jon Bell", "timestamp": "14:24", "text": "Yes, the west wall has room for the coat rail."}
+      ]
+    }
+  }
+}

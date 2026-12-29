@@ -18,6 +18,8 @@ class RailsPanelTest < Minitest::Test
   HOSTILE = %q{"><script>alert(1)</script>&amp;}
   OPEN = {ui: :button, label: "Edit room"}.freeze
   NODES = {
+    dock: {label: "Discussion", panel: [{ui: :text, text: "Approved"}]},
+    popover_panel: {id: "plan-notes", label: "Notes"},
     page: {width: :form, header: [{ui: :page_header, title: "Rooms"}], aside: [{ui: :text, text: "Notes"}], footer: [{ui: :text, text: "End"}]},
     card: {title: "Room", description: "Level 2", actions: [{ui: :button, label: "Print"}], footer: [{ui: :button, label: "Save"}]},
     dialog: {title: "Room", trigger: OPEN, description: "Level 2", footer: [{ui: :button, label: "Cancel", close: true}]},

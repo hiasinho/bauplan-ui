@@ -13,7 +13,7 @@ module BauplanUI
     CODES = %w[unknown_component unknown_property missing_property invalid_value invalid_kind model_binding
                reserved_attribute interaction_conflict rule_violation component_rule recipe_error exception too_deep].freeze
     BROKEN = Object.new.freeze
-    INTERACTION_FIELDS = (INTERACTION.keys + %i[type close pressed form formaction value name data mode checked dialog]).freeze
+    INTERACTION_FIELDS = (INTERACTION.keys + %i[type close pressed form formaction value name data mode checked dialog current]).freeze
 
     def self.call(node)
       stage = BauplanUI.clone

@@ -5,7 +5,7 @@
   if (document[key]) return;
   document[key] = true;
 
-  const WATCH = '.bpu-carousel-track,.bpu-resizable-pane,.bpu-sidebar,.bpu-tabs-list,.bpu-navmenu';
+  const WATCH = '.bpu-carousel-track,.bpu-resizable-pane,.bpu-sidebar,.bpu-dock-panel,.bpu-tabs-list,.bpu-navmenu';
   const ACTIVE = 'button:is(.bpu-nav-link,.bpu-navmenu-link,.bpu-navmenu-feature,.bpu-navmenu-top:not([popovertarget],[aria-expanded]),.bpu-sidebar-brand)';
   const NARROW = 720;
   const rtl = el => getComputedStyle(el).direction === 'rtl';
@@ -188,7 +188,11 @@
     if (now && panel.matches(':popover-open')) panel.hidePopover();
     // Do not lose keyboard focus with the control that just disappeared.
     if (held === drawer || held === rail) (now ? rail : drawer).focus({preventScroll: true});
-    else if (held && panel.contains(held)) (now ? held : drawer).focus({preventScroll: true});
+    else if (held && panel.contains(held)) {
+      // A collapsed rail hides switchers and row actions, including their menus.
+      const target = now ? (held.getClientRects().length ? held : rail) : drawer;
+      target.focus({preventScroll: true});
+    }
   }
   function rail(root, collapsed) {
     root.dataset.bpuCollapsed = String(collapsed);
@@ -381,6 +385,13 @@
         if (target.scrollHeight > target.clientHeight + 1 || target.scrollWidth > target.clientWidth + 1) target.tabIndex = 0;
         else target.removeAttribute('tabindex');
       } else if (target.matches('.bpu-sidebar')) settle(target);
+      else if (target.matches('.bpu-dock-panel')) {
+        // When the sticky companion stacks, keep its active field in view.
+        const active = document.activeElement;
+        if (target.contains(active) && !active.closest('[popover]:popover-open,dialog:modal')) {
+          active.scrollIntoView({block: 'nearest', inline: 'nearest'});
+        }
+      }
       // A menu may also be observed through its parent, which is what limits it.
       if (target.matches('.bpu-navmenu')) soon(target, fit);
       target.querySelectorAll(':scope > .bpu-navmenu').forEach(nav => soon(nav, fit));

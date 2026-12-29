@@ -128,10 +128,16 @@
   .bpu-menu-item[aria-checked=false] > .bpu-indicator .bpu-icon { visibility:hidden }
   .bpu-menu-item > .bpu-icon,.bpu-item-detail { color:var(--muted) }
   .bpu-item-detail { font-size:12px; margin-inline-start:auto; text-align:end; font-weight:430 }
+  /* In a narrow menu the label wraps before the detail breaks inside a word. */
+  .bpu-menu .bpu-item-detail { overflow-wrap:break-word; max-width:75% }
   .bpu-menu-item[aria-disabled=true] { opacity:.55; cursor:not-allowed }
   .bpu-menu-item:not([aria-disabled]):hover,.bpu-menu-item:focus,.bpu-menu-trigger:is(:hover,[aria-expanded=true]) {
     background:var(--subtle)
   }
+  .bpu-menu-item[aria-current=page] { background:color-mix(in srgb,var(--accent) 8%,var(--paper)); font-weight:600 }
+  .bpu-menu-item[aria-current=page]:is(:hover,:focus) { background:color-mix(in srgb,var(--accent) 14%,var(--paper)) }
+  .bpu-menu-item[aria-current=page] > .bpu-icon { color:var(--accent) }
+  .bpu-menu-item[aria-current=page] > .bpu-item-detail { color:inherit }
   .bpu .bpu-menu-item:focus-visible,.bpu .bpu-menu-trigger:focus-visible { outline-offset:-2px }
   .bpu-menu-item[aria-selected=true] { background:color-mix(in srgb,var(--accent) 10%,var(--paper)) }
   .bpu-menu-item[aria-selected=true] > .bpu-icon { color:var(--accent) }
@@ -171,6 +177,8 @@
     .bpu-opener:disabled { color:GrayText; opacity:1 }
     .bpu-menu-item[aria-selected=true] { outline:2px solid Highlight; outline-offset:-2px }
     .bpu-menu-item[aria-disabled=true] { color:GrayText; opacity:1 }
+    /* An outline would look like focus. */
+    .bpu-menu-item[aria-current=page] > .bpu-item-label { text-decoration:underline 2px; text-underline-offset:3px }
   }
   @media (prefers-reduced-motion:no-preference) {
     .bpu-modal[open],.bpu-toast:popover-open,.bpu-float:popover-open { animation:bpu-overlay-appear .14s ease-out }

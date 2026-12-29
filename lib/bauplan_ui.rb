@@ -6,7 +6,7 @@ require "phlex"
 require "did_you_mean"
 
 module BauplanUI
-  VERSION = "2.9.2"
+  VERSION = "2.10.0"
   autoload :FormBuilder, File.join(__dir__, "bauplan_ui/form_builder")
   autoload :FormBinding, File.join(__dir__, "bauplan_ui/form_binding")
   autoload :FormUploads, File.join(__dir__, "bauplan_ui/form_uploads")
@@ -16,13 +16,17 @@ module BauplanUI
   ATTRIBUTE_SPACES = {data: :data, aria: :aria}.freeze
   MODAL_SPACES = ATTRIBUTE_SPACES.merge(dialog_data: :data).freeze
   ITEM_SPACES = ATTRIBUTE_SPACES.merge(primary_data: :data).freeze
+  FLYOUT_SPACES = ATTRIBUTE_SPACES.merge(popover_data: :data).freeze
+  DOCK_SPACES = ATTRIBUTE_SPACES.merge(panel_data: :data).freeze
   def self.attribute_spaces(name)
+    return FLYOUT_SPACES if %w[popover dropdown_menu context_menu].include?(name)
+    return DOCK_SPACES if name == "dock"
     return ITEM_SPACES if name == "item"
     %w[dialog sheet drawer].include?(name) ? MODAL_SPACES : ATTRIBUTE_SPACES
   end
 
   ENHANCED = %w[alert alert_dialog drawer sheet dropdown_menu context_menu popover hover_card
-    tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar app_shell
+    tooltip toast menubar command calendar date_picker data_table resizable carousel tabs sidebar app_shell dock popover_panel
     combobox input_otp dialog questionnaire code_block navigation_menu slider message_scroller
     chart textarea input_group multi_select file_upload error_summary conditional form_steps].freeze
   ROOT = File.expand_path("..", __dir__)
@@ -32,6 +36,11 @@ module BauplanUI
       @path, @detail = detail ? [path, detail] : ["$", path]
       super("#{@path}: #{@detail}")
     end
+  end
+
+  def self.distribution_assets
+    {"bauplan-ui.css" => asset("css"), "bauplan-ui.js" => asset("js"),
+     "theme.js" => File.binread(File.join(ROOT, "assets/theme.js"))}
   end
 
   def self.asset(kind)
@@ -236,7 +245,7 @@ module BauplanUI
         if (key = rule[:opener]) && out.key?(key)
           trigger = out.fetch(key)
           unless BauplanUI.registry.dig(trigger[:ui], :opener) ||
-                 (trigger[:ui] == "button" && trigger.fetch(:type, "button") == "button" && !trigger[:close] && !bound?(trigger))
+                 (trigger[:ui] == "button" && trigger.fetch(:type, "button") == "button" && !trigger[:close] && !trigger[:popover_target] && !bound?(trigger))
             fail_at("#{path}.#{key}", "expected a non-submitting button without close")
           end
         end
@@ -316,7 +325,16 @@ module BauplanUI
           next if !h.key?(k) && !type[:record].key?(k)
           result[k] = check(h[k], t, "#{path}.#{k}", form: form)
         end
-        validate_interaction(record, path, menu_item: type[:menu_item]) if fields[:action] == :action
+        if type[:data_hooks] && record[:data].is_a?(Hash)
+          record[:data].each_key do |key|
+            if RESERVED[:data].include?(key) || key.start_with?("bpu-") || (type[:data_hooks] == :badge && key == "action")
+              fail_at("#{path}.data.#{key}", "reserved on this element")
+            end
+          end
+        end
+        if fields[:action] == :action || type[:data_hooks] == :link
+          validate_interaction(record, path, menu_item: type[:menu_item])
+        end
         return record
       end
       if type.is_a?(Hash) && type[:node]
@@ -514,6 +532,7 @@ require_relative "bauplan_ui/form_context"
 require_relative "bauplan_ui/theme"
 require_relative "bauplan_ui/component_tokens"
 require_relative "bauplan_ui/previews"
+require_relative "bauplan_ui/propshaft"
 require_relative "bauplan_ui/actions"
 require_relative "bauplan_ui/inline"
 require_relative "bauplan_ui/phlex_integration"

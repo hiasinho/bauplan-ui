@@ -68,7 +68,7 @@ module BauplanUI
 
   register :empty, kind: :content, required: {title: :text},
     optional: BASE.merge(description: :inline, icon: :icon, tone: TONES, media: {node: [:media]},
-      actions: ACTIONS, variant: %w[panel plain], size: %w[sm md]) do |n|
+      actions: ACTIONS, variant: %w[panel plain], size: %w[sm md], level: {integer: [2, 6]}) do |n|
     tone = n.fetch(:tone, "neutral")
     section(**attrs(n), class: "bpu-empty", data_tone: tone,
       data_variant: n.fetch(:variant, "panel"), data_size: n.fetch(:size, "md")) do
@@ -77,7 +77,7 @@ module BauplanUI
       else
         div(class: "bpu-empty-icon") { glyph(n.fetch(:icon, "inbox")) }
       end
-      h3(class: "bpu-empty-title") { plain n[:title] }
+      tag(:"h#{n.fetch(:level, 3)}", class: "bpu-empty-title") { plain n[:title] }
       p(class: "bpu-empty-desc") { inline_text(n[:description]) } if n[:description]
       div(class: "bpu-cluster bpu-empty-actions", data_gap: "sm", data_justify: "center") { nodes(n[:actions]) } if n[:actions]&.any?
     end

@@ -26,7 +26,8 @@ class CompactConstraintsTest < Minitest::Test
     assert_equal full.dig("reserved", "aria"), hints.dig("reserved", "aria", "keys")
     assert_equal "bpu-", hints.dig("reserved", "data", "prefix")
     assert_equal({"label" => "accessible_label", "describedby" => "described_by"}, hints.dig("reserved", "aria", "use_props"))
-    assert_equal ["$.href", "$.action"], hints.dig("data_action_conflicts", "$.data.action")
+    assert_equal ["$.action"], hints.dig("data_action_conflicts", "$.data.action")
+    assert_match(/non-GET method conflicts/, hints.fetch("data_action_exception"))
     assert_equal "$.data.action", assert_raises(BauplanUI::Invalid) {
       BauplanUI.validate(ui: :button, label: "Save", action: "editor#save", data: {action: "editor#audit"})
     }.path
@@ -58,7 +59,7 @@ class CompactConstraintsTest < Minitest::Test
     hints = constraints(:menubar)
     item = "$.menus[].items[]"
     assert_equal ["$.data", "#{item}.data"], hints.dig(:reserved, :data, :paths)
-    assert_equal %w[href action dialog].map { |prop| "#{item}.#{prop}" }, hints.dig(:data_action_conflicts, "#{item}.data.action")
+    assert_equal %w[href action dialog form].map { |prop| "#{item}.#{prop}" }, hints.dig(:data_action_conflicts, "#{item}.data.action")
     assert_equal %i[href action], hints.dig(:data_turbo_conflicts, "#{item}.data", :with)
     assert_equal ["$.data"], constraints(:command).dig(:reserved, :data, :paths)
     refute constraints(:command).key?(:data_action_conflicts)
@@ -114,6 +115,7 @@ class CompactConstraintsTest < Minitest::Test
     targets.each do |name, (id_target, id_selector, data_target, data_selector)|
       expected = {id: id_target, data: data_target}
       expected[:dialog_data] = :dialog if name == :dialog
+      expected[:popover_data] = :popover if name == :dropdown_menu
       assert_equal expected, constraints(name).fetch(:attribute_targets), name.to_s
       tree = BauplanUI.example(name).merge("id" => "chosen", "data" => {"marker" => "yes"})
       doc = Nokogiri::HTML5.fragment(BauplanUI.render(tree))

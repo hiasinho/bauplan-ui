@@ -11,7 +11,7 @@ require "puma"
 require_relative "../../lib/bauplan_ui"
 
 scenario = ARGV.shift
-abort "Choose membership, inventory, inspections, drawings, review, actions, briefs, issues or commissions" unless %w[membership inventory inspections drawings review actions briefs issues commissions].include?(scenario)
+abort "Choose membership, inventory, inspections, drawings, review, actions, briefs, issues, commissions or workbench" unless %w[membership inventory inspections drawings review actions briefs issues commissions workbench].include?(scenario)
 root = Dir.mktmpdir("bauplan-ui-#{scenario}-")
 at_exit { FileUtils.remove_entry(root) }
 ENV["DATABASE_URL"] = "sqlite3:#{root}/test.sqlite3"

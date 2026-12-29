@@ -2,6 +2,7 @@ source "https://rubygems.org"
 gemspec
 group :test do
   gem "rails", "~> 8.1.0"
+  gem "propshaft", "~> 1.3", require: false
   gem "phlex-rails", "~> 2.4.0", require: false
   gem "sqlite3", "~> 2.0"
   gem "turbo-rails", "~> 2.0"

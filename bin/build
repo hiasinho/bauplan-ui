@@ -8,6 +8,9 @@ require_relative '../lib/bauplan_ui'
 require_relative '../studio/primitives'
 require_relative '../site/brand'
 FileUtils.mkdir_p('build')
+distribution = File.join(BauplanUI.asset_path, 'bauplan-ui')
+FileUtils.mkdir_p(distribution)
+BauplanUI.distribution_assets.each { |name, bytes| File.binwrite(File.join(distribution, name), bytes) }
 FileUtils.mkdir_p('stylelint')
 File.write('stylelint/tokens.json', JSON.pretty_generate(BauplanUI.component_tokens) + "\n")
 core = BauplanUI.contract.to_json

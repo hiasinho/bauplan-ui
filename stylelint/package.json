@@ -1,6 +1,6 @@
 {
   "name": "stylelint-plugin-bauplan-ui",
-  "version": "2.9.2",
+  "version": "2.10.0",
   "description": "Check project CSS against BauplanUI design tokens",
   "type": "module",
   "exports": "./index.mjs",

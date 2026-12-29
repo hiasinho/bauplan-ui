@@ -81,7 +81,7 @@
         }
       ]
     },
-    "notes": "The browser can find text in a closed section and open it without JavaScript. By default, the details elements share a name, so only one section opens at a time. Set multiple to true to allow several open sections. Press Tab to move between headings and Enter or Space to toggle a section. Disabled sections show only the heading as plain text. Turbo preserves open sections across morphs.",
+    "notes": "The browser can find text in a closed section and open it without JavaScript. By default, the details elements share a name, so only one section opens at a time. Set multiple to true to allow several open sections. Press Tab to move between headings and Enter or Space to toggle a section. Titles allow strong or em runs but not links. An item badge is noninteractive and can carry its own data hooks. Disabled sections show the heading and any status but omit the body. Turbo preserves open sections across morphs.",
     "variants": {
       "Multiple open, plain": {
         "ui": "accordion",
@@ -116,6 +116,25 @@
                 "text": "Project owners and anyone with the Approver role."
               }
             ]
+          }
+        ]
+      },
+      "Review status": {
+        "ui": "accordion",
+        "level": "3",
+        "items": [
+          {
+            "title": ["Review ", {"strong": "technical drawings"}, " before issue"],
+            "detail": "Record a disposition before the package leaves the studio.",
+            "icon": "file-text",
+            "badge": {"label": "Awaiting sign-off", "tone": "warning", "dot": true, "data": {"review-target": "status"}},
+            "open": true,
+            "children": [{"ui": "textarea", "label": "Disposition", "name": "disposition"}]
+          },
+          {
+            "title": "Supporting calculations",
+            "badge": {"label": "Complete", "tone": "positive", "icon": "check"},
+            "children": [{"ui": "text", "text": "The structural engineer approved the calculations on 12 June."}]
           }
         ]
       }
@@ -161,13 +180,14 @@
         }
       ]
     },
-    "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
+    "notes": "A single native details element with a real summary control. preview stays visible above the trigger. Give open_label when the action changes wording after opening; otherwise label stays constant. Both labels allow strong or em runs but not links. A badge can show status beside the trigger without adding a control. Use accordion for several related sections. A disabled collapsible renders as plain text and omits its hidden content.",
     "variants": {
       "Advanced settings": {
         "ui": "collapsible",
-        "label": "Export options",
+        "label": ["Export ", {"em": "options"}],
         "detail": "PDF, A1",
         "icon": "sliders-horizontal",
+        "badge": {"label": "2 changed", "tone": "accent"},
         "open": true,
         "children": [
           {
@@ -254,7 +274,7 @@
         }
       ]
     },
-    "notes": "An ordered list inside a labelled nav landmark. The last item is the current page. When there are more items than max (default 4), the levels after the first collapse into a native popover menu that closes with Escape or an outside press. Items without href or action render as text. Each destination takes href or action, plus method, confirm, frame, target, rel and disabled as described in the interaction contract.",
+    "notes": "An ordered list inside a labelled nav landmark. The last item is current by default. Set current to true on one item to mark a different level, or set current to false on the last item to leave the trail unmarked. When there are more items than max (default 4), levels after the first collapse into a native popover that closes with Escape or an outside press. A collapsed item keeps its current state and data hooks. An unbound item renders as text; data attaches to the actual anchor, button or text span, not the list item. Each destination takes href or action, plus method, confirm, frame, target, rel and disabled as described in the interaction contract.",
     "variants": {
       "Short trail": {
         "ui": "breadcrumb",
@@ -289,10 +309,13 @@
           },
           {
             "label": "Drawings",
-            "action": "folders#open"
+            "action": "folders#open",
+            "current": true,
+            "data": {"folders-target": "current"}
           },
           {
-            "label": "Details"
+            "label": "Details",
+            "data": {"folders-target": "context"}
           }
         ]
       }
@@ -647,7 +670,7 @@
         }
       ]
     },
-    "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.",
+    "notes": "The sidebar measures its container. The default content setting, wide, shows a column at 992 pixels and leaves at least 748 pixels for the page. For forms or reading, choose compact. Its column appears at 720 pixels and leaves at least 476 pixels. Below either threshold the sidebar becomes a drawer. Press Escape or click outside to close it.\n\nEach link takes one of href, action or links. The brand and nested links also accept frame, method, confirm and disabled. To show shortcuts below the page while navigation uses a drawer, mark two to five top-level links as primary. Give each an icon and a destination.\n\nUse switcher for one control above the links, such as a dropdown_menu of portfolios. Mark the open one with current. A top-level link with its own destination also accepts trailing: one action or group beside it, usually a small ghost icon button with a menu. Name the record in its label, for example Actions for West studio. The bottom bar shows the link without trailing. The collapsed rail hides switcher and trailing until the reader expands it, so keep an action that must always be reachable in the page too.\n\nUse page mode for a full-height layout with a main landmark and skip link. Use embedded inside an existing page. To let users collapse the sidebar, give every link an icon. Read collapsed from a cookie or user preference. To save changes, listen for bauplan-ui:change and read component and collapsed from event.detail.",
     "variants": {
       "Collapsed rail": {
         "ui": "sidebar",
@@ -892,6 +915,125 @@
             "label": "Garden court",
             "detail": "Detail · Leo Martins",
             "meta": "210 m²"
+          }
+        ]
+      },
+      "Portfolio switcher and row menus": {
+        "ui": "sidebar",
+        "mode": "embedded",
+        "content": "compact",
+        "label": "Portfolio navigation",
+        "brand": {
+          "title": "North Atelier",
+          "detail": "Design workshop",
+          "icon": "layers",
+          "href": "#preview"
+        },
+        "switcher": {
+          "ui": "dropdown_menu",
+          "trigger": {
+            "ui": "button",
+            "label": "Civic portfolio",
+            "accessible_label": "Switch from Civic portfolio",
+            "icon": "folder",
+            "trailing": "chevrons-up-down"
+          },
+          "items": [
+            {
+              "label": "Civic portfolio",
+              "detail": "12 projects",
+              "href": "#preview",
+              "current": true
+            },
+            {
+              "label": "Housing portfolio",
+              "detail": "8 projects",
+              "href": "#preview"
+            }
+          ]
+        },
+        "groups": [
+          {
+            "label": "Projects",
+            "links": [
+              {
+                "label": "West studio",
+                "icon": "pencil",
+                "href": "#preview",
+                "current": true,
+                "trailing": {
+                  "ui": "dropdown_menu",
+                  "trigger": {
+                    "ui": "button",
+                    "label": "Actions for West studio",
+                    "icon": "ellipsis",
+                    "icon_only": true,
+                    "variant": "ghost",
+                    "size": "sm"
+                  },
+                  "items": [
+                    {
+                      "label": "Project settings",
+                      "icon": "settings-2",
+                      "href": "#preview"
+                    },
+                    {
+                      "label": "Revision history",
+                      "icon": "clock",
+                      "href": "#preview"
+                    }
+                  ]
+                }
+              },
+              {
+                "label": "Garden court",
+                "icon": "library",
+                "href": "#preview",
+                "badge": "4",
+                "trailing": {
+                  "ui": "dropdown_menu",
+                  "trigger": {
+                    "ui": "button",
+                    "label": "Actions for Garden court",
+                    "icon": "ellipsis",
+                    "icon_only": true,
+                    "variant": "ghost",
+                    "size": "sm"
+                  },
+                  "items": [
+                    {
+                      "label": "Project settings",
+                      "icon": "settings-2",
+                      "href": "#preview"
+                    },
+                    {
+                      "label": "Revision history",
+                      "icon": "clock",
+                      "href": "#preview"
+                    }
+                  ]
+                }
+              },
+              {
+                "label": "Calendar",
+                "icon": "calendar-days",
+                "href": "#preview"
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "ui": "text",
+            "text": "West studio",
+            "role": "title"
+          },
+          {
+            "ui": "media_row",
+            "src": "/art/studio.webp",
+            "label": "Ground floor plan",
+            "detail": "A1 PDF",
+            "meta": "1:100"
           }
         ]
       }
