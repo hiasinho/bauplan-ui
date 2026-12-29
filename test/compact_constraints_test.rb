@@ -60,7 +60,7 @@ class CompactConstraintsTest < Minitest::Test
     item = "$.menus[].items[]"
     assert_equal ["$.data", "#{item}.data"], hints.dig(:reserved, :data, :paths)
     assert_equal %w[href action dialog form].map { |prop| "#{item}.#{prop}" }, hints.dig(:data_action_conflicts, "#{item}.data.action")
-    assert_equal %i[href action], hints.dig(:data_turbo_conflicts, "#{item}.data", :with)
+    assert_equal %i[href action form], hints.dig(:data_turbo_conflicts, "#{item}.data", :with)
     assert_equal ["$.data"], constraints(:command).dig(:reserved, :data, :paths)
     refute constraints(:command).key?(:data_action_conflicts)
     refute constraints(:command).key?(:data_turbo_conflicts)
@@ -70,8 +70,18 @@ class CompactConstraintsTest < Minitest::Test
     entry[:data] = {"turbo-confirm" => "Copy?"}
     BauplanUI.validate(menu)
     entry.delete(:dialog)
+    entry[:form] = "copy"
+    assert_equal "$.menus[0].items[0].form", assert_raises(BauplanUI::Invalid) { BauplanUI.validate(menu) }.path
+    entry.delete(:form)
     entry[:href] = "/copy"
     assert_equal "$.menus[0].items[0].data.turbo-confirm", assert_raises(BauplanUI::Invalid) { BauplanUI.validate(menu) }.path
+  end
+
+  def test_badge_actions_are_reserved_only_on_the_badge
+    {button: "$.badge.data", accordion: "$.items[].badge.data", collapsible: "$.badge.data"}.each do |name, path|
+      assert_equal({path => ["action"]}, constraints(name).dig(:reserved, :data, :additional_keys))
+    end
+    refute_includes constraints(:button).dig(:reserved, :data, :keys), "action"
   end
 
   def test_record_option_aliases_cannot_have_equal_values

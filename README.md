@@ -368,7 +368,7 @@ Items in `dropdown_menu`, `context_menu` and `menubar` also take `data:`, `check
 ]}
 ```
 
-- **`form`:** the item submits a separate form by ID. Keep the token, method override and hidden fields on that form. Give users a normal submit button too if they need the action without JavaScript.
+- **`form`:** the item submits a separate form by ID. Keep the token, method override, hidden fields and `data-turbo-confirm` on that form. Provide a visible submit button for use without JavaScript. If the menu shares an editor’s form, put Save before the menu in document order: Enter in a field can activate the first submitter even when the menu is closed.
 - **`current`:** mark one GET destination in a menu. Breadcrumb items also take `current` and `data`; setting the last item to false suppresses the default current page. For native toggle listeners on a dropdown, context menu or popover use `popover_data`.
 - **`checked`:** a boolean makes the item a `menuitemcheckbox`. Activation emits `bauplan-ui:select` with `{value, checked}`, where `checked` is the proposed new state. `preventDefault()` rejects it. Otherwise the menu updates `aria-checked` in the browser. Space keeps the menu open; Enter and click close it. Nothing is saved for you: persist the change in the app, and the next server render is authoritative. Do not combine it with `href`.
 - **`dialog`:** the ID of a separate `dialog` or `alert_dialog` node, which needs its own `trigger:` or `open:` (`false` when only the menu opens it). Do not combine it with `checked`, `href`, `action` or `data: {action: ...}`. Opening it needs bauplan-ui.js.

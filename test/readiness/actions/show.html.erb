@@ -23,7 +23,9 @@
          href: '/drawing/note', method: :delete, confirm: 'Remove the note?'},
         submit.('Issue drawing', variant: :primary, name: 'intent', value: 'issue'),
         submit.('Save draft', name: 'intent', value: 'draft', formnovalidate: true),
-        submit.('Preview', formaction: '/preview')
+        submit.('Preview', formaction: '/preview'),
+        {ui: :dropdown_menu, trigger: {ui: :button, label: 'More actions'},
+         items: [{label: 'Apply selected status', form: 'status-form'}]}
       ]}
     ]}
   ]}

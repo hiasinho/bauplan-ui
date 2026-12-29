@@ -9,7 +9,7 @@ const shots = process.env.SHOTS_DIR || path.join(root, 'build/210-sidebar-slots/
 const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-Ilib', '-rbauplan_ui', '-e', `
   menu = lambda do |name|
     {ui: :dropdown_menu, trigger: {ui: :button, label: "Actions for #{name}", icon: :ellipsis, icon_only: true, variant: :ghost, size: :sm},
-     items: [{label: 'Project settings', href: '#settings'}, {label: 'Pin project', action: 'projects#pin'}]}
+     items: [{label: 'Project settings', href: '#settings'}, {label: 'Pin project', action: 'projects#pin'}, {label: 'Rename project', dialog: 'rename'}]}
   end
   long = 'Riverside community library and west courtyard extension'
   tree = {ui: :app_shell, id: 'shell', label: 'Portfolio navigation', brand: {title: 'North Atelier', icon: :layers, href: '#home'},
@@ -20,11 +20,14 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-Ilib', '-rb
     groups: [{label: 'Projects', links: [
       {label: 'West studio', icon: :pencil, href: '#west', current: true, primary: true, trailing: menu.('West studio')},
       {label: long, icon: :library, href: '#library', badge: '128', trailing: menu.(long)},
-      {label: 'Calendar', icon: 'calendar-days', href: '#calendar', primary: true},
+      {label: 'Calendar', icon: 'calendar-days', href: '#calendar', primary: true,
+       trailing: {ui: :popover, title: 'Hours', trigger: {ui: :button, label: 'Hours', icon: :clock, icon_only: true, size: :sm},
+         children: [{ui: :chart, label: 'Weekly hours', labels: %w[M T], series: [{name: 'North', values: [1,2]}, {name: 'South', values: [2,3]}]}]}},
       {label: 'Archive', icon: :folder, links: [{label: 'Garden court', href: '#garden'}]}]},
       {label: 'Studio', links: %w[Drawings Materials Models Clients Visits].map { |name| {label: name, icon: :file, href: "##{name}"} }}],
     footer: [{ui: :button, label: 'Studio settings', icon: 'settings-2'}],
-    main: [{ui: :text, text: 'West studio', role: :title}]}
+    main: [{ui: :text, text: 'West studio', role: :title},
+      {ui: :dialog, id: 'rename', title: 'Rename project', open: false, children: [{ui: :input, label: 'Name', name: 'name'}]}]}
   puts JSON.generate(html: BauplanUI.render(tree), css: BauplanUI.asset('css'), js: BauplanUI.asset('js'))
 `], {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024}));
 
@@ -106,6 +109,22 @@ async function check(browser, {phone, theme, dir}) {
     await menu.getByRole('menuitem', {name: 'Pin project'}).press('Enter');
     await focused(actions);
     assert(await panel.isVisible(), 'an action keeps the drawer and returns to its button');
+
+    // The modal hides a phone drawer, but not the inline sidebar.
+    await activate(actions);
+    await menu.getByRole('menuitem', {name: 'Rename project'}).press('Enter');
+    await page.getByRole('dialog', {name: 'Rename project'}).waitFor();
+    await shot('rename');
+    await page.keyboard.press('Escape');
+    await focused(phone ? drawer : actions);
+    if (phone) await drawer.tap();
+
+    await activate(nav.getByRole('button', {name: 'Hours'}));
+    const legend = nav.locator('.bpu-viz-legend');
+    await legend.waitFor();
+    assert.equal(await legend.evaluate(el => getComputedStyle(el).display), 'flex', 'sidebar lists must not restyle a chart legend');
+    await shot('chart');
+    await page.keyboard.press('Escape');
 
     await activate(switcher);
     assert(!await menu.isVisible());

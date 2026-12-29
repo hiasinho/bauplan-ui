@@ -130,6 +130,17 @@ run('actions', async ({browser, url, shot, audit}) => {
   await shot(desktop, 'keyboard-focus');
 
   await verbs(desktop);
+
+  // The menu sits in an invalid editor. Rails should receive only the sibling form's
+  // status, CSRF token and method override, not the editor's fields or submit intent.
+  await desktop.locator('#title').fill('');
+  await desktop.locator('#status').selectOption('draft');
+  await button(desktop, 'More actions').click();
+  await shot(desktop, 'status-menu');
+  const status = await sends(desktop, () => desktop.getByRole('menuitem', {name: 'Apply selected status'}).click(), 'Status set');
+  verb(status, 'PUT');
+  assert.deepEqual(status.params, {status: 'draft'});
+  assert.equal(await desktop.locator('#status').inputValue(), 'draft');
   await search(desktop);
 
   // Turbo asks before the sibling delete form; refusing sends nothing.

@@ -136,6 +136,7 @@ jobs:
             for check in test/focus.cjs test/modules/{native_fields,external_form,dialog_data,sidebar_isolation,action_focus,button_face,compound_actions,disclosure_hooks,dock,empty_heading,menu_current,menu_form,popover_panel,segment_nav,sidebar_slots,toggle_targets,questionnaire_targets,table_search,table_focus,nested_table,person_fit,item_action,sheet_footer,form_steps,stale_choice,nested_focus,overlay_alignment,rejection}.cjs; do
               ENGINE="$engine" node "$check"
             done
+            READINESS_ENGINE="$engine" node test/readiness/native_actions.cjs
             READINESS_ENGINE="$engine" node test/readiness/briefs.cjs
             READINESS_ENGINE="$engine" node test/readiness/issues.cjs
             READINESS_ENGINE="$engine" node test/readiness/commissions.cjs

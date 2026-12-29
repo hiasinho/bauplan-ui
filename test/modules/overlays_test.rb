@@ -14,15 +14,21 @@ class OverlaysTest < Minitest::Test
     CATALOG.each do |name, entry|
       [entry.fetch("example"), *entry.fetch("variants").values].each do |node|
         if %w[dropdown_menu alert_dialog].include?(name) && node.fetch("ui") == "cluster"
-          menu, dialog = node.fetch("children")
-          assert_includes [menu, dialog].map { |child| child.fetch("ui") }, name
-          assert_includes %w[dialog alert_dialog], dialog.fetch("ui")
-          assert_includes menu.fetch("items").map { |item| item["dialog"] }, dialog.fetch("id")
+          menu, target = node.fetch("children").sort_by { |child| child.fetch("ui") == "dropdown_menu" ? 0 : 1 }
+          assert_equal "dropdown_menu", menu.fetch("ui")
+          assert_includes [menu, target].map { |child| child.fetch("ui") }, name
+          assert_includes %w[dialog alert_dialog form], target.fetch("ui")
+          key = target.fetch("ui") == "form" ? "form" : "dialog"
+          assert_includes menu.fetch("items").map { |item| item[key] }, target.fetch("id")
         else
           assert_equal name, node.fetch("ui")
         end
         doc = Nokogiri::HTML5.fragment(BauplanUI.render(node, scope: "demo"))
         assert_empty doc.css("[style]")
+        doc.css("button[form]").each do |button|
+          assert_equal "submit", button["type"]
+          assert_equal 1, doc.css("form##{button['form']}").length
+        end
         doc.css("[aria-controls],[aria-describedby],[aria-labelledby]").each do |element|
           %w[aria-controls aria-describedby aria-labelledby].each do |attr|
             next unless element[attr]

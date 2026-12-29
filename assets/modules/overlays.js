@@ -374,6 +374,11 @@
           break;
         }
       }
+      // showModal dismisses an enclosing phone drawer when the dialog lives outside it.
+      const drawer = from.closest('.bpu-sidebar-panel:popover-open');
+      if (drawer && !drawer.contains(target)) {
+        from = drawer.parentElement.querySelector(':scope > .bpu-sidebar-main > .bpu-sidebar-bar > [data-bpu-toggle=drawer]') || from;
+      }
       returns.set(dialog, origin(from));
       expanded(target, true);
       return showModal(dialog);

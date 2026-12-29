@@ -10,14 +10,42 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
     {label: label, href: "?project=west&status=#{label.downcase}", icon: %w[layers clock check][i], badge: i == 1 ? "26" : "5"}
   end
   render = ->(label, links) { BauplanUI.render(ui: :segment_nav, label: label, items: links) }
-  pages = %w[all pending].to_h do |status|
-    links = items.map { |item| item.merge(current: item[:label].downcase == status) }
-    [status, render.call("Drawing status", links)]
+  pages = ->(links) do
+    %w[all pending].to_h do |status|
+      current = links.map { |item| item.merge(current: item[:label].downcase == status) }
+      [status, render.call("Drawing status", current)]
+    end
   end
+  frames = items.map { |item| item.merge(data: {"turbo-action" => "advance"}) }
   long = items.last.merge(label: "WestStudioStructuralRevisionsV2026", badge: "12345")
-  puts JSON.generate(pages: pages, narrow: render.call("Revisions", [items.first, long]),
+  puts JSON.generate(pages: pages.call(items), frames: pages.call(frames), narrow: render.call("Revisions", [items.first, long]),
     css: BauplanUI.asset("css"), js: BauplanUI.asset("js"))
 `], {cwd: root, encoding: 'utf8'}));
+
+async function checkFrame(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const turbo = path.join(root, 'node_modules/@hotwired/turbo/dist/turbo.es2017-umd.js');
+  const base = 'http://drawings.test/plans?project=west&status=';
+  const requests = [];
+  await page.route('**/*', route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.pathname === '/turbo.js') return route.fulfill({contentType: 'text/javascript', path: turbo});
+    if (url.pathname !== '/plans') return route.abort();
+    const status = url.searchParams.get('status');
+    requests.push(request.headers()['turbo-frame']);
+    return route.fulfill({contentType: 'text/html', body: `<!doctype html><title>Drawings</title>
+      <script src="/turbo.js"></script><body class="bpu"><turbo-frame id="results">
+      ${fixture.frames[status]}<p>${status} drawings</p></turbo-frame>`});
+  });
+  await page.goto(base + 'all');
+  await page.getByRole('link', {name: /Pending/}).click();
+  await page.getByText('pending drawings').waitFor();
+  await page.waitForURL(base + 'pending');
+  assert.deepEqual(requests, [undefined, 'results'], 'navigation updates the frame rather than reloading');
+  assert.equal(await page.locator('nav [aria-current=page]').getAttribute('href'), '?project=west&status=pending');
+  await page.close();
+}
 
 (async () => {
   const browser = await require('playwright-core')[engine].launch(engine === 'chromium'
@@ -66,6 +94,7 @@ const fixture = JSON.parse(execFileSync('bundle', ['exec', 'ruby', '-e', `
       assert.deepEqual(visits, ['all', 'pending', 'pending'].map(status => ['GET', '?project=west&status=' + status]));
       await page.close();
     }
-    console.log(`segment_nav: keyboard, native GET, reload and touch passed (${engine})`);
+    await checkFrame(browser);
+    console.log(`segment_nav: keyboard, native GET, reload, touch and Turbo Frame history passed (${engine})`);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

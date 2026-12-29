@@ -26,12 +26,13 @@ module BauplanUI
     def describe(name, spec)
       props = spec[:required].merge(spec[:optional])
       spaces = BauplanUI.attribute_spaces(name)
-      paths, action_conflicts, turbo_conflicts = attribute_paths(spec, spaces)
+      paths, action_conflicts, turbo_conflicts, additional_keys = attribute_paths(spec, spaces)
       hints = {}
       unless paths.empty?
         hints[:reserved] = paths.to_h do |space, locations|
           [space, {keys: RESERVED.fetch(space).dup, prefix: "bpu-", paths: locations}]
         end
+        hints[:reserved][:data][:additional_keys] = additional_keys unless additional_keys.empty?
         if name == "button" && hints[:reserved][:aria]
           replacements = {label: :accessible_label, describedby: :described_by}.select { |_, prop| props.key?(prop) }
           hints[:reserved][:aria][:use_props] = replacements unless replacements.empty?
@@ -95,24 +96,26 @@ module BauplanUI
       reserved = {}
       conflicts = {}
       turbo = {}
+      additional_keys = {}
       each_record(spec) do |record, props, path|
         spaces.each do |prop, space|
           next unless props[prop] == :attrs
           next unless path == "$" || (prop == :data && (record[:menu_item] || record[:data_hooks]))
           (reserved[space] ||= []) << "#{path}.#{prop}"
+          additional_keys["#{path}.data"] = ["action"] if prop == :data && record[:data_hooks] == :badge
         end
         next unless props[:action] == :action || record[:data_hooks] == :link
         bindings = props.keys & %i[href action]
-        keys = record[:menu_item] && props.key?(:dialog) ? bindings + %i[dialog form] : bindings
+        keys = record[:menu_item] ? bindings + (props.keys & %i[dialog form]) : bindings
         namespaces = [:data]
         namespaces << :primary_data if path == "$" && spaces[:primary_data] == :data
         namespaces.each do |namespace|
           next unless props[namespace] == :attrs
-          turbo["#{path}.#{namespace}"] = turbo_rule(props, bindings)
+          turbo["#{path}.#{namespace}"] = turbo_rule(props, keys - [:dialog])
           conflicts["#{path}.#{namespace}.action"] = keys.map { |key| "#{path}.#{key}" }
         end
       end
-      [reserved, conflicts, turbo]
+      [reserved, conflicts, turbo, additional_keys]
     end
 
     def turbo_rule(props, bindings)

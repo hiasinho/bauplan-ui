@@ -157,7 +157,7 @@
         {"label": "Archive", "icon": "file-archive", "disabled": true}
       ]
     },
-    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href. Set current: true on the one GET link that opens the page being shown. Set popover_data for data attributes on the native popover, for example to listen for its toggle event. The event does not bubble to the wrapper, where id, data and aria stay.",
+    "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href. Set current: true on the one GET link that opens the page being shown. To submit an existing Rails form, set form to its ID. Put the token, method override and Turbo confirmation on that form. Keep a visible submit button before the menu if the action must work without JavaScript or Enter should use that button’s name and value. Set popover_data for data attributes on the native popover, for example to listen for its toggle event. The event does not bubble to the wrapper, where id, data and aria stay.",
     "variants": {
       "Current page": {
         "ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Garden court", "detail": "West studio", "badge": {"label": "4"}, "icon": "folder", "trailing": "chevron-down"},
@@ -166,6 +166,17 @@
           {"label": "Overview", "icon": "panels-top-left", "href": "#preview"},
           {"label": "Drawings and revisions", "icon": "layers", "detail": "12", "href": "#preview", "current": true},
           {"label": "Team", "icon": "users", "href": "#preview"}
+        ]
+      },
+      "Submit a separate form": {
+        "ui": "cluster", "children": [
+          {"ui": "form", "id": "review-request", "url": "/drawings/42/reviews", "method": "post", "children": [
+            {"ui": "hidden_field", "name": "revision", "value": "C"}
+          ]},
+          {"ui": "dropdown_menu", "trigger": {"ui": "button", "label": "Drawing actions", "icon": "ellipsis"}, "items": [
+            {"label": "View revision", "href": "#preview"},
+            {"label": "Request review", "form": "review-request"}
+          ]}
         ]
       },
       "Checkable items and a dialog": {
@@ -198,7 +209,7 @@
         {"label": "Version history", "icon": "clock", "href": "#preview"}
       ]
     },
-    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation. Items take the same data, checked, current and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. popover_data sets data attributes on the native popover.",
+    "notes": "Right-click the trigger to open at the pointer or use Shift+F10, click or tap to anchor to the button. Arrow keys move focus. Selection emits cancelable bauplan-ui:select with detail.value before link navigation. Items take the same data, checked, current, form and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. popover_data sets data attributes on the native popover.",
     "variants": {}
   },
   "menubar": {
@@ -212,7 +223,7 @@
         {"label": "Help", "items": [{"label": "Shortcuts", "icon": "command", "href": "#preview"}, {"label": "Studio guide", "icon": "library", "href": "#preview"}]}
       ]
     },
-    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value. Items in every menu take the same data, checked, current and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. Each menu can have one current link.",
+    "notes": "Left and Right switch menus, including while open. Down or Up opens the first or last item. Escape returns to the current trigger. Each menu emits cancelable bauplan-ui:select with detail.value. Items in every menu take the same data, checked, current, form and dialog properties as dropdown_menu items, with the same Space, Enter and selection behavior. Each menu can have one current link.",
     "variants": {
       "Current page": {
         "ui": "menubar", "label": "Project navigation",

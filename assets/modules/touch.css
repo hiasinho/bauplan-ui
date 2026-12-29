@@ -85,7 +85,7 @@
     .bpu .bpu-sidebar-bar {
       min-height: calc(max(var(--bpu-tap), var(--control)) + 16px);
     }
-    .bpu .bpu-sidebar-panel > nav ul {
+    .bpu .bpu-sidebar-panel > nav ul:where(:not(.bpu-sidebar-trailing *)) {
       gap: 4px;
     }
     .bpu .bpu-nav-link,

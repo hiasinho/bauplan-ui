@@ -2715,7 +2715,7 @@
   .bpu-sidebar-panel::backdrop { background:rgb(8 9 10 / .32); backdrop-filter:blur(3px) }
   @keyframes bpu-drawer-in { from { opacity:.4; translate:-24px 0 } }
   .bpu-sidebar-panel > nav { flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; margin-inline:-4px; padding:2px 4px }
-  .bpu-sidebar-panel > nav ul { list-style:none; margin:0; padding:0; display:grid; gap:2px }
+  .bpu-sidebar-panel > nav ul:where(:not(.bpu-sidebar-trailing *)) { list-style:none; margin:0; padding:0; display:grid; gap:2px }
   .bpu-sidebar-panel > nav > ul + :is(ul,p) { margin-top:18px }
   .bpu-sidebar-heading { margin:0; padding:4px 10px 6px; font-size:12px; font-weight:560; color:var(--muted) }
   .bpu-sidebar-brand { display:flex; align-items:center; gap:10px; padding:4px 5px; border-radius:var(--corner); min-width:0 }
@@ -2729,7 +2729,7 @@
   .bpu-sidebar-panel > nav summary.bpu-nav-link > .bpu-icon:last-child { --icon:14px; margin-inline-start:auto; transition:transform .18s }
   .bpu-sidebar-panel > nav summary.bpu-nav-link > .bpu-nav-badge + .bpu-icon:last-child { margin-inline-start:0 }
   .bpu-sidebar-panel > nav details[open] > summary.bpu-nav-link > .bpu-icon:last-child { --turn:90deg }
-  .bpu-sidebar-panel > nav details > ul { margin:2px 0 4px; margin-inline-start:18px; padding-inline-start:8px; border-inline-start:1px solid var(--line) }
+  .bpu-sidebar-panel > nav details > ul:where(:not(.bpu-sidebar-trailing *)) { margin:2px 0 4px; margin-inline-start:18px; padding-inline-start:8px; border-inline-start:1px solid var(--line) }
   .bpu-sidebar-panel :focus-visible { outline-offset:-2px }
   .bpu-sidebar-foot { display:grid; gap:8px; padding-top:12px; border-top:1px solid var(--line); min-width:0 }
   .bpu-sidebar-main { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--paper) }
@@ -3231,7 +3231,7 @@
     .bpu .bpu-sidebar-bar {
       min-height: calc(max(var(--bpu-tap), var(--control)) + 16px);
     }
-    .bpu .bpu-sidebar-panel > nav ul {
+    .bpu .bpu-sidebar-panel > nav ul:where(:not(.bpu-sidebar-trailing *)) {
       gap: 4px;
     }
     .bpu .bpu-nav-link,
