@@ -93,8 +93,7 @@ class ChoiceCapybaraTest < Minitest::Test
     check 'Axes'
     check 'Beams'
     uncheck 'Axes'
-    click_button 'Save review'
-    assert_text '1/s/b'
+    assert_saved '1/s/b'
   end
 
   def test_questionnaire_answers_are_visible_form_controls
@@ -104,8 +103,7 @@ class ChoiceCapybaraTest < Minitest::Test
     assert_unchecked_field 'Concept'
     check 'Glazing'
     check 'Timber'
-    click_button 'Save review'
-    assert_text 'd/g/t'
+    assert_saved 'd/g/t'
   end
 
   def test_native_choices_by_visible_label
@@ -131,7 +129,15 @@ class ChoiceCapybaraTest < Minitest::Test
     assert_checked_field 'East studio'
     assert_unchecked_field 'Archive plans', disabled: true
     uncheck 'Notify reviewers'
+    assert_saved '1/0/east/print'
+  end
+
+  private
+
+  def assert_saved(values)
     click_button 'Save review'
-    assert_text '1/0/east/print'
+    # Wait for the POST navigation before asking Chrome for the new document's text.
+    assert_current_path '/reviews'
+    assert_text values
   end
 end
