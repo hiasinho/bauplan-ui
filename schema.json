@@ -372,6 +372,59 @@
         "trailing": {
           "$ref": "#/$defs/Icon"
         },
+        "detail": {
+          "$ref": "#/$defs/Text"
+        },
+        "badge": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/Text"
+            },
+            "tone": {
+              "enum": [
+                "neutral",
+                "accent",
+                "positive",
+                "warning",
+                "danger"
+              ]
+            },
+            "icon": {
+              "$ref": "#/$defs/Icon"
+            },
+            "dot": {
+              "type": "boolean"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Data"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": false
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "popover_target": {
+          "$ref": "#/$defs/Id"
+        },
+        "popover_action": {
+          "enum": [
+            "toggle",
+            "show",
+            "hide"
+          ]
+        },
         "loading": {
           "type": "boolean"
         },
@@ -428,6 +481,7 @@
             "properties": {
               "icon": true,
               "trailing": false,
+              "detail": false,
               "accessible_label": false
             }
           }
@@ -785,6 +839,9 @@
         ],
         "target": [
           "href"
+        ],
+        "popover_action": [
+          "popover_target"
         ]
       },
       "dependentSchemas": {
@@ -799,7 +856,6 @@
             "data": {
               "type": "object",
               "properties": {
-                "action": false,
                 "turbo-method": false,
                 "turbo-confirm": false
               }
@@ -827,6 +883,22 @@
                 "turbo-confirm": false
               }
             }
+          }
+        },
+        "popover_target": {
+          "properties": {
+            "type": {
+              "const": "button"
+            },
+            "close": {
+              "const": false
+            },
+            "href": false,
+            "action": false,
+            "form": false,
+            "pressed": false,
+            "name": false,
+            "value": false
           }
         },
         "formnovalidate": {
@@ -873,7 +945,15 @@
             "pattern": "^/"
           },
           "target": false,
-          "rel": false
+          "rel": false,
+          "data": {
+            "type": "object",
+            "properties": {
+              "action": false,
+              "turbo-method": false,
+              "turbo-confirm": false
+            }
+          }
         }
       },
       "else": {
@@ -955,11 +1035,11 @@
       "additionalProperties": false,
       "allOf": [
         {
-          "$ref": "#/$defs/Interaction"
+          "$ref": "#/$defs/Interaction-link"
         }
       ]
     },
-    "Interaction": {
+    "Interaction-link": {
       "type": "object",
       "dependentRequired": {
         "params": [
@@ -990,7 +1070,6 @@
             "data": {
               "type": "object",
               "properties": {
-                "action": false,
                 "turbo-method": false,
                 "turbo-confirm": false
               }
@@ -1037,7 +1116,15 @@
             "pattern": "^/"
           },
           "target": false,
-          "rel": false
+          "rel": false,
+          "data": {
+            "type": "object",
+            "properties": {
+              "action": false,
+              "turbo-method": false,
+              "turbo-confirm": false
+            }
+          }
         }
       },
       "else": {
@@ -4279,6 +4366,93 @@
         }
       ]
     },
+    "Interaction": {
+      "type": "object",
+      "dependentRequired": {
+        "params": [
+          "action"
+        ],
+        "method": [
+          "href"
+        ],
+        "rel": [
+          "href"
+        ],
+        "frame": [
+          "href"
+        ],
+        "target": [
+          "href"
+        ]
+      },
+      "dependentSchemas": {
+        "href": {
+          "properties": {
+            "type": {
+              "const": "button"
+            },
+            "close": {
+              "const": false
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "action": false,
+                "turbo-method": false,
+                "turbo-confirm": false
+              }
+            },
+            "action": false,
+            "pressed": false
+          }
+        },
+        "action": {
+          "properties": {
+            "type": {
+              "const": "button"
+            },
+            "close": {
+              "const": false
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "action": false,
+                "turbo-method": false,
+                "turbo-confirm": false
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "method"
+        ],
+        "properties": {
+          "method": {
+            "not": {
+              "const": "get"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "href": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "target": false,
+          "rel": false
+        }
+      },
+      "else": {
+        "properties": {
+          "confirm": false
+        }
+      }
+    },
     "chart": {
       "type": "object",
       "properties": {
@@ -4486,6 +4660,11 @@
             "sm",
             "md"
           ]
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
         }
       },
       "required": [
@@ -5243,6 +5422,7 @@
             "trace",
             "description_list",
             "timeline",
+            "dock",
             "fieldset",
             "form_steps",
             "form",
@@ -5255,6 +5435,8 @@
             "resizable",
             "scroll_area",
             "menubar",
+            "popover_panel",
+            "segment_nav",
             "columns",
             "page_header",
             "settings_layout",
@@ -5437,6 +5619,21 @@
             ],
             "properties": {
               "ui": {
+                "const": "dock"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/dock"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
                 "const": "fieldset"
               }
             }
@@ -5608,6 +5805,36 @@
           },
           "then": {
             "$ref": "#/$defs/menubar"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "popover_panel"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/popover_panel"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "const": "segment_nav"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/segment_nav"
           }
         },
         {
@@ -8014,6 +8241,56 @@
         }
       ]
     },
+    "dock": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "dock"
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "main": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes"
+          },
+          "minItems": 1
+        },
+        "panel": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group-media"
+          },
+          "minItems": 1
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "icon": {
+          "$ref": "#/$defs/Icon"
+        },
+        "panel_data": {
+          "$ref": "#/$defs/Data"
+        }
+      },
+      "required": [
+        "ui",
+        "label",
+        "main",
+        "panel"
+      ],
+      "additionalProperties": false
+    },
     "fieldset": {
       "type": "object",
       "properties": {
@@ -8211,7 +8488,7 @@
             "type": "object",
             "properties": {
               "title": {
-                "$ref": "#/$defs/Text"
+                "$ref": "#/$defs/InlineLabel"
               },
               "children": {
                 "type": "array",
@@ -8225,6 +8502,46 @@
               },
               "icon": {
                 "$ref": "#/$defs/Icon"
+              },
+              "badge": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/Text"
+                  },
+                  "tone": {
+                    "enum": [
+                      "neutral",
+                      "accent",
+                      "positive",
+                      "warning",
+                      "danger"
+                    ]
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/Icon"
+                  },
+                  "dot": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "allOf": [
+                      {
+                        "$ref": "#/$defs/Data"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "action": false
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false
               },
               "open": {
                 "type": "boolean"
@@ -8283,7 +8600,7 @@
           "const": "collapsible"
         },
         "label": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/InlineLabel"
         },
         "children": {
           "type": "array",
@@ -8302,13 +8619,53 @@
           "$ref": "#/$defs/Aria"
         },
         "open_label": {
-          "$ref": "#/$defs/Text"
+          "$ref": "#/$defs/InlineLabel"
         },
         "detail": {
           "$ref": "#/$defs/Text"
         },
         "icon": {
           "$ref": "#/$defs/Icon"
+        },
+        "badge": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/Text"
+            },
+            "tone": {
+              "enum": [
+                "neutral",
+                "accent",
+                "positive",
+                "warning",
+                "danger"
+              ]
+            },
+            "icon": {
+              "$ref": "#/$defs/Icon"
+            },
+            "dot": {
+              "type": "boolean"
+            },
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Data"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": false
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
         },
         "open": {
           "type": "boolean"
@@ -9038,7 +9395,13 @@
                     "checked": {
                       "type": "boolean"
                     },
+                    "current": {
+                      "type": "boolean"
+                    },
                     "dialog": {
+                      "$ref": "#/$defs/Id"
+                    },
+                    "form": {
                       "$ref": "#/$defs/Id"
                     }
                   },
@@ -9051,7 +9414,46 @@
                       "$ref": "#/$defs/Interaction"
                     },
                     {
+                      "if": {
+                        "required": [
+                          "current"
+                        ],
+                        "properties": {
+                          "current": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "href"
+                        ],
+                        "properties": {
+                          "method": {
+                            "const": "get"
+                          }
+                        }
+                      }
+                    },
+                    {
                       "dependentSchemas": {
+                        "form": {
+                          "properties": {
+                            "action": false,
+                            "href": false,
+                            "dialog": false,
+                            "checked": false,
+                            "data": {
+                              "type": "object",
+                              "properties": {
+                                "action": false,
+                                "turbo-method": false,
+                                "turbo-confirm": false,
+                                "turbo-frame": false
+                              }
+                            }
+                          }
+                        },
                         "dialog": {
                           "properties": {
                             "action": false,
@@ -9074,7 +9476,20 @@
                     }
                   ]
                 },
-                "minItems": 1
+                "minItems": 1,
+                "minContains": 0,
+                "maxContains": 1,
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "current"
+                  ],
+                  "properties": {
+                    "current": {
+                      "const": true
+                    }
+                  }
+                }
               }
             },
             "required": [
@@ -9099,6 +9514,130 @@
         "ui",
         "label",
         "menus"
+      ],
+      "additionalProperties": false
+    },
+    "popover_panel": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "popover_panel"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nodes-action-content-control-layout-group"
+          },
+          "minItems": 1
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        }
+      },
+      "required": [
+        "ui",
+        "id",
+        "label",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "segment_nav": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "const": "segment_nav"
+        },
+        "label": {
+          "$ref": "#/$defs/Text"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/Text"
+              },
+              "href": {
+                "$ref": "#/$defs/Href"
+              },
+              "frame": {
+                "$ref": "#/$defs/Id"
+              },
+              "target": {
+                "enum": [
+                  "_self",
+                  "_blank",
+                  "_parent",
+                  "_top"
+                ]
+              },
+              "rel": {
+                "$ref": "#/$defs/Text"
+              },
+              "current": {
+                "type": "boolean"
+              },
+              "icon": {
+                "$ref": "#/$defs/Icon"
+              },
+              "badge": {
+                "$ref": "#/$defs/Text"
+              },
+              "data": {
+                "$ref": "#/$defs/Data"
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "$ref": "#/$defs/Interaction"
+              }
+            ]
+          },
+          "minItems": 2,
+          "minContains": 0,
+          "maxContains": 1,
+          "contains": {
+            "type": "object",
+            "required": [
+              "current"
+            ],
+            "properties": {
+              "current": {
+                "const": true
+              }
+            }
+          }
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/Data"
+        },
+        "aria": {
+          "$ref": "#/$defs/Aria"
+        }
+      },
+      "required": [
+        "ui",
+        "label",
+        "items"
       ],
       "additionalProperties": false
     },
@@ -10651,6 +11190,12 @@
               },
               "icon": {
                 "$ref": "#/$defs/Icon"
+              },
+              "data": {
+                "$ref": "#/$defs/Data"
+              },
+              "current": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -10663,7 +11208,20 @@
               }
             ]
           },
-          "minItems": 1
+          "minItems": 1,
+          "minContains": 0,
+          "maxContains": 1,
+          "contains": {
+            "type": "object",
+            "required": [
+              "current"
+            ],
+            "properties": {
+              "current": {
+                "const": true
+              }
+            }
+          }
         },
         "id": {
           "$ref": "#/$defs/Id"
@@ -11227,6 +11785,7 @@
             "close": {
               "const": false
             },
+            "popover_target": false,
             "href": false,
             "action": false
           }
@@ -11679,6 +12238,9 @@
             "center",
             "end"
           ]
+        },
+        "popover_data": {
+          "$ref": "#/$defs/Data"
         }
       },
       "required": [
@@ -11864,7 +12426,13 @@
               "checked": {
                 "type": "boolean"
               },
+              "current": {
+                "type": "boolean"
+              },
               "dialog": {
+                "$ref": "#/$defs/Id"
+              },
+              "form": {
                 "$ref": "#/$defs/Id"
               }
             },
@@ -11877,7 +12445,46 @@
                 "$ref": "#/$defs/Interaction"
               },
               {
+                "if": {
+                  "required": [
+                    "current"
+                  ],
+                  "properties": {
+                    "current": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "href"
+                  ],
+                  "properties": {
+                    "method": {
+                      "const": "get"
+                    }
+                  }
+                }
+              },
+              {
                 "dependentSchemas": {
+                  "form": {
+                    "properties": {
+                      "action": false,
+                      "href": false,
+                      "dialog": false,
+                      "checked": false,
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "action": false,
+                          "turbo-method": false,
+                          "turbo-confirm": false,
+                          "turbo-frame": false
+                        }
+                      }
+                    }
+                  },
                   "dialog": {
                     "properties": {
                       "action": false,
@@ -11900,7 +12507,20 @@
               }
             ]
           },
-          "minItems": 1
+          "minItems": 1,
+          "minContains": 0,
+          "maxContains": 1,
+          "contains": {
+            "type": "object",
+            "required": [
+              "current"
+            ],
+            "properties": {
+              "current": {
+                "const": true
+              }
+            }
+          }
         },
         "id": {
           "$ref": "#/$defs/Id"
@@ -11917,6 +12537,9 @@
             "center",
             "end"
           ]
+        },
+        "popover_data": {
+          "$ref": "#/$defs/Data"
         }
       },
       "required": [
@@ -12005,7 +12628,13 @@
               "checked": {
                 "type": "boolean"
               },
+              "current": {
+                "type": "boolean"
+              },
               "dialog": {
+                "$ref": "#/$defs/Id"
+              },
+              "form": {
                 "$ref": "#/$defs/Id"
               }
             },
@@ -12018,7 +12647,46 @@
                 "$ref": "#/$defs/Interaction"
               },
               {
+                "if": {
+                  "required": [
+                    "current"
+                  ],
+                  "properties": {
+                    "current": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "href"
+                  ],
+                  "properties": {
+                    "method": {
+                      "const": "get"
+                    }
+                  }
+                }
+              },
+              {
                 "dependentSchemas": {
+                  "form": {
+                    "properties": {
+                      "action": false,
+                      "href": false,
+                      "dialog": false,
+                      "checked": false,
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "action": false,
+                          "turbo-method": false,
+                          "turbo-confirm": false,
+                          "turbo-frame": false
+                        }
+                      }
+                    }
+                  },
                   "dialog": {
                     "properties": {
                       "action": false,
@@ -12041,7 +12709,20 @@
               }
             ]
           },
-          "minItems": 1
+          "minItems": 1,
+          "minContains": 0,
+          "maxContains": 1,
+          "contains": {
+            "type": "object",
+            "required": [
+              "current"
+            ],
+            "properties": {
+              "current": {
+                "const": true
+              }
+            }
+          }
         },
         "id": {
           "$ref": "#/$defs/Id"
@@ -12058,6 +12739,9 @@
             "center",
             "end"
           ]
+        },
+        "popover_data": {
+          "$ref": "#/$defs/Data"
         }
       },
       "required": [
@@ -13304,6 +13988,9 @@
                     "primary": {
                       "type": "boolean"
                     },
+                    "trailing": {
+                      "$ref": "#/$defs/Nodes-action-group"
+                    },
                     "links": {
                       "type": "array",
                       "items": {
@@ -13424,6 +14111,9 @@
         "collapsed": {
           "type": "boolean"
         },
+        "switcher": {
+          "$ref": "#/$defs/Nodes-action-group"
+        },
         "header": {
           "type": "array",
           "items": {
@@ -13447,6 +14137,16 @@
         "children"
       ],
       "additionalProperties": false
+    },
+    "Nodes-action-group": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Kind-action"
+        },
+        {
+          "$ref": "#/$defs/Kind-group"
+        }
+      ]
     },
     "page": {
       "type": "object",
@@ -13655,6 +14355,9 @@
                     "primary": {
                       "type": "boolean"
                     },
+                    "trailing": {
+                      "$ref": "#/$defs/Nodes-action-group"
+                    },
                     "links": {
                       "type": "array",
                       "items": {
@@ -13774,6 +14477,9 @@
         },
         "collapsed": {
           "type": "boolean"
+        },
+        "switcher": {
+          "$ref": "#/$defs/Nodes-action-group"
         },
         "header": {
           "type": "array",

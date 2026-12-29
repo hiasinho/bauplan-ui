@@ -1,5 +1,5 @@
 {
-  "version": "2.9.2",
+  "version": "2.10.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -108,8 +108,8 @@
     "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
     "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
     "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
-    "menu": "Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
-    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "menu": "Use current for a GET destination, form to submit by ID, checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action (except on button and link GET anchors). Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
@@ -183,7 +183,7 @@
     }
   },
   "theme": {
-    "version": "2.9.2",
+    "version": "2.10.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -259,6 +259,11 @@
       "group": "color",
       "value": "var(--subtle)",
       "description": "Recessed and grouped surfaces."
+    },
+    "--bpu-inset": {
+      "group": "color",
+      "value": "color-mix(in srgb,var(--subtle),var(--ink) 6%)",
+      "description": "Deeper recessed surface for plots and inset panels. Pair with ink for text."
     },
     "--bpu-hover": {
       "group": "color",
@@ -349,6 +354,56 @@
       "group": "color",
       "value": "var(--on-solid)",
       "description": "Text on a solid neutral fill."
+    },
+    "--bpu-status-neutral": {
+      "group": "status",
+      "value": "var(--muted)",
+      "description": "Neutral status text on its paired surface, or a labelled chart mark for an inactive state."
+    },
+    "--bpu-status-neutral-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-neutral) 8%,var(--paper))",
+      "description": "Soft surface for neutral status text."
+    },
+    "--bpu-status-accent": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--accent),var(--ink) 14%)",
+      "description": "Accent status text on its paired surface, or a labelled chart mark for emphasis."
+    },
+    "--bpu-status-accent-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-accent) 8%,var(--paper))",
+      "description": "Soft surface for accent status text."
+    },
+    "--bpu-status-positive": {
+      "group": "status",
+      "value": "var(--good)",
+      "description": "Positive status text on its paired surface, or a labelled chart mark for success."
+    },
+    "--bpu-status-positive-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-positive) 8%,var(--paper))",
+      "description": "Soft surface for positive status text."
+    },
+    "--bpu-status-warning": {
+      "group": "status",
+      "value": "var(--warn)",
+      "description": "Warning status text on its paired surface, or a labelled chart mark for attention."
+    },
+    "--bpu-status-warning-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-warning) 8%,var(--paper))",
+      "description": "Soft surface for warning status text."
+    },
+    "--bpu-status-danger": {
+      "group": "status",
+      "value": "var(--bad)",
+      "description": "Danger status text on its paired surface, or a labelled chart mark for failure."
+    },
+    "--bpu-status-danger-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-danger) 8%,var(--paper))",
+      "description": "Soft surface for danger status text."
     },
     "--bpu-chart-1": {
       "group": "chart",

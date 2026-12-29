@@ -1,5 +1,5 @@
 {
-  "version": "2.9.2",
+  "version": "2.10.0",
   "form_binding": {
     "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
     "controls": [
@@ -108,8 +108,8 @@
     "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
     "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
     "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
-    "menu": "Use checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
-    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action. Disabled/loading removes bindings.",
+    "menu": "Use current for a GET destination, form to submit by ID, checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action (except on button and link GET anchors). Disabled/loading removes bindings.",
     "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
   },
   "events": {
@@ -183,7 +183,7 @@
     }
   },
   "theme": {
-    "version": "2.9.2",
+    "version": "2.10.0",
     "layer": "bauplan_ui.tokens",
     "defaults": {
       "accent": "#ff5526",
@@ -259,6 +259,11 @@
       "group": "color",
       "value": "var(--subtle)",
       "description": "Recessed and grouped surfaces."
+    },
+    "--bpu-inset": {
+      "group": "color",
+      "value": "color-mix(in srgb,var(--subtle),var(--ink) 6%)",
+      "description": "Deeper recessed surface for plots and inset panels. Pair with ink for text."
     },
     "--bpu-hover": {
       "group": "color",
@@ -349,6 +354,56 @@
       "group": "color",
       "value": "var(--on-solid)",
       "description": "Text on a solid neutral fill."
+    },
+    "--bpu-status-neutral": {
+      "group": "status",
+      "value": "var(--muted)",
+      "description": "Neutral status text on its paired surface, or a labelled chart mark for an inactive state."
+    },
+    "--bpu-status-neutral-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-neutral) 8%,var(--paper))",
+      "description": "Soft surface for neutral status text."
+    },
+    "--bpu-status-accent": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--accent),var(--ink) 14%)",
+      "description": "Accent status text on its paired surface, or a labelled chart mark for emphasis."
+    },
+    "--bpu-status-accent-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-accent) 8%,var(--paper))",
+      "description": "Soft surface for accent status text."
+    },
+    "--bpu-status-positive": {
+      "group": "status",
+      "value": "var(--good)",
+      "description": "Positive status text on its paired surface, or a labelled chart mark for success."
+    },
+    "--bpu-status-positive-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-positive) 8%,var(--paper))",
+      "description": "Soft surface for positive status text."
+    },
+    "--bpu-status-warning": {
+      "group": "status",
+      "value": "var(--warn)",
+      "description": "Warning status text on its paired surface, or a labelled chart mark for attention."
+    },
+    "--bpu-status-warning-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-warning) 8%,var(--paper))",
+      "description": "Soft surface for warning status text."
+    },
+    "--bpu-status-danger": {
+      "group": "status",
+      "value": "var(--bad)",
+      "description": "Danger status text on its paired surface, or a labelled chart mark for failure."
+    },
+    "--bpu-status-danger-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-danger) 8%,var(--paper))",
+      "description": "Soft surface for danger status text."
     },
     "--bpu-chart-1": {
       "group": "chart",
@@ -860,7 +915,9 @@
               "detail": "text",
               "data": "attrs",
               "checked": "bool",
-              "dialog": "id"
+              "current": "bool",
+              "dialog": "id",
+              "form": "id"
             }
           }
         }
@@ -873,7 +930,8 @@
           "start",
           "center",
           "end"
-        ]
+        ],
+        "popover_data": "attrs"
       },
       "rules": [
         {
@@ -894,11 +952,13 @@
           "disabled",
           "data",
           "checked",
-          "dialog"
+          "dialog",
+          "current",
+          "form"
         ]
       },
       "description": "Group related navigation links or app actions behind one menu button.",
-      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href.",
+      "notes": "Arrow keys, Home, End and typeahead move focus. Disabled items remain discoverable. Selection emits cancelable bauplan-ui:select with detail.value, defaulting to the label. Provide href for navigation or handle the event in your app. Items also take data for your own hooks, checked: true or false to make a checkable item, and dialog with the ID of a dialog or alert_dialog node to open it. Selecting a checkable item proposes the new state in detail.checked; cancel the event to keep the old one. Space toggles it and keeps the menu open. Enter or a click toggles it and closes the menu. The server owns the saved state, so persist the change and render it back. Set open: false on a separate dialog without its own trigger. The item cannot also use href, action, checked or data.action. A checkable item cannot use href. Set current: true on the one GET link that opens the page being shown. Set popover_data for data attributes on the native popover, for example to listen for its toggle event. The event does not bubble to the wrapper, where id, data and aria stay.",
       "example": {
         "ui": "dropdown_menu",
         "trigger": {

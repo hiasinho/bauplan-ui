@@ -1,0 +1,971 @@
+{
+  "version": "2.10.0",
+  "form_binding": {
+    "context": "Rails only: bauplan_ui_form(tree, model: record) or form_with model: record, builder: BauplanUI::FormBuilder",
+    "controls": [
+      "input",
+      "field",
+      "textarea",
+      "input_group",
+      "input_otp",
+      "select",
+      "native_select",
+      "combobox",
+      "radio_group",
+      "multi_select",
+      "checkbox",
+      "switch",
+      "date_picker",
+      "file_upload",
+      "hidden_field"
+    ],
+    "property": "attribute",
+    "inferred": [
+      "name",
+      "id",
+      "label",
+      "value",
+      "checked",
+      "values",
+      "hint",
+      "error",
+      "required"
+    ],
+    "options": {
+      "choices": [
+        "values",
+        "[label, value] pairs",
+        "value => label",
+        "option records",
+        "model collection"
+      ],
+      "records": {
+        "value_method": "id",
+        "label_method": "to_label, name or title"
+      },
+      "unavailable_label": {
+        "type": "text",
+        "controls": [
+          "select",
+          "native_select",
+          "combobox",
+          "radio_group",
+          "multi_select"
+        ],
+        "default": "bauplan_ui.native_select.unavailable for record keys, otherwise the enum label or the value"
+      }
+    },
+    "date_picker": {
+      "attribute_end": "second attribute for range mode"
+    },
+    "hidden_field": "Standalone: name and string value (empty allowed). With attribute, infer Rails name, ID and value only. Use f.bauplan_ui(ui: :hidden_field, attribute: :project_id); f.hidden_field remains native Rails.",
+    "uploads": {
+      "direct_upload": "bool; use on bound file_upload or input with type file"
+    },
+    "rules": [
+      "Use attribute instead of name. Explicit props override defaults. Use trusted application-authored trees only.",
+      "A bound select uses native_select. Supply options at render time; Rails records may use label_method and value_method.",
+      "A value missing from options stays selected and submits unchanged; validate it in Rails. unavailable_label names it. Attributes ending in _id or _ids, foreign keys and record collections never show the key or look up the record. Opaque keys offered as plain [label, value] pairs on any other attribute show as is; pass unavailable_label there. An offered option keeps its own label.",
+      "Use direct_upload: true with Active Storage JS for direct uploads.",
+      "Run the actual helper in a Rails view test to validate bindings; standalone render/check requires resolved nodes."
+    ],
+    "example": {
+      "ui": "input",
+      "attribute": "name"
+    },
+    "fields_for": {
+      "association": "nested attributes association",
+      "children": "template repeated for each Rails child builder"
+    },
+    "error_summary": "Omit errors to show model errors when present. Optional title, focus and fields (attribute to DOM id)."
+  },
+  "interaction": {
+    "properties": {
+      "href": "href",
+      "action": "action",
+      "params": "attrs",
+      "method": [
+        "get",
+        "post",
+        "put",
+        "patch",
+        "delete"
+      ],
+      "confirm": "text",
+      "frame": "id",
+      "target": [
+        "_self",
+        "_blank",
+        "_parent",
+        "_top"
+      ],
+      "rel": "text",
+      "disabled": "bool"
+    },
+    "applies_when": "schema includes action: action",
+    "activation": "href or action, never both. action expands to click->controller#method. Use data.action separately for raw hooks.",
+    "navigation": "GET href renders an anchor. target and rel require navigation. frame targets a Turbo Frame.",
+    "mutation": "post/put/patch/delete require a root-relative href and bauplan-ui.js. Optional confirm. A temporary POST form carries _method and the Rails CSRF meta token. Use bauplan_ui_form for no-JS.",
+    "confirmation": "window.BauplanUI.config.confirm = (message, form, submitter) => boolean or promise. Falls back to Turbo.config.forms.confirm, then window.confirm. A falsy answer, an error or leaving the page sends nothing.",
+    "formaction": "Buttons only: with type submit, a root-relative path that receives the surrounding form instead of its own action. The form keeps its method and _method, so route the same verb. Never with href or action. Rails signs form tokens per action: without Turbo pass authenticity_token: form_authenticity_token to bauplan_ui_form.",
+    "menu": "Use current for a GET destination, form to submit by ID, checked for a toggle or dialog for a separate dialog ID. Space toggles without closing. Cancel bauplan-ui:select to prevent activation.",
+    "conflicts": "Do not combine with submit/reset, close, overlay triggers, or data.action (except on button and link GET anchors). Disabled/loading removes bindings.",
+    "row": "Array of cells or {cells: [...], label: accessible name, href or action, ...interaction}."
+  },
+  "events": {
+    "bauplan-ui:select": {
+      "sources": [
+        "dropdown_menu",
+        "context_menu",
+        "menubar",
+        "command"
+      ],
+      "detail": [
+        "value"
+      ],
+      "optional_detail": {
+        "checked": "Proposed boolean for a checkbox menu item"
+      },
+      "cancelable": true
+    },
+    "bauplan-ui:confirm": {
+      "sources": [
+        "alert_dialog"
+      ],
+      "detail": [],
+      "cancelable": true
+    },
+    "bauplan-ui:change": {
+      "sources": [
+        "tabs",
+        "sidebar",
+        "resizable",
+        "data_table",
+        "date_picker",
+        "calendar"
+      ],
+      "cancelable": false,
+      "detail": "component-specific state"
+    },
+    "bauplan-ui:dismiss": {
+      "sources": [
+        "alert"
+      ],
+      "cancelable": false
+    },
+    "bauplan-ui:copy": {
+      "sources": [
+        "code_block"
+      ],
+      "detail": [
+        "length"
+      ],
+      "cancelable": false
+    },
+    "bauplan-ui:otp-complete": {
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    },
+    "bpu:otp-complete": {
+      "alias_for": "bauplan-ui:otp-complete",
+      "sources": [
+        "input_otp"
+      ],
+      "detail": [
+        "value"
+      ],
+      "cancelable": false
+    }
+  },
+  "theme": {
+    "version": "2.10.0",
+    "layer": "bauplan_ui.tokens",
+    "defaults": {
+      "accent": "#ff5526",
+      "radius": 16,
+      "density": "standard",
+      "surface": "neutral",
+      "font": "inter",
+      "shadow": "soft"
+    },
+    "tokens": {
+      "accent": {
+        "type": "hex",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#ff5526"
+      },
+      "radius": {
+        "type": "integer",
+        "min": 0,
+        "max": 30,
+        "unit": "px",
+        "default": 16
+      },
+      "density": {
+        "type": "enum",
+        "values": [
+          "compact",
+          "standard",
+          "comfortable"
+        ],
+        "default": "standard"
+      },
+      "surface": {
+        "type": "enum",
+        "values": [
+          "neutral",
+          "cool",
+          "warm"
+        ],
+        "default": "neutral"
+      },
+      "font": {
+        "type": "enum",
+        "values": [
+          "inter",
+          "system",
+          "mono"
+        ],
+        "default": "inter"
+      },
+      "shadow": {
+        "type": "enum",
+        "values": [
+          "none",
+          "soft",
+          "raised"
+        ],
+        "default": "soft"
+      }
+    }
+  },
+  "component_tokens": {
+    "--bpu-canvas": {
+      "group": "color",
+      "value": "var(--canvas)",
+      "description": "Page background."
+    },
+    "--bpu-paper": {
+      "group": "color",
+      "value": "var(--paper)",
+      "description": "Cards and raised surfaces."
+    },
+    "--bpu-subtle": {
+      "group": "color",
+      "value": "var(--subtle)",
+      "description": "Recessed and grouped surfaces."
+    },
+    "--bpu-inset": {
+      "group": "color",
+      "value": "color-mix(in srgb,var(--subtle),var(--ink) 6%)",
+      "description": "Deeper recessed surface for plots and inset panels. Pair with ink for text."
+    },
+    "--bpu-hover": {
+      "group": "color",
+      "value": "var(--hover)",
+      "description": "Background of a hovered row or control."
+    },
+    "--bpu-ink": {
+      "group": "color",
+      "value": "var(--ink)",
+      "description": "Primary text and icons."
+    },
+    "--bpu-muted": {
+      "group": "color",
+      "value": "var(--muted)",
+      "description": "Secondary text on paper."
+    },
+    "--bpu-faint": {
+      "group": "color",
+      "value": "var(--faint)",
+      "description": "Decorative marks, not body text."
+    },
+    "--bpu-line": {
+      "group": "color",
+      "value": "var(--line)",
+      "description": "Quiet dividers between adjacent regions."
+    },
+    "--bpu-edge": {
+      "group": "color",
+      "value": "var(--edge)",
+      "description": "Control edges and stronger separators."
+    },
+    "--bpu-signal": {
+      "group": "color",
+      "value": "var(--signal)",
+      "description": "Decorative brand marks. Use chart tokens for data."
+    },
+    "--bpu-accent": {
+      "group": "color",
+      "value": "var(--accent)",
+      "description": "Primary fills and links on paper."
+    },
+    "--bpu-on-accent": {
+      "group": "color",
+      "value": "var(--on-accent)",
+      "description": "Text on an accent fill."
+    },
+    "--bpu-focus": {
+      "group": "color",
+      "value": "var(--focus)",
+      "description": "Keyboard focus indicator."
+    },
+    "--bpu-good": {
+      "group": "color",
+      "value": "var(--good)",
+      "description": "Success and positive change."
+    },
+    "--bpu-on-good": {
+      "group": "color",
+      "value": "light-dark(#fff,#191a18)",
+      "description": "Text on a success fill."
+    },
+    "--bpu-warn": {
+      "group": "color",
+      "value": "var(--warn)",
+      "description": "Warning or attention needed."
+    },
+    "--bpu-on-warn": {
+      "group": "color",
+      "value": "light-dark(#fff,#191a18)",
+      "description": "Text on a warning fill."
+    },
+    "--bpu-bad": {
+      "group": "color",
+      "value": "var(--bad)",
+      "description": "Errors and destructive actions."
+    },
+    "--bpu-on-bad": {
+      "group": "color",
+      "value": "var(--on-bad)",
+      "description": "Text on a destructive fill."
+    },
+    "--bpu-solid": {
+      "group": "color",
+      "value": "var(--solid)",
+      "description": "High-emphasis neutral fill."
+    },
+    "--bpu-on-solid": {
+      "group": "color",
+      "value": "var(--on-solid)",
+      "description": "Text on a solid neutral fill."
+    },
+    "--bpu-status-neutral": {
+      "group": "status",
+      "value": "var(--muted)",
+      "description": "Neutral status text on its paired surface, or a labelled chart mark for an inactive state."
+    },
+    "--bpu-status-neutral-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-neutral) 8%,var(--paper))",
+      "description": "Soft surface for neutral status text."
+    },
+    "--bpu-status-accent": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--accent),var(--ink) 14%)",
+      "description": "Accent status text on its paired surface, or a labelled chart mark for emphasis."
+    },
+    "--bpu-status-accent-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-accent) 8%,var(--paper))",
+      "description": "Soft surface for accent status text."
+    },
+    "--bpu-status-positive": {
+      "group": "status",
+      "value": "var(--good)",
+      "description": "Positive status text on its paired surface, or a labelled chart mark for success."
+    },
+    "--bpu-status-positive-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-positive) 8%,var(--paper))",
+      "description": "Soft surface for positive status text."
+    },
+    "--bpu-status-warning": {
+      "group": "status",
+      "value": "var(--warn)",
+      "description": "Warning status text on its paired surface, or a labelled chart mark for attention."
+    },
+    "--bpu-status-warning-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-warning) 8%,var(--paper))",
+      "description": "Soft surface for warning status text."
+    },
+    "--bpu-status-danger": {
+      "group": "status",
+      "value": "var(--bad)",
+      "description": "Danger status text on its paired surface, or a labelled chart mark for failure."
+    },
+    "--bpu-status-danger-surface": {
+      "group": "status",
+      "value": "color-mix(in srgb,var(--bpu-status-danger) 8%,var(--paper))",
+      "description": "Soft surface for danger status text."
+    },
+    "--bpu-chart-1": {
+      "group": "chart",
+      "value": "var(--chart-1,var(--accent))",
+      "description": "Series 1 (theme accent). Pair with a label or pattern."
+    },
+    "--bpu-chart-2": {
+      "group": "chart",
+      "value": "var(--chart-2,color-mix(in oklab,var(--ink) 74%,var(--paper)))",
+      "description": "Series 2. Pair with a label or pattern."
+    },
+    "--bpu-chart-3": {
+      "group": "chart",
+      "value": "var(--chart-3,light-dark(#27995a,#42a96f))",
+      "description": "Series 3. Pair with a label or pattern."
+    },
+    "--bpu-chart-4": {
+      "group": "chart",
+      "value": "var(--chart-4,light-dark(#0474c5,#308adc))",
+      "description": "Series 4. Pair with a label or pattern."
+    },
+    "--bpu-chart-5": {
+      "group": "chart",
+      "value": "var(--chart-5,light-dark(#bf7c00,#cd9130))",
+      "description": "Series 5. Pair with a label or pattern."
+    },
+    "--bpu-chart-6": {
+      "group": "chart",
+      "value": "var(--chart-6,light-dark(#ad2764,#ff88b7))",
+      "description": "Series 6. Pair with a label or pattern."
+    },
+    "--bpu-font": {
+      "group": "typography",
+      "value": "var(--font)",
+      "description": "Theme typeface."
+    },
+    "--bpu-mono": {
+      "group": "typography",
+      "value": "var(--mono)",
+      "description": "Code and fixed-width labels."
+    },
+    "--bpu-size-caption": {
+      "group": "typography",
+      "value": "12px",
+      "description": "Captions and small annotations."
+    },
+    "--bpu-size-muted": {
+      "group": "typography",
+      "value": "13px",
+      "description": "Secondary labels."
+    },
+    "--bpu-size-body": {
+      "group": "typography",
+      "value": "14px",
+      "description": "Default text."
+    },
+    "--bpu-size-heading": {
+      "group": "typography",
+      "value": "16px",
+      "description": "Section headings."
+    },
+    "--bpu-size-title": {
+      "group": "typography",
+      "value": "22px",
+      "description": "Page titles."
+    },
+    "--bpu-size-number": {
+      "group": "typography",
+      "value": "34px",
+      "description": "Headline metrics."
+    },
+    "--bpu-weight-normal": {
+      "group": "typography",
+      "value": "400",
+      "description": "Body text."
+    },
+    "--bpu-weight-medium": {
+      "group": "typography",
+      "value": "550",
+      "description": "Links and interactive labels."
+    },
+    "--bpu-weight-strong": {
+      "group": "typography",
+      "value": "600",
+      "description": "Emphasis and headline numbers."
+    },
+    "--bpu-weight-heading": {
+      "group": "typography",
+      "value": "640",
+      "description": "Section headings."
+    },
+    "--bpu-weight-title": {
+      "group": "typography",
+      "value": "650",
+      "description": "Titles."
+    },
+    "--bpu-leading-tight": {
+      "group": "typography",
+      "value": "1.22",
+      "description": "Short titles."
+    },
+    "--bpu-leading-body": {
+      "group": "typography",
+      "value": "1.5",
+      "description": "Default copy."
+    },
+    "--bpu-leading-text": {
+      "group": "typography",
+      "value": "1.45",
+      "description": "Text nodes."
+    },
+    "--bpu-leading-single": {
+      "group": "typography",
+      "value": "1",
+      "description": "Single digits or symbols, not wrapping text."
+    },
+    "--bpu-leading-compact": {
+      "group": "typography",
+      "value": "1.15",
+      "description": "Metrics."
+    },
+    "--bpu-tracking-normal": {
+      "group": "typography",
+      "value": "-.014em",
+      "description": "Text nodes."
+    },
+    "--bpu-tracking-heading": {
+      "group": "typography",
+      "value": "-.03em",
+      "description": "Section headings."
+    },
+    "--bpu-tracking-title": {
+      "group": "typography",
+      "value": "-.04em",
+      "description": "Titles."
+    },
+    "--bpu-tracking-number": {
+      "group": "typography",
+      "value": "-.055em",
+      "description": "Headline numbers."
+    },
+    "--bpu-unit": {
+      "group": "spacing",
+      "value": "var(--unit)",
+      "description": "Base spacing unit."
+    },
+    "--bpu-pad": {
+      "group": "spacing",
+      "value": "var(--pad)",
+      "description": "Panel padding."
+    },
+    "--bpu-control-height": {
+      "group": "spacing",
+      "value": "var(--control)",
+      "description": "Standard control height before touch adjustments."
+    },
+    "--bpu-space-xs": {
+      "group": "spacing",
+      "value": "var(--unit)",
+      "description": "Matches the xs layout gap."
+    },
+    "--bpu-space-sm": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 2)",
+      "description": "Matches the sm layout gap."
+    },
+    "--bpu-space-md": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 3)",
+      "description": "Matches the md layout gap."
+    },
+    "--bpu-space-lg": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 4)",
+      "description": "Matches the lg layout gap."
+    },
+    "--bpu-space-xl": {
+      "group": "spacing",
+      "value": "calc(var(--unit) * 6)",
+      "description": "Matches the xl layout gap."
+    },
+    "--bpu-radius": {
+      "group": "shape",
+      "value": "var(--radius)",
+      "description": "Outer panel radius."
+    },
+    "--bpu-corner": {
+      "group": "shape",
+      "value": "var(--corner)",
+      "description": "Inner control radius."
+    },
+    "--bpu-pill": {
+      "group": "shape",
+      "value": "9999px",
+      "description": "Fully rounded ends on a bar or pill."
+    },
+    "--bpu-stroke": {
+      "group": "shape",
+      "value": "1px",
+      "description": "Standard border width."
+    },
+    "--bpu-panel-shadow": {
+      "group": "shadow",
+      "value": "var(--panel-shadow)",
+      "description": "Card elevation."
+    },
+    "--bpu-lift": {
+      "group": "shadow",
+      "value": "var(--lift)",
+      "description": "Small lifted surfaces."
+    },
+    "--bpu-floating": {
+      "group": "shadow",
+      "value": "var(--floating)",
+      "description": "Transient overlays."
+    },
+    "--bpu-focus-ring": {
+      "group": "focus",
+      "value": "2px solid var(--focus)",
+      "description": "Full keyboard focus outline."
+    },
+    "--bpu-focus-offset": {
+      "group": "focus",
+      "value": "3px",
+      "description": "Distance from control to outline."
+    },
+    "--bpu-duration-fast": {
+      "group": "motion",
+      "value": "120ms",
+      "description": "Hover and press feedback.",
+      "reduced": "0ms"
+    },
+    "--bpu-duration-normal": {
+      "group": "motion",
+      "value": "180ms",
+      "description": "Panel and disclosure transitions.",
+      "reduced": "0ms"
+    },
+    "--bpu-ease": {
+      "group": "motion",
+      "value": "ease-out",
+      "description": "Easing for short state changes."
+    }
+  },
+  "discriminator": "ui",
+  "reserved": {
+    "data": [
+      "ui",
+      "ratio",
+      "variant",
+      "size",
+      "square",
+      "full",
+      "tone",
+      "error",
+      "kind",
+      "role",
+      "gap",
+      "align",
+      "justify",
+      "columns",
+      "density",
+      "theme",
+      "state",
+      "bpu"
+    ],
+    "aria": [
+      "busy",
+      "invalid",
+      "describedby",
+      "label",
+      "hidden",
+      "pressed"
+    ]
+  },
+  "icons": [
+    "activity",
+    "arrow-down",
+    "arrow-down-left",
+    "arrow-down-right",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up",
+    "arrow-up-down",
+    "arrow-up-right",
+    "audio-lines",
+    "barcode",
+    "bell",
+    "bell-off",
+    "bookmark",
+    "bookmark-check",
+    "box",
+    "boxes",
+    "braces",
+    "calendar",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "chart-no-axes-column",
+    "chart-spline",
+    "check",
+    "check-check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "chevron-up",
+    "chevrons-down-up",
+    "chevrons-left",
+    "chevrons-right",
+    "chevrons-up-down",
+    "circle-check",
+    "circle-dashed",
+    "circle-dot",
+    "circle-exclamation-point",
+    "circle-minus",
+    "circle-plus",
+    "circle-question-mark",
+    "circle-x",
+    "clock",
+    "cloud",
+    "cloud-check",
+    "cloud-download",
+    "cloud-upload",
+    "code-xml",
+    "command",
+    "component",
+    "copy",
+    "credit-card",
+    "disc-3",
+    "download",
+    "ellipsis",
+    "ellipsis-vertical",
+    "external-link",
+    "eye",
+    "eye-off",
+    "fast-forward",
+    "file",
+    "file-archive",
+    "file-braces",
+    "file-music",
+    "file-text",
+    "folder",
+    "folder-open",
+    "folder-plus",
+    "git-branch",
+    "git-commit-horizontal",
+    "globe",
+    "grid-2x2",
+    "grip",
+    "grip-horizontal",
+    "grip-vertical",
+    "hard-drive",
+    "headphones",
+    "heart",
+    "highlighter",
+    "image",
+    "inbox",
+    "info",
+    "italic",
+    "laptop",
+    "layers",
+    "layers-2",
+    "layout-grid",
+    "library",
+    "link",
+    "list",
+    "list-checks",
+    "list-filter",
+    "list-music",
+    "list-ordered",
+    "list-restart",
+    "loader",
+    "loader-circle",
+    "lock",
+    "lock-keyhole",
+    "log-in",
+    "log-out",
+    "mail",
+    "maximize",
+    "maximize-2",
+    "menu",
+    "message-circle",
+    "message-square",
+    "messages-square",
+    "minimize",
+    "minimize-2",
+    "minus",
+    "monitor",
+    "moon",
+    "move-horizontal",
+    "move-vertical",
+    "package",
+    "palette",
+    "panel-bottom",
+    "panel-left",
+    "panel-left-close",
+    "panel-left-open",
+    "panel-right",
+    "panel-top",
+    "panels-top-left",
+    "paperclip",
+    "pause",
+    "pen-line",
+    "pencil",
+    "pin",
+    "play",
+    "plus",
+    "qr-code",
+    "radio",
+    "redo",
+    "redo-2",
+    "refresh-ccw",
+    "refresh-cw",
+    "repeat-2",
+    "rewind",
+    "rotate-ccw",
+    "rows-3",
+    "save",
+    "scan",
+    "scissors",
+    "search",
+    "send",
+    "send-horizontal",
+    "settings-2",
+    "share-2",
+    "shield",
+    "shuffle",
+    "skip-back",
+    "skip-forward",
+    "slash",
+    "sliders-horizontal",
+    "smartphone",
+    "sparkles",
+    "square-check",
+    "square-mouse-pointer",
+    "star",
+    "star-off",
+    "strikethrough",
+    "sun",
+    "sun-moon",
+    "table",
+    "table-2",
+    "terminal",
+    "text-align-center",
+    "text-align-end",
+    "text-align-start",
+    "text-cursor-input",
+    "toggle-left",
+    "trash",
+    "trending-down",
+    "trending-up",
+    "triangle-exclamation-point",
+    "underline",
+    "undo",
+    "undo-2",
+    "upload",
+    "user",
+    "user-plus",
+    "users",
+    "users-round",
+    "volume-2",
+    "volume-x",
+    "wallet",
+    "wand-sparkles",
+    "x",
+    "zoom-in",
+    "zoom-out"
+  ],
+  "components": {
+    "segment_nav": {
+      "kind": "group",
+      "required": {
+        "label": "text",
+        "items": {
+          "min": 2,
+          "list": {
+            "data_hooks": "link",
+            "record": {
+              "label": "text",
+              "href": "href"
+            },
+            "optional": {
+              "frame": "id",
+              "target": [
+                "_self",
+                "_blank",
+                "_parent",
+                "_top"
+              ],
+              "rel": "text",
+              "current": "bool",
+              "icon": "icon",
+              "badge": "text",
+              "data": "attrs"
+            }
+          }
+        }
+      },
+      "optional": {
+        "id": "id",
+        "data": "attrs",
+        "aria": "attrs"
+      },
+      "rules": [],
+      "enhanced": false,
+      "interactions": {},
+      "description": "Switch between shareable views or filters with a compact row of links.",
+      "notes": "Use at least two links. Build each href in Rails with the query parameters to keep, and set current from the request. For Turbo, render the navigation and results in the same frame so current updates too. Use data.turbo-action set to advance to update the URL and history. Give the navigation a descriptive label even when every link has an icon. Use segments for a form value or tabs for panels already on the page.",
+      "example": {
+        "ui": "segment_nav",
+        "label": "Drawing status",
+        "items": [
+          {
+            "label": "All",
+            "href": "?status=all#preview"
+          },
+          {
+            "label": "In review",
+            "href": "?status=review#preview",
+            "badge": "4",
+            "current": true
+          },
+          {
+            "label": "Issued",
+            "href": "?status=issued#preview"
+          }
+        ]
+      },
+      "behavior": "Native GET links work without JavaScript. Mark at most one destination current to announce it as the current page.",
+      "adaptive": {
+        "basis": "container",
+        "narrow": "Links wrap to new rows.",
+        "wide": "Links share the row."
+      }
+    }
+  },
+  "types": {
+    "integer": "integer, optionally bounded by [min, max]",
+    "href": "site-local path, ?query, #fragment, HTTPS, mailto or tel URL",
+    "action": "Stimulus controller#method (click)",
+    "row": "array of cells or interaction record with label and cells",
+    "date": "valid ISO 8601 date (YYYY-MM-DD)",
+    "list": "array with elements matching list; minimum length 1 unless min: 0",
+    "record": "object with exactly the specified fields",
+    "number": "finite number",
+    "labels": "nonempty array of strings",
+    "text": "nonblank string",
+    "string": "string",
+    "bool": "true or false",
+    "inline": "nonblank text or a nonempty array of strings and {strong: text}, {em: text} or {label: inline_label, href: href} runs with visible content",
+    "inline_label": "nonblank text or a nonempty array of literal strings, {strong: text} or {em: text} runs with visible content; no links",
+    "id": "HTML id, no whitespace",
+    "icon": "one of icons",
+    "attrs": "map of lowercase dashed names to strings",
+    "choices": "nonempty map of value => visible label",
+    "children": "array of UI nodes",
+    "ruby": "Ruby renderer only: an instance of the named class, never JSON",
+    "fits": "additional supported slot kind",
+    "slot": "array of nodes restricted to the listed kinds",
+    "node": "one node restricted to the listed kinds",
+    "src": "root-relative or HTTPS asset URL"
+  }
+}
